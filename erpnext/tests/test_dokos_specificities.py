@@ -381,53 +381,55 @@ Payment Entry extras
   (transit account, French PCG 580): one debit vs paid_from, one credit vs
   paid_to, and the legs are never merged into a single row     -> HERE (TestDokosInterBankTransferAccount)
 
-Portal website permission (erpnext/controllers/website_list_for_contact.py)
-- has_website_permission keeps the website-user `owner` fallback (orders a portal user
-  created without a linked customer, 0dcee74d21b) and the desk-user has_permission branch
-  (webshop's order page only checks website permission) through the #60910 port
-                                                             -> HERE (TestDokosPortalWebsitePermissionPort)
+Workspace / desktop-icon fixtures (marker-less clobber hotspot, icon-port PR #56864)
+- Selling/Buying workspaces keep their dokos number cards       -> HERE (TestDokosWorkspaceFixtureIntegrity)
+- CRM/Support desktop icons stay visible; Accounting icon_type stays Link -> HERE (TestDokosWorkspaceFixtureIntegrity)
 
-Payment Request
-- gateway_account gated on payment_gateway/payment_gateway_account/mode_of_payment (no
-  is_default fallback); the plain "Create > Payment Request" button forwards mode_of_payment
-  to compensate                                              -> HERE (TestDokosPaymentRequestModeOfPayment)
-  NOT YET COVERED (pre-existing gaps, unrelated to any port so far -- separate work):
-  the payment-schedule dialog (make_payment_request_with_schedule) still omits
-  mode_of_payment, and Payment Reference rows / payment_reference.json don't carry a
-  currency field (develop PR #57050 not backported here).
-- gateway-fee helpers / send_email(communication) / module-level resend_payment_email wrapper
-  survive the #57692 permission-check port -> HERE (TestDokosPaymentRequestPermissionPort)
-- _make_payment_request's ignore_permissions is a server-only kwarg, absent from the
-  whitelisted make_payment_request signature (subscription billing on the system's behalf,
-  from the scheduler and from a portal checkout)             -> accounts/doctype/payment_request/
-  test_payment_request.py, subscription/test_subscription.py
-- the #60996 reference read-permission check in validate() is skipped for inserts made
-  with ignore_permissions (portal shopping cart / subscription checkout), and the port
-  keeps set_payment_request_type + get_subscription_reference in validate()
-                                                             -> HERE (TestDokosPaymentRequestReferenceCheckPort)
-- the #61049 print-format check accepts the subscription's own saved print format (a Sales
-  Invoice format on a request against the subscription's Sales Order), and the resend state
-  guard still allows outward/initiated requests after the port's reload + permission checks
-                                                             -> HERE (TestDokosPaymentRequestPrintFormatPort,
-                                                                TestDokosPaymentRequestPermissionPort)
-  NOTE: develop's TestDokosPaymentRequestResendEmail (erpnext/tests/dokos_specificities/
-  payment_request.py) does not apply here -- it asserts payment_collection.js calls
-  run_doc_method instead of the module-level resend_payment_email endpoint, which is the
-  *opposite* of what TestDokosPaymentRequestPermissionPort guards on this branch (the
-  module-level wrapper is kept, permission-checked). Porting it verbatim would fail against
-  correct v5-fix behaviour.
-- cancel_open_payment_requests_of_order (subscription-cancel port, #11660) checks the
-  branch's actual payments-app doctype, "Payment Session" (status Pending/Success/Failed/
-  Cancelled/Closed, field reference_name) -- NOT develop's "Payment Session Log" state
-  machine, which this branch's payments app does not have yet -> accounts/doctype/
-  payment_request/test_payment_request.py (test_open_requests_of_an_order_survive_an_
-  unbooked_gateway_payment)
+Item / pricing dashboard
+- get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
+- get_item_prices scopes to the requested item_code / rejects a filterless call -> HERE (TestDokosItemPricingDashboard)
+- the row cap stays opt-in (`limit`); the dashboard fetches every price -> HERE (TestDokosItemPricingDashboard)
+  + inline // @dokos in stock/doctype/item/item.js (the EmbeddedList xcall must pass `limit`)
+- get_item_prices exposes `batch_number` (Batch hash-named since upstream PR #59049) for the
+  dashboard label                                             -> HERE (TestDokosItemPricingDashboard)
+  + inline // @dokos in public/js/utils/item_pricing_dashboard.js
+- Item Prices report "Stock Items Only" filter (upstream PR #59463 / MR !12106 overwrote it with
+  the company-restriction condition)                         -> HERE (TestDokosItemPricesStockItemsFilter)
+  + inline // @dokos in stock/report/item_prices/item_prices.js
 
-Auditor access (#743)
-- the Auditor role reads Sales Invoice, POS Invoice, Payment Entry, Bank Transaction and Period
-  Closing Voucher (read/report/print/export only). The row lives in each DocType JSON, so a
-  JSON re-export drops it; the v5_0 patch adds it to Custom DocPerms once
-  -> HERE (TestDokosAuditorAccountingAccess)
+Item Price selection priority (diverges from upstream ERPNext)
+- get_item_price orders party > company > batch > uom > valid_from (upstream: valid_from first) -> HERE (TestDokosItemPriceSelectionPriority)
+- get_price_list_rate_for defaults transaction_date to nowdate() so validity is always enforced -> HERE (TestDokosItemPriceSelectionPriority)
+- company price outranks a newer shared price; get_item_price keeps the additional_costs_* columns
+  (upstream PR #60158 / MR !13075 appended its own sort keys and dropped the select) -> HERE (TestDokosItemPriceSelectionPriority)
+- Item Price duplicate key includes company; a buying price drops its company (PR #60158 / MR !13075
+  -Xtheirs port deleted both) -> HERE (TestDokosItemPriceCompany)
+
+Item selection margins (origin 8d0434957eb)
+- TransactionBase.process_item_selection ends with set_gross_profit() + set_profit_margins(),
+  so markup / gross profit % are usable before the first save; MR !11873 (upstream PR #59068)
+  anchored the new get_selected_item_row() helper on calculate_taxes_and_totals() and overwrote
+  the @dokos tail block -> controllers/tests/test_profit_margins.py
+  (TestProfitMarginsOnItemSelection)
+
+Item rate calculation (PR #56315 "rewrite item rate calculation")
+- calculate_item_rate honours runtime flags.ignore_pricing_rule (feat d9091b7dfd; dropped again by
+  PR #62347 / MR !13932 -Xtheirs) -> HERE (TestDokosIgnorePricingRuleFlag)
+
+CRM query-builder port (PR #56125)
+- opportunity.get_item_details keeps qty/customer/uom params + "price" key -> HERE (TestDokosOpportunityItemDetails)
+  (hit again by PR #59890 / MR !12382: the item read-permission check reverted the signature)
+- Opportunity status map keeps its ["Open", None] catch-all (PR #59890)    -> HERE (TestDokosOpportunityStatusFallback)
+- get_price() query-builder filter keys (IfNull/DocType/nowdate imports survive Postgres-fix reverts) -> HERE (TestDokosProductPriceImports)
+
+Projects query-builder port (PR #56142)
+- timesheet.get_time_logs keeps Coalesce/IfNull import (calendar->timesheet) -> HERE (TestDokosTimesheetTimeLogs)
+- timesheet.get_timesheet_details keeps add_to_date import (calendar buckets)  -> HERE (TestDokosTimesheetTimeLogs)
+- timesheet keeps leave/weekly-bucketing imports (add_days, formatdate, ...)  -> HERE (TestDokosTimesheetTimeLogs)
+- timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
+- Activity Type.color + Task Assignment.activity_type + Project Type health delays (PM view)   -> HERE (TestDokosPlanningFields)
+- add_time_log keeps one draft Timesheet per employee and week (PM view)    -> HERE (TestDokosWeeklyTimesheetBucketing)
+- PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
 
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
