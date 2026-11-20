@@ -4,9 +4,9 @@
 """Weekly health of a project.
 
 Every Monday ``record_week`` stores the computed health of the open projects (see
-erpnext.projects.project_health), which keeps a history. The project manager can
-override the week's health with ``set_project_status``; the next week starts from the
-computed health again, so an override never goes stale."""
+erpnext.projects.project_health), which keeps a history. That value is the health shown
+for the whole week; the project manager can override it with ``set_project_status``. The
+next Monday computes again, so an override never goes stale."""
 
 import frappe
 from frappe.model.document import Document
@@ -36,9 +36,11 @@ class ProjectStatusUpdate(Document):
 
 @frappe.whitelist()
 def get_projects_status(projects: str | list, date: str | None = None) -> dict[str, dict]:
-	"""Live health of the readable ``projects`` (``get_projects_health``), with the week's
-	override when there is one: ``health`` is the override, ``computed_health`` the live
-	value, plus ``overridden``, ``note`` and ``overridden_by``."""
+	"""Health of the week of the readable ``projects``: the value stored on Monday by
+	``record_week``, or the manager's override. ``computed_health`` and ``reasons`` are
+	Monday's too. A project without a record this week (created since Monday, or the job
+	has not run) gets the live value and ``weekly: False``. Task counts, hours and last log
+	are always live."""
 	live = get_projects_health(projects, date)
 	updates = _week_updates(list(live), date)
 	return {name: _merge(result, updates.get(name)) for name, result in live.items()}
@@ -46,11 +48,13 @@ def get_projects_status(projects: str | list, date: str | None = None) -> dict[s
 
 @frappe.whitelist()
 def set_project_status(project: str, health: str, note: str | None = None, date: str | None = None) -> dict:
-	"""Set the health of ``project`` for the week of ``date`` (today by default). Setting
-	the computed health without a note removes the override."""
+	"""Set the health of ``project`` for the week of ``date`` (today by default). Monday's
+	computed values are kept; setting the computed health without a note removes the
+	override."""
 	frappe.has_permission("Project", "write", project, throw=True)
-	computed = ProjectHealth([project], date).compute()[project]
-	doc = _record(project, date, computed)
+	doc = _week_doc(project, date)
+	if doc.is_new():  # no Monday record yet: this week starts from the live value
+		_set_computed(doc, ProjectHealth([project], date).compute()[project])
 	doc.health = health
 	doc.note = note or None
 	doc.save(ignore_permissions=True)  # Project write checked above; Projects User cannot write the doctype
@@ -61,18 +65,21 @@ def record_week(date: str | None = None) -> None:
 	"""Scheduled every Monday: store the computed health of every open project."""
 	projects = frappe.get_all("Project", filters={"status": "Open"}, pluck="name")
 	for project, computed in ProjectHealth(projects, date).compute().items():
-		_record(project, date, computed).save(ignore_permissions=True)
+		doc = _week_doc(project, date)
+		_set_computed(doc, computed)
+		doc.save(ignore_permissions=True)
 
 
-def _record(project: str, date: str | None, computed: dict) -> ProjectStatusUpdate:
-	"""The week's update of ``project`` with fresh computed values; an override is kept."""
+def _week_doc(project: str, date: str | None) -> ProjectStatusUpdate:
 	week_start = get_first_day_of_week(getdate(date))
 	name = frappe.db.exists("Project Status Update", {"project": project, "week_start": week_start})
-	doc = (
-		frappe.get_doc("Project Status Update", name)
-		if name
-		else frappe.new_doc("Project Status Update", project=project, week_start=week_start)
-	)
+	if name:
+		return frappe.get_doc("Project Status Update", name)
+	return frappe.new_doc("Project Status Update", project=project, week_start=week_start)
+
+
+def _set_computed(doc: ProjectStatusUpdate, computed: dict) -> None:
+	"""Fresh computed values; an override is kept."""
 	doc.update(
 		{
 			"computed_health": computed["health"],
@@ -83,7 +90,6 @@ def _record(project: str, date: str | None, computed: dict) -> ProjectStatusUpda
 	)
 	if not doc.is_overridden:
 		doc.health = computed["health"]
-	return doc
 
 
 def _week_updates(projects: list[str], date: str | None) -> dict:
@@ -92,18 +98,39 @@ def _week_updates(projects: list[str], date: str | None) -> dict:
 	rows = frappe.get_all(
 		"Project Status Update",
 		filters={"project": ["in", projects], "week_start": get_first_day_of_week(getdate(date))},
-		fields=["project", "health", "is_overridden", "note", "overridden_by"],
+		fields=[
+			"project",
+			"week_start",
+			"health",
+			"computed_health",
+			"reasons",
+			"is_overridden",
+			"note",
+			"overridden_by",
+		],
 	)
 	return {r.project: r for r in rows}
 
 
 def _merge(result: dict, update) -> dict:
-	overridden = bool(update and update.is_overridden)
+	if not update:
+		return {
+			**result,
+			"computed_health": result["health"],
+			"overridden": False,
+			"note": None,
+			"overridden_by": None,
+			"weekly": False,
+			"week_start": None,
+		}
 	return {
 		**result,
-		"computed_health": result["health"],
-		"health": update.health if overridden else result["health"],
-		"overridden": overridden,
-		"note": update.note if update else None,
-		"overridden_by": update.overridden_by if update else None,
+		"health": update.health,
+		"computed_health": update.computed_health,
+		"reasons": [{"code": None, "message": m} for m in (update.reasons or "").splitlines() if m],
+		"overridden": bool(update.is_overridden),
+		"note": update.note,
+		"overridden_by": update.overridden_by,
+		"weekly": True,
+		"week_start": str(update.week_start),
 	}
