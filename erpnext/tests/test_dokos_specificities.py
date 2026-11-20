@@ -1309,6 +1309,9 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
 - sales_order.py keeps the update_sales_order_collection import (PR #63540's -Xtheirs port
   rewrote the check_credit_limit import line) -> HERE
   (TestDokosStructuralGuards, test_sales_order_module_has_no_unbound_globals)
+- SalesOrder.on_update_after_submit refreshes the Payment Collection totals next to upstream's
+  project refresh (PR #68326's -Xtheirs port replaced the call) -> HERE
+  (TestDokosStructuralGuards, test_sales_order_update_after_submit_refreshes_payment_collection)
 
 accounts services/ extraction (the refactor dropped these wholesale)
 - Every GL entry carries the doc's accounting_journal (injected once in
