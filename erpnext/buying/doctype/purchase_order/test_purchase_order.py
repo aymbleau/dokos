@@ -122,6 +122,60 @@ class TestPurchaseOrder(ERPNextTestSuite):
 		po.load_from_db()
 		self.assertEqual(po.get("items")[0].received_qty, 4)
 
+	def test_make_purchase_receipt_respects_over_receipt_allowance(self):
+		"""make_purchase_receipt must include fully-received PO lines when
+		over_delivery_receipt_allowance permits further receipt.
+
+		Regression test for #55246: the mapper dropped rows once
+		received_qty >= qty, ignoring the configured tolerance.
+		"""
+		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
+
+		# 50% tolerance — 10 ordered allows up to 15 received
+		frappe.db.set_value("Item", "_Test Item", "over_delivery_receipt_allowance", 50)
+		try:
+			po = create_purchase_order()
+			create_pr_against_po(po.name, received_qty=10)
+
+			po.load_from_db()
+			self.assertEqual(po.get("items")[0].received_qty, 10)
+
+			# onload must flag pending receivable qty so the UI keeps the
+			# "Create > Purchase Receipt" button visible even at per_received = 100
+			po.run_method("onload")
+			self.assertTrue(
+				po.get_onload("has_pending_receivable_qty"),
+				"onload should flag pending receivable qty while tolerance is available",
+			)
+
+			# Re-mapping the same PO must yield a PR with the row present
+			# and qty pre-filled to the remaining tolerance (15 - 10 = 5)
+			pr = make_purchase_receipt(po.name)
+			self.assertEqual(
+				len(pr.get("items")), 1, "Fully-received row dropped despite available tolerance"
+			)
+			self.assertEqual(pr.get("items")[0].item_code, "_Test Item")
+			self.assertEqual(pr.get("items")[0].qty, 5)
+			self.assertEqual(pr.get("items")[0].purchase_order_item, po.get("items")[0].name)
+
+			# Tolerance exhausted → row must be filtered out as before
+			create_pr_against_po(po.name, received_qty=5)
+			po.load_from_db()
+			self.assertEqual(po.get("items")[0].received_qty, 15)
+
+			po.run_method("onload")
+			self.assertFalse(
+				po.get_onload("has_pending_receivable_qty"),
+				"onload should clear pending receivable flag once tolerance is exhausted",
+			)
+
+			pr_empty = make_purchase_receipt(po.name)
+			self.assertEqual(
+				len(pr_empty.get("items")), 0, "Row should be dropped once tolerance is exhausted"
+			)
+		finally:
+			frappe.db.set_value("Item", "_Test Item", "over_delivery_receipt_allowance", 0)
+
 	def test_ordered_qty_against_pi_with_update_stock(self):
 		existing_ordered_qty = get_ordered_qty()
 		po = create_purchase_order()
@@ -135,6 +189,7 @@ class TestPurchaseOrder(ERPNextTestSuite):
 		pi.update_stock = 1
 		pi.items[0].qty = 12
 		pi.insert()
+		pi.reload()  # @dokos
 		pi.submit()
 
 		self.assertEqual(get_ordered_qty(), existing_ordered_qty)
@@ -142,6 +197,7 @@ class TestPurchaseOrder(ERPNextTestSuite):
 		po.load_from_db()
 		self.assertEqual(po.get("items")[0].received_qty, 12)
 
+		pi.reload()  # @dokos
 		pi.cancel()
 		self.assertEqual(get_ordered_qty(), existing_ordered_qty + 10)
 
@@ -968,12 +1024,12 @@ class TestPurchaseOrder(ERPNextTestSuite):
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
 	def test_make_purchase_invoice_with_terms(self):
 		po = create_purchase_order(do_not_save=True)
-
-		self.assertRaises(frappe.ValidationError, make_pi_from_po, po.name)
-
 		po.update({"payment_terms_template": "_Test Payment Term Template"})
 
 		po.save()
+
+		self.assertRaises(frappe.ValidationError, make_pi_from_po, po.name)
+
 		po.submit()
 
 		self.assertEqual(po.payment_schedule[0].payment_amount, 2500.0)
@@ -1404,8 +1460,6 @@ class TestPurchaseOrder(ERPNextTestSuite):
 		po_doc.reload()
 		self.assertEqual(po_doc.advance_paid, 5000)
 
-		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_invoice
-
 		company_doc.book_advance_payments_in_separate_party_account = False
 		company_doc.save()
 
@@ -1506,6 +1560,99 @@ class TestPurchaseOrder(ERPNextTestSuite):
 
 		bo.load_from_db()
 		self.assertEqual(bo.items[0].ordered_qty, 5)
+
+	def test_payment_terms_counted_from_schedule_date(self):
+		from erpnext.accounts.doctype.payment_terms_template.test_payment_terms_template import (
+			make_deposit_and_delivery_template,
+		)
+
+		po = create_purchase_order(do_not_save=True)
+		po.payment_terms_template = make_deposit_and_delivery_template()
+		required_by = add_days(po.transaction_date, 45)
+		po.schedule_date = required_by
+		for item in po.items:
+			item.schedule_date = required_by
+		po.save()
+
+		self.assertEqual(getdate(po.payment_schedule[0].due_date), getdate(po.transaction_date))
+		self.assertEqual(getdate(po.payment_schedule[1].due_date), getdate(add_days(required_by, 30)))
+
+		po.submit()
+		po.reload()
+		required_by = add_days(po.transaction_date, 60)
+		for item in po.items:
+			item.schedule_date = required_by
+		po.save()
+
+		po.reload()
+		self.assertEqual(getdate(po.payment_schedule[0].due_date), getdate(po.transaction_date))
+		self.assertEqual(getdate(po.payment_schedule[1].due_date), getdate(add_days(required_by, 30)))
+
+	def make_order_with_staggered_receipts(self):
+		"""Two lines of the same amount required on two dates, 30 % at order, 70 % 30 days after."""
+		from erpnext.accounts.doctype.payment_terms_template.test_payment_terms_template import (
+			make_deposit_and_delivery_template,
+		)
+
+		po = create_purchase_order(do_not_save=True)
+		po.payment_terms_template = make_deposit_and_delivery_template()
+		second_line = po.items[0].as_dict(no_default_fields=True)
+		second_line.update({"item_code": "_Test Item 2", "item_name": None, "description": None})
+		po.append("items", second_line)
+		po.items[0].schedule_date = add_days(po.transaction_date, 30)
+		po.items[1].schedule_date = add_days(po.transaction_date, 60)
+		po.schedule_date = po.items[0].schedule_date
+		po.save()
+		return po
+
+	def test_payment_terms_have_one_row_per_schedule_date(self):
+		po = self.make_order_with_staggered_receipts()
+
+		self.assertEqual([flt(row.invoice_portion) for row in po.payment_schedule], [30.0, 35.0, 35.0])
+		self.assertEqual(
+			[getdate(row.due_date) for row in po.payment_schedule],
+			[getdate(add_days(po.transaction_date, days)) for days in (0, 60, 90)],
+		)
+		self.assertEqual(
+			flt(sum(row.payment_amount for row in po.payment_schedule), 2), flt(po.grand_total, 2)
+		)
+
+	def test_term_called_by_a_payment_request_is_not_split_again(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+
+		po = self.make_order_with_staggered_receipts()
+		po.submit()
+		po.reload()
+
+		row = po.payment_schedule[1]
+		make_payment_request(
+			dt="Purchase Order",
+			dn=po.name,
+			mute_email=1,
+			submit_doc=False,
+			return_doc=True,
+			schedules=json.dumps(
+				[
+					{
+						"payment_term": row.payment_term,
+						"name": row.name,
+						"due_date": str(row.due_date),
+						"payment_amount": row.payment_amount,
+						"description": row.description,
+					}
+				]
+			),
+		).insert()
+
+		schedule = [(row.name, getdate(row.due_date), flt(row.payment_amount)) for row in po.payment_schedule]
+		po.items[1].schedule_date = po.items[0].schedule_date
+		po.save()
+
+		po.reload()
+		self.assertEqual(
+			[(row.name, getdate(row.due_date), flt(row.payment_amount)) for row in po.payment_schedule],
+			schedule,
+		)
 
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
 	def test_payment_terms_are_fetched_when_creating_purchase_invoice(self):
@@ -2038,6 +2185,7 @@ class TestPurchaseOrder(ERPNextTestSuite):
 		self.assertEqual(pi.items[0].rate, 500)
 
 		pi.items[0].qty = 5
+		pi.set_posting_time = 1
 		pi.submit()
 
 		self.assertEqual(pi.grand_total, 2500)
@@ -2142,10 +2290,92 @@ class TestPurchaseOrder(ERPNextTestSuite):
 		pi1.submit()
 
 		self.assertEqual(pi1.grand_total, 10000.0)
-		self.assertTrue(len(pi1.items) == 1)
+		self.assertEqual(len(pi1.items), 1)
 
 		pi2 = make_pi_from_po(po.name)
 		self.assertEqual(len(pi2.items), 2)
+
+	def test_get_item_details_propagates_drop_ship_flag_to_po(self):
+		"""`get_item_details` should propagate the Item master's
+		`delivered_by_supplier` flag to Purchase Orders, not only to Sales
+		Orders/Invoices, so that POs can be created as drop-ship directly
+		(via the standard item lookup the form uses) without going through
+		the Sales Order → Purchase Order mapping pipeline.
+		"""
+		from erpnext.stock.get_item_details import ItemDetailsCtx, get_item_details
+
+		item = make_item("_Test Drop Ship From Master", {"is_stock_item": 1, "delivered_by_supplier": 1})
+
+		ctx = ItemDetailsCtx(
+			{
+				"item_code": item.item_code,
+				"doctype": "Purchase Order",
+				"company": "_Test Company",
+				"supplier": "_Test Supplier",
+				"transaction_date": nowdate(),
+				"currency": "INR",
+				"conversion_rate": 1.0,
+				"buying_price_list": "Standard Buying",
+				"price_list_currency": "INR",
+				"plc_conversion_rate": 1.0,
+				"qty": 1,
+			}
+		)
+
+		details = get_item_details(ctx, frappe.new_doc("Purchase Order"))
+		self.assertEqual(details.get("delivered_by_supplier"), 1)
+
+	def test_drop_ship_po_allows_non_company_shipping_address_without_so(self):
+		"""A PO with a drop-ship item should save with a non-company shipping
+		address even when there is no linked Sales Order.
+		Regression test for https://github.com/frappe/erpnext/issues/51629.
+		"""
+		from erpnext.crm.doctype.prospect.test_prospect import make_address
+
+		item = make_item("_Test Drop Ship Direct PO", {"is_stock_item": 1, "delivered_by_supplier": 1})
+
+		customer_shipping = make_address(
+			address_title="Drop Ship Direct PO", address_type="Shipping", address_line1="1"
+		)
+		customer_shipping.append("links", {"link_doctype": "Customer", "link_name": "_Test Customer"})
+		customer_shipping.save()
+
+		po = create_purchase_order(item=item.item_code, qty=1, do_not_save=True)
+		# In the UI, `get_item_details` propagates the master flag to the row when
+		# the item is added; here we simulate that step explicitly.
+		po.items[0].delivered_by_supplier = 1
+		po.items[0].warehouse = ""
+		po.shipping_address = customer_shipping.name
+		po.save()
+
+		self.assertEqual(po.items[0].delivered_by_supplier, 1)
+		self.assertFalse(po.items[0].warehouse)
+		self.assertEqual(po.shipping_address, customer_shipping.name)
+
+	def test_drop_ship_flag_overridable_per_po_line(self):
+		"""The drop-ship default from the Item master should be overridable
+		on individual PO lines (e.g. ordering a normally drop-shipped item
+		into the own warehouse for samples or stock).
+		"""
+		item = make_item("_Test Drop Ship Override", {"is_stock_item": 1, "delivered_by_supplier": 1})
+
+		po = create_purchase_order(item=item.item_code, qty=1, do_not_save=True)
+		po.items[0].delivered_by_supplier = 0
+		po.save()
+
+		self.assertEqual(po.items[0].delivered_by_supplier, 0)
+		self.assertEqual(po.items[0].warehouse, "_Test Warehouse - _TC")
+
+	def test_remove_unlinked_item_from_mixed_po_does_not_crash(self):
+		"""In a PO that mixes SO-linked and freely-added items, removing an
+		item that has no `sales_order_item` via Update Items must not crash
+		on the missing reference.
+		"""
+		po = create_purchase_order(do_not_submit=True)
+		# Force the SO codepath without needing a real linked Sales Order:
+		po.items[0].sales_order = "DUMMY-SO"
+
+		po.update_ordered_qty_in_so_for_removed_items([frappe._dict({"sales_order_item": None, "qty": 1})])
 
 	def test_cancelling_drop_ship_po_resets_sales_order_delivery(self):
 		from erpnext.selling.doctype.sales_order.sales_order import make_purchase_order as make_po_from_so
@@ -2261,6 +2491,36 @@ class TestPurchaseOrder(ERPNextTestSuite):
 			frappe.db.get_value("Purchase Order", po.name, "inter_company_order_reference"), so.name
 		)
 
+	def test_row_linked_by_internal_sales_order_cannot_be_deleted(self):
+		po = make_internal_purchase_order(do_not_submit=True)
+		po.append("items", {**po.items[0].as_dict(), "name": None, "idx": None})
+		po.submit()
+
+		so = make_inter_company_sales_order(po.name)
+		so.items = [row for row in so.items if row.purchase_order_item == po.items[0].name]
+		so.items[0].delivery_date = today()
+		so.submit()
+
+		kept_row = po.items[1]
+		trans_item = json.dumps(
+			[
+				{
+					"docname": kept_row.name,
+					"item_code": kept_row.item_code,
+					"qty": kept_row.qty,
+					"rate": kept_row.rate,
+				}
+			]
+		)
+		self.assertRaisesRegex(
+			frappe.ValidationError,
+			"already ordered on Sales Order",
+			update_child_qty_rate,
+			"Purchase Order",
+			trans_item,
+			po.name,
+		)
+
 	def test_internal_sales_order_drops_buying_only_terms(self):
 		frappe.get_doc(
 			doctype="Terms and Conditions", title="_Test Buy Only Terms", buying=1, selling=0, terms="FOB"
@@ -2286,6 +2546,50 @@ class TestPurchaseOrder(ERPNextTestSuite):
 		so.submit()
 		self.assertRaisesRegex(
 			frappe.ValidationError, "fully ordered", make_inter_company_sales_order, po.name
+		)
+
+	def test_no_internal_sales_order_from_purchase_order_made_from_one(self):
+		from erpnext.selling.doctype.sales_order.sales_order import make_inter_company_purchase_order
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		prepare_data_for_internal_transfer()
+		so = make_sales_order(
+			company="_Test Company with perpetual inventory",
+			customer="_Test Internal Customer 2",
+			warehouse="_Test Internal Warehouse New 1 - TCP1",
+			qty=2,
+			rate=1,
+		)
+		po = make_inter_company_purchase_order(so.name)
+		po.items[0].schedule_date = today()
+		po.submit()
+
+		self.assertRaisesRegex(
+			frappe.ValidationError, "was created from", make_inter_company_sales_order, po.name
+		)
+
+	def test_no_internal_purchase_order_from_sales_order_made_from_drop_ship_po(self):
+		from erpnext.selling.doctype.sales_order.sales_order import make_inter_company_purchase_order
+		from erpnext.selling.doctype.sales_order.sales_order import make_purchase_order as make_po_from_so
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		prepare_data_for_internal_transfer()
+		customer_so = make_sales_order(
+			company="_Test Company with perpetual inventory", warehouse="Stores - TCP1", qty=2, rate=1
+		)
+		po = make_po_from_so(
+			customer_so.name,
+			selected_items=[{"name": customer_so.items[0].name, "supplier": "_Test Internal Supplier 2"}],
+		)[0]
+		po.items[0].from_warehouse = "_Test Internal Warehouse New 1 - TCP1"
+		po.submit()
+
+		so = make_inter_company_sales_order(po.name)
+		so.items[0].delivery_date = today()
+		so.submit()
+
+		self.assertRaisesRegex(
+			frappe.ValidationError, "was created from", make_inter_company_purchase_order, so.name
 		)
 
 	def test_update_status_accepts_only_hold_close_and_reopen_on_submitted_po(self):

@@ -5,8 +5,9 @@
 import json
 
 import frappe
-from frappe import _, msgprint
+from frappe import _
 from frappe.desk.notifications import clear_doctype_notifications
+from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.utils import cint, cstr, flt, get_link_to_form
 
@@ -19,6 +20,7 @@ from erpnext.accounts.party import get_party_account, get_party_account_currency
 from erpnext.buying.utils import validate_for_items
 from erpnext.controllers.buying_controller import BuyingController, get_stock_qty_status_args
 from erpnext.controllers.mapper import get_qty_already_mapped
+from erpnext.controllers.status_updater import get_allowance_for  # @dokos: needed for drop-ship allowance checks
 from erpnext.controllers.taxes_and_totals import remove_margin
 from erpnext.manufacturing.doctype.blanket_order.blanket_order import (
 	validate_against_blanket_order,
@@ -27,7 +29,7 @@ from erpnext.setup.doctype.item_group.item_group import get_item_group_defaults
 from erpnext.stock.doctype.item.item import get_item_defaults, get_last_purchase_details
 from erpnext.stock.get_item_details import get_default_bom
 from erpnext.stock.stock_balance import get_ordered_qty, update_bin_qty
-from erpnext.stock.utils import get_bin
+from erpnext.stock.utils import get_bin  # @dokos: kept for the legacy subcontracting flow
 from erpnext.subcontracting.doctype.subcontracting_bom.subcontracting_bom import (
 	get_subcontracting_boms_for_finished_goods,
 )
@@ -59,7 +61,9 @@ class PurchaseOrder(BuyingController):
 		additional_discount_percentage: DF.Float
 		address_display: DF.TextEditor | None
 		advance_paid: DF.Currency
-		advance_payment_status: DF.Literal["Not Initiated", "Initiated", "Partially Paid", "Fully Paid"]
+		advance_payment_status: DF.Literal[
+			"Not Initiated", "Initiated", "Partially Paid", "Fully Paid", "Pending", "Failed"
+		]
 		amended_from: DF.Link | None
 		apply_discount_on: DF.Literal["", "Grand Total", "Net Total"]
 		auto_repeat: DF.Link | None
@@ -203,6 +207,7 @@ class PurchaseOrder(BuyingController):
 
 	def onload(self):
 		self.set_onload("can_update_items", self.can_update_items())
+		self.set_onload("has_pending_receivable_qty", self.has_pending_receivable_qty())
 
 	def before_validate(self):
 		self.set_has_unit_price_items()
@@ -331,15 +336,14 @@ class PurchaseOrder(BuyingController):
 		self.party_account_currency = get_party_account_currency("Supplier", self.supplier, self.company)
 
 	def validate_minimum_order_qty(self):
+		"""Check if total ordered quantities meet the Item's minimum order requirement."""
 		if not self.get("items"):
 			return
 		items = list(set(d.item_code for d in self.get("items")))
 
 		itemwise_min_order_qty = frappe._dict(
-			frappe.db.sql(
-				"""select name, min_order_qty
-			from tabItem where name in ({})""".format(", ".join(["%s"] * len(items))),
-				items,
+			frappe.get_all(
+				"Item", fields=["name", "min_order_qty"], filters={"name": ["in", items]}, as_list=True
 			)
 		)
 
@@ -510,11 +514,10 @@ class PurchaseOrder(BuyingController):
 			update_bin_qty(item_code, warehouse, {"ordered_qty": get_ordered_qty(item_code, warehouse)})
 
 	def check_modified_date(self):
-		mod_db = frappe.db.sql("select modified from `tabPurchase Order` where name = %s", self.name)
-		date_diff = frappe.db.sql(f"select '{mod_db[0][0]}' - '{cstr(self.modified)}' ")
+		modified_in_db = frappe.db.get_value("Purchase Order", self.name, "modified")
 
-		if date_diff and date_diff[0][0]:
-			msgprint(
+		if modified_in_db and cstr(modified_in_db) != cstr(self.modified):
+			frappe.msgprint(
 				_("{0} {1} has been modified. Please refresh.").format(self.doctype, self.name),
 				raise_exception=True,
 			)
@@ -554,6 +557,10 @@ class PurchaseOrder(BuyingController):
 		self.update_blanket_order()
 		self.notify_update()
 		clear_doctype_notifications(self)
+
+	def before_update_after_submit(self):
+		# @dokos: payment terms counted from the delivery date follow its change
+		self.sync_delivery_date_terms_after_submit()
 
 	def on_submit(self):
 		super().on_submit()
@@ -603,7 +610,6 @@ class PurchaseOrder(BuyingController):
 			self.update_receiving_percentage()
 			self.update_delivered_qty_in_sales_order()
 
-		self.update_reserved_qty_for_subcontract()
 		self.check_for_on_hold_or_closed_status("Material Request", "material_request")
 
 		self.db_set("status", "Cancelled")
@@ -775,7 +781,9 @@ class PurchaseOrder(BuyingController):
 			return
 
 		finished_goods_without_service_item = list(
-			{d.fg_item for d in self.items if (not d.item_code and d.fg_item)}
+			{  # @dokos
+				d.fg_item for d in self.items if (not d.item_code and d.fg_item)
+			}
 		)
 
 		if subcontracting_boms := get_subcontracting_boms_for_finished_goods(
@@ -799,6 +807,19 @@ class PurchaseOrder(BuyingController):
 				result = False
 
 		return result
+
+	def has_pending_receivable_qty(self) -> bool:
+		"""Return True if any non-drop-ship item can still be received,
+		considering the configured over_delivery_receipt_allowance.
+		"""
+		for item in self.get("items", []):
+			if item.delivered_by_supplier:
+				continue
+			tolerance = flt(get_allowance_for(item.item_code, qty_or_amount="qty")[0])
+			max_receivable_qty = flt(item.qty) * (100 + tolerance) / 100
+			if abs(flt(item.received_qty)) < abs(max_receivable_qty):
+				return True
+		return False
 
 	def update_ordered_qty_in_so_for_removed_items(self, removed_items):
 		"""Recalculate the ordered qty of Sales Order rows linked to rows removed through Update Items."""
@@ -845,7 +866,7 @@ def item_last_purchase_rate(name, conversion_rate, item_code, conversion_factor=
 
 
 @frappe.whitelist(methods=["POST"])
-def close_or_unclose_purchase_orders(names, status):
+def close_or_unclose_purchase_orders(names: str, status: str):
 	frappe.has_permission("Purchase Order", "write", throw=True)
 
 	names = json.loads(names)
@@ -882,7 +903,9 @@ def is_unit_price_row(po_item, has_unit_price_items) -> bool:
 
 
 @frappe.whitelist()
-def make_purchase_receipt(source_name, target_doc=None, args=None):
+def make_purchase_receipt(
+	source_name: str, target_doc: str | Document | None = None, args: str | dict | None = None
+):
 	if args is None:
 		args = {}
 	if isinstance(args, str):
@@ -891,14 +914,25 @@ def make_purchase_receipt(source_name, target_doc=None, args=None):
 	has_unit_price_items = frappe.db.get_value("Purchase Order", source_name, "has_unit_price_items")
 	mapped_qty_by_item = get_qty_already_mapped(target_doc, "purchase_order_item")
 
+	def get_max_receivable_qty(source):
+		tolerance = flt(get_allowance_for(source.item_code, qty_or_amount="qty")[0])
+		return flt(source.qty) * (100 + tolerance) / 100
+
 	def update_item(obj, target, source_parent):
 		received_qty = flt(obj.received_qty) + flt(mapped_qty_by_item.get(obj.name, 0))
-		pending_qty = flt(obj.qty) - received_qty
+		qty = flt(obj.qty)
+		pending_qty = qty - received_qty
 
-		target.qty = flt(obj.qty) if is_unit_price_row(obj, has_unit_price_items) else pending_qty
-		target.stock_qty = pending_qty * flt(obj.conversion_factor)
-		target.amount = pending_qty * flt(obj.rate)
-		target.base_amount = pending_qty * flt(obj.rate) * flt(source_parent.conversion_rate)
+		if is_unit_price_row(obj, has_unit_price_items):
+			target.qty = qty
+		elif pending_qty > 0:
+			target.qty = pending_qty
+		else:
+			target.qty = max(get_max_receivable_qty(obj) - received_qty, 0)
+
+		target.stock_qty = target.qty * flt(obj.conversion_factor)
+		target.amount = target.qty * flt(obj.rate)
+		target.base_amount = target.qty * flt(obj.rate) * flt(source_parent.conversion_rate)
 
 	def select_item(d):
 		filtered_items = args.get("filtered_children", [])
@@ -932,7 +966,8 @@ def make_purchase_receipt(source_name, target_doc=None, args=None):
 				"condition": lambda doc: (
 					doc.name not in mapped_qty_by_item
 					if is_unit_price_row(doc, has_unit_price_items)
-					else abs(doc.received_qty) + abs(mapped_qty_by_item.get(doc.name, 0)) < abs(doc.qty)
+					else abs(doc.received_qty) + abs(mapped_qty_by_item.get(doc.name, 0))
+					< abs(get_max_receivable_qty(doc))
 				)
 				and doc.delivered_by_supplier != 1
 				and select_item(doc),
@@ -947,12 +982,14 @@ def make_purchase_receipt(source_name, target_doc=None, args=None):
 
 
 @frappe.whitelist()
-def make_purchase_invoice(source_name, target_doc=None, args=None):
+def make_purchase_invoice(
+	source_name: str, target_doc: str | Document | None = None, args: str | dict | None = None
+):
 	return get_mapped_purchase_invoice(source_name, target_doc, args=args)
 
 
 @frappe.whitelist(methods=["POST"])
-def make_purchase_invoice_from_portal(purchase_order_name):
+def make_purchase_invoice_from_portal(purchase_order_name: str):
 	doc = get_mapped_purchase_invoice(purchase_order_name, ignore_permissions=True)
 	if frappe.session.user not in frappe.get_all(
 		"Portal User", {"parenttype": "Supplier", "parent": doc.supplier}, pluck="user"
@@ -980,7 +1017,9 @@ def get_mapped_purchase_invoice(source_name, target_doc=None, ignore_permissions
 			target.set_advances()
 
 		target.set_payment_schedule()
-		target.credit_to = get_party_account("Supplier", source.supplier, source.company)
+		target.credit_to = get_party_account(
+			"Supplier", source.supplier, source.company, tax_category=source.get("tax_category")
+		)  # @dokos
 
 	from erpnext.buying.report.purchase_order_analysis.purchase_order_analysis import get_billed_qty_data
 
@@ -1007,8 +1046,12 @@ def get_mapped_purchase_invoice(source_name, target_doc=None, ignore_permissions
 			else max(flt(obj.qty) - get_billed_and_mapped_qty(obj), 0)
 		)
 
-		item = get_item_defaults(target.item_code, source_parent.company)
-		item_group = get_item_group_defaults(target.item_code, source_parent.company)
+		item = get_item_defaults(
+			target.item_code, source_parent.company, source_parent.get("tax_category")
+		)  # @dokos
+		item_group = get_item_group_defaults(
+			target.item_code, source_parent.company, source_parent.get("tax_category")
+		)  # @dokos
 		target.cost_center = (
 			obj.cost_center
 			or frappe.db.get_value("Project", obj.project, "cost_center")
@@ -1082,7 +1125,7 @@ def get_list_context(context=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def update_status(status, name):
+def update_status(status: str, name: str):
 	if status not in ("Draft", "Submitted", "On Hold", "Closed"):
 		frappe.throw(_("Cannot set the status of a Purchase Order to {0}.").format(status))
 
@@ -1095,14 +1138,20 @@ def update_status(status, name):
 
 
 @frappe.whitelist()
-def make_inter_company_sales_order(source_name, target_doc=None):
+def make_inter_company_sales_order(source_name: str, target_doc: str | Document | None = None):
 	from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_inter_company_transaction
 
 	return make_inter_company_transaction("Purchase Order", source_name, target_doc)
 
 
 @frappe.whitelist()
-def make_subcontracting_order(source_name, target_doc=None, save=False, submit=False, notify=False):
+def make_subcontracting_order(
+	source_name: str,
+	target_doc: str | Document | None = None,
+	save: bool = False,
+	submit: bool = False,
+	notify: bool = False,
+):
 	if not is_po_fully_subcontracted(source_name):
 		target_doc = get_mapped_subcontracting_order(source_name, target_doc)
 

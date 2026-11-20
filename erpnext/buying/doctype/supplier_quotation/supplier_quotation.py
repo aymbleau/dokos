@@ -275,7 +275,10 @@ def get_list_context(context=None):
 
 
 @frappe.whitelist()
-def make_purchase_order(source_name, target_doc=None, args=None):
+# @dokos: typed signature - require_type_annotated_api_methods rejects untyped endpoints
+def make_purchase_order(
+	source_name: str, target_doc: str | Document | None = None, args: str | dict | None = None
+):
 	supplier_quotation = frappe.get_doc("Supplier Quotation", source_name)
 	if supplier_quotation.get_status()["status"] == "Expired":
 		frappe.throw(_("Supplier Quotation {0} has expired.").format(source_name))

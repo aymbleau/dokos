@@ -1987,6 +1987,11 @@ def get_stock_qty(row, qty) -> float:
 	return flt(flt(qty) * flt(row.conversion_factor), row.precision("stock_qty"))
 
 
+def get_transit_amount(row, qty) -> float:
+	"""Value of qty of an internal transfer row at its transit rate, as the stock ledger moves it."""
+	return get_stock_qty(row, qty) * flt(row.sales_incoming_rate) / flt(row.conversion_factor)
+
+
 def get_stock_qty_status_args(round_total=True) -> dict:
 	"""Status updater args that add up rows' stock qty. When rows round their stock qty, add up qty * conversion
 	factor instead, rounded once at the total if the target rounds its stock qty too, so parts add up to it."""
