@@ -628,6 +628,10 @@ scheduler_events = {
 		],
 		# Daily but offset by 45 minutes
 		"45 0 * * *": [],
+		# @dokos: weekly project health, on Monday morning (first day of the work week)
+		"0 6 * * 1": [
+			"erpnext.projects.doctype.project_status_update.project_status_update.record_week",  # @dokos
+		],
 	},
 	"hourly": [
 		"erpnext.projects.doctype.project.project.hourly_reminder",
