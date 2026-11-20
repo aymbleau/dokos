@@ -37,8 +37,9 @@ frappe.ui.form.on("Subcontracting Order Item", {
 		const service_item = get_service_item(frm, locals[cdt][cdn]);
 		if (!service_item) return;
 
-		frappe.model.clear_doc(service_item.doctype, service_item.name);
-		frm.refresh_field("service_items");
+		// @dokos: remove through the fork helper, it also fires the service_items remove
+		// events and marks the form dirty (the grid is not rendered when the table is hidden)
+		erpnext.utils.remove_child_row(frm, service_item);
 	},
 });
 
