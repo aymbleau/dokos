@@ -1034,10 +1034,12 @@ class SellingController(StockController):
 		self, item_idx: int, reset_item_details: bool = False, parentfield: str = "items"
 	):
 		super().process_item_selection(item_idx, reset_item_details, parentfield)
-		self.set_gross_profit()
+		if item := self.get_selected_item_row(parentfield, item_idx):
+			self.set_item_gross_profit(item)
 
 	def set_gross_profit(self):
-		if self.doctype in ["Sales Order", "Quotation", "Sales Invoice"]:
+<<<<<<< HEAD
+		if self.doctype in ["Sales Order", "Quotation"]:
 			for item in self.items:
 				# stock_uom_rate is not reset yet when an item is selected
 				rate = flt(item.rate) * flt(self.conversion_rate) / (flt(item.conversion_factor) or 1)
@@ -1050,6 +1052,21 @@ class SellingController(StockController):
 					self.precision("gross_profit", item),
 >>>>>>> 2bb8dc0 (fix(selling): calculate gross profit from the row's current rate)
 				)
+=======
+		for item in self.items:
+			self.set_item_gross_profit(item)
+
+	def set_item_gross_profit(self, item):
+		if self.doctype not in ["Sales Order", "Quotation"]:
+			return
+
+		# stock_uom_rate is not reset yet when an item is selected
+		rate = flt(item.rate) * flt(self.conversion_rate) / (flt(item.conversion_factor) or 1)
+		item.gross_profit = flt(
+			(rate - flt(item.valuation_rate)) * flt(item.stock_qty),
+			self.precision("gross_profit", item),
+		)
+>>>>>>> 24ace7c (fix(selling): set gross profit only on the selected row)
 
 				if item.meta.has_field("overhead_amount"):
 					# @dokos: only labour lines costed from their activity carry a share of overheads
