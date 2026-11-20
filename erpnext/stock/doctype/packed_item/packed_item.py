@@ -6,6 +6,7 @@
 
 import json
 from collections import Counter
+from typing import TYPE_CHECKING
 
 import frappe
 import frappe.defaults
@@ -19,6 +20,9 @@ from erpnext.stock.get_item_details import (
 	get_item_details,
 	get_price_list_rate,
 )
+
+if TYPE_CHECKING:
+	from erpnext.selling.doctype.product_bundle.product_bundle import ProductBundle
 
 
 class PackedItem(Document):
@@ -89,7 +93,7 @@ def make_packing_list(doc, order_packed_items=None):
 		return
 
 	parent_items_price, reset = {}, False
-	set_price_from_children = frappe.get_single_value("Selling Settings", "editable_bundle_item_rates")
+	# set_price_from_children = frappe.get_single_value("Selling Settings", "editable_bundle_item_rates") # @dokos
 
 	stale_packed_items_table = get_indexed_packed_items_table(doc)
 	if order_packed_items is None:
@@ -99,12 +103,19 @@ def make_packing_list(doc, order_packed_items=None):
 	reset = reset_packing_list(doc)
 
 	for item_row in doc.get("items"):
-		if is_product_bundle(item_row.item_code):
+		# @dokos: resolve the bundle through the row-selected product_bundle_name (several
+		# bundles per item); upstream's is_product_bundle/item_code lookup ignores it.
+		product_bundle_name = item_row.get("product_bundle_name")
+		product_bundle_name = get_product_bundle_name(
+			item_row.item_code, product_bundle_name=product_bundle_name
+		)
+		if product_bundle_name:
+			bundle: "ProductBundle" = frappe.get_cached_doc("Product Bundle", product_bundle_name)  # type: ignore
 			order_row = item_row.name if doc.doctype == "Sales Order" else get_order_row(doc, item_row)
 			so_packed_items = list(order_packed_items.get(order_row, []))
-			component_rows = get_component_order_rows(
-				doc, item_row.item_code, get_product_bundle_items(item_row.item_code), so_packed_items
-			)
+			# @dokos: each row can select a different bundle for the same item, so pack the
+			# components of the row's bundle, not those of the item's first active bundle.
+			component_rows = get_component_order_rows(doc, item_row.item_code, bundle.items, so_packed_items)
 			return_qty = get_return_qty(doc, item_row, component_rows, returned_packed_qty)
 			for bundle_item, so_packed_item in component_rows:
 				item_data = get_packed_item_details(bundle_item.item_code, doc.company)
@@ -133,7 +144,7 @@ def make_packing_list(doc, order_packed_items=None):
 					if location:
 						update_packed_item_with_pick_list_info(item_row, pi_row, location)
 
-					if set_price_from_children:  # create/update bundle item wise price dict
+					if bundle.editable_bundle_item_rates:  # @dokos: per-bundle setting, not Selling Settings
 						update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if not reset:
@@ -141,10 +152,32 @@ def make_packing_list(doc, order_packed_items=None):
 
 	if parent_items_price:
 		set_product_bundle_rate_amount(doc, parent_items_price)  # set price in bundle item
+		doc.calculate_taxes_and_totals()
 
 
-def is_product_bundle(item_code: str) -> bool:
-	return bool(frappe.db.exists("Product Bundle", {"new_item_code": item_code, "disabled": 0}))
+def get_product_bundle_name(item_code="", *, product_bundle_name="") -> str:
+	if item_code and product_bundle_name:
+		if name := frappe.db.exists(
+			"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "disabled": 0}
+		):
+			return name  # type: ignore
+	elif item_code:
+		if name := frappe.db.exists("Product Bundle", {"new_item_code": item_code, "disabled": 0}):
+			return name  # type: ignore
+	return ""
+
+
+def get_product_bundle(item_code="", *, product_bundle_name="") -> "ProductBundle | None":
+	try:
+		if item_code and product_bundle_name:
+			return frappe.get_last_doc(
+				"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "disabled": 0}
+			)  # type: ignore
+		elif item_code:
+			return frappe.get_last_doc("Product Bundle", {"new_item_code": item_code, "disabled": 0})  # type: ignore
+	except frappe.exceptions.DoesNotExistError:
+		frappe.clear_last_message()
+		return None
 
 
 def get_indexed_packed_items_table(doc):
@@ -161,8 +194,10 @@ def get_indexed_packed_items_table(doc):
 	need exactly these rows, e.g. no item row was removed after mapping. Rows made from a
 	Sales Order are matched by that order's packed row instead.
 	"""
+	from collections import defaultdict
+
 	link_field = get_packed_item_link_field(doc)
-	indexed_table = {}
+	indexed_table = defaultdict(list)  # @dokos
 	for packed_item in doc.get("packed_items"):
 		parent_row = None if doc.is_new() else packed_item.parent_detail_docname
 		if doc.is_new() and packed_item.get(link_field):
@@ -170,13 +205,17 @@ def get_indexed_packed_items_table(doc):
 
 		key = (packed_item.parent_item, packed_item.item_code, parent_row)
 
-		indexed_table.setdefault(key, []).append(packed_item)
+		indexed_table[key].append(packed_item)  # @dokos: indexed_table is a defaultdict(list)
 
 	if doc.is_new():
 		needed_counts = Counter(
 			(item_row.item_code, bundle_item.item_code, None)
 			for item_row in doc.get("items")
-			for bundle_item in get_product_bundle_items(item_row.item_code)
+			# @dokos: count the bundle selected on the row (product_bundle_name), which is the
+			# one make_packing_list packs, not the item's default bundle.
+			for bundle_item in get_product_bundle_items(
+				item_row.item_code, product_bundle_name=item_row.get("product_bundle_name") or ""
+			)
 		)
 		indexed_table = {
 			key: rows for key, rows in indexed_table.items() if key[2] or len(rows) == needed_counts[key]
@@ -195,8 +234,13 @@ def reset_packing_list(doc):
 		# 1. items were deleted
 		# 2. if bundle item replaced by another item (same no. of items but different items)
 		# we maintain list to track recurring item rows as well
-		items_before_save = [(item.name, item.item_code) for item in doc_before_save.get("items")]
-		items_after_save = [(item.name, item.item_code) for item in doc.get("items")]
+		items_before_save = [
+			(item.name, item.item_code, item.product_bundle_name or "")
+			for item in doc_before_save.get("items")
+		]
+		items_after_save = [
+			(item.name, item.item_code, item.product_bundle_name or "") for item in doc.get("items")
+		]
 		reset_table = items_before_save != items_after_save
 	else:
 		# reset: if via Update Items OR
@@ -209,7 +253,10 @@ def reset_packing_list(doc):
 	return reset_table
 
 
-def get_product_bundle_items(item_code):
+def get_product_bundle_items(item_code="", *, product_bundle_name=""):
+	if not product_bundle_name:
+		product_bundle_name = get_product_bundle_name(item_code)
+
 	product_bundle = frappe.qb.DocType("Product Bundle")
 	product_bundle_item = frappe.qb.DocType("Product Bundle Item")
 
@@ -222,10 +269,13 @@ def get_product_bundle_items(item_code):
 			product_bundle_item.qty,
 			product_bundle_item.uom,
 			product_bundle_item.description,
+			product_bundle.editable_bundle_item_rates,
 		)
 		.where((product_bundle.new_item_code == item_code) & (product_bundle.disabled == 0))
+		.where(product_bundle.name == product_bundle_name)
 		.orderby(product_bundle_item.idx)
 	)
+
 	return query.run(as_dict=True)
 
 
@@ -742,10 +792,12 @@ def on_doctype_update():
 
 
 @frappe.whitelist()
-def get_items_from_product_bundle(row):
+def get_items_from_product_bundle(row: str):
 	row, items = ItemDetailsCtx(json.loads(row)), []
 
-	bundled_items = get_product_bundle_items(row["item_code"])
+	bundled_items = get_product_bundle_items(
+		row["item_code"], product_bundle_name=row.get("product_bundle_name")
+	)
 	for item in bundled_items:
 		row.update(
 			{
