@@ -17,8 +17,21 @@ from erpnext.projects.project_health import ProjectHealth, get_projects_health
 
 class ProjectStatusUpdate(Document):
 	def validate(self):
+		if not self.flags.ignore_permissions:
+			# a direct save follows the linked project (user permissions included)
+			frappe.has_permission("Project", "write", self.project, throw=True)
 		self.week_start = get_first_day_of_week(self.week_start)
 		self.is_overridden = int(bool(self.computed_health) and self.health != self.computed_health)
+		self.set_overridden_by()
+
+	def set_overridden_by(self):
+		"""Always the user who changed the health or the note, never a client value."""
+		if not (self.is_overridden or self.note):
+			self.overridden_by = None
+		elif self.is_new() or self.has_value_changed("health") or self.has_value_changed("note"):
+			self.overridden_by = frappe.session.user
+		else:
+			self.overridden_by = self.get_db_value("overridden_by")
 
 
 @frappe.whitelist()
@@ -40,8 +53,7 @@ def set_project_status(project: str, health: str, note: str | None = None, date:
 	doc = _record(project, date, computed)
 	doc.health = health
 	doc.note = note or None
-	doc.overridden_by = frappe.session.user if (health != computed["health"] or note) else None
-	doc.save(ignore_permissions=True)  # Project write checked above
+	doc.save(ignore_permissions=True)  # Project write checked above; Projects User cannot write the doctype
 	return get_projects_status([project], date)[project]
 
 

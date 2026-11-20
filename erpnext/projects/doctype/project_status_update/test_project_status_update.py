@@ -55,3 +55,18 @@ class TestProjectStatusUpdate(TestProjectManagementBase):
 		with self.set_user("dokos-pm-alice@example.com"):
 			with self.assertRaises(frappe.PermissionError):
 				psu.set_project_status(self.project.name, ph.AT_RISK, None, WEDNESDAY)
+
+	def test_projects_user_cannot_write_the_doctype_directly(self):
+		user = frappe.get_doc("User", "dokos-pm-alice@example.com")
+		user.add_roles("Projects User")
+		with self.set_user(user.name):
+			self.assertFalse(frappe.has_permission("Project Status Update", "create"))
+			self.assertFalse(frappe.has_permission("Project Status Update", "write"))
+
+	def test_overridden_by_cannot_be_forged(self):
+		psu.record_week(WEDNESDAY)
+		doc = self.update()
+		doc.health = ph.AT_RISK
+		doc.overridden_by = "Guest"
+		doc.save()
+		self.assertEqual(doc.overridden_by, frappe.session.user)
