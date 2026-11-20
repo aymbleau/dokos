@@ -14,6 +14,8 @@ module-level helpers in ``controllers.accounts_controller`` and methods directly
 doctype controllers. The develop-side classes below are realigned to that v5-dev layout; the
 asserted behaviour is identical.
 
+Purchase Receipt: retain all-rejected internal transfer regression -> HERE (TestDokosStructuralGuards)
+
 Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDokosSubcontractingReturnRates)
 
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
@@ -2912,6 +2914,12 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 	"""Cheap, deterministic guards for the regression *classes* a refactor can hit:
 	a lost module-level export (breaks install), a partially-hardcoded constant, and
 	stripped DocType fields. Each of these would catch the corresponding drop instantly."""
+
+	def test_purchase_receipt_keeps_all_rejected_transfer_test(self):
+		# @dokos: the transit valuation port replaced this independent regression case.
+		from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import TestPurchaseReceipt
+
+		self.assertTrue(callable(getattr(TestPurchaseReceipt, "test_internal_transfer_pr_with_every_unit_rejected", None)))
 
 	def test_subcontracting_inventory_dimension_test_resets_required_flag(self):
 		from erpnext.subcontracting.doctype.subcontracting_receipt.test_subcontracting_receipt import (
