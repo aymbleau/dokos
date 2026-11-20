@@ -323,7 +323,9 @@ class TestDokosPlanningFields(ERPNextTestSuite):
 	    DocType, so an upstream JSON re-export would silently drop the field (DocType JSON
 	    is a marker-less clobber hotspot);
 	  - ``Task Assignment.activity_type`` — the activity carried by an assignment (dokos-owned
-	    DocType), used for chips, capacity load and the weekly time grid."""
+	    DocType), used for chips, capacity load and the weekly time grid;
+	  - ``Project Type.health_active_days`` / ``health_idle_days`` — the delays of the derived
+	    project health (erpnext.projects.project_health), on an *upstream* DocType."""
 
 	def test_activity_type_has_color(self):
 		self.assertTrue(frappe.get_meta("Activity Type").has_field("color"))
@@ -332,6 +334,12 @@ class TestDokosPlanningFields(ERPNextTestSuite):
 		field = frappe.get_meta("Task Assignment").get_field("activity_type")
 		self.assertIsNotNone(field)
 		self.assertEqual(field.options, "Activity Type")
+
+	def test_project_type_has_health_delays(self):
+		meta = frappe.get_meta("Project Type")
+		for fieldname in ("health_active_days", "health_idle_days"):
+			with self.subTest(fieldname=fieldname):
+				self.assertEqual(meta.get_field(fieldname).fieldtype, "Int")
 
 
 class TestDokosWeeklyTimesheetBucketing(ERPNextTestSuite):
@@ -380,6 +388,7 @@ class TestDokosPMViewEndpoints(ERPNextTestSuite):
 		"erpnext.projects.project_management.submit_week",
 		"erpnext.projects.project_management.cancel_week",
 		"erpnext.projects.capacity.get_availability",
+		"erpnext.projects.project_health.get_projects_health",
 	)
 
 	def test_endpoints_are_whitelisted(self):

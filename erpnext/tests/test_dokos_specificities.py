@@ -778,7 +778,7 @@ Projects query-builder port (PR #56142)
 - timesheet.get_timesheet_details keeps add_to_date import (calendar buckets)  -> HERE (TestDokosTimesheetTimeLogs)
 - timesheet keeps leave/weekly-bucketing imports (add_days, formatdate, ...)  -> HERE (TestDokosTimesheetTimeLogs)
 - timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
-- Activity Type.color + Task Assignment.activity_type (PM view planning)    -> HERE (TestDokosPlanningFields)
+- Activity Type.color + Task Assignment.activity_type + Project Type health delays (PM view)   -> HERE (TestDokosPlanningFields)
 - add_time_log keeps one draft Timesheet per employee and week (PM view)    -> HERE (TestDokosWeeklyTimesheetBucketing)
 - PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
 
