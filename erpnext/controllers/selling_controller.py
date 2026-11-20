@@ -1039,34 +1039,16 @@ class SellingController(StockController):
 	def set_gross_profit(self):
 		if self.doctype in ["Sales Order", "Quotation", "Sales Invoice"]:
 			for item in self.items:
-				if self.doctype == "Sales Invoice":  # @dokos: standardize fields between documents
-					item.valuation_rate = item.incoming_rate
-
-				gross_profit_calculation_rule = (
-					item.get("gross_profit_calculation_rule") or "Valuation Rate"
-				)  # @dokos
-				gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
-					gross_profit_calculation_rule
-				)  # @dokos
-
-				unit_cost_price = 0.0
-				if gross_profit_calculation_rule == MANUAL_COST_PRICE_RULE:
-					# @dokos: the user typed this cost, so an explicit 0 is a real cost and there is
-					# nothing to fall back to. Mirrors the JS calculate_cost_price.
-					unit_cost_price = flt(item.base_unit_cost_price) + flt(
-						item.get("additional_costs_amount")
-					)
-					item.unit_cost_price = unit_cost_price
-				elif item.get("unit_cost_price"):
-					unit_cost_price = item.get("unit_cost_price")
-				elif item.get(gross_profit_calculation_field):
-					unit_cost_price = item.get(gross_profit_calculation_field)
-					item.unit_cost_price = item.get(gross_profit_calculation_field)
-					# Set unit_cost_price to allow further margin/markup calculation
-
+				# stock_uom_rate is not reset yet when an item is selected
+				rate = flt(item.rate) * flt(self.conversion_rate) / (flt(item.conversion_factor) or 1)
 				item.gross_profit = flt(
-					((flt(item.stock_uom_rate) - unit_cost_price) * item.stock_qty),  # @dokos
+<<<<<<< HEAD
+					((flt(item.stock_uom_rate) - flt(item.valuation_rate)) * item.stock_qty),
 					self.precision("amount", item),
+=======
+					(rate - flt(item.valuation_rate)) * item.stock_qty,
+					self.precision("gross_profit", item),
+>>>>>>> 2bb8dc0 (fix(selling): calculate gross profit from the row's current rate)
 				)
 
 				if item.meta.has_field("overhead_amount"):
