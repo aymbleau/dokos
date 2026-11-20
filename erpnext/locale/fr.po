@@ -101976,3 +101976,102 @@ msgstr "Raisons"
 #: erpnext/projects/doctype/project_status_update/project_status_update.json
 msgid "Overridden By"
 msgstr "Modifiée par"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "Portfolio"
+msgstr "Portefeuille"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "By health"
+msgstr "Par santé"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "By type"
+msgstr "Par type"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "Hide idle projects"
+msgstr "Masquer les projets sans activité"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "Logged"
+msgstr "Saisi"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "Why"
+msgstr "Pourquoi"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "No tasks"
+msgstr "Aucune tâche"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "The projects could not be loaded"
+msgstr "Les projets n'ont pas pu être chargés"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "No project matches the filters"
+msgstr "Aucun projet ne correspond aux filtres"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "{0} completed, {1} in progress, {2} tasks"
+msgstr "{0} terminées, {1} en cours, {2} tâches"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "At Risk"
+msgstr "À risque"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Active"
+msgstr "Actif"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Slowing"
+msgstr "Ralenti"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Idle"
+msgstr "Sans activité"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Not Started"
+msgstr "À démarrer"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "edited"
+msgstr "modifié"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Computed: {0}"
+msgstr "Calculé : {0}"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Change the health of {0}"
+msgstr "Changer la santé de {0}"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Health of the week"
+msgstr "Santé de la semaine"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgid "Group by"
+msgstr "Regrouper par"
