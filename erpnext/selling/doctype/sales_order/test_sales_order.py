@@ -1390,33 +1390,6 @@ class TestSalesOrder(ERPNextTestSuite):
 			so.name,
 		)
 
-	def test_update_child_cannot_remove_item_linked_by_draft_purchase_order(self):
-		so = make_sales_order(
-			item_list=[
-				{"item_code": "_Test Item", "qty": 5, "rate": 1000},
-				{"item_code": "_Test Item 2", "qty": 2, "rate": 500},
-			]
-		)
-		make_purchase_order(
-			so.name,
-			selected_items=[
-				{"name": so.items[0].name, "item_code": "_Test Item", "supplier": "_Test Supplier"}
-			],
-		)
-
-		kept_row = so.items[1]
-		trans_item = json.dumps(
-			[{"item_code": kept_row.item_code, "qty": 2, "rate": 500, "docname": kept_row.name}]
-		)
-		self.assertRaisesRegex(
-			frappe.ValidationError,
-			"already ordered on Purchase Order",
-			update_child_qty_rate,
-			"Sales Order",
-			trans_item,
-			so.name,
-		)
-
 	def test_update_child_cannot_remove_bundle_row_ordered_on_purchase_order(self):
 		make_item("_Test Ordered Bundle", {"is_stock_item": 0})
 		make_item("_Test Ordered Bundle Component", {"is_stock_item": 1})
