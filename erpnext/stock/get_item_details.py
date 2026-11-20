@@ -381,6 +381,7 @@ def lock_source_rate(out: frappe._dict, source_row) -> None:
 	out.margin_rate_or_amount = flt(source_row.get("margin_rate_or_amount"))
 
 
+<<<<<<< HEAD
 def set_valuation_rate(out: ItemDetails | dict, ctx: ItemDetailsCtx):
 	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle, get_product_bundle_name
 
@@ -391,8 +392,16 @@ def set_valuation_rate(out: ItemDetails | dict, ctx: ItemDetailsCtx):
 		# valued with the same basis. Aggregate every cost basis (not only valuation rate)
 		# so the gross profit works whatever gross_profit_calculation_rule is chosen (#666).
 		valuation_rate = 0.0
-		last_purchase_rate = 0.0
-		product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)
+		bundled_items = frappe.get_doc("Product Bundle", ctx.item_code)
+=======
+def set_valuation_rate(out: frappe._dict, ctx: frappe._dict):
+	from erpnext.stock.doctype.packed_item.packed_item import get_bundle_version_for_row
+
+	bundle = get_bundle_version_for_row(ctx)
+	if bundle:
+		valuation_rate = 0.0
+		bundled_items = frappe.get_doc("Product Bundle", bundle)
+>>>>>>> 2ee7ae5 (fix(stock): value a bundle row from the version it is packed from)
 
 		for bundle_item in product_bundle.items:
 			valuation_rate += flt(
