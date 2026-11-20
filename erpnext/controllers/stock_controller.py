@@ -6,8 +6,8 @@ from collections import defaultdict
 
 import frappe
 from frappe import _, bold
-from frappe.query_builder import Criterion
-from frappe.query_builder.functions import Count
+from frappe.query_builder import Criterion, Order
+from frappe.query_builder.functions import Count, Min
 from frappe.utils import cint, cstr, flt, get_link_to_form, getdate
 
 import erpnext
