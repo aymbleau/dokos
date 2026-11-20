@@ -1786,8 +1786,15 @@ class StockEntry(StockController, SubcontractingInwardController):
 		item_group_defaults = get_item_group_defaults(item.name, self.company)
 		brand_defaults = get_brand_defaults(item.name, self.company)
 
-		ret = self._build_item_ret(args, item, item_group_defaults, brand_defaults, for_update)
-		self._apply_account_defaults(ret)
+		if self.job_card:
+			pending_qty = flt(self.fg_completed_qty)
+		else:
+			# completed qty leaves out the unbooked job card loss that For Quantity includes
+			pending_qty = (
+				flt(self.get_completed_job_card_qty())
+				- flt(self.pro_doc.produced_qty)
+				+ flt(self.get_pending_process_loss_qty())
+			)
 
 		args["posting_date"] = self.posting_date
 		args["posting_time"] = self.posting_time
