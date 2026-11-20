@@ -1,0 +1,57 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+# @dokos
+
+import frappe
+from frappe.utils import add_days
+
+from erpnext.projects import project_health as ph
+from erpnext.projects.doctype.project_status_update import project_status_update as psu
+from erpnext.projects.test_project_management import TestProjectManagementBase
+
+MONDAY = "2027-03-08"
+WEDNESDAY = "2027-03-10"
+
+
+class TestProjectStatusUpdate(TestProjectManagementBase):
+	def update(self, week_start=MONDAY):
+		name = frappe.db.exists(
+			"Project Status Update", {"project": self.project.name, "week_start": week_start}
+		)
+		return frappe.get_doc("Project Status Update", name) if name else None
+
+	def test_record_week_stores_the_computed_health_once(self):
+		psu.record_week(WEDNESDAY)
+		psu.record_week(MONDAY)  # same week: updated, not duplicated
+		doc = self.update()
+		self.assertEqual(doc.name, f"{self.project.name}-{MONDAY}")
+		self.assertEqual((doc.health, doc.computed_health), (ph.NOT_STARTED, ph.NOT_STARTED))
+		self.assertFalse(doc.is_overridden)
+		self.assertEqual(frappe.db.count("Project Status Update", {"project": self.project.name}), 1)
+
+	def test_override_is_kept_for_the_week_only(self):
+		result = psu.set_project_status(self.project.name, ph.AT_RISK, "Client paused", WEDNESDAY)
+		self.assertEqual(result["health"], ph.AT_RISK)
+		self.assertEqual(result["computed_health"], ph.NOT_STARTED)
+		self.assertTrue(result["overridden"])
+		self.assertEqual(result["note"], "Client paused")
+		self.assertEqual(result["overridden_by"], frappe.session.user)
+
+		psu.record_week(MONDAY)  # the Monday job does not erase the override
+		self.assertEqual(self.update().health, ph.AT_RISK)
+
+		next_week = psu.get_projects_status([self.project.name], add_days(MONDAY, 7))
+		self.assertEqual(next_week[self.project.name]["health"], ph.NOT_STARTED)
+		self.assertFalse(next_week[self.project.name]["overridden"])
+
+	def test_setting_the_computed_health_removes_the_override(self):
+		psu.set_project_status(self.project.name, ph.AT_RISK, None, WEDNESDAY)
+		result = psu.set_project_status(self.project.name, ph.NOT_STARTED, None, WEDNESDAY)
+		self.assertFalse(result["overridden"])
+		self.assertIsNone(result["overridden_by"])
+
+	def test_override_needs_project_write(self):
+		frappe.get_doc("User", "dokos-pm-alice@example.com").add_roles("Employee")
+		with self.set_user("dokos-pm-alice@example.com"):
+			with self.assertRaises(frappe.PermissionError):
+				psu.set_project_status(self.project.name, ph.AT_RISK, None, WEDNESDAY)

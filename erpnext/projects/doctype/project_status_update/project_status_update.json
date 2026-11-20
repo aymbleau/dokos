@@ -1,0 +1,168 @@
+{
+ "actions": [],
+ "autoname": "format:{project}-{week_start}",
+ "creation": "2026-11-20 18:30:00.000000",
+ "description": "Weekly health of a project: computed every Monday from its activity, and overridable by its manager.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "project",
+  "week_start",
+  "column_break_week",
+  "health",
+  "is_overridden",
+  "section_break_computed",
+  "computed_health",
+  "last_log",
+  "column_break_computed",
+  "hours",
+  "reasons",
+  "section_break_note",
+  "note",
+  "overridden_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Project",
+   "options": "Project",
+   "reqd": 1,
+   "set_only_once": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "week_start",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Week Start",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "column_break_week",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "health",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Health",
+   "options": "At Risk\nActive\nSlowing\nIdle\nNot Started",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_overridden",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Overridden",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_computed",
+   "fieldtype": "Section Break",
+   "label": "Computed"
+  },
+  {
+   "fieldname": "computed_health",
+   "fieldtype": "Select",
+   "label": "Computed Health",
+   "options": "At Risk\nActive\nSlowing\nIdle\nNot Started",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_log",
+   "fieldtype": "Date",
+   "label": "Last Time Logged",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_computed",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "hours",
+   "fieldtype": "Float",
+   "label": "Hours Logged",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reasons",
+   "fieldtype": "Small Text",
+   "label": "Reasons",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_note",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note"
+  },
+  {
+   "fieldname": "overridden_by",
+   "fieldtype": "Link",
+   "label": "Overridden By",
+   "options": "User",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-20 18:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Projects",
+ "name": "Project Status Update",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Projects Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Projects User",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "week_start",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "project",
+ "track_changes": 1
+}

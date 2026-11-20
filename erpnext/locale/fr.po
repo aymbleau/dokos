@@ -101944,3 +101944,35 @@ msgstr "À risque"
 #: erpnext/projects/project_health.py
 msgid "Slowing"
 msgstr "Ralenti"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Project Status Update"
+msgstr "Point d'avancement du projet"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Weekly health of a project: computed every Monday from its activity, and overridable by its manager."
+msgstr "Santé hebdomadaire d'un projet : calculée chaque lundi à partir de son activité, et modifiable par son responsable."
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Week Start"
+msgstr "Début de semaine"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Overridden"
+msgstr "Modifiée"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Computed Health"
+msgstr "Santé calculée"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Last Time Logged"
+msgstr "Dernier temps saisi"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Reasons"
+msgstr "Raisons"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Overridden By"
+msgstr "Modifiée par"
