@@ -721,6 +721,30 @@ class TestWeekGrid(TestProjectManagementBase):  # @dokos
 		week = pm.save_week(self.employee, MONDAY, [self.cell(0, 120)])
 		self.assertEqual(week["status"], "Draft")
 
+	def test_set_activity_type_of_a_row(self):
+		untyped = [{**self.cell(0, 60), "activity_type": None}, {**self.cell(2, 30), "activity_type": None}]
+		pm.save_week(self.employee, MONDAY, untyped)
+		pm.save_week(self.employee, self.day(7), [{**self.cell(7, 45), "activity_type": None}])
+
+		week = pm.set_week_activity_type(self.employee, MONDAY, self.project.name, None, None, self.review)
+		rows = {r["activity_type"]: r for r in week["rows"]}
+		self.assertNotIn(None, rows)
+		self.assertEqual(rows[self.review]["logged"], [60, 0, 30, 0, 0, 0, 0])
+		# the next week keeps its own logs
+		next_week = pm.get_week(self.employee, self.day(7))
+		self.assertEqual([r["activity_type"] for r in next_week["rows"]], [None])
+
+		# a submitted week cannot change
+		pm.submit_week(self.employee, MONDAY)
+		with self.assertRaises(frappe.ValidationError):
+			pm.set_week_activity_type(
+				self.employee, MONDAY, self.project.name, None, self.review, self.design
+			)
+
+	def test_set_activity_type_requires_an_existing_one(self):
+		with self.assertRaises(frappe.DoesNotExistError):
+			pm.set_week_activity_type(self.employee, MONDAY, self.project.name, None, None, "_Missing")
+
 	def test_week_access(self):
 		frappe.get_doc("User", "dokos-pm-alice@example.com").add_roles("Employee")
 		with self.set_user("dokos-pm-alice@example.com"):
