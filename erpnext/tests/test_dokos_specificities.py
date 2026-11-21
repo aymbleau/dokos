@@ -24,6 +24,7 @@ Portal party lists retain Customer and Supplier identity filtering -> HERE (Test
 RFQ: preserve supplier email endpoint argument annotation -> HERE (TestDokosRFQEmailAnnotation)
 Production Plan: preserve set_status return annotation -> HERE (TestDokosProductionPlanEndpointAnnotations)
 Job Card: preserve endpoint annotation imports -> HERE (TestDokosPrunedImportsStillUsed)
+Subscription: retain cancellation regression tests and helpers -> HERE (TestDokosSubscriptionTestIntegrity)
 Workstation: complete pending sub-operations before submitting -> inline // @dokos in manufacturing/doctype/workstation/workstation.js
 Migration: retain the title repair patch -> HERE (TestDokosPatchesTxtIntegrity)
 Project costing, hook scripts, build assets, party metadata and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
@@ -17015,3 +17016,17 @@ class TestDokosGrossProfitHeaderRows(ERPNextTestSuite):
 		self.assertIn("row.is_debit_note", chain_tests)
 		self.assertIn("get_buying_amount(", ast.unparse(node), "final else must still price item rows")
 		self.assertNotIn("get_buying_amount(", "\n".join(ast.unparse(n) for n in head.body))
+
+
+class TestDokosSubscriptionTestIntegrity(FrappeTestCase):
+	def test_cancellation_regressions_and_helpers_remain(self):
+		path = Path(__file__).resolve().parents[1] / "accounts/doctype/subscription/test_subscription.py"
+		tree = ast.parse(path.read_text())
+		case = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "TestSubscription")
+		methods = {node.name for node in case.body if isinstance(node, ast.FunctionDef)}
+		self.assertTrue({
+			"test_cancelling_at_the_period_end_bills_the_last_period_at_its_end",
+			"test_cancelling_during_the_trial_orders_nothing",
+		}.issubset(methods))
+		helpers = {node.name for node in tree.body if isinstance(node, ast.FunctionDef)}
+		self.assertTrue({"run_totals_update", "get_ordered_periods", "process_on", "create_portal_user"}.issubset(helpers))
