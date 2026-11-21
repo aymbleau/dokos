@@ -164,11 +164,9 @@ def get_item_details(
 		validate_pricing_context(ctx)
 	validate_item_exists(ctx.item_code)  # @dokos
 	out = _get_item_details(ctx, doc, for_validate, overwrite_warehouse)
-	# @dokos: the same privileged callers skip the Warehouse User Permission check (upstream #61869)
-	if not privileged:
-		for warehouse in (out.warehouse, ctx.warehouse, ctx.from_warehouse):
-			if warehouse:
-				erpnext.require_user_permission("Warehouse", warehouse)
+	for warehouse in (out.warehouse, ctx.warehouse):
+		if warehouse:
+			erpnext.require_user_permission("Warehouse", warehouse)
 
 	return out
 
@@ -617,7 +615,8 @@ def get_used_serial_nos(doc, table=None):
 
 def update_bin_details(ctx: frappe._dict, out: frappe._dict, doc):
 	if ctx.doctype == "Material Request" and ctx.material_request_type == "Material Transfer":
-		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse))  # @dokos: see _get_bin_details
+		# Source Warehouse ignores user permissions, so hide only the stock of one the user cannot see
+		out.update(_get_bin_details(ctx.item_code, get_accessible_warehouse(ctx.from_warehouse)))
 
 	elif out.get("warehouse"):
 		bin_details = _get_bin_details(  # @dokos: see _get_bin_details
