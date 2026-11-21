@@ -93,6 +93,7 @@ def _add_operation_workstation_costs(stock_entry, work_order, row, op_expense_ac
 		order_by="idx",
 	)
 	total_component_rate = sum(flt(wc.operating_cost) for wc in workstation_cost)
+	# @dokos: retain the fallback when no actual cost or component rate is available.
 	if not (flt(row.actual_operating_cost) and total_component_rate):
 		return False
 
