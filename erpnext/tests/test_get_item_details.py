@@ -886,12 +886,12 @@ class TestGetItemDetail(ERPNextTestSuite):
 		self.assertEqual(dn.items[0].batch_no, batches[0])
 		self.assertEqual(dn.items[0].rate, 100)
 
-	def make_batched_item_with_stock(self, quantities, uoms=None, **properties):
-		from erpnext.stock.doctype.item.test_item import make_item
-		from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import (
-			get_batch_from_bundle,
-		)
-		from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
+	def test_item_selection_with_unknown_item_code_is_a_validation_error(self):
+		"""@dokos: an unknown item code must not answer 404, which the desk reads as a missing page."""
+		sales_order = frappe.new_doc("Sales Order")
+		sales_order.company = "_Test Company"
+		sales_order.customer = "_Test Customer"
+		sales_order.append("items", {"item_code": "_Test Unknown Item Code", "qty": 1})
 
 		with self.assertRaises(frappe.ValidationError) as raised:
 			sales_order.process_item_selection(item_idx=1)
