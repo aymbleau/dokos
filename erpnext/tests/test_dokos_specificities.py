@@ -20,6 +20,7 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
+Item selection: preserve the unknown-item validation test -> HERE (TestDokosItemSelectionGuard)
 Portal party lists retain Customer and Supplier identity filtering -> HERE (TestDokosPortalPartyFields)
 RFQ: preserve supplier email endpoint argument annotation -> HERE (TestDokosRFQEmailAnnotation)
 Production Plan: preserve set_status return annotation -> HERE (TestDokosProductionPlanEndpointAnnotations)
@@ -17044,3 +17045,20 @@ class TestDokosBlanketOrderEndpointAnnotations(FrappeTestCase):
 		for name in ("start", "page_len"):
 			self.assertIs(parameters[name].annotation, int)
 		self.assertIs(parameters["filters"].annotation, dict)
+
+
+class TestDokosItemSelectionGuard(ERPNextTestSuite):
+	"""@dokos: preserve the unknown-item validation regression test."""
+
+	def test_unknown_item_validation_test_is_preserved(self):
+		import ast
+		from pathlib import Path
+
+		path = Path(__file__).with_name("test_get_item_details.py")
+		tree = ast.parse(path.read_text())
+		case = next(
+			node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "TestGetItemDetail"
+		)
+		names = [node.name for node in case.body if isinstance(node, ast.FunctionDef)]
+		self.assertEqual(names.count("test_item_selection_with_unknown_item_code_is_a_validation_error"), 1)
+		self.assertEqual(names.count("make_batched_item_with_stock"), 1)
