@@ -131,6 +131,47 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		)
 
 
+class TestDokosBundleReservation(ERPNextTestSuite):  # @dokos
+	def test_reservation_uses_matching_packed_rows_and_skips_empty_pinned_bundle(self):  # @dokos
+		from erpnext.selling.doctype.sales_order.services import reservation  # @dokos
+
+		rows = [  # @dokos
+			frappe._dict(
+				name="row-1", item_code="Bundle", warehouse="W", product_bundle="old", delivered_by_supplier=0
+			),  # @dokos
+			frappe._dict(
+				name="row-2", item_code="Empty", warehouse="W", product_bundle="old", delivered_by_supplier=0
+			),  # @dokos
+			frappe._dict(
+				name="row-3",
+				item_code="Ordinary",
+				warehouse="W",
+				product_bundle=None,
+				delivered_by_supplier=0,
+			),  # @dokos
+		]  # @dokos
+		packed = [  # @dokos
+			frappe._dict(
+				parent_detail_docname="row-1", parent_item="Bundle", item_code="Component", warehouse="W"
+			),  # @dokos
+			frappe._dict(
+				parent_detail_docname="row-1", parent_item="Other", item_code="Wrong", warehouse="W"
+			),  # @dokos
+		]  # @dokos
+		doc = frappe._dict(
+			{"items": rows, "packed_items": packed, "has_product_bundle": lambda _: False}
+		)  # @dokos
+		with (  # @dokos
+			patch.object(reservation.frappe, "get_cached_value", return_value=1),  # @dokos
+			patch.object(reservation, "get_reserved_qty", return_value=2),  # @dokos
+			patch.object(reservation, "update_bin_qty") as update,  # @dokos
+		):  # @dokos
+			reservation.SalesOrderStockReservation(doc).update_reserved_qty()  # @dokos
+		self.assertEqual(
+			[call.args[0] for call in update.call_args_list], ["Component", "Ordinary"]
+		)  # @dokos
+
+
 class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
 	"""@dokos: dokos added ``"Stock Entry"`` to ``INSPECTION_FIELDNAME_MAP`` so that
 	QualityInspectionService validates Stock Entry rows. The upstream QI-for-all-purposes
