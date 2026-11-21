@@ -1460,6 +1460,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 			if not serial_and_batch_bundle:
 				continue
 
+			# @dokos: preserve transfer bundle creation; reservations live in StockEntrySABB.
 			d.serial_and_batch_bundle = self.make_package_for_transfer(
 				serial_and_batch_bundle, d.s_warehouse, "Outward", do_not_submit=True
 			)

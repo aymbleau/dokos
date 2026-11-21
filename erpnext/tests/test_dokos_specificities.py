@@ -21,6 +21,7 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
 Item selection: preserve the unknown-item validation test -> HERE (TestDokosItemSelectionGuard)
+Stock Entry: preserve transfer bundle creation and split batch flags -> HERE (TestDokosStockEntryBatchSplit)
 Portal party lists retain Customer and Supplier identity filtering -> HERE (TestDokosPortalPartyFields)
 RFQ: preserve supplier email endpoint argument annotation -> HERE (TestDokosRFQEmailAnnotation)
 Production Plan: preserve set_status return annotation -> HERE (TestDokosProductionPlanEndpointAnnotations)
@@ -17062,3 +17063,39 @@ class TestDokosItemSelectionGuard(ERPNextTestSuite):
 		names = [node.name for node in case.body if isinstance(node, ast.FunctionDef)]
 		self.assertEqual(names.count("test_item_selection_with_unknown_item_code_is_a_validation_error"), 1)
 		self.assertEqual(names.count("make_batched_item_with_stock"), 1)
+
+
+class TestDokosStockEntryBatchSplit(ERPNextTestSuite):
+	"""@dokos: transfer bundles and split reserved batches survive upstream ports."""
+
+	def test_transfer_bundle_is_created(self):
+		from types import SimpleNamespace
+		from unittest.mock import Mock, patch
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		row = SimpleNamespace(ste_detail="detail", item_code="item", s_warehouse="source", serial_and_batch_bundle=None)
+		doc = SimpleNamespace(
+			outgoing_stock_entry="outgoing",
+			get=lambda key: [row],
+			make_package_for_transfer=Mock(return_value="new-bundle"),
+		)
+		with patch("frappe.get_all", return_value=[("detail", "old-bundle")]):
+			StockEntry.make_serial_and_batch_bundle_for_transfer(doc)
+		self.assertEqual(row.serial_and_batch_bundle, "new-bundle")
+		doc.make_package_for_transfer.assert_called_once_with(
+			"old-bundle", "source", "Outward", do_not_submit=True
+		)
+
+	def test_split_batch_rows_use_serial_batch_fields(self):
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.serial_batch import StockEntrySABB
+
+		row = frappe._dict(name="row", batch_no=None, qty=2, serial_no=None, use_serial_batch_fields=0)
+		rows = []
+		with patch("frappe.copy_doc", side_effect=lambda doc: frappe._dict(doc.copy())):
+			StockEntrySABB(None)._distribute_batches_to_item(row, {"A": 1, "B": 1}, {}, rows, 2)
+		self.assertEqual(len(rows), 1)
+		self.assertEqual(rows[0].batch_no, "B")
+		self.assertEqual(rows[0].use_serial_batch_fields, 1)
