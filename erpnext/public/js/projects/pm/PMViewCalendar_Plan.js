@@ -15,7 +15,7 @@ import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 
 import { PMViewBaseCalendar } from "./PMViewBaseCalendar";
 import { openProjectQuickEntry } from "./PMProjectQuickEntry";
-import { openProjectDialog, openTaskDialog } from "./PMRecordDialog";
+import { dialogLink, openProjectDialog, openTaskDialog } from "./PMRecordDialog";
 import {
 	activityColor,
 	avatar,
@@ -895,7 +895,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				h(
 					"div",
 					{ class: "pm-cell-line" },
-					this.dialogLink({
+					dialogLink({
 						class: "pm-cell-title ellipsis",
 						doctype: "Project",
 						name: project.name,
@@ -1186,7 +1186,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			h(
 				"div",
 				{ class: "pm-cell-main" },
-				this.dialogLink({
+				dialogLink({
 					class: "pm-cell-link ellipsis",
 					doctype: "Task",
 					name: task.name,
@@ -1627,28 +1627,6 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 	/** @dokos: quick edit dialog of a task. */
 	openTask(name) {
 		return openTaskDialog(name, { on_saved: () => this.refresh() });
-	}
-
-	/**
-	 * @dokos: link to the form that opens the quick dialog on a plain click; Ctrl/Cmd,
-	 * Shift and middle clicks keep the link (new tab or window).
-	 */
-	dialogLink({ doctype, name, text, open, class: cls }) {
-		return h("a", {
-			class: cls,
-			href: frappe.utils.get_form_link(doctype, name),
-			text,
-			title: text,
-			attrs: { "aria-haspopup": "dialog" },
-			on: {
-				click: (e) => {
-					if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-					e.preventDefault();
-					e.stopPropagation(); // the desk router would follow the link
-					open();
-				},
-			},
-		});
 	}
 
 	/** @override */ onSelect(info) {

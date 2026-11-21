@@ -8,6 +8,7 @@
 // Plain DOM (no FullCalendar); same contract as the calendar classes of the view:
 // make / destroy / refresh / setupLegend and a `fullcalendar` shim for the current date.
 
+import { dialogLink, openTaskDialog } from "./PMRecordDialog";
 import { PMTimeLogDialog } from "./PMTimeLogDialog";
 import {
 	activityColor,
@@ -283,7 +284,7 @@ export class PMViewGrid_Timelog {
 		for (const key of [...this.extraRows.keys()]) {
 			if (keys.has(key)) this.extraRows.delete(key);
 		}
-		const rows = [...payload.rows, ...this.extraRows.values()];
+		const rows = this.foldUntypedPlannedRows([...payload.rows, ...this.extraRows.values()]);
 		const sameRows = rows.length === previous.length && rows.every((r, i) => r.key === previous[i].key);
 		this.rows = rows;
 
@@ -293,6 +294,38 @@ export class PMViewGrid_Timelog {
 			this.render();
 		}
 		this.syncPageActions();
+	}
+
+	/**
+	 * @dokos: a row planned by an assignment without activity type, with nothing logged,
+	 * gives its planned time to the first row of the same project and task that has an
+	 * activity type. Once the user picks an activity type, the planned time follows it.
+	 */
+	foldUntypedPlannedRows(rows) {
+		const sameTarget = (a, b) =>
+			(a.project || "") === (b.project || "") && (a.task || "") === (b.task || "");
+		const isUntypedPlan = (row) =>
+			!row.activity_type &&
+			!row.local &&
+			sum(row.planned) &&
+			!sum(row.logged) &&
+			!row.planned.some((_, i) => this.dirty.has(cellKey(row, i)));
+		// copies: local rows are kept between payloads and must not add up the planned time
+		const planned = new Map();
+		const folded = new Set();
+		for (const row of rows) {
+			const target = isUntypedPlan(row) && rows.find((r) => r.activity_type && sameTarget(r, row));
+			if (!target) continue;
+			const base = planned.get(target) || target.planned;
+			planned.set(
+				target,
+				base.map((minutes, i) => minutes + (row.planned[i] || 0))
+			);
+			folded.add(row);
+		}
+		return rows
+			.filter((row) => !folded.has(row))
+			.map((row) => (planned.has(row) ? { ...row, planned: planned.get(row) } : row));
 	}
 
 	/** Minutes shown in a cell: the edited value if any, else the saved one. */
@@ -927,13 +960,102 @@ export class PMViewGrid_Timelog {
 		})[0];
 	}
 
-	renderActivityTag(activityType) {
-		if (!activityType) return null;
-		return h("span", {
-			class: "pm-log-tag",
-			text: __(activityType),
-			style: { "--pm-color": activityColor(activityType, this.colors[activityType]) },
+	renderActivityTag(row) {
+		const activityType = row.activity_type;
+		if (!this.canEditRow(row)) {
+			if (!activityType) return null;
+			return h("span", {
+				class: "pm-log-tag",
+				text: __(activityType),
+				style: { "--pm-color": activityColor(activityType, this.colors[activityType]) },
+			});
+		}
+		// @dokos: the tag is the control that sets the activity type of the row's logs
+		return h("button", {
+			type: "button",
+			class: ["pm-log-tag", "pm-log-tag-btn", !activityType && "pm-log-tag-empty"],
+			text: activityType ? __(activityType) : __("+ Activity Type", null, "PM View"),
+			title: __("Change the activity type", null, "PM View"),
+			attrs: { "aria-haspopup": "dialog" },
+			style: activityType
+				? { "--pm-color": activityColor(activityType, this.colors[activityType]) }
+				: null,
+			on: { click: () => this.openActivityTypeDialog(row) },
 		});
+	}
+
+	/** @dokos: a row can be changed while none of its logs is in a submitted Timesheet. */
+	canEditRow(row) {
+		return (
+			this.canWrite() &&
+			this.payload?.status !== "Submitted" &&
+			!(row.docstatus || []).some((d) => d === 1)
+		);
+	}
+
+	openActivityTypeDialog(row) {
+		const dialog = new frappe.ui.Dialog({
+			title: __("Activity Type"),
+			fields: [
+				{
+					fieldtype: "Link",
+					fieldname: "activity_type",
+					options: "Activity Type",
+					label: __("Activity Type"),
+					reqd: 1,
+					default: row.activity_type,
+					get_query: () => ({ filters: { disabled: 0 } }),
+				},
+			],
+			primary_action_label: __("Update"),
+			primary_action: async ({ activity_type }) => {
+				dialog.hide();
+				await this.setRowActivityType(row, activity_type);
+			},
+		});
+		dialog.show();
+	}
+
+	/**
+	 * @dokos: move a row to another activity type. Its saved logs are updated on the server;
+	 * a row without logs only changes its key. The planned time of an assignment without
+	 * activity type follows the row (see `foldUntypedPlannedRows`).
+	 */
+	async setRowActivityType(row, activityType) {
+		if (!activityType || activityType === row.activity_type) return;
+		await this.flush();
+		const current = this.rows.find((r) => r.key === row.key) || row;
+		const moved = emptyRow({ ...current, activity_type: activityType });
+		const hasLogs = (current.details || []).some((names) => names.length);
+
+		this.extraRows.delete(current.key);
+		this.rows = this.rows.filter((r) => r.key !== current.key);
+		if (!this.rows.some((r) => r.key === moved.key)) {
+			this.extraRows.set(moved.key, moved);
+		}
+		if (!hasLogs) {
+			this.applyPayload(this.payload);
+			return;
+		}
+		this.setBusy(true);
+		try {
+			const payload = await frappe.xcall(`${API}.set_week_activity_type`, {
+				employee: this.payload.employee,
+				week_start: this.payload.week_start,
+				project: current.project,
+				task: current.task,
+				activity_type: current.activity_type,
+				new_activity_type: activityType,
+			});
+			if (!this.destroyed && payload.week_start === this.payload?.week_start) {
+				this.applyPayload(payload);
+			}
+		} catch (e) {
+			this.extraRows.delete(moved.key);
+			await this.load();
+		} finally {
+			this.setBusy(false);
+		}
 	}
 
 	renderRowLabel(row) {
@@ -945,11 +1067,12 @@ export class PMViewGrid_Timelog {
 		}
 		if (row.task) {
 			label.append(
-				h("a", {
-					class: "pm-log-task ellipsis",
-					href: frappe.utils.get_form_link("Task", row.task),
+				dialogLink({
+					doctype: "Task",
+					name: row.task,
 					text: row.task_subject || row.task,
-					title: row.task,
+					class: "pm-log-task ellipsis",
+					open: () => openTaskDialog(row.task, { on_saved: () => this.load() }),
 				})
 			);
 		} else if (!row.project) {
@@ -957,7 +1080,7 @@ export class PMViewGrid_Timelog {
 				h("div", { class: "pm-log-task dk-muted", text: __("No project", null, "PM View") })
 			);
 		}
-		const meta = h("div", { class: "pm-log-row-meta" }, this.renderActivityTag(row.activity_type));
+		const meta = h("div", { class: "pm-log-row-meta" }, this.renderActivityTag(row));
 		if (!sum(row.planned)) {
 			meta.append(h("span", { class: "pm-log-unplanned", text: __("no assignment", null, "PM View") }));
 		}
