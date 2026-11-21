@@ -1132,10 +1132,10 @@ class TestSubscription(ERPNextTestSuite):
 			[(start, getdate(add_days(second_start, -1))), (second_start, cancellation_date)],
 		)
 
-	def test_multi_currency_subscription(self):
-		party = "_Test Subscription Customer"
-		frappe.db.set_value("Customer", party, "default_currency", "USD")
-		make_usd_to_inr_rate("2018-01-01")
+	# @dokos: dokos/dokos#700
+	def test_cancelling_at_the_period_end_bills_the_last_period_at_its_end(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
 		subscription = create_subscription(
 			start=start, recurrence_period="Monthly EOP", generate_invoice_at_period_start=0
 		)
@@ -1148,14 +1148,10 @@ class TestSubscription(ERPNextTestSuite):
 
 		self.assertEqual(get_ordered_periods(subscription.name), [(start, period_end)])
 
-	@ERPNextTestSuite.change_settings(
-		"Accounts Settings",
-		{"allow_multi_currency_invoices_against_single_party_account": 1},
-	)
-	def test_multi_currency_subscription_with_default_company_currency(self):
-		party = "Test Subscription Customer Multi Currency"
-		frappe.db.set_value("Customer", party, "default_currency", "USD")
-		make_usd_to_inr_rate("2018-01-01")
+	# @dokos: dokos/dokos#768
+	def test_cancelling_during_the_trial_orders_nothing(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
 		subscription = create_subscription(
 			start=start,
 			recurrence_period="Monthly",
@@ -2377,69 +2373,57 @@ def process_and_get_order(subscription: "Subscription") -> "SalesOrder":
 	return frappe.get_doc(
 		"Sales Order", frappe.get_all("Sales Order", {"subscription": subscription.name}, pluck="name")[0]
 	)
-	create_plan(plan_name="_Test Plan Multicurrency", cost=50, billing_interval="Month", currency="USD")
 
 
-def create_plan(**kwargs):
-	if not frappe.db.exists("Subscription Plan", kwargs.get("plan_name")):
-		plan = frappe.new_doc("Subscription Plan")
-		plan.plan_name = kwargs.get("plan_name") or "_Test Plan Name"
-		plan.item = kwargs.get("item") or "_Test Non Stock Item"
-		plan.price_determination = kwargs.get("price_determination") or "Fixed Rate"
-		plan.cost = kwargs.get("cost") or 1000
-		plan.billing_interval = kwargs.get("billing_interval") or "Month"
-		plan.billing_interval_count = kwargs.get("billing_interval_count") or 1
-		plan.currency = kwargs.get("currency")
-		plan.insert()
+# @dokos: dokos/dokos#767
+def run_totals_update(name: str) -> None:
+	"""Run the hourly totals update on one subscription only."""
+	from erpnext.accounts.doctype.subscription.subscription import update_grand_total
+
+	get_all = frappe.get_all
+
+	def only_this_subscription(doctype, *args, **kwargs):
+		if doctype == "Subscription":
+			kwargs["filters"] = {"name": name}
+		return get_all(doctype, *args, **kwargs)
+
+	with patch("frappe.get_all", only_this_subscription):
+		update_grand_total()
 
 
-def make_usd_to_inr_rate(date):
-	frappe.get_doc(
-		{
-			"doctype": "Currency Exchange",
-			"date": date,
-			"from_currency": "USD",
-			"to_currency": "INR",
-			"exchange_rate": 62.9,
-		}
-	).insert()
+# @dokos
+def get_ordered_periods(subscription: str) -> list[tuple]:
+	return [
+		(order.from_date, order.to_date)
+		for order in frappe.get_all(
+			"Sales Order",
+			filters={"subscription": subscription, "docstatus": 1},
+			fields=["from_date", "to_date"],
+			order_by="from_date asc, creation asc",
+		)
+	]
 
 
-def create_parties():
-	if not frappe.db.exists("Supplier", "_Test Supplier"):
-		supplier = frappe.new_doc("Supplier")
-		supplier.supplier_name = "_Test Supplier"
-		supplier.supplier_group = "Services"
-		supplier.insert()
-
-	if not frappe.db.exists("Customer", "_Test Subscription Customer"):
-		customer = frappe.new_doc("Customer")
-		customer.customer_name = "_Test Subscription Customer"
-		customer.default_currency = "USD"
-		customer.append("accounts", {"company": "_Test Company", "account": "_Test Receivable USD - _TC"})
-		customer.insert()
-
-	if not frappe.db.exists("Customer", "_Test Subscription Customer Multi Currency"):
-		customer = frappe.new_doc("Customer")
-		customer.customer_name = "Test Subscription Customer Multi Currency"
-		customer.default_currency = "USD"
-		customer.insert()
-
-	if not frappe.db.exists("Customer", "_Test Subscription Customer John Doe"):
-		customer = frappe.new_doc("Customer")
-		customer.customer_name = "_Test Subscription Customer John Doe"
-		customer.append("accounts", {"company": "_Test Company", "account": "_Test Receivable - _TC"})
-		customer.insert()
+# @dokos
+def process_on(subscription: str, date) -> "Subscription":
+	"""Run the hourly processing of a subscription on the given day, from a fresh document."""
+	frappe.flags.current_date = getdate(date)
+	doc: Subscription = frappe.get_doc("Subscription", subscription)  # type: ignore[assignment]
+	doc.process()
+	return doc
 
 
-def reset_settings():
-	settings = frappe.get_single("Subscription Settings")
-	settings.grace_period = 0
-	settings.cancel_after_grace = 0
-	settings.save()
+def create_portal_user(email="_test_portal_subscriber@example.com"):
+	if not frappe.db.exists("User", email):
+		user = frappe.new_doc("User")
+		user.update({"email": email, "first_name": "Portal Subscriber", "send_welcome_email": 0})
+		user.append("roles", {"role": "Customer"})
+		user.insert(ignore_permissions=True)
+
+	return email
 
 
-def create_subscription(**kwargs):
+def create_subscription(*args, **kwargs):
 	subscription = frappe.new_doc("Subscription")
 	subscription.customer = "_Test Customer"
 	subscription.company = "_Test Company"
