@@ -11655,8 +11655,8 @@ class TestDokosWeeklyTimesheetBucketing(ERPNextTestSuite):
 class TestDokosPMViewEndpoints(ERPNextTestSuite):
 	"""@dokos: the Project Management view (erpnext/public/js/projects/pm) calls a set of
 	dokos-only whitelisted endpoints in erpnext.projects.project_management and
-	erpnext.projects.capacity. A renamed or un-whitelisted endpoint breaks the Plan and Log
-	Time modes only at runtime, in the browser."""
+	erpnext.projects.capacity. A renamed or un-whitelisted endpoint breaks the Portfolio, Plan
+	or Log Time modes only at runtime, in the browser."""
 
 	ENDPOINTS = (
 		"erpnext.projects.project_management.get_plan",
@@ -11668,6 +11668,10 @@ class TestDokosPMViewEndpoints(ERPNextTestSuite):
 		"erpnext.projects.project_management.submit_week",
 		"erpnext.projects.project_management.cancel_week",
 		"erpnext.projects.capacity.get_availability",
+		"erpnext.projects.project_health.get_projects_health",
+		"erpnext.projects.project_management.get_portfolio",
+		"erpnext.projects.doctype.project_status_update.project_status_update.get_projects_status",
+		"erpnext.projects.doctype.project_status_update.project_status_update.set_project_status",
 	)
 
 	def test_endpoints_are_whitelisted(self):
