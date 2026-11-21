@@ -1460,42 +1460,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 			if not serial_and_batch_bundle:
 				continue
 
-			key = (d.item_code, d.s_warehouse)
-			if details := reservation_entries.get(key):
-				original_qty = d.qty
-				if batches := details.get("batch_no"):
-					for batch_no, qty in batches.items():
-						if original_qty <= 0:
-							break
-
-						if qty <= 0:
-							continue
-
-						qty = min(qty, original_qty)
-						if d.batch_no:
-							new_row = frappe.copy_doc(d)
-							new_row.update({"name": None, "use_serial_batch_fields": 1})
-							self.assign_reserved_batch(new_row, batches, details, batch_no, qty)
-							new_items_to_add.append(new_row)
-						else:
-							self.assign_reserved_batch(d, batches, details, batch_no, qty)
-
-						original_qty -= qty
-
-					if original_qty > 0 and d.batch_no:
-						new_row = frappe.copy_doc(d)
-						new_row.update(
-							{"name": None, "batch_no": None, "serial_no": None, "qty": original_qty}
-						)
-						new_items_to_add.append(new_row)
-
-				if details.get("serial_no"):
-					d.serial_no = "\n".join(details.get("serial_no")[: cint(d.qty)])
-
-				d.use_serial_batch_fields = 1
-
-		for new_row in new_items_to_add:
-			self.append("items", new_row)
+			# @dokos: preserve transfer bundle creation; reservations live in StockEntrySABB.
+			d.serial_and_batch_bundle = self.make_package_for_transfer(
+				serial_and_batch_bundle, d.s_warehouse, "Outward", do_not_submit=True
+			)
 
 	def get_sle_for_target_warehouse(self, sl_entries, finished_item_row):
 		for d in self.get("items"):

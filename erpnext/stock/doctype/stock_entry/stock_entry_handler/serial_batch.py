@@ -230,7 +230,8 @@ class StockEntrySABB(BaseStockEntry):
 			qty = min(qty, original_qty)
 			if d.batch_no:
 				new_row = frappe.copy_doc(d)
-				new_row.name = None
+				# @dokos: the parent row is flagged only after the batch split.
+				new_row.update({"name": None, "use_serial_batch_fields": 1})
 				self._assign_reserved_batch(new_row, batches, details, batch_no, qty)
 				new_items_to_add.append(new_row)
 			else:
