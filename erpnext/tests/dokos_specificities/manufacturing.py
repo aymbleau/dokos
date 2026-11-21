@@ -295,7 +295,7 @@ class _FakeBOM(frappe._dict):
 class TestDokosBomRmCostBaseRatePersist(ERPNextTestSuite):
 	"""@dokos: calculate_rm_cost must persist a row whose *derived* base_rate changed.
 
-	Upstream keys the ``d.db_update()`` on ``old_rate != d.rate`` alone. Dokos also
+	Upstream keys ``d.db_update()`` on rate or base amount changes. Dokos also
 	compares ``old_base_rate`` (commit 48d439e5df) because a row can sit in the DB with
 	a correct ``rate`` but a stale ``base_rate`` (``update_parent_cost`` writes
 	rate/amount but not base_rate); ``_set_item_amounts`` fixes it in memory and the
@@ -307,10 +307,11 @@ class TestDokosBomRmCostBaseRatePersist(ERPNextTestSuite):
 	only symptom is a NameError the moment Update Cost runs.
 	"""
 
-	def _run(self, *, rate, stored_base_rate, conversion_rate=2.0):
+	def _run(self, *, rate, stored_base_rate, stored_base_amount=60.0, conversion_rate=2.0):
 		row = _FakeBOMRow(
 			rate=rate,
 			base_rate=stored_base_rate,
+			base_amount=stored_base_amount,
 			qty=3.0,
 			stock_qty=3.0,
 			is_stock_item=0,
@@ -332,6 +333,12 @@ class TestDokosBomRmCostBaseRatePersist(ERPNextTestSuite):
 			"@dokos: a row whose derived base_rate changed must be persisted, "
 			"not just one whose rate changed (old_base_rate comparison dropped?)",
 		)
+
+	def test_row_with_stale_base_amount_is_written_back(self):
+		row, _doc = self._run(rate=10.0, stored_base_rate=20.0, stored_base_amount=59.99)
+
+		self.assertEqual(row.base_amount, 60.0)
+		self.assertTrue(row.db_updated)
 
 	def test_unchanged_row_is_not_written_back(self):
 		# Guards the other direction: restoring the comparison must not make every row dirty.
