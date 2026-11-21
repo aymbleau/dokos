@@ -406,3 +406,21 @@ class TestDokosBankReconciliationStatementSections(ERPNextTestSuite):
 			if row.get("payment_entry")
 		]
 		self.assertIn("Total Outstanding Cheques and Deposits", labels)
+
+
+class TestDokosBankRuleSavepoint(ERPNextTestSuite):  # @dokos
+	def test_automatic_entry_uses_a_savepoint(self):  # @dokos
+		from erpnext.accounts.doctype.bank_transaction_rule.bank_transaction_rule import (
+			_create_bank_entry_and_reconcile,
+		)
+
+		rule = frappe._dict(auto_reconcile=1, classify_as="Bank Entry", account="Bank")
+		transaction = frappe._dict(name="TEST-TRANSACTION")
+		with (
+			patch.object(frappe.db, "savepoint") as savepoint,
+			patch(
+				"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.create_bulk_bank_entry_and_reconcile"
+			),
+		):
+			self.assertTrue(_create_bank_entry_and_reconcile(rule, transaction))
+		savepoint.assert_called_once_with("bank_transaction_rule_entry")

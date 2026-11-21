@@ -16,6 +16,7 @@ PLAIN_NUMBER_PATTERN = re.compile(r"^-?\d+(\.\d+)?$")
 ALLOWED_FORMULA_TOKEN = re.compile(r"\s+|transaction_amount|\d+(?:\.\d+)?|[+\-*/%^()]")
 PYTHON_ONLY_OPERATORS = ("**", "//")
 DESCRIPTION_REGEX_TIMEOUT = 0.1  # seconds
+AUTO_ENTRY_SAVEPOINT = "bank_transaction_rule_entry"  # @dokos
 
 
 def _is_expr_eval_formula(formula: str) -> bool:
@@ -307,6 +308,7 @@ class BankTransactionRule(Document):
 					return True
 
 			if rule_desc_rule.check == "Regex":
+				# @dokos: preserve uppercase regex classes by matching the original pattern
 				if self.matches_description_regex(rule_desc_rule.value or "", transaction):
 					return True
 

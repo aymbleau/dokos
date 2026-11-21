@@ -24,6 +24,7 @@ Where a class is still named, it still exists but may now guard less than the
 row implies — check the class before relying on the row.
 
 Coverage catalog — every identified @dokos specificity and where it is guarded.
+- Bank rule automatic reconciliation savepoint -> HERE (TestDokosBankRuleSavepoint)  # @dokos
 - Return credit allocation in stock units and settled returns -> HERE (TestDokosReturnCreditAllocation)
 "HERE" = a test in this module; otherwise the existing test file that exercises it
 (these are the tests used to validate the migration).
@@ -1503,6 +1504,7 @@ from erpnext.tests.dokos_specificities.bank_reconciliation import (
 	TestDokosBankReconciliationStatementSections,
 	TestDokosBankReconciliationTestModuleIntegrity,
 	TestDokosBankReconciliationUnallocatedAmountSign,
+	TestDokosBankRuleSavepoint,  # @dokos
 	TestDokosPaymentEntryUnreconciledLegs,
 )
 from erpnext.tests.dokos_specificities.bank_statement import (
@@ -1765,6 +1767,7 @@ from erpnext.tests.dokos_specificities.utilities import (
 )
 
 __all__ = [
+	"TestDokosBankRuleSavepoint",  # @dokos
 	"TestDokosAccountingJournal",
 	"TestDokosAccountRename",
 	"TestDokosAccountsPostgresPort",
