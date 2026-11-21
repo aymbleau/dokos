@@ -364,6 +364,7 @@ Subscription
                                                             -> HERE (TestDokosCustomerStatus)
 
 Manufacturing / shop floor
+- Workstation component costs preserve actual-cost and fallback behavior -> HERE (TestDokosOperationComponentCost)
 - Complete a specific sub-operation from the operator UI (PR #55551) -> HERE (TestDokosShopFloorSubOperations)
   (shop_floor.py threads sub_operation into complete_job_card; shop_floor.js End Session picker)
 - should_show_start_button guard (open-time-log)             -> structurally subsumed by the new
@@ -1593,6 +1594,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosJobCardOperatorTestsKept,
 	TestDokosJobCardWorkingHoursAlignment,
 	TestDokosMRPCoverage,
+	TestDokosOperationComponentCost,  # @dokos
 	TestDokosQuickCompleteForQuantity,
 	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
@@ -1790,6 +1792,7 @@ __all__ = [
 	"TestDokosBankStatementImportRefreshRoom",
 	"TestDokosBankStatementUpload",
 	"TestDokosBankTransactionRewriteIntegrity",
+	"TestDokosOperationComponentCost",  # @dokos
 	"TestDokosBomCreatorItemSelection",
 	"TestDokosBomRmCostBaseRatePersist",
 	"TestDokosBomSecondaryItemCostAllocation",

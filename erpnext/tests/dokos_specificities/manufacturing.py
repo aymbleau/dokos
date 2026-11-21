@@ -659,3 +659,36 @@ class TestDokosWorkOrderItemsSkipItemlessRows(ERPNextTestSuite):
 		self.assertEqual(
 			looked_up, [], "a free-text row (no item_code) must be skipped before the BOM lookup"
 		)
+
+
+class TestDokosOperationComponentCost(ERPNextTestSuite):  # @dokos
+	"""@dokos: component costs keep the fallback and use the operation's actual cost."""
+
+	def test_component_costs_and_fallback(self):  # @dokos
+		from erpnext.manufacturing.doctype.bom.services import operations_cost
+
+		entry = frappe._dict(company="Test Company", bom_no="BOM", fg_completed_qty=1)
+		entry.additional_costs = []
+		entry.append = lambda field, value: entry.additional_costs.append(value)
+		order = frappe._dict(name="WO")
+		operation = frappe._dict(name="OP", workstation="WS", operation="Assembly", actual_operating_cost=12)
+		component = frappe._dict(operating_component="Rent", operating_cost=3)
+		with (
+			patch.object(frappe, "get_all", return_value=[component]),
+			patch.object(frappe, "get_precision", return_value=2),
+			patch.object(operations_cost, "get_component_account", return_value=None),
+			patch.object(operations_cost, "_get_operation_cost_and_qty", return_value=(12, 1)),
+		):
+			self.assertTrue(
+				operations_cost._add_operation_workstation_costs(entry, order, operation, "Expense")
+			)
+			self.assertEqual(entry.additional_costs[0]["amount"], 12)
+		with patch.object(frappe, "get_all", return_value=[]):
+			self.assertFalse(
+				operations_cost._add_operation_workstation_costs(entry, order, operation, "Expense")
+			)
+		operation.actual_operating_cost = 0
+		with patch.object(frappe, "get_all", return_value=[component]):
+			self.assertFalse(
+				operations_cost._add_operation_workstation_costs(entry, order, operation, "Expense")
+			)
