@@ -85,7 +85,7 @@ class BOMCostingService:
 			return
 
 		self.doc.flags.cost_updated = False
-		existing_bom_cost = self.doc.total_cost
+		existing_costs = (self.doc.total_cost, self.doc.base_total_cost)
 
 		if self.doc.docstatus == 1:
 			self.doc.flags.ignore_validate_update_after_submit = True
@@ -96,7 +96,7 @@ class BOMCostingService:
 		if save:
 			self.doc.db_update()
 
-		if self.doc.total_cost != existing_bom_cost and update_parent:
+		if update_parent and (self.doc.total_cost, self.doc.base_total_cost) != existing_costs:
 			self._update_parent_boms()
 
 		if not from_child_bom:
@@ -159,10 +159,11 @@ class BOMCostingService:
 		self.doc.total_cost = (
 			self.doc.operating_cost + self.doc.raw_material_cost - self.doc.secondary_items_cost
 		)
-		self.doc.base_total_cost = (
+		self.doc.base_total_cost = flt(
 			self.doc.base_operating_cost
 			+ self.doc.base_raw_material_cost
-			- self.doc.base_secondary_items_cost
+			- self.doc.base_secondary_items_cost,
+			self.doc.precision("base_total_cost"),
 		)
 
 		if self.doc.total_cost != old_cost:
@@ -177,6 +178,10 @@ class BOMCostingService:
 				self._accumulate_operation_cost(d, update_hour_rate, save)
 		elif self.doc.get("fg_based_operating_cost"):
 			self._set_fg_based_operating_cost()
+
+		self.doc.base_operating_cost = flt(
+			self.doc.base_operating_cost, self.doc.precision("base_operating_cost")
+		)
 
 	def _accumulate_operation_cost(self, d, update_hour_rate, save=True):
 		if d.workstation or d.workstation_type:
@@ -194,14 +199,16 @@ class BOMCostingService:
 	def _set_fg_based_operating_cost(self):
 		total = flt(self.doc.get("quantity")) * flt(self.doc.get("operating_cost_per_bom_quantity"))
 		self.doc.operating_cost = total
-		self.doc.base_operating_cost = flt(total * self.doc.conversion_rate, 2)
+		self.doc.base_operating_cost = total * self.doc.conversion_rate
 
 	def update_rate_and_time(self, row, update_hour_rate=False, save=True):
 		if not row.hour_rate or update_hour_rate:
 			self._set_row_hour_rate(row)
 
 		if row.hour_rate:
-			row.base_hour_rate = flt(row.hour_rate) * flt(self.doc.conversion_rate)
+			row.base_hour_rate = flt(
+				flt(row.hour_rate) * flt(self.doc.conversion_rate), row.precision("base_hour_rate")
+			)
 			if row.time_in_mins:
 				self._set_row_operating_costs(row)
 
@@ -222,9 +229,10 @@ class BOMCostingService:
 
 	def _set_row_operating_costs(self, row):
 		row.operating_cost = flt(row.hour_rate) * flt(row.time_in_mins) / 60.0
-		row.base_operating_cost = flt(row.operating_cost) * flt(self.doc.conversion_rate)
+		base_operating_cost = flt(row.operating_cost) * flt(self.doc.conversion_rate)
+		row.base_operating_cost = flt(base_operating_cost, row.precision("base_operating_cost"))
 		row.cost_per_unit = row.operating_cost / (row.batch_size or 1.0)
-		row.base_cost_per_unit = row.base_operating_cost / (row.batch_size or 1.0)
+		row.base_cost_per_unit = base_operating_cost / (row.batch_size or 1.0)
 
 	def calculate_rm_cost(self, save=False):
 		"""Fetch RM rate as per today's valuation rate and calculate totals"""
@@ -232,23 +240,23 @@ class BOMCostingService:
 		base_total_rm_cost = 0
 
 		for d in self.doc.get("items"):
-			old_rate = d.rate
-			old_base_rate = d.base_rate  # @dokos read by the db_update condition below
+			old_rate, old_base_rate, old_base_amount = d.rate, d.base_rate, d.base_amount
 			if d.is_stock_item or d.is_phantom_item:
 				d.rate = self.get_rm_rate(self._rm_rate_args(d), notify=False)
 
 			self._set_item_amounts(d)
 			total_rm_cost += d.amount
 			base_total_rm_cost += d.base_amount
-			# @dokos also persist when the derived base_rate changed, not just rate:
-			# a row can hold a stale base_rate (e.g. update_parent_cost writes rate/amount
-			# but not base_rate), which _set_item_amounts corrects in memory. Keying the
-			# db_update on rate alone leaves that correction unwritten.
-			if save and (old_rate != d.rate or old_base_rate != d.base_rate):
+			# @dokos: persist stale base rates even when the rate and rounded amount are unchanged.
+			if save and (
+				old_rate != d.rate or old_base_rate != d.base_rate or old_base_amount != d.base_amount
+			):
 				d.db_update()
 
 		self.doc.raw_material_cost = total_rm_cost
-		self.doc.base_raw_material_cost = base_total_rm_cost
+		self.doc.base_raw_material_cost = flt(
+			base_total_rm_cost, self.doc.precision("base_raw_material_cost")
+		)
 
 	def _rm_rate_args(self, d):
 		return {
@@ -270,7 +278,7 @@ class BOMCostingService:
 		d.amount = flt(
 			flt(d.rate, d.precision("rate")) * flt(d.qty, d.precision("qty")), d.precision("amount")
 		)
-		d.base_amount = d.amount * flt(self.doc.conversion_rate)
+		d.base_amount = flt(d.amount * flt(self.doc.conversion_rate), d.precision("base_amount"))
 		d.qty_consumed_per_unit = flt(d.stock_qty, d.precision("stock_qty")) / flt(
 			self.doc.quantity, self.doc.precision("quantity")
 		)
