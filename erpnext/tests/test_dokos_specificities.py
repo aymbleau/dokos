@@ -23,6 +23,7 @@ Coverage catalog — every identified specificity and where it is guarded.
 Portal party lists retain Customer and Supplier identity filtering -> HERE (TestDokosPortalPartyFields)
 RFQ: preserve supplier email endpoint argument annotation -> HERE (TestDokosRFQEmailAnnotation)
 Production Plan: preserve set_status return annotation -> HERE (TestDokosProductionPlanEndpointAnnotations)
+Job Card: preserve endpoint annotation imports -> HERE (TestDokosPrunedImportsStillUsed)
 Workstation: complete pending sub-operations before submitting -> inline // @dokos in manufacturing/doctype/workstation/workstation.js
 Migration: retain the title repair patch -> HERE (TestDokosPatchesTxtIntegrity)
 Project costing, hook scripts, build assets, party metadata and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
@@ -9857,7 +9858,6 @@ class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
 	names, and no call to a StockEntry method that does not exist."""
 
 	dokos_modules = (
-		"erpnext.manufacturing.doctype.job_card.job_card",
 		"erpnext.stock.doctype.stock_entry_type.stock_entry_type",
 	)
 
@@ -10833,6 +10833,7 @@ class TestDokosPrunedImportsStillUsed(ERPNextTestSuite):
 	module does not bind."""
 
 	dokos_modules = (
+		"erpnext.manufacturing.doctype.job_card.job_card",
 		"erpnext.buying.doctype.purchase_order.purchase_order",
 		"erpnext.stock.doctype.quality_inspection.quality_inspection",
 		"erpnext.setup.doctype.holiday_list.holiday_list",
@@ -10875,6 +10876,11 @@ class TestDokosPrunedImportsStillUsed(ERPNextTestSuite):
 				f"{module_name} references undefined global names {undefined} -- an upstream "
 				"import sweep pruned an import that is still used on v5-dev",
 			)
+
+	def test_job_card_calendar_annotations_resolve(self):
+		from erpnext.manufacturing.doctype.job_card.job_card import get_job_details
+
+		self.assertIn("start", get_job_details.__annotations__)
 
 	def test_quality_inspection_search_annotations_resolve(self):
 		# discriminator: symtable above cannot see this one on Python 3.14 -- `Any` is only

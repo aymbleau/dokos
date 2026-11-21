@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 import datetime
 import json
+from typing import Any  # @dokos: get_job_details retains typed arguments on v5-dev.
 
 import frappe
 from frappe import _, bold
