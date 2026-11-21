@@ -149,7 +149,7 @@ class StockController(AccountsController):
 		self.set_rate_of_stock_uom()
 		self.validate_internal_transfer()
 		self.validate_putaway_capacity()
-		self.validate_inventory_dimension_mandatory()
+		# @dokos: v5-dev has no validate_inventory_dimension_mandatory method.
 
 	def on_update(self):
 		super().on_update()
