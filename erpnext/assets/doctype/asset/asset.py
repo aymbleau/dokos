@@ -1364,13 +1364,29 @@ def create_asset_value_adjustment(
 	return asset_value_adjustment
 
 
+@frappe.whitelist(methods=["POST"])
+def transfer_asset(args):
+	args = json.loads(args)
+
+	if args.get("serial_no"):
+		args["quantity"] = len(args.get("serial_no").split("\n"))
+
+	movement_entry = frappe.new_doc("Asset Movement")
+	movement_entry.update(args)
+	movement_entry.insert()
+	movement_entry.submit()
+
+	frappe.db.commit()
+
+	frappe.msgprint(
+		_("Asset Movement record {0} created")
+		.format("<a href='/app/Form/Asset Movement/{0}'>{0}</a>")
+		.format(movement_entry.name)
+	)
+
+
 @frappe.whitelist()
-# @dokos: preserve whitelist argument validation on hotfix ports.
-def get_item_details(
-	item_code: str,
-	asset_category: str,
-	net_purchase_amount: float,
-):
+def get_item_details(item_code, asset_category, net_purchase_amount):
 	frappe.has_permission("Asset Category", "read", asset_category, throw=True)
 	asset_category_doc = frappe.get_cached_doc("Asset Category", asset_category)
 	books = []
@@ -1421,7 +1437,7 @@ def get_asset_account(account_name, asset=None, asset_category=None, company=Non
 
 
 @frappe.whitelist()
-def make_journal_entry(asset_name: str):
+def make_journal_entry(asset_name):
 	frappe.has_permission("Asset", "read", asset_name, throw=True)
 	asset = frappe.get_doc("Asset", asset_name)
 	(

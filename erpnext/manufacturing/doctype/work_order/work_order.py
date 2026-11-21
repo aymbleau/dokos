@@ -49,7 +49,6 @@ from erpnext.stock.doctype.serial_no.serial_no import get_available_serial_nos, 
 from erpnext.stock.doctype.stock_reservation_entry.stock_reservation_entry import (
 	StockReservation,
 	clear_reserve_stock_if_disabled,
-	get_sre_reserved_qty_details_for_voucher,
 )
 from erpnext.stock.get_item_details import get_conversion_factor
 from erpnext.stock.stock_balance import get_planned_qty, update_bin_qty
@@ -1710,11 +1709,7 @@ class WorkOrder(Document):
 			.left_join(plan_item)
 			.on(plan_item.name == wo.production_plan_item)
 			.select(Sum(qty_against_sales_order(wo, plan_item)))
-			.where(
-				(wo.sales_order == self.sales_order)
-				& (wo.sales_order_item == self.sales_order_item)
-				& (wo.docstatus == 1)
-			)
+			.where((wo.sales_order == self.sales_order) & (wo.docstatus == 1))
 		)
 		if self.product_bundle_item:
 			query = query.where(wo.product_bundle_item == self.product_bundle_item)
@@ -3668,7 +3663,7 @@ def get_disassembly_available_qty(stock_entry_name: str, current_se_name: str | 
 
 # @dokos: keep `company: str`, Dodock rejects untyped whitelisted methods (require_type_annotated_api_methods)
 @frappe.whitelist()
-def get_default_warehouse(company: str):
+def get_default_warehouse(company):
 	require_permission("Company", company, "select")
 	wip, fg, scrap = frappe.get_cached_value(
 		"Company", company, ["default_wip_warehouse", "default_fg_warehouse", "default_scrap_warehouse"]

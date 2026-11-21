@@ -35,9 +35,6 @@ status_map = {
 		["Subscriber", "has_active_subscription"],
 	],
 	"Opportunity": [
-		# @dokos: catch-all - a status no rule backs any more (e.g. Converted after its quotation
-		# is cancelled) falls back to Open instead of staying stale (18b0b5697c0)
-		["Open", None],
 		["Open", "eval:self.status=='Quotation'"],
 		["Lost", "eval:self.status=='Lost'"],
 		["Lost", "has_lost_quotation"],
@@ -498,6 +495,11 @@ class StatusUpdater(Document):
 			active_bundle_items = (
 				frappe.qb.from_(bundle).select(bundle.new_item_code).where(bundle.disabled == 0)
 			)
+			query = (
+				query.join(item_table)
+				.on(item_table.name == item_field_col)
+				.where((item_table.is_stock_item == 1) | item_field_col.isin(active_bundle_items))
+			)
 			is_limited = (item_table.is_stock_item == 1) | item_field_col.isin(active_bundle_items)
 			if args["target_dt"] == "Purchase Order Item":
 				# a subcontracted service row is received with its finished goods, so limit it too
@@ -709,9 +711,8 @@ class StatusUpdater(Document):
 				if args.get("target_conversion_factor"):
 					target_value = f"{target_value} / {args['target_conversion_factor']}"
 
-				# target_value is the summed qty (a number from the DB) plus a field name from the
-				# status_updater config, never user input
-				frappe.db.sql(  # nosemgrep
+				# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- fields come from the controller's status_updater config
+				frappe.db.sql(
 					"""update `tab{target_dt}`
 					set {target_field} = {target_value} {update_modified}
 					where name=%(detail_id)s""".format(target_value=target_value, **args),

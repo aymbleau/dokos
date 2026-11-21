@@ -284,7 +284,6 @@
    "fieldtype": "Currency",
    "in_import_template": 1,
    "label": "Valuation Rate",
-   "no_copy": 1,
    "non_negative": 1
   },
   {
@@ -1208,7 +1207,7 @@
  "image_field": "image",
  "links": [],
  "make_attachments_public": 1,
- "modified": "2026-11-12 14:00:00.000000",
+ "modified": "2026-11-05 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item",

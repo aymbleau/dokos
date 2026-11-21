@@ -1187,23 +1187,6 @@ class BOM(WebsiteGenerator):
 
 		self.base_operating_cost = flt(self.base_operating_cost, self.precision("base_operating_cost"))
 
-	def set_cost_based_on_bom_qty(self, row, save):
-		"""As in the Work Order, fixed time is never per batch and a batch based operation always is."""
-		if row.fixed_time:
-			per_batch = 0
-		elif frappe.get_cached_value("Operation", row.operation, "create_job_card_based_on_batch_size"):
-			per_batch = 1
-		else:
-			return
-
-		if cint(row.set_cost_based_on_bom_qty) == per_batch:
-			return
-
-		row.set_cost_based_on_bom_qty = per_batch
-		if save:
-			# the row is saved only when hour rates are refreshed, so save the flag on its own
-			row.db_set("set_cost_based_on_bom_qty", per_batch, update_modified=False)
-
 	def update_rate_and_time(self, row, update_hour_rate=False, save=True):
 		self.update_stale_hour_rate(row)
 
@@ -1219,16 +1202,17 @@ class BOM(WebsiteGenerator):
 			if hour_rate:
 				row.hour_rate = flt(hour_rate / (flt(self.conversion_rate) or 1), row.precision("hour_rate"))
 
-		row.base_hour_rate = flt(
-			flt(row.hour_rate) * flt(self.conversion_rate), row.precision("base_hour_rate")
-		)
+		if row.hour_rate:
+			row.base_hour_rate = flt(
+				flt(row.hour_rate) * flt(self.conversion_rate), row.precision("base_hour_rate")
+			)
 
-		if row.time_in_mins:
-			row.operating_cost = flt(row.hour_rate) * flt(row.time_in_mins) / 60.0
-			base_operating_cost = flt(row.operating_cost) * flt(self.conversion_rate)
-			row.base_operating_cost = flt(base_operating_cost, row.precision("base_operating_cost"))
-			row.cost_per_unit = row.operating_cost / (row.batch_size or 1.0)
-			row.base_cost_per_unit = base_operating_cost / (row.batch_size or 1.0)
+			if row.time_in_mins:
+				row.operating_cost = flt(row.hour_rate) * flt(row.time_in_mins) / 60.0
+				base_operating_cost = flt(row.operating_cost) * flt(self.conversion_rate)
+				row.base_operating_cost = flt(base_operating_cost, row.precision("base_operating_cost"))
+				row.cost_per_unit = row.operating_cost / (row.batch_size or 1.0)
+				row.base_cost_per_unit = base_operating_cost / (row.batch_size or 1.0)
 
 		if update_hour_rate and save:
 			row.db_update()
@@ -2039,13 +2023,6 @@ def add_non_stock_items_cost(stock_entry, work_order, expense_account, job_card=
 		)
 
 
-def _is_job_card_row(row, job_card, work_order):
-	"""Whether the row is charged on this card's output; rows of no operation go to the last one."""
-	if row.operation_row_id or row.operation:
-		return job_card.is_own_material(row)
-	return job_card.finished_good == work_order.production_item
-
-
 def get_component_operating_cost(wc, row, consumed_op_cost, total_component_rate):
 	cost = flt(row.actual_operating_cost) * flt(wc.operating_cost) / total_component_rate
 	return flt(cost - flt(consumed_op_cost.get("consumed_cost")), row.precision("actual_operating_cost"))
@@ -2071,6 +2048,10 @@ def add_operating_cost_component_wise(stock_entry, work_order=None, op_expense_a
 		if not total_component_rate:
 			without_components.append(row)
 
+		if not (flt(row.actual_operating_cost) and total_component_rate):
+			continue
+
+		total_component_rate = sum(flt(wc.operating_cost) for wc in workstation_cost)
 		if not (flt(row.actual_operating_cost) and total_component_rate):
 			continue
 

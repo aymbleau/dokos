@@ -42711,6 +42711,10 @@ msgstr ""
 msgid "Party query filters must be a dictionary"
 msgstr "往来单位查询过滤条件必须为字典"
 
+#: erpnext/controllers/queries.py:197
+msgid "Party query filters must be a dictionary"
+msgstr "往来单位查询过滤条件必须为字典"
+
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py:108
 msgid "Party type is required to create a payment entry."
 msgstr "创建收付款凭证需要往来类型。"

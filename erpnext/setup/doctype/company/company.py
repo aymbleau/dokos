@@ -370,13 +370,6 @@ class Company(NestedSet):
 				"root_type": "Liability",
 				"account_type": "Stock Received But Not Billed",
 			},
-			# @dokos: Stock Delivered But Not Billed is a fork default account; upstream's
-			# filter map has no entry for it, so a group, disabled or foreign-company account
-			# would be accepted.
-			"stock_delivered_but_not_billed": {
-				"root_type": "Asset",
-				"account_type": "Stock Delivered But Not Billed",
-			},
 			"capital_work_in_progress_account": {"account_type": "Capital Work in Progress"},
 			"asset_received_but_not_billed": {"account_type": "Asset Received But Not Billed"},
 			"unrealized_profit_loss_account": {"root_type": ("Liability", "Asset")},
@@ -490,6 +483,10 @@ class Company(NestedSet):
 
 		if not frappe.db.get_value("Cost Center", {"is_group": 0, "company": self.name}):
 			self.create_default_cost_center()
+
+		if frappe.flags.country_change:
+			install_country_fixtures(self.name, self.country)
+			setup_taxes_and_charges(self.name, self.country)
 
 		if not frappe.db.get_value("Department", {"company": self.name}):
 			self.create_default_departments()
@@ -961,8 +958,7 @@ class Company(NestedSet):
 
 		frappe.db.delete("Department", {"company": self.name})
 		frappe.db.delete("Tax Withholding Account", {"company": self.name})
-		# @dokos: the "Transaction Deletion Record" doctype is removed in Dokos (cdba81bb4d).
-		# Deleting from a non-existent table raises on every company deletion.
+		frappe.db.delete("Transaction Deletion Record", {"company": self.name})
 
 		# Delete template details and item links with their parent templates.
 		for template, child in (

@@ -855,29 +855,6 @@ class TestMaterialRequirementsPlanningReport(ERPNextTestSuite):
 
 		self.assertEqual((rm_row.po_ordered_qty, rm_row.required_qty), (8, 2))
 
-	def test_monthly_forecast_is_spread_from_its_own_date(self):
-		row = frappe._dict(frequency="Monthly", item_code="_Test Item", delivery_date="2026-10-27", qty=31)
-
-		buckets = convert_to_daily_bucket_data([row])
-
-		self.assertEqual(getdate(buckets[0].delivery_date), getdate("2026-10-27"))
-		self.assertEqual(getdate(buckets[-1].delivery_date), getdate("2026-11-26"))
-		self.assertAlmostEqual(sum(bucket.qty for bucket in buckets), 31)
-
-	def test_forecast_is_limited_to_the_report_dates(self):
-		forecast = make_sales_forecast(from_date=add_days(today(), 10), demand_number=1)
-		from_date, to_date = add_days(today(), 20), add_days(today(), 30)
-		report = MaterialRequirementsPlanningReport(frappe._dict(from_date=from_date, to_date=to_date))
-
-		dates = [
-			row.delivery_date
-			for row in report.get_sales_forecast_data()
-			if row.sales_forecast == forecast.name
-		]
-
-		self.assertEqual(min(dates), getdate(from_date))
-		self.assertEqual(max(dates), getdate(to_date))
-
 	def test_float_noise_in_qty_does_not_round_up_chart_and_lead_time(self):
 		qty = 7 / 3 * 27  # 63.00000000000001
 		report = MaterialRequirementsPlanningReport(frappe._dict())

@@ -103,9 +103,8 @@ class TestBrand(ERPNextTestSuite):
 		from erpnext.stock.doctype.item.test_item import make_item
 
 		name = "Test Brand Group Collision " + frappe.generate_hash(length=8)
-		# @dokos: Dodock rejects a leaf node as a tree parent
 		frappe.get_doc(
-			{"doctype": "Item Group", "item_group_name": name, "parent_item_group": "All Item Groups"}
+			{"doctype": "Item Group", "item_group_name": name, "parent_item_group": "_Test Item Group"}
 		).insert()
 		frappe.get_doc(
 			{

@@ -42700,6 +42700,10 @@ msgstr ""
 msgid "Party query filters must be a dictionary"
 msgstr "거래처 쿼리 필터는 사전(dictionary) 형식이어야 합니다"
 
+#: erpnext/controllers/queries.py:197
+msgid "Party query filters must be a dictionary"
+msgstr "거래처 쿼리 필터는 사전(dictionary) 형식이어야 합니다"
+
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py:108
 msgid "Party type is required to create a payment entry."
 msgstr "지급 내역을 생성하려면 거래처 유형을 입력해야 합니다."

@@ -9,7 +9,7 @@ import frappe
 from frappe import _
 from frappe.permissions import is_system_user
 from frappe.utils import add_days, flt, getdate
-from frappe.utils.data import DateTimeLikeObject
+from frappe.utils.data import now_datetime
 from frappe.utils.nestedset import get_root_of
 
 from erpnext import get_default_company

@@ -81,7 +81,6 @@ class TestPOSSettings(ERPNextTestSuite):
 				invoice.ignore_pricing_rule = 0
 				invoice.submit()
 				self.assertEqual(invoice.docstatus, 1)
-				invoice.reload()
 				invoice.cancel()
 				frappe.get_doc("POS Opening Entry", opening_entry.name).cancel()
 

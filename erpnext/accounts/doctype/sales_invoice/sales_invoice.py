@@ -77,16 +77,12 @@ from erpnext.controllers.accounts_controller import validate_account_head
 from erpnext.controllers.selling_controller import SellingController
 from erpnext.projects.doctype.timesheet.timesheet import get_projectwise_timesheet_data
 from erpnext.setup.doctype.company.company import update_company_current_month_sales
-from erpnext.selling.doctype.sales_order.payment_collection import update_collection_of_invoice  # @dokos
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import clear_inapplicable_terms
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.stock.doctype.delivery_note.delivery_note import update_billed_amount_based_on_so
 from erpnext.stock.utils import get_bin_qty_map
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
-
-if TYPE_CHECKING:
-	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
 
 NO_EXPIRY_DATE = "9999-12-31"
 
@@ -2066,16 +2062,8 @@ class SalesInvoice(SellingController):
 		self.make_internal_transfer_gl_entries(gl_entries)
 
 		self.make_item_gl_entries(gl_entries, deferred_return_items)
-
-		disable_sdbnb_in_sr = frappe.get_cached_value("Company", self.company, "disable_sdbnb_in_sr")
-
-		if not (self.is_return and disable_sdbnb_in_sr):
-			self.stock_delivered_but_not_billed_gl_entries(gl_entries)
-
 		self.make_precision_loss_gl_entry(gl_entries)
 		self.make_discount_gl_entries(gl_entries, deferred_return_items)
-
-		self.make_down_payment_final_invoice_entries(gl_entries)
 
 		gl_entries = make_regional_gl_entries(gl_entries, self)
 
@@ -2290,27 +2278,27 @@ class SalesInvoice(SellingController):
 						remarks = f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Customer")}: {self.customer}'
 
 					account_currency = get_account_currency(income_account)
-					gl_dict = self.get_gl_dict(  # @dokos
-						{
-							"account": income_account,
-							"voucher_detail_no": item.name
-							if self.is_return and item.enable_deferred_revenue
-							else None,
-							"against": self.customer,
-							"credit": flt(base_amount, item.precision("base_net_amount")),
-							"credit_in_account_currency": (
-								flt(base_amount, item.precision("base_net_amount"))
-								if account_currency == self.company_currency
-								else flt(amount, item.precision("net_amount"))
-							),
-							"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
-							"cost_center": item.cost_center,
-							"project": item.project or self.project,
-							"remarks": remarks,  # @dokos
-							"accounting_journal": self.accounting_journal,  # @dokos
-						},
-						account_currency,
-						item=item,
+					gl_entries.append(
+						self.get_gl_dict(
+							{
+								"account": income_account,
+								"voucher_detail_no": item.name
+								if self.is_return and item.enable_deferred_revenue
+								else None,
+								"against": self.customer,
+								"credit": flt(base_amount, item.precision("base_net_amount")),
+								"credit_in_account_currency": (
+									flt(base_amount, item.precision("base_net_amount"))
+									if account_currency == self.company_currency
+									else flt(amount, item.precision("net_amount"))
+								),
+								"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
+								"cost_center": item.cost_center,
+								"project": item.project or self.project,
+							},
+							account_currency,
+							item=item,
+						)
 					)
 
 					if self.get("is_down_payment_invoice") or self.is_down_payment_return():  # @dokos
@@ -2322,17 +2310,7 @@ class SalesInvoice(SellingController):
 		if cint(self.update_stock) and erpnext.is_perpetual_inventory_enabled(self.company):
 			gl_entries += super().get_gl_entries()
 
-	def is_down_payment_return(self):
-		# @dokos
-		return (
-			self.is_return
-			and self.return_against
-			and frappe.db.get_value("Sales Invoice", self.return_against, "is_down_payment_invoice")
-		)
-
 	def get_item_income_account(self, item, deferred_return_items=None):
-		if self.get("is_down_payment_invoice"):  # @dokos
-			return item.income_account
 		if not item.enable_deferred_revenue:
 			return item.income_account
 		if not self.is_return:

@@ -827,8 +827,7 @@ class Item(Document):
 			"Note: To merge the items, create a separate Stock Reconciliation for the old item {0}"
 		).format(frappe.bold(old_name))
 
-		# @dokos: Preserve the fork merge error title and validation exception.
-		frappe.throw(msg, title=_("Merge not allowed"))
+		frappe.throw(msg, title=_("Cannot Merge"), exc=DataValidationError)
 
 	def validate_properties_before_merge(self, new_name):
 		# Validate properties before merging
@@ -1562,8 +1561,8 @@ def validate_cancelled_item(item_code, docstatus=None):
 
 
 @frappe.request_cache
-def get_last_purchase_details(item_code, doc_name=None, conversion_rate=1.0, conversion_factor=1.0):
-	"""returns last purchase details per stock uom, or per the uom of `conversion_factor`"""
+def get_last_purchase_details(item_code, doc_name=None, conversion_rate=1.0):
+	"""returns last purchase details in stock uom"""
 	# the latest by date wins, a Purchase Order before a Receipt before an Invoice on the same date
 	last_purchases = []
 	for doctype in ("Purchase Order", "Purchase Receipt", "Purchase Invoice"):
@@ -1576,7 +1575,7 @@ def get_last_purchase_details(item_code, doc_name=None, conversion_rate=1.0, con
 
 	purchase_date, last_purchase = max(last_purchases, key=lambda purchase: purchase[0])
 
-	uom_factor = (flt(conversion_factor) or 1.0) / flt(last_purchase.conversion_factor)
+	conversion_factor = flt(last_purchase.conversion_factor)
 	out = frappe._dict(
 		{
 			"base_price_list_rate": flt(last_purchase.base_price_list_rate) * uom_factor,

@@ -7,7 +7,6 @@ from frappe import _
 from frappe.utils.nestedset import NestedSet
 
 from erpnext.accounts.party import validate_party_account_rows
-from erpnext.portal.utils import update_role_for_users  # @dokos: portal role profile sync
 from erpnext.setup.utils import set_root_as_default_parent
 from erpnext.stock.doctype.price_list.price_list import validate_default_price_list_side
 

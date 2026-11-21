@@ -1347,9 +1347,7 @@ def get_batch_qty_of_row(item):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_fg_reference_names(
-	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict
-):
+def get_fg_reference_names(doctype, txt, searchfield, start, page_len, filters):
 	parent = filters.get("parent")
 	if not parent or not isinstance(parent, str):
 		return []

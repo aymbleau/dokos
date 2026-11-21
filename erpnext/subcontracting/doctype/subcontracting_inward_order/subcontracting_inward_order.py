@@ -72,10 +72,6 @@ class SubcontractingInwardOrder(SubcontractingController):
 			frappe.get_single_value("Selling Settings", "allow_delivery_of_overproduced_qty"),
 		)
 
-	def before_validate(self):
-		super().before_validate()
-		self.set_subcontracting_conversion_factor()
-
 	def validate(self):
 		super().validate()
 		check_on_hold_or_closed_status("Sales Order", self.sales_order)

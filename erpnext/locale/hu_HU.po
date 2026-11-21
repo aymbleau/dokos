@@ -74498,13 +74498,6 @@ msgstr "Liber săptămânal"
 msgid "Weekly time to send"
 msgstr ""
 
-#. Label of the task_weight (Float) field in DocType 'Task'
-#. Label of the weight (Float) field in DocType 'Task Type'
-#: erpnext/projects/doctype/task/task.json
-#: erpnext/projects/doctype/task_type/task_type.json
-msgid "Weight"
-msgstr ""
-
 #. Label of the weight (Float) field in DocType 'Shipment Parcel'
 #. Label of the weight (Float) field in DocType 'Shipment Parcel Template'
 #: erpnext/stock/doctype/shipment_parcel/shipment_parcel.json:37

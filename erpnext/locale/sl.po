@@ -596,6 +596,20 @@ msgstr "1 naročilo"
 msgid "1 quotation"
 msgstr "1 ponudba"
 
+#: erpnext/public/js/party_items.js:308
+msgid "1 item"
+msgstr ""
+
+#: erpnext/public/js/customer_overview.js:5
+#: erpnext/public/js/supplier_overview.js:4
+msgid "1 order"
+msgstr "1 naročilo"
+
+#: erpnext/public/js/customer_overview.js:4
+#: erpnext/public/js/supplier_overview.js:3
+msgid "1 quotation"
+msgstr "1 ponudba"
+
 #: erpnext/manufacturing/doctype/bom/bom.js:228
 msgid "1 raw material"
 msgstr ""
@@ -948,7 +962,7 @@ msgstr "<li>Artikel {0} v vrstici(ah) {1} je bila zaračunana več kot {2}</li>"
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:470
 #, python-brace-format
 msgid "<li>Packed Item {0}: Required {1}, Available {2}</li>"
-msgstr ""
+msgstr "<li>Pakirani izdelek {0}: Obvezno {1}, Na voljo {2}</li>"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:183
 #: erpnext/utilities/bulk_transaction.py:45
@@ -1158,6 +1172,15 @@ msgstr "Pakirni Listek je mogoče ustvariti samo za Osnutek Dobavnice."
 #, python-brace-format
 msgid "A Period Closing Voucher is already submitted and an Opening Entry can no longer be created. {0} to learn more."
 msgstr ""
+
+#: erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py:51
+#, python-brace-format
+msgid "A Process Period Closing Voucher already exists for {0}"
+msgstr ""
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:60
+msgid "A Proforma Invoice can only be created against a submitted Sales Order."
+msgstr "Predračun je mogoče ustvariti samo za oddano prodajno naročilo."
 
 #: erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py:51
 #, python-brace-format
@@ -27687,6 +27710,23 @@ msgstr "Če je označeno, je ta Artikel na voljo samo za transakcije v spodaj na
 msgid "If checked, this Supplier is only available for transactions in the companies listed below."
 msgstr "Če je potrjeno, je ta Dobavitelj na voljo samo za transakcije v spodaj navedenih podjetjih."
 
+#. Description of the 'Restrict to Companies' (Check) field in DocType
+#. 'Customer'
+#: erpnext/selling/doctype/customer/customer.json:598
+msgid "If checked, this Customer is only available for transactions in the companies listed below."
+msgstr "Če je označeno, je ta Stranka na voljo samo za transakcije v spodaj navedenih podjetjih."
+
+#. Description of the 'Restrict to Companies' (Check) field in DocType 'Item'
+#: erpnext/stock/doctype/item/item.json:1125
+msgid "If checked, this Item is only available for transactions in the companies listed below."
+msgstr "Če je označeno, je ta Artikel na voljo samo za transakcije v spodaj navedenih podjetjih."
+
+#. Description of the 'Restrict to Companies' (Check) field in DocType
+#. 'Supplier'
+#: erpnext/buying/doctype/supplier/supplier.json:509
+msgid "If checked, this Supplier is only available for transactions in the companies listed below."
+msgstr "Če je potrjeno, je ta Dobavitelj na voljo samo za transakcije v spodaj navedenih podjetjih."
+
 #. Description of the 'Update Stock' (Check) field in DocType 'Sales Invoice'
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json:725
 msgid "If checked, updates inventory; stock and accounting entries are created together. Leave unchecked if a Delivery Note is created separately."
@@ -45186,6 +45226,10 @@ msgstr ""
 msgid "Please save the document before creating or updating the Print Format."
 msgstr ""
 
+#: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.js:70
+msgid "Please save the document before creating or updating the Print Format."
+msgstr ""
+
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js:81
 msgid "Please select <b>Template Type</b> to download template"
 msgstr "Za prenos predloge izberite <b>Vrsta predloge</b>"
@@ -47108,6 +47152,10 @@ msgstr ""
 #. Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json:169
 msgid "Print Preferences"
+msgstr ""
+
+#: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:64
+msgid "Print Preview"
 msgstr ""
 
 #: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:64
@@ -54381,6 +54429,11 @@ msgstr ""
 msgid "Row #{0}: Commission Rate must be between 0 and 100"
 msgstr ""
 
+#: erpnext/controllers/selling_controller.py:370
+#, python-brace-format
+msgid "Row #{0}: Commission Rate must be between 0 and 100"
+msgstr ""
+
 #: erpnext/manufacturing/doctype/workstation_operating_component/workstation_operating_component.py:35
 #, python-brace-format
 msgid "Row #{0}: Company {1} already has an expense account"
@@ -57646,6 +57699,10 @@ msgstr ""
 msgid "Save the design before creating BOMs."
 msgstr ""
 
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator.js:304
+msgid "Save the design before creating BOMs."
+msgstr ""
+
 #. Description of the Onboarding Step 'Reuse it as a template'
 #: erpnext/projects/onboarding_step/create_project_template/create_project_template.json:5
 msgid "Save the tasks you repeat on every job, and start the next project from them."
@@ -58532,6 +58589,10 @@ msgstr "Izbrani Cenik mora imeti označeni polji Nabava in Prodaja."
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:141
 msgid "Selected Print Format does not exist."
+msgstr ""
+
+#: erpnext/stock/doctype/pick_list/pick_list.py:387
+msgid "Selected Qty Does Not Match Picked Qty"
 msgstr ""
 
 #: erpnext/stock/doctype/pick_list/pick_list.py:387
@@ -62646,6 +62707,11 @@ msgstr "Zaloge ni mogoče posodobiti, ker račun vsebuje artikel z neposredno do
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:909
 #, python-brace-format
 msgid "Stock cannot be updated for Purchase Invoice {0} because a Purchase Receipt {1} has already been created for this transaction. Please disable the 'Update Stock' checkbox in the Purchase Invoice and save the invoice."
+msgstr ""
+
+#: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:358
+#, python-brace-format
+msgid "Stock cannot exist for Item {0} since it has variants"
 msgstr ""
 
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:358

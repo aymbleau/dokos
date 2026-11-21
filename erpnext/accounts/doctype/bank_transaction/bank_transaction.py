@@ -23,7 +23,8 @@ from erpnext.controllers.status_updater import StatusUpdater
 PENDING_STATUS = "Pending"
 
 
-class BankTransaction(StatusUpdater):
+# nosemgrep: frappe-semgrep-rules.rules.frappe-modifying-but-not-comitting-other-method -- set_status uses db_set once submitted or cancelled
+class BankTransaction(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -84,16 +85,7 @@ class BankTransaction(StatusUpdater):
 		self.db_set("status", "Cancelled")
 
 	def validate(self):
-		# @dokos: legacy feeds still send deposit/withdrawal instead of credit/debit.
-		if not (self.debit or self.credit) and (self.deposit or self.withdrawal):
-			self.credit = self.deposit
-			self.debit = self.withdrawal
-		else:
-			self.deposit = self.credit
-			self.withdrawal = self.debit
-		# @dokos: Pending identifies an unbooked bank-feed operation, not a draft.
-		if self.docstatus.is_draft() and self.status in ("Cancelled", "Reconciled", "Closed"):
-			self.status = "Unreconciled"
+		self.set_status()
 		self.validate_included_fee()
 		self.validate_duplicate_references()
 		self.validate_currency()
@@ -117,6 +109,16 @@ class BankTransaction(StatusUpdater):
 							frappe.bold(account_currency),
 						)
 					)
+
+	def set_status(self):
+		if self.docstatus.is_draft():
+			self.status = "Pending"
+		elif self.docstatus.is_cancelled():
+			self.db_set("status", "Cancelled")
+		elif self.unallocated_amount > 0:
+			self.db_set("status", "Unreconciled")
+		else:
+			self.db_set("status", "Reconciled")
 
 	def validate_duplicate_references(self):
 		"""Make sure the same voucher is not allocated twice within the same Bank Transaction"""

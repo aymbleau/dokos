@@ -347,7 +347,7 @@ class Lead(SellingController, CRMNote):
 
 
 @frappe.whitelist()
-def make_customer(source_name: str, target_doc: str | Document | None = None):
+def make_customer(source_name, target_doc=None):
 	validate_lead_is_enabled(source_name, "Customer")
 	return _make_customer(source_name, target_doc)
 
@@ -395,7 +395,7 @@ def _make_customer(source_name, target_doc=None, ignore_permissions=False):
 
 
 @frappe.whitelist()
-def make_opportunity(source_name: str, target_doc: str | Document | None = None):
+def make_opportunity(source_name, target_doc=None):
 	validate_lead_is_enabled(source_name, "Opportunity")
 
 	def set_missing_values(source, target):
@@ -427,7 +427,7 @@ def make_opportunity(source_name: str, target_doc: str | Document | None = None)
 
 
 @frappe.whitelist()
-def make_quotation(source_name: str, target_doc: str | Document | None = None):
+def make_quotation(source_name, target_doc=None):
 	validate_lead_is_enabled(source_name, "Quotation")
 
 	def set_missing_values(source, target):

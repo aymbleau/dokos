@@ -128,7 +128,6 @@ class PaymentEntry(AccountsController):
 		party_type: DF.Link | None
 		payment_order: DF.Link | None
 		payment_order_status: DF.Literal["Initiated", "Payment Ordered"]
-		payment_request: DF.Link | None
 		payment_term_discounts_calculated: DF.Check
 		payment_type: DF.Literal["Receive", "Pay", "Internal Transfer"]
 		posting_date: DF.Date
@@ -671,17 +670,21 @@ class PaymentEntry(AccountsController):
 				doc = frappe.get_lazy_doc(reference.reference_doctype, reference.reference_name)
 				doc.delink_advance_entries(self.name)
 
-	def is_down_payment(self):
-		is_down_payment = False
-		for d in self.get("references"):
-			if d.reference_doctype in ("Sales Invoice", "Purchase Invoice"):
-				is_dp_invoice = frappe.db.get_value(
-					d.reference_doctype, d.reference_name, "is_down_payment_invoice"
-				)
-				if cint(is_dp_invoice):
-					is_down_payment = True
+	def trigger_invoice_update_for_subscriptions(self):
+		for doctype in ("Sales Invoice", "Purchase Invoice"):
+			names = {ref.reference_name for ref in self.references if ref.reference_doctype == doctype}
+			if not names:
+				continue
 
-		return is_down_payment
+			filters = {"name": ["in", list(names)], "subscription": ["is", "set"]}
+			for name in frappe.get_all(doctype, filters=filters, pluck="name"):
+				try:
+					doc = frappe.get_doc(doctype, name)
+					doc.refresh_subscription_status()
+				except Exception:
+					frappe.log_error(
+						_("Failed to update subscription status for {0} {1}").format(doctype, name)
+					)
 
 	def set_missing_values(self):
 		if self.payment_type == "Internal Transfer":
@@ -1411,7 +1414,6 @@ class PaymentEntry(AccountsController):
 		if not self.party or self.payment_type == "Internal Transfer":
 			return 0
 
-		# @dokos: real deductions affect unallocated amounts; only exchange gain/loss is excluded.
 		deductions = sum(flt(row.amount) for row in self.deductions if not row.is_exchange_gain_loss)
 		if self.payment_type == "Receive":
 			amount = self.base_paid_amount + deductions - self.base_total_allocated_amount
@@ -3303,10 +3305,7 @@ def get_company_defaults(company: str):
 
 
 def get_journal_entry_exchange_rate(voucher_no, party_type, party, account_currency, party_account=None):
-	# @dokos: trusted server-side callers (frappe.flags.ignore_permissions) skip this check, like
-	# get_reference_details and get_outstanding_reference_documents. Upstream has no such escape hatch.
-	if not frappe.flags.ignore_permissions:
-		frappe.has_permission("Journal Entry", "read", voucher_no, throw=True)
+	frappe.has_permission("Journal Entry", "read", voucher_no, throw=True)
 	filters = {
 		"parent": voucher_no,
 		"party_type": party_type,
@@ -3364,12 +3363,7 @@ def get_outstanding_on_journal_entry(voucher_no, party_type, party):
 
 @frappe.whitelist()
 def get_reference_details(
-	reference_doctype: str,
-	reference_name: str,
-	party_account_currency: str,
-	party_type: str | None = None,
-	party: str | None = None,
-	party_account: str | None = None,
+	reference_doctype, reference_name, party_account_currency, party_type=None, party=None, party_account=None
 ):
 	total_amount = outstanding_amount = exchange_rate = account = None
 
@@ -3479,21 +3473,8 @@ def get_payment_entry(
 	frappe.has_permission("Payment Entry", ptype="create", throw=True)
 	doc = frappe.get_doc(dt, dn)
 	doc.check_permission()
-	# @dokos: retain the secured wrapper while rejecting already settled dunnings.
 	if dt == "Dunning" and (successor := doc.get_settled_successor()):
 		frappe.throw(_("Dunning {0} has already been settled through Dunning {1}.").format(dn, successor))
-
-	return _get_payment_entry(
-		dt,
-		dn,
-		party_amount=party_amount,
-		bank_account=bank_account,
-		bank_amount=bank_amount,
-		party_type=party_type,
-		payment_type=payment_type,
-		reference_date=reference_date,
-		created_from_payment_request=created_from_payment_request,
-	)
 
 
 def _get_payment_entry(
@@ -4291,10 +4272,7 @@ def make_payment_order(source_name: str, target_doc: str | Document | None = Non
 				"doctype": "Payment Order",
 				"validation": {"docstatus": ["=", 1]},
 				# keep the company of an existing order; references are validated against it
-				# @dokos: Payment Order has its own status field
-				"field_no_map": ["naming_series", "status", "company"]
-				if target_doc
-				else ["naming_series", "status"],
+				"field_no_map": ["naming_series", "company"] if target_doc else ["naming_series"],
 			}
 		},
 		target_doc,

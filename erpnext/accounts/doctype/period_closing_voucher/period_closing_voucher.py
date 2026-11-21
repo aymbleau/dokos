@@ -178,16 +178,6 @@ class PeriodClosingVoucher(AccountsController):
 
 		validate_frozen_account(self.company, self.closing_account_head)
 
-		# @dokos: French loss closings can use a separate equity or liability account.
-		if self.closing_account_head_loss:
-			loss_account_type = frappe.get_cached_value("Account", self.closing_account_head_loss, "root_type")
-			if loss_account_type not in ["Liability", "Equity"]:
-				frappe.throw(
-					_("Closing Account (Loss) {0} must be of type Liability / Equity").format(
-						self.closing_account_head_loss
-					)
-				)
-
 	def check_closing_account_currency(self):
 		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
 
@@ -757,7 +747,7 @@ def delete_closing_entries(voucher_no):
 
 
 @frappe.whitelist()
-def get_period_start_end_date(fiscal_year: str, company: str):  # @dokos: preserve endpoint type validation
+def get_period_start_end_date(fiscal_year, company):
 	frappe.get_doc(
 		{"doctype": "Period Closing Voucher", "company": company, "fiscal_year": fiscal_year}
 	).check_permission("read")

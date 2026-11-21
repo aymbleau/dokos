@@ -30,7 +30,6 @@ from erpnext.stock.get_item_details import (
 	_get_item_tax_map,
 	_get_item_tax_template,
 	get_item_tax_template,
-	is_previous_row_tax_map,  # @dokos
 )
 from erpnext.utilities.regional import temporary_flag
 
@@ -459,7 +458,7 @@ class calculate_taxes_and_totals:
 				):
 					# Carry rounding between items with the same taxes, without mixing tax groups.
 					net_total = net_totals.setdefault(
-						self._item_tax_group_key(item_tax_map), frappe._dict(unrounded=0, rounded=0)
+						tuple(sorted(item_tax_map.items())), frappe._dict(unrounded=0, rounded=0)
 					)
 					net_total.unrounded += item._unrounded_net_amount
 					item.net_amount = flt(
@@ -1175,7 +1174,7 @@ class calculate_taxes_and_totals:
 				# calculate item amount after Discount Amount
 				for item in self._items:
 					tax_key = (
-						self._item_tax_group_key(self._load_item_tax_rate(item.item_tax_rate))
+						tuple(sorted(self._load_item_tax_rate(item.item_tax_rate).items()))
 						if use_unrounded_net
 						else None
 					)

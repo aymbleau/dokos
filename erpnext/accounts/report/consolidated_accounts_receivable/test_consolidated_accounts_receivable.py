@@ -50,7 +50,7 @@ class TestConsolidatedAccountsReceivable(ERPNextTestSuite, ConsolidatedReportMix
 		self.company_b = "_Test Unrelated B"
 		self.create_customer("_Test Consolidation Customer")
 		# the mixin would otherwise pass company=None, which Item Default rejects
-		self.create_item("_Test Consolidation Item", company=self.company_a, warehouse="Stores - _TUNA")
+		self.create_item("_Test Consolidation Item", company=self.company_a)
 
 	def test_rows_carry_the_company_they_came_from(self):
 		self.create_invoice(self.company_a, "_TUNA", 200)

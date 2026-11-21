@@ -113,6 +113,21 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 		}
 	}
 
+	calculate_discounted_totals() {
+		this.discount_amount_applied = false;
+		this._calculate_taxes_and_totals();
+		this.calculate_discount_amount();
+
+		// # Update grand total as per cash and non trade discount
+		if (this.frm.doc.apply_discount_on == "Grand Total" && this.frm.doc.is_cash_or_non_trade_discount) {
+			this.frm.doc.grand_total -= this.frm.doc.discount_amount;
+			this.frm.doc.base_grand_total -= this.frm.doc.base_discount_amount;
+			this.frm.doc.rounding_adjustment = 0;
+			this.frm.doc.base_rounding_adjustment = 0;
+			this.set_rounded_total();
+		}
+	}
+
 	calculate_discount_amount() {
 		if (
 			frappe.meta.get_docfield(this.frm.doc.doctype, "discount_amount") &&
@@ -424,7 +439,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 					!(me.frm.doc.doctype === "Quotation" && item.is_alternative)
 				) {
 					// Carry rounding between items with the same taxes, without mixing tax groups.
-					const tax_key = me._item_tax_group_key(item_tax_map);
+					const tax_key = JSON.stringify(Object.entries(item_tax_map).sort());
 					const net_total = (net_totals[tax_key] ||= { unrounded: 0, rounded: 0 });
 					net_total.unrounded += item._unrounded_net_amount;
 					item.net_amount = flt(
@@ -1140,7 +1155,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 			if (total_for_discount_amount) {
 				$.each(this.frm._items || [], function (i, item) {
 					const tax_key = use_unrounded_net
-						? me._item_tax_group_key(me._load_item_tax_rate(item.item_tax_rate))
+						? JSON.stringify(Object.entries(me._load_item_tax_rate(item.item_tax_rate)).sort())
 						: "";
 					const net_total = (net_totals[tax_key] ||= { unrounded: 0, rounded: 0 });
 					const net_amount =

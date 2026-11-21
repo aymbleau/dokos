@@ -240,9 +240,7 @@ class AssetCapitalization(StockController):
 			)
 
 		if target_asset.status in ("Scrapped", "Sold", "Capitalized"):
-			frappe.throw(
-				_("Target Asset {0} cannot be {1}").format(target_asset.name, _(target_asset.status))
-			)
+			frappe.throw(_("Target Asset {0} cannot be {1}").format(target_asset.name, target_asset.status))
 
 		if target_asset.docstatus == 1:
 			frappe.throw(_("Target Asset {0} cannot be submitted").format(target_asset.name))
@@ -819,20 +817,24 @@ def get_warehouse_details(ctx: ItemDetailsCtx) -> frappe._dict:
 		frappe.has_permission("Warehouse", doc=ctx.warehouse, throw=True)
 		frappe.has_permission("Stock Ledger Entry", throw=True)
 
-	return _get_warehouse_details(ctx)
+	args = frappe._dict(args)
+	if args.warehouse and args.item_code:
+		frappe.has_permission("Item", doc=args.item_code, throw=True)
+		frappe.has_permission("Warehouse", doc=args.warehouse, throw=True)
+		frappe.has_permission("Stock Ledger Entry", throw=True)
+
+	return _get_warehouse_details(args)
 
 
-def _get_warehouse_details(ctx) -> frappe._dict:
-	ctx = frappe._dict(ctx)
-	if not (ctx.warehouse and ctx.item_code):
-		return frappe._dict()
+def _get_warehouse_details(args) -> dict:
+	args = frappe._dict(args)
+	if not (args.warehouse and args.item_code):
+		return {}
 
-	return frappe._dict(
-		{
-			"actual_qty": get_previous_sle(ctx).get("qty_after_transaction") or 0,
-			"valuation_rate": _get_incoming_rate(ctx, raise_error_if_no_rate=False),
-		}
-	)
+	return {
+		"actual_qty": get_previous_sle(args).get("qty_after_transaction") or 0,
+		"valuation_rate": _get_incoming_rate(args, raise_error_if_no_rate=False),
+	}
 
 
 @frappe.whitelist()

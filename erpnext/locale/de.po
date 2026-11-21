@@ -38112,6 +38112,14 @@ msgstr ""
 msgid "No activity yet"
 msgstr "Noch keine Aktivität"
 
+#: islands/src/project_costing/components/CostDrivers.vue:18
+msgid "No activity type"
+msgstr ""
+
+#: erpnext/public/js/party_overview.js:239
+msgid "No activity yet"
+msgstr "Noch keine Aktivität"
+
 #: erpnext/stock/doctype/item_variant_settings/item_variant_settings.js:46
 msgid "No additional fields available"
 msgstr "Keine zusätzlichen Felder verfügbar"
@@ -68985,6 +68993,10 @@ msgstr "Service Level Agreement verfolgen"
 #. Description of the 'Has Serial No' (Check) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json:529
 msgid "Track each unit with a unique serial number for warranty and return tracking. Cannot be changed after a stock transaction exists."
+msgstr ""
+
+#: erpnext/projects/doctype/project/project.js:844
+msgid "Track only"
 msgstr ""
 
 #: erpnext/projects/doctype/project/project.js:844

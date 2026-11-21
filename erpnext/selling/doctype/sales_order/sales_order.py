@@ -40,7 +40,6 @@ from erpnext.selling.doctype.customer.customer import (
 	check_credit_limit,
 	is_sales_order_credit_check_bypassed,
 )
-from erpnext.selling.doctype.sales_order.payment_collection import update_sales_order_collection  # @dokos
 from erpnext.setup.doctype.item_group.item_group import get_item_group_defaults
 from erpnext.stock.doctype.item.item import get_item_defaults
 from erpnext.stock.doctype.packed_item.packed_item import get_order_packed_item_pairs, make_packing_list
@@ -1142,8 +1141,7 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		)
 
 	@frappe.whitelist()
-	def create_delivery_schedule(self, child_row: dict | frappe._dict, schedules: str | list[dict]):
-		# @dokos: keep the annotations — require_type_annotated_api_methods rejects untyped endpoints
+	def create_delivery_schedule(self, child_row, schedules):
 		self.check_permission("write")
 
 		if isinstance(child_row, dict):
@@ -1894,12 +1892,6 @@ def make_sales_invoice(
 		)
 
 	def set_missing_values(source, target):
-		# @dokos: the mapper privileges the target, but client-provided rows are untrusted.
-		if isinstance(target_doc, (str, dict)):
-			client_target = json.loads(target_doc) if isinstance(target_doc, str) else target_doc
-			for row in client_target.get("items", []):
-				if row.get("item_code"):
-					frappe.get_cached_doc("Item", row["item_code"]).check_permission()
 		target.flags.ignore_permissions = ignore_permissions
 		target.run_method("set_missing_values")
 		target.run_method("set_po_nos")
@@ -2168,29 +2160,37 @@ def get_events(start: str, end: str, filters: str | dict | None = None):
 	:param end: End date-time.
 	:param filters: Filters (JSON).
 	"""
+	from frappe.desk.calendar import get_event_conditions
+	from frappe.desk.reportview import get_match_cond
+
 	if frappe.only_has_select_perm("Sales Order"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
-	SalesOrder = frappe.qb.DocType("Sales Order")
-	SalesOrderItem = frappe.qb.DocType("Sales Order Item")
+	conditions = get_event_conditions("Sales Order", filters)
+	match_conditions = get_match_cond("Sales Order")
 
-	query = (
-		frappe.get_query("Sales Order", filters=filters, ignore_permissions=False)
-		.join(SalesOrderItem)
-		.on(SalesOrder.name == SalesOrderItem.parent)
-		.select(
-			SalesOrder.name,
-			SalesOrder.customer_name,
-			SalesOrder.status,
-			SalesOrder.delivery_status,
-			SalesOrder.billing_status,
-			SalesOrderItem.delivery_date,
-		)
-		.distinct()
-		.where(SalesOrder.skip_delivery_note == 0)
-		.where(SalesOrder.docstatus < 2)
-		.where(SalesOrderItem.delivery_date.between(start, end))
-		.where(SalesOrderItem.delivery_date.isnotnull())
+	data = frappe.db.sql(
+		f"""
+		select
+			distinct `tabSales Order`.name, `tabSales Order`.customer_name, `tabSales Order`.status,
+			`tabSales Order`.delivery_status, `tabSales Order`.billing_status,
+			`tabSales Order Item`.delivery_date
+		from
+			`tabSales Order`, `tabSales Order Item`
+		where `tabSales Order`.name = `tabSales Order Item`.parent
+			and `tabSales Order`.skip_delivery_note = 0
+			and (ifnull(`tabSales Order Item`.delivery_date, '0000-00-00')!= '0000-00-00') \
+			and (`tabSales Order Item`.delivery_date between %(start)s and %(end)s)
+			and `tabSales Order`.docstatus < 2
+			{conditions}
+			{match_conditions}
+		""",
+		{"start": start, "end": end},
+		as_dict=True,
+		update={
+			"allDay": 0,
+			"convertToUserTz": 0,
+		},
 	)
 
 	data = query.run(as_dict=True)
@@ -2289,9 +2289,7 @@ def make_purchase_order(
 	def filter_items(item, supplier):
 		if (
 			qty_to_order[item.name] > 0
-			and not is_product_bundle(
-				item.item_code, product_bundle_name=item.get("product_bundle_name")
-			)  # @dokos
+			and not is_product_bundle(item.item_code)
 			and item.name in items_to_map
 			and items_to_map[item.name] == supplier
 		):
@@ -2477,7 +2475,7 @@ def make_production_plan(source_name: str, target_doc: str | Document | None = N
 
 
 @frappe.whitelist(methods=["POST"])
-def update_status(status: str, name: str):  # @dokos: typed, see require_type_annotated_api_methods
+def update_status(status, name):
 	if status not in ("Draft", "On Hold", "Closed"):
 		frappe.throw(_("Sales Order status cannot be set to {0}").format(status))
 
@@ -2564,11 +2562,7 @@ def make_inter_company_purchase_order(source_name: str, target_doc: str | Docume
 
 @frappe.whitelist()
 def create_pick_list(source_name: str, target_doc: str | dict | Document | None = None):
-	# @dokos: v5-dev resolves product bundles through packed_item.get_product_bundle_name
-	# (which honours the row-selected product_bundle_name); upstream's is_product_bundle
-	# lives in packed_item only on develop. Importing it here raises ImportError on every
-	# "Create > Pick List" from a Sales Order.
-	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
+	from erpnext.stock.doctype.packed_item.packed_item import is_product_bundle
 	from erpnext.stock.doctype.pick_list.pick_list import validate_no_reserved_stock
 
 	source_doc = frappe.get_doc("Sales Order", source_name)

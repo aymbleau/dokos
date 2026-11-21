@@ -165,10 +165,6 @@ $.extend(erpnext.stock_reservation, {
 					? flt(item.stock_reserved_qty)
 					: flt(item[dispatch_qty_field]) * flt(item.conversion_factor || 1));
 
-			if (frm.doc.doctype === "Work Order") {
-				unreserved_qty = erpnext.stock_reservation.get_work_order_unreserved_qty(item);
-			}
-
 			if (unreserved_qty > 0) {
 				let args = {
 					__checked: 1,

@@ -629,6 +629,85 @@ class SubcontractingReceipt(SubcontractingController):
 			original_row.received_qty - original_row.process_loss_qty, precision
 		)
 
+	def calculate_percentage_secondary_rows(self, percentage_rows, secondary_items_cost_map):
+		allocation_map = {}
+		names = [row.bom_secondary_item for row in percentage_rows if row.bom_secondary_item]
+		if names:
+			allocation_map = dict(
+				frappe.get_all(
+					"BOM Secondary Item",
+					filters={"name": ("in", names)},
+					fields=["name", "cost_allocation_per"],
+					as_list=True,
+				)
+
+		returned_fg_rows = {row.name: row.subcontracting_receipt_item for row in self.items if row.bom}
+		for row in self.items:
+			if row.bom_secondary_item:
+				row.subcontracting_receipt_item = secondary_rows.get(
+					(returned_fg_rows.get(row.reference_name), row.bom_secondary_item)
+				)
+
+	@staticmethod
+	def pair_legacy_secondary_rows(fg_row, receipt_rows):
+		"""Pair receipt rows made before v16 with the BOM rows of their item by qty rank, as migration may reorder the BOM."""
+		bom_rows = frappe.get_cached_doc("BOM", fg_row.bom).secondary_items
+		pairs = {}
+		for item_code in {row.item_code for row in receipt_rows}:
+			by_qty = sorted(
+				(row for row in receipt_rows if row.item_code == item_code), key=lambda row: row.qty
+			)
+			bom_by_qty = sorted(
+				(row for row in bom_rows if row.item_code == item_code), key=lambda row: row.stock_qty
+			)
+			for receipt_row, bom_row in zip(by_qty, bom_by_qty, strict=False):
+				pairs[(fg_row.subcontracting_receipt_item, bom_row.name)] = receipt_row.name
+
+		return pairs
+
+	def set_remaining_secondary_qty(self, original_rows):
+		"""A return of a receipt row's last finished goods takes the secondary qty left on it,
+		so rounding leaves nothing behind."""
+		last_fg_rows = [
+			row.name for row in self.items if self.returns_last_finished_goods(row, original_rows)
+		]
+		if not last_fg_rows:
+			return
+
+		already_returned = get_already_returned_items(self)
+		for row in self.items:
+			if not (row.subcontracting_receipt_item and row.reference_name in last_fg_rows):
+				continue
+
+			original_row = original_rows[row.subcontracting_receipt_item]
+			returned = already_returned.get((row.item_code, row.subcontracting_receipt_item), {})
+			row.received_qty = flt(
+				flt(returned.get("received_qty")) - original_row.received_qty, row.precision("received_qty")
+			)
+			row.qty = flt(flt(returned.get("qty")) - original_row.qty, row.precision("qty"))
+			row.process_loss_qty = flt(row.received_qty - row.qty, row.precision("process_loss_qty"))
+
+	def remove_returned_secondary_rows_without_qty(self):
+		"""A return's secondary row that rounds to nothing is returned by a later return."""
+		if not self.is_return:
+			return
+
+		for row in list(self.items):
+			qty = flt(flt(row.received_qty) - flt(row.process_loss_qty), row.precision("qty"))
+			if row.bom_secondary_item and not qty:
+				self.remove(row)
+
+	@staticmethod
+	def returns_last_finished_goods(row, original_rows):
+		original_row = original_rows.get(row.subcontracting_receipt_item)
+		if not (row.bom and original_row):
+			return False
+
+		precision = row.precision("received_qty")
+		return flt(original_row.returned_qty - flt(row.received_qty), precision) >= flt(
+			original_row.received_qty - original_row.process_loss_qty, precision
+		)
+
 	def calculate_percentage_secondary_rows(self, percentage_rows, secondary_items_cost_map) -> dict:
 		"""Price the % rows; returns the % allocated to them, by finished good row."""
 		allocated_per = defaultdict(float)
@@ -684,18 +763,6 @@ class SubcontractingReceipt(SubcontractingController):
 		return (
 			self.get_valuation_rate_at_posting(item.item_code, item.warehouse or self.set_warehouse)
 			or item.rate
-		)
-
-	def get_valuation_rate_at_posting(self, item_code, warehouse):
-		return get_valuation_rate(
-			item_code,
-			warehouse,
-			self.doctype,
-			self.name,
-			currency=erpnext.get_company_currency(self.company),
-			company=self.company,
-			posting_datetime=get_combine_datetime(self.posting_date, self.posting_time),
-			creation=self.first_sle_creation,
 		)
 
 	def add_secondary_items_of_fg_row(self, item, fg_qty_before=0.0):
@@ -771,11 +838,16 @@ class SubcontractingReceipt(SubcontractingController):
 			return flt(secondary_item.base_cost) / flt(secondary_item.stock_qty)
 
 		if secondary_item.valuation_type == "Valuation Rate":
-			rate = self.get_valuation_rate_at_posting(secondary_item.item_code, warehouse)
-			# the BOM costs the row on its qty net of process loss
-			produced_qty = flt(secondary_item.stock_qty) - flt(secondary_item.process_loss_qty)
-			if not rate and produced_qty:
-				rate = flt(secondary_item.base_cost) / produced_qty
+			rate = get_valuation_rate(
+				secondary_item.item_code,
+				warehouse,
+				self.doctype,
+				self.name,
+				currency=erpnext.get_company_currency(self.company),
+				company=self.company,
+			)
+			if not rate and secondary_item.stock_qty:
+				rate = flt(secondary_item.base_cost) / flt(secondary_item.stock_qty)
 			return rate
 
 		return self.get_percentage_secondary_rate(item, secondary_item.cost_allocation_per, qty, own_cost)
@@ -965,6 +1037,11 @@ class SubcontractingReceipt(SubcontractingController):
 					)
 
 				if item.qty:
+					if item.name in rm_cost_map:
+						item.rm_supp_cost = rm_cost_map[item.name]
+						item.rm_cost_per_qty = item.rm_supp_cost / (item.received_qty or item.qty)
+						rm_cost_map.pop(item.name)
+
 					# the stock ledger returns the finished good at its receipt rate
 					if returned and item.name not in rejected_return_rows:
 						item.secondary_items_cost_per_qty = returned.secondary_items_cost_per_qty

@@ -1009,7 +1009,6 @@ class SerialandBatchBundle(Document):
 			# over the accepted quantity does not belong to it.
 			rate = flt(self.get_transit_rate(row)) or rate
 
-		# @dokos: subcontracting returns retain each consumed serial or batch rate.
 		entry_rates = self.get_transfer_rates() or self.get_subcontracting_return_rates()
 		precision = frappe.get_precision("Serial and Batch Entry", "incoming_rate")
 		for d in self.entries:
@@ -1415,7 +1414,6 @@ class SerialandBatchBundle(Document):
 			)
 		}
 
-	# @dokos
 	def get_subcontracting_return_rates(self) -> dict:
 		"""Rate the returned Subcontracting Receipt consumed each serial/batch of a supplied item at."""
 		if self.voucher_type != "Subcontracting Receipt" or not self.voucher_detail_no:
@@ -2962,9 +2960,9 @@ def get_available_serial_nos(kwargs):
 	ignore_serial_nos = []
 	if reserved_entries:
 		if kwargs.get("sabb_voucher_type") in ("Delivery Note", "Sales Invoice") and kwargs.get(
-			"sales_order_item"
+			"against_sales_order"
 		):
-			reserved_voucher_details = [kwargs.get("sales_order_item")]
+			reserved_voucher_details = [kwargs.get("against_sales_order")]
 		else:
 			reserved_voucher_details = get_reserved_voucher_details(kwargs)
 
@@ -3199,8 +3197,8 @@ def get_reserved_voucher_details(kwargs):
 	reserved_voucher_details = []
 
 	field_mapper = {
-		"Delivery Note": [["Delivery Note Item", "so_detail"]],
-		"Sales Invoice": [["Sales Invoice Item", "so_detail"]],
+		"Delivery Note": [["Delivery Note Item", "against_sales_order"]],
+		"Sales Invoice": [["Sales Invoice Item", "sales_order"]],
 		"Stock Entry": [["Stock Entry", "work_order"], ["Stock Entry", "subcontracting_inward_order"]],
 		"Work Order": [["Work Order", "production_plan"], ["Work Order", "subcontracting_inward_order"]],
 		"Pick List": [["Pick List", "work_order"]],
@@ -4248,24 +4246,3 @@ def get_stock_reco_details(voucher_detail_no):
 
 def on_doctype_update():
 	frappe.db.add_index("Serial and Batch Bundle", ["voucher_no", "voucher_type"])
-
-
-# @dokos: Serial and Batch Entry.voucher_no is a Data field, so rename_doc does not rewrite it when
-# a name_after_submit voucher gets its final name. Entries written while the voucher was a draft
-# would keep the draft name.
-def rename_serial_and_batch_entries(doc, method=None, old=None, new=None, merge=False):
-	if not old or not new or old == new:
-		return
-
-	bundle = frappe.qb.DocType("Serial and Batch Bundle")
-	entry = frappe.qb.DocType("Serial and Batch Entry")
-	bundles = (
-		frappe.qb.from_(bundle)
-		.select(bundle.name)
-		.where((bundle.voucher_type == doc.doctype) & (bundle.voucher_no == new))
-	)
-	(
-		frappe.qb.update(entry)
-		.set(entry.voucher_no, new)
-		.where(entry.parent.isin(bundles) & (entry.voucher_no == old))
-	).run()

@@ -9,7 +9,7 @@ from frappe import _, bold
 from frappe.model.meta import get_field_precision
 from frappe.query_builder import Case, DocType
 from frappe.query_builder.functions import Abs, IfNull, NullIf, Sum
-from frappe.utils import cint, flt, fmt_money, format_datetime, get_datetime, get_link_to_form
+from frappe.utils import cint, flt, format_datetime, get_datetime
 
 import erpnext
 from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import get_batch_qty_for_stock
@@ -213,6 +213,9 @@ def validate_returned_items(doc):
 	valid_items = frappe._dict()
 
 	select_fields = "item_code, qty, rate, parenttype, conversion_factor, name"
+	if doc.doctype != "Subcontracting Receipt":
+		select_fields += ", stock_qty"
+
 	if doc.doctype != "Purchase Invoice":
 		select_fields += ",serial_no, batch_no"
 
@@ -224,7 +227,9 @@ def validate_returned_items(doc):
 		doc.return_against,
 		as_dict=1,
 	):
-		d.stock_qty = flt(d.qty) * flt(d.conversion_factor or 1)
+		if doc.doctype == "Subcontracting Receipt":
+			d.stock_qty = flt(d.qty) * flt(d.conversion_factor or 1)
+
 		valid_items = get_ref_item_dict(valid_items, d)
 		if doc.doctype == "Delivery Note":
 			valid_items = get_ref_item_dict(valid_items, frappe._dict(d, name=None))
@@ -348,7 +353,9 @@ def validate_returned_bundle_components(doc, valid_items, already_returned_items
 		if row.item_code not in components:
 			components[row.item_code] = get_product_bundle_items(row.item_code)
 
-		bundle_stock_qty = get_stored_stock_qty(row)
+		bundle_stock_qty = abs(flt(row.qty) * flt(row.conversion_factor or 1))
+		if frappe.db.get_single_value("Stock Settings", "allow_to_edit_stock_uom_qty_for_sales"):
+			bundle_stock_qty = flt(bundle_stock_qty, row.precision("stock_qty"))
 		so_packed_items = list(order_packed_items.get(get_order_row(doc, row), []))
 		for component, so_packed_item in get_component_order_rows(
 			doc, row.item_code, components[row.item_code], so_packed_items
@@ -537,12 +544,11 @@ def get_already_returned_items(doc):
 	child = DocType(f"{doc.doctype} Item")
 	par = DocType(doc.doctype)
 
-	field = get_return_reference_field(doc.doctype)
+	field = frappe.scrub(doc.doctype) + "_item" if doc.doctype in ROW_REFERENCE_DOCTYPES else "dn_detail"
 
-	stock_qty = Abs(child.qty) * child.conversion_factor
-	if doc.doctype == "Delivery Note":
-		# as in validate_delivery_note_item_qty, a row without dn_detail counts at its stored stock qty
-		stock_qty = Case().when(IfNull(child.dn_detail, "") == "", Abs(child.stock_qty)).else_(stock_qty)
+	stock_qty = Abs(child.stock_qty)
+	if doc.doctype == "Subcontracting Receipt":
+		stock_qty = Abs(child.qty) * child.conversion_factor
 
 	rejected_qty = Abs(child.rejected_qty) * child.conversion_factor
 	if doc.doctype in REJECTED_WAREHOUSE_RETURN_DOCTYPES:

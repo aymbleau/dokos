@@ -39,7 +39,6 @@ def create_transaction_deletion_record(company):
 	transaction_deletion_record.process_in_single_transaction = True
 	transaction_deletion_record.save(ignore_permissions=True)
 	transaction_deletion_record.submit()
-	transaction_deletion_record.start_deletion_tasks()
 
 
 def clear_masters():

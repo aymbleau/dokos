@@ -438,6 +438,11 @@ def is_merged_repost(doc, items_to_be_repost):
 	return bool(doc and doc.based_on == "Item and Warehouse" and len(items_to_be_repost) > 1)
 
 
+def is_merged_repost(doc, items_to_be_repost):
+	"""An Item and Warehouse repost carrying other queued reposts walks all of them in one pass."""
+	return bool(doc and doc.based_on == "Item and Warehouse" and len(items_to_be_repost) > 1)
+
+
 def get_pending_item_wh(reposting_data, items_to_be_repost):
 	if reposting_data and "pending_item_wh" in reposting_data:
 		return [frappe._dict(row) for row in reposting_data.pending_item_wh]
@@ -3499,12 +3504,8 @@ def get_incoming_rate_for_inter_company_transfer(sle) -> float:
 			"incoming_rate",
 		)
 
-	# the landed cost is added to the stock accepted, not to what leaves transit or was rejected
-	rejected_warehouse = frappe.get_cached_value(child_doctype, sle.voucher_detail_no, "rejected_warehouse")
-	if sle.actual_qty < 0 or sle.warehouse == rejected_warehouse:
-		return rate
-
-	return rate + get_landed_cost_rate(child_doctype, sle.voucher_detail_no, abs(sle.actual_qty))
+	# add lcv amount in incoming_rate
+	lcv_amount = frappe.db.get_value(child_doctype, sle.voucher_detail_no, "landed_cost_voucher_amount")
 
 
 def get_landed_cost_rate(child_doctype, voucher_detail_no, stock_qty) -> float:

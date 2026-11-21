@@ -1041,27 +1041,6 @@ class TestProductionPlan(ERPNextTestSuite):
 			[(sales_order.items[0].name, 5)],
 		)
 
-	def test_combining_fetched_items_keeps_sales_order_links(self):
-		item = "Test Production Item 1"
-		sales_orders = [make_sales_order(item_code=item, qty=qty) for qty in (5, 3)]
-
-		plan = frappe.new_doc("Production Plan")
-		plan.company = sales_orders[0].company
-		plan.get_items_from = "Sales Order"
-		for sales_order in sales_orders:
-			plan.append("sales_orders", {"sales_order": sales_order.name})
-		plan.get_items()
-		plan.combine_items = 1
-		plan.combine_so_items()
-		plan.submit()
-
-		so_items = [sales_order.items[0].name for sales_order in sales_orders]
-		self.assertCountEqual([row.sales_order_item for row in plan.prod_plan_references], so_items)
-		self.assertEqual(
-			[frappe.db.get_value("Sales Order Item", name, "production_plan_qty") for name in so_items],
-			[5, 3],
-		)
-
 	def test_production_plan_subassembly_default_supplier(self):
 		from erpnext.manufacturing.doctype.bom.test_bom import create_nested_bom
 
@@ -1613,56 +1592,6 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		self.assertEqual({row.get("item_code"): row.get("warehouse") for row in items}, warehouses)
 
-	def test_sub_assembly_rows_are_not_requested_as_raw_materials(self):
-		rm_items = [
-			make_item(f"_Test PP Planned Sub RM {idx}", {"is_stock_item": 1}).name for idx in range(3)
-		]
-		subcontracted = make_item(
-			"_Test PP Planned Sub Subcontracted", {"is_stock_item": 1, "is_sub_contracted_item": 1}
-		).name
-		in_house = make_item(
-			"_Test PP Planned Sub In House",
-			{"is_stock_item": 1, "default_material_request_type": "Material Transfer"},
-		).name
-		make_bom(item=subcontracted, raw_materials=[rm_items[1]], currency="INR")
-		make_bom(item=in_house, raw_materials=[rm_items[2]], currency="INR")
-		fg_item = make_item("_Test PP Planned Sub FG", {"is_stock_item": 1}).name
-		make_bom(item=fg_item, raw_materials=[subcontracted, in_house, rm_items[0]], currency="INR")
-
-		plan = create_production_plan(
-			item_code=fg_item, planned_qty=1, skip_getting_mr_items=True, do_not_submit=1
-		)
-		plan.get_sub_assembly_items()
-		plan.include_subcontracted_items = 0
-		items = get_items_for_material_requests(plan.as_dict())
-
-		self.assertEqual(sorted(row.get("item_code") for row in items), sorted([rm_items[0], rm_items[2]]))
-
-	def test_do_not_explode_line_of_a_planned_sub_assembly_is_requested(self):
-		rm_item = make_item("_Test PP Unplanned Line RM", {"is_stock_item": 1}).name
-		subcontracted = make_item(
-			"_Test PP Unplanned Line Subcontracted", {"is_stock_item": 1, "is_sub_contracted_item": 1}
-		).name
-		in_house = make_item("_Test PP Unplanned Line In House", {"is_stock_item": 1}).name
-		make_bom(item=subcontracted, raw_materials=[rm_item], currency="INR")
-		make_bom(item=in_house, raw_materials=[subcontracted], currency="INR")
-		fg_item = make_item("_Test PP Unplanned Line FG", {"is_stock_item": 1}).name
-		fg_bom = make_bom(
-			item=fg_item, raw_materials=[in_house, subcontracted], currency="INR", do_not_save=True
-		)
-		fg_bom.items[1].do_not_explode = 1
-		fg_bom.insert()
-		fg_bom.submit()
-
-		plan = create_production_plan(
-			item_code=fg_item, planned_qty=1, skip_getting_mr_items=True, do_not_submit=1
-		)
-		plan.get_sub_assembly_items()
-		plan.include_subcontracted_items = 0
-		items = get_items_for_material_requests(plan.as_dict())
-
-		self.assertEqual([row.get("item_code") for row in items], [subcontracted])
-
 	def test_raw_materials_cover_finished_good_process_loss(self):
 		rm_item = make_item("_Test PP FG Loss RM", {"is_stock_item": 1, "stock_uom": "Kg"}).name
 		fg_item = make_item("_Test PP FG Loss FG", {"is_stock_item": 1, "stock_uom": "Kg"}).name
@@ -2142,98 +2071,6 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		# 7 in Stores covers the 5 needed
 		self.assertFalse(items)
-
-	def test_no_transfer_from_receiving_warehouse_to_itself(self):
-		rm_item = make_item(
-			properties={
-				"is_stock_item": 1,
-				"item_defaults": [{"company": "_Test Company", "default_warehouse": "Stores - _TC"}],
-			}
-		).name
-		fg_item = make_item(properties={"is_stock_item": 1}).name
-		make_bom(item=fg_item, raw_materials=[rm_item], rm_qty=2, currency="INR")
-		make_stock_entry(item_code=rm_item, target="Stores - _TC", qty=7, rate=100)
-
-		plan = create_production_plan(
-			item_code=fg_item,
-			planned_qty=10,
-			ignore_existing_ordered_qty=1,
-			skip_getting_mr_items=True,
-			do_not_submit=1,
-		)
-		items = get_items_for_material_requests(
-			plan.as_dict(), warehouses=[{"warehouse": "Stores - _TC"}], get_parent_warehouse_data=True
-		)
-
-		# 7 of the 20 needed is already in Stores, so only 13 is bought
-		self.assertEqual(
-			[(d["material_request_type"], d.get("from_warehouse"), d["quantity"]) for d in items],
-			[("Purchase", None, 13)],
-		)
-
-	def test_receiving_warehouse_does_not_crowd_out_transfer_stock(self):
-		rm_item = make_item(
-			properties={
-				"is_stock_item": 1,
-				"item_defaults": [{"company": "_Test Company", "default_warehouse": "Stores - _TC"}],
-			}
-		).name
-		fg_item = make_item(properties={"is_stock_item": 1}).name
-		make_bom(item=fg_item, raw_materials=[rm_item], rm_qty=2, currency="INR")
-		make_stock_entry(item_code=rm_item, target="Stores - _TC", qty=7, rate=100)
-		make_stock_entry(item_code=rm_item, target="_Test Warehouse - _TC", qty=20, rate=100)
-
-		plan = create_production_plan(
-			item_code=fg_item,
-			planned_qty=10,
-			ignore_existing_ordered_qty=1,
-			skip_getting_mr_items=True,
-			do_not_submit=1,
-		)
-		items = get_items_for_material_requests(
-			plan.as_dict(),
-			warehouses=[{"warehouse": "Stores - _TC"}, {"warehouse": "_Test Warehouse - _TC"}],
-			get_parent_warehouse_data=True,
-		)
-
-		# Stores is listed first, but the 13 short is all transferred from _Test Warehouse
-		self.assertEqual(
-			[(d["material_request_type"], d.get("from_warehouse"), d["quantity"]) for d in items],
-			[("Material Transfer", "_Test Warehouse - _TC", 13)],
-		)
-
-	def test_selected_item_group_warehouse_counts_as_available(self):
-		item_group = frappe.get_doc(
-			{
-				"doctype": "Item Group",
-				"item_group_name": "_Test PP Receiving Group",
-				"parent_item_group": "All Item Groups",
-				"item_group_defaults": [{"company": "_Test Company", "default_warehouse": "Stores - _TC"}],
-			}
-		).insert()
-		rm_item = make_item(properties={"is_stock_item": 1, "item_group": item_group.name}).name
-		# no item default, so the item group's Stores receives the material
-		frappe.db.delete("Item Default", {"parent": rm_item})
-		fg_item = make_item(properties={"is_stock_item": 1}).name
-		make_bom(item=fg_item, raw_materials=[rm_item], rm_qty=2, currency="INR")
-		make_stock_entry(item_code=rm_item, target="Stores - _TC", qty=7, rate=100)
-
-		plan = create_production_plan(
-			item_code=fg_item,
-			planned_qty=10,
-			ignore_existing_ordered_qty=1,
-			skip_getting_mr_items=True,
-			do_not_submit=1,
-		)
-		items = get_items_for_material_requests(
-			plan.as_dict(), warehouses=[{"warehouse": "Stores - _TC"}], get_parent_warehouse_data=True
-		)
-
-		# 7 of the 20 needed is already in Stores, so only 13 is bought
-		self.assertEqual(
-			[(d["material_request_type"], d["warehouse"], d["quantity"]) for d in items],
-			[("Purchase", "Stores - _TC", 13)],
-		)
 
 	def test_requested_sub_assembly_components_are_not_requested(self):
 		for item in (
@@ -2890,6 +2727,23 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		self.assertRaisesRegex(frappe.ValidationError, "does not belong to Item", pln.save)
 
+	def test_sub_assembly_bom_must_produce_its_item(self):
+		for item_code in ["PP SA BOM FG", "PP SA BOM SA", "PP SA BOM RM", "PP SA BOM Other"]:
+			create_item(item_code, is_stock_item=1)
+
+		make_bom(item="PP SA BOM SA", raw_materials=["PP SA BOM RM"])
+		fg_bom = make_bom(item="PP SA BOM FG", raw_materials=["PP SA BOM SA"])
+		other_bom = make_bom(item="PP SA BOM Other", raw_materials=["PP SA BOM SA"])
+
+		pln = frappe.new_doc("Production Plan")
+		pln.company = "_Test Company"
+		pln.sub_assembly_warehouse = "_Test Warehouse - _TC"
+		pln.append("po_items", {"item_code": "PP SA BOM FG", "bom_no": fg_bom.name, "planned_qty": 1})
+		pln.get_sub_assembly_items("In House")
+		pln.sub_assembly_items[0].bom_no = other_bom.name
+
+		self.assertRaisesRegex(frappe.ValidationError, "does not belong to Item", pln.save)
+
 	def test_get_warehouse_list_group(self):
 		"Check if required child warehouses are returned."
 		warehouse_json = '[{"warehouse":"_Test Warehouse Group - _TC"}]'
@@ -2926,20 +2780,6 @@ class TestProductionPlan(ERPNextTestSuite):
 		plan.get_open_sales_orders()
 
 		self.assertNotIn(so.name, [row.sales_order for row in plan.sales_orders])
-
-	def test_get_sales_orders_clears_table_when_no_order_matches(self):
-		so = make_sales_order(item_code="Test Production Item 1", qty=5)
-
-		plan = frappe.new_doc("Production Plan")
-		plan.company = so.company
-		plan.get_items_from = "Sales Order"
-		plan.item_code = "Test Production Item 1"
-		plan.get_open_sales_orders()
-		self.assertIn(so.name, [row.sales_order for row in plan.sales_orders])
-
-		plan.item_code = make_item("Test PP Item Without Sales Order", {"is_stock_item": 1}).name
-		plan.get_open_sales_orders()
-		self.assertFalse(plan.sales_orders)
 
 	def test_get_sales_order_with_variant(self):
 		"Check if Template BOM is fetched in absence of Variant BOM."
@@ -3346,6 +3186,86 @@ class TestProductionPlan(ERPNextTestSuite):
 		)
 		self.assertEqual([row.planned_qty for row in plan.po_items], [4])
 		return plan
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_reserved_work_order_output_is_not_counted_twice(self):
+		sales_order = self.make_sales_order_with_reserved_work_order_output(
+			"_Test FG For Reserved WO Output", link_sales_order_item=True
+		)
+		self.assert_plan_pulls_the_unmade_qty(sales_order)
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_reserved_output_of_work_order_without_sales_order_item_still_counts(self):
+		sales_order = self.make_sales_order_with_reserved_work_order_output(
+			"_Test FG For Unlinked WO Output", link_sales_order_item=False
+		)
+		self.assert_plan_pulls_the_unmade_qty(sales_order)
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_delivery_of_other_reserved_stock_adds_to_reserved_work_order_output(self):
+		sales_order = self.make_sales_order_with_reserved_work_order_output(
+			"_Test FG For WO Output And Reserved Stock", link_sales_order_item=True, reserved_stock_qty=4
+		)
+		delivery_note = make_delivery_note(sales_order.name)
+		delivery_note.items[0].qty = 4
+		delivery_note.submit()
+
+		plan = create_production_plan(
+			get_items_from="Sales Order", sales_order=sales_order, skip_getting_mr_items=True, do_not_save=1
+		)
+		self.assertEqual(plan.po_items, [])
+
+	def make_sales_order_with_reserved_work_order_output(
+		self, fg_item, link_sales_order_item, reserved_stock_qty=0
+	):
+		from erpnext.manufacturing.doctype.work_order.test_work_order import make_wo_order_test_record
+
+		warehouse = "_Test Warehouse - _TC"
+		fg_item = make_item(fg_item, {"is_stock_item": 1}).name
+		raw_material = make_item(f"{fg_item} RM", {"is_stock_item": 1}).name
+		bom = make_bom(item=fg_item, raw_materials=[raw_material])
+		make_stock_entry(item_code=raw_material, target=warehouse, qty=6, basic_rate=100)
+		sales_order = make_sales_order(item_code=fg_item, qty=10, warehouse=warehouse)
+		if reserved_stock_qty:
+			make_stock_entry(item_code=fg_item, target=warehouse, qty=reserved_stock_qty, basic_rate=100)
+			sales_order.create_stock_reservation_entries(
+				items_details=[
+					{
+						"sales_order_item": sales_order.items[0].name,
+						"qty_to_reserve": reserved_stock_qty,
+						"warehouse": warehouse,
+					}
+				],
+				notify=False,
+			)
+
+		work_order = make_wo_order_test_record(
+			production_item=fg_item,
+			bom_no=bom.name,
+			qty=6,
+			sales_order=sales_order.name,
+			source_warehouse=warehouse,
+			wip_warehouse=warehouse,
+			fg_warehouse=warehouse,
+			skip_transfer=1,
+			reserve_stock=1,
+			do_not_save=1,
+		)
+		if link_sales_order_item:
+			work_order.sales_order_item = sales_order.items[0].name
+		work_order.submit()
+		frappe.get_doc(make_se_from_wo(work_order.name, "Manufacture", 6)).submit()
+		self.assertEqual(
+			frappe.db.get_value("Sales Order Item", sales_order.items[0].name, "stock_reserved_qty"),
+			6 + reserved_stock_qty,
+		)
+		return sales_order
+
+	def assert_plan_pulls_the_unmade_qty(self, sales_order):
+		plan = create_production_plan(
+			get_items_from="Sales Order", sales_order=sales_order, skip_getting_mr_items=True, do_not_save=1
+		)
+		self.assertEqual([row.planned_qty for row in plan.po_items], [4])
 
 	def test_production_plan_cannot_exceed_sales_order_qty(self):
 		so = make_sales_order(
@@ -5798,7 +5718,6 @@ class TestProductionPlan(ERPNextTestSuite):
 		reserved_entries = StockReservation(plan).get_reserved_entries("Production Plan", plan.name)
 		return sum({row.name: row.reserved_qty for row in reserved_entries}.values())
 
-	# @dokos: keep the hand-off regression alongside the receipt shortfall tests.
 	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
 	def test_hand_off_releases_the_plan_row(self):
 		warehouse = "_Test Warehouse - _TC"
@@ -6495,6 +6414,8 @@ class TestProductionPlan(ERPNextTestSuite):
 		self.assertEqual(pln.status, "Material Requested")
 
 	def test_sales_order_query_follows_company_user_permission(self):
+		from erpnext.manufacturing.doctype.production_plan.production_plan import sales_order_query
+
 		item = make_item(properties={"is_stock_item": 1}).name
 		sales_order = make_sales_order(item_code=item, qty=5, rate=100).name
 		other_company_planner = create_manufacturing_user("planner-tc1@example.com", "_Test Company 1")
@@ -6510,6 +6431,8 @@ class TestProductionPlan(ERPNextTestSuite):
 		self.assertEqual([row[0] for row in rows], [sales_order])
 
 	def test_sales_order_query_without_user_permission_lists_all_open_orders(self):
+		from erpnext.manufacturing.doctype.production_plan.production_plan import sales_order_query
+
 		item = make_item(properties={"is_stock_item": 1}).name
 		sales_order = make_sales_order(item_code=item, qty=5, rate=100).name
 		planner = create_manufacturing_user("planner-unrestricted@example.com")

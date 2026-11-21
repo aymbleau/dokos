@@ -16,14 +16,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.model.naming import set_name_by_naming_series, set_name_from_naming_options
 from frappe.model.utils.rename_doc import update_linked_doctypes
 from frappe.query_builder import Criterion, CustomFunction, Field, functions
-from frappe.query_builder.functions import (  # @dokos: customer naming
-	Cast,
-	Coalesce,
-	IfNull,
-	Max,
-	Substring,
-	Sum,
-)
+from frappe.query_builder.functions import Coalesce, IfNull, Sum
 from frappe.utils import cint, cstr, flt, fmt_money, get_formatted_email, get_link_to_form, getdate, today
 from frappe.utils.user import get_users_with_role
 
@@ -400,6 +393,15 @@ class Customer(TransactionBase, CRMNote):
 					frappe.db.set_value("Contact", contact.name, "is_primary_contact", 0)
 				elif contact.name == self.customer_primary_contact and cint(is_primary_contact) == 0:
 					frappe.db.set_value("Contact", contact.name, "is_primary_contact", 1)
+
+	def lead_has_contact(self) -> bool:
+		"""The lead's contacts are linked to the customer instead of making a new one."""
+		return bool(
+			self.lead_name
+			and frappe.db.exists(
+				"Dynamic Link", {"parenttype": "Contact", "link_doctype": "Lead", "link_name": self.lead_name}
+			)
+		)
 
 	def lead_has_contact(self) -> bool:
 		"""The lead's contacts are linked to the customer instead of making a new one."""
@@ -1013,6 +1015,12 @@ def get_customer_outstanding(customer, company, ignore_outstanding_sales_order=F
 	# @dokos: credit checks include the actual ledger balance.
 	gle_res = gle_query.run()
 	outstanding_based_on_gle = flt(gle_res[0][0]) if gle_res and gle_res[0][0] is not None else 0.0
+
+	outstanding_based_on_so = get_sales_order_outstanding(
+		customer, company, delivered_only=ignore_outstanding_sales_order
+	)
+
+	outstanding_based_on_gle = flt(outstanding_based_on_gle[0][0]) if outstanding_based_on_gle else 0
 
 	outstanding_based_on_so = get_sales_order_outstanding(
 		customer, company, delivered_only=ignore_outstanding_sales_order

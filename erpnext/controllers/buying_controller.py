@@ -897,10 +897,9 @@ class BuyingController(SubcontractingController):
 	def get_item_tax_amount(self, item, tax_accounts):
 		item_tax_amount = 0.0
 		if item.item_tax_rate:
-			# @dokos: item_tax_rate is a list of {account, rate, ...} rows, not an {account: rate} dict
-			rates = {tax.get("account"): tax.get("rate") for tax in json.loads(item.item_tax_rate)}
+			tax_details = json.loads(item.item_tax_rate)
 			for account, multiplier in tax_accounts:
-				rate = rates.get(account, 0)
+				rate = tax_details.get(account, 0)
 				if rate == NOT_APPLICABLE_TAX:
 					continue
 
@@ -1256,15 +1255,6 @@ class BuyingController(SubcontractingController):
 		"""An internal receipt row whose rejected qty doesn't round to 0 in the stock UOM."""
 		return self.is_internal_receipt() and bool(get_stock_qty(row, row.rejected_qty))
 
-	def get_accepted_stock_qty(self, row) -> float:
-		"""Accepted qty in the stock UOM. A return takes back no more than its receipt row put in the
-		warehouse, less the row's other returns, so returns of parts add up to it. A row with a package
-		is not capped, as its package holds the qty."""
-		if not self.is_return or row.get("serial_and_batch_bundle"):
-			return get_stock_qty(row, row.qty)
-
-		return self.get_return_stock_qty(row, row.qty, row.warehouse)
-
 	def get_source_warehouse_qty(self, row, accepted_qty):
 		"""Stock qty the row takes out of the source warehouse. An internal receipt takes no more than its
 		delivered row left in transit, so partial receipts that round up add up to the delivery, and its
@@ -1275,12 +1265,6 @@ class BuyingController(SubcontractingController):
 
 		if self.docstatus == 2:
 			return -flt(self.get_posted_qty(row.name, row.from_warehouse, outward=not self.is_return)) or qty
-
-		# a Landed Cost Voucher or repost cancels the row's entries and posts them again: keep what it moved
-		if reposted_qty := self.get_posted_qty(
-			row.name, row.from_warehouse, outward=not self.is_return, cancelled=True
-		):
-			return -flt(reposted_qty)
 
 		if self.is_return:
 			qty_left = self.get_qty_left_to_return(row)
@@ -1387,19 +1371,18 @@ class BuyingController(SubcontractingController):
 		)
 		return sum(flt(d.qty) for d in rows), flt(taken_qty)
 
-	def get_posted_qty(self, voucher_detail_no, warehouse, outward, cancelled=False):
+	def get_posted_qty(self, voucher_detail_no, warehouse, outward):
 		"""Qty of the row's entry out of or into the warehouse; a row can have both when rejected stock
-		stays in transit. Of cancelled entries, the first is the original: later ones include reversals."""
+		stays in transit."""
 		return frappe.db.get_value(
 			"Stock Ledger Entry",
 			{
 				"voucher_detail_no": voucher_detail_no,
 				"warehouse": warehouse,
-				"is_cancelled": cint(cancelled),
+				"is_cancelled": 0,
 				"actual_qty": ("<", 0) if outward else (">", 0),
 			},
 			"actual_qty",
-			order_by="creation asc",
 		)
 
 	def get_received_stock_qty(self, row, accepted_qty):
@@ -1501,7 +1484,7 @@ class BuyingController(SubcontractingController):
 
 			source_reversal_sle = None
 
-			pr_qty = self.get_accepted_stock_qty(d)
+			pr_qty = get_stock_qty(d, d.qty)
 			source_qty = self.get_source_warehouse_qty(d, pr_qty)
 
 			if source_qty and (d.warehouse or not pr_qty):
@@ -2062,20 +2045,6 @@ def get_stock_qty(row, qty) -> float:
 	return flt(flt(qty) * flt(row.conversion_factor), row.precision("stock_qty"))
 
 
-def get_posted_stock_qty_by_row(row_names, warehouses) -> dict:
-	"""Stock qty each row's entries moved in the warehouses."""
-	sle = frappe.qb.DocType("Stock Ledger Entry")
-	return dict(
-		frappe.qb.from_(sle)
-		.select(sle.voucher_detail_no, Sum(sle.actual_qty))
-		.where(
-			sle.warehouse.isin(warehouses) & (sle.is_cancelled == 0) & sle.voucher_detail_no.isin(row_names)
-		)
-		.groupby(sle.voucher_detail_no)
-		.run()
-	)
-
-
 def get_transit_amount(row, qty) -> float:
 	"""Value of qty of an internal transfer row at its transit rate, as the stock ledger moves it."""
 	return get_stock_qty(row, qty) * flt(row.sales_incoming_rate) / flt(row.conversion_factor)
@@ -2102,20 +2071,3 @@ def rounds_stock_qty(row) -> bool:
 		frappe.get_single_value("Stock Settings", "allow_to_edit_stock_uom_qty_for_purchase")
 		or frappe.get_cached_value("UOM", row.stock_uom, "must_be_whole_number")
 	)
-
-
-def get_returned_stock_qty_status_args() -> dict:
-	"""Status updater args that add up the received stock qty of a receipt's returns. Add up qty * conversion
-	factor, rounded once at the total where the receipt row rounds its received stock qty, so parts add up to it."""
-	return {
-		"source_field": "-1 * received_qty * conversion_factor",
-		"round_to_target_precision": rounds_received_stock_qty,
-	}
-
-
-def rounds_received_stock_qty(row) -> bool:
-	"""Whether a receipt row stores its received stock qty rounded: a stock or asset row rounds it when valued."""
-	is_stock_item, is_fixed_asset = frappe.get_cached_value(
-		"Item", row.item_code, ["is_stock_item", "is_fixed_asset"]
-	)
-	return bool(is_stock_item or is_fixed_asset or rounds_stock_qty(row))

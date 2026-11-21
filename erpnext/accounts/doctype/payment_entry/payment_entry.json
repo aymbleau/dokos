@@ -38,16 +38,13 @@
   "paid_from",
   "paid_from_account_type",
   "paid_from_account_currency",
-  "unreconciled_from_amount",
   "reference_no",
   "column_break_18",
   "paid_to",
   "paid_to_account_type",
   "paid_to_account_currency",
-  "unreconciled_to_amount",
   "reference_date",
   "clearance_date",
-  "unreconciled_amount",
   "payment_amounts_section",
   "paid_amount",
   "paid_amount_after_tax",
@@ -865,8 +862,9 @@
    "label": "Edit Tax Withholding Entries"
   },
   {
-   "fieldname": "subscription_section",
-   "fieldtype": "Section Break"
+   "fieldname": "auto_repeat_section",
+   "fieldtype": "Section Break",
+   "label": "Auto Repeat"
   },
   {
    "default": "0",
@@ -880,8 +878,6 @@
  ],
  "grid_page_length": 50,
  "icon": "banknote",
- "index_web_pages_for_search": 1,
- "is_sealed": 1,
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [
