@@ -1114,7 +1114,9 @@ def get_default_bank_cash_account(
 		frappe.has_permission("Company", ptype="select", doc=company, throw=True)
 
 	if mode_of_payment:
-		frappe.has_permission("Mode of Payment", "select", mode_of_payment, throw=True)
+		# @dokos: gateway webhooks settle payments without desk permissions
+		if not frappe.flags.ignore_permissions:
+			frappe.has_permission("Mode of Payment", "select", mode_of_payment, throw=True)
 		account = get_bank_cash_account(mode_of_payment, company).get("account")
 
 	if not account:

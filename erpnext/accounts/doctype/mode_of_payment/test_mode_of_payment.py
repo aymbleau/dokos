@@ -119,14 +119,20 @@ class TestModeofPayment(ERPNextTestSuite):
 	def test_default_account_lookup_needs_mode_of_payment_access(self):
 		mop = self.make_mop(accounts=[(COMPANY, "Cash - _TC")]).insert()
 
-		# both roles can select the company (and Auditor can read accounts) but not the mode of payment
+		# @dokos: Desk User can select the company but not the mode of payment.
 		with self.set_user(self.make_user("mop-desk-user@example.com", "Desk User")):
 			with self.assertRaises(frappe.PermissionError):
 				get_bank_cash_account(mop.name, COMPANY)
 
-		with self.set_user(self.make_user("mop-auditor@example.com", "Auditor")):
-			with self.assertRaises(frappe.PermissionError):
-				get_default_bank_cash_account(COMPANY, "Cash", mode_of_payment=mop.name)
+			with self.assertRaises(frappe.PermissionError):  # @dokos
+				get_default_bank_cash_account(COMPANY, "Cash", mode_of_payment=mop.name)  # @dokos
+
+		# @dokos: Auditor has read access to Mode of Payment and Account.
+		with self.set_user(self.make_user("mop-auditor@example.com", "Auditor")):  # @dokos
+			account = get_default_bank_cash_account(
+				COMPANY, "Cash", mode_of_payment=mop.name, fetch_balance=False
+			)  # @dokos
+			self.assertEqual(account["account"], "Cash - _TC")  # @dokos
 
 		with self.set_user(self.make_user("mop-sales-user@example.com", "Sales User")):
 			self.assertEqual(get_bank_cash_account(mop.name, COMPANY), {"account": "Cash - _TC"})

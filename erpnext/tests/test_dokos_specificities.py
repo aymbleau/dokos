@@ -264,7 +264,7 @@ Whitelisted-method permission scoping port (PR #59100, MR !11904)
 - rename_tool.get_doctypes sorts by the translated label    -> HERE (TestDokosPermissionScopingPort)
 - item.get_item_prices keeps the dokos routing/price_lists shape; the port's record-level
   scoping is applied as get_match_conditions_qb criteria    -> HERE (TestDokosItemPricingDashboard)
-- journal_entry.get_default_bank_cash_account skips its new Company/Account checks under
+- journal_entry.get_default_bank_cash_account skips Company/Account/Mode of Payment checks under
   frappe.flags.ignore_permissions (payments#29: Payment Request.set_as_paid runs as the gateway
   webhook user)                                              -> HERE (TestDokosPermissionScopingPort)
   + behavioural in payment_request/test_payment_request.py

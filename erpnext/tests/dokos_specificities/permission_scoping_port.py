@@ -95,7 +95,9 @@ class TestDokosPermissionScopingPort(ERPNextTestSuite):
 
 			# Payment Request.set_as_paid sets the flag before building the Payment Entry
 			frappe.flags.ignore_permissions = True
-			get_default_bank_cash_account("_Test Company", "Cash", fetch_balance=False)
+			get_default_bank_cash_account(
+				"_Test Company", "Cash", mode_of_payment="Cash", fetch_balance=False
+			)
 		finally:
 			frappe.flags.ignore_permissions = previous_flag
 			frappe.set_user("Administrator")
