@@ -25,6 +25,7 @@ RFQ: preserve supplier email endpoint argument annotation -> HERE (TestDokosRFQE
 Production Plan: preserve set_status return annotation -> HERE (TestDokosProductionPlanEndpointAnnotations)
 Job Card: preserve endpoint annotation imports -> HERE (TestDokosPrunedImportsStillUsed)
 Stock Controller: do not call an unavailable inventory dimension validator -> HERE (TestDokosStockControllerValidation)
+Blanket Order: retain search endpoint argument annotations -> HERE (TestDokosBlanketOrderEndpointAnnotations)
 Workstation: complete pending sub-operations before submitting -> inline // @dokos in manufacturing/doctype/workstation/workstation.js
 Migration: retain the title repair patch -> HERE (TestDokosPatchesTxtIntegrity)
 Project costing, hook scripts, build assets, party metadata and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
@@ -17025,3 +17026,15 @@ class TestDokosStockControllerValidation(FrappeTestCase):
 		source = inspect.getsource(StockController.validate)
 		if "self.validate_inventory_dimension_mandatory()" in source:
 			self.assertTrue(callable(getattr(StockController, "validate_inventory_dimension_mandatory", None)))
+
+
+class TestDokosBlanketOrderEndpointAnnotations(FrappeTestCase):
+	def test_search_argument_annotations(self):
+		from erpnext.controllers.queries import get_blanket_orders
+
+		parameters = inspect.signature(get_blanket_orders).parameters
+		for name in ("doctype", "txt", "searchfield"):
+			self.assertIs(parameters[name].annotation, str)
+		for name in ("start", "page_len"):
+			self.assertIs(parameters[name].annotation, int)
+		self.assertIs(parameters["filters"].annotation, dict)
