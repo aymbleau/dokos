@@ -394,8 +394,6 @@ class SubcontractingInwardOrder(SubcontractingController):
 					continue
 
 				qty = calculate_qty_as_per_bom(rm_item)
-				if qty <= 0:
-					continue
 
 				target.append(
 					"items",
