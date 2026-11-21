@@ -385,6 +385,7 @@ Manufacturing / shop floor
   pasted the upstream workstation status test over them) -> HERE (TestDokosJobCardOperatorTestsKept)
 
 Stock / product bundle
+- Reservation respects pinned bundle rows and their parent item -> HERE (TestDokosBundleReservation)  # @dokos
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
 - make_packing_list prices from children on the Product Bundle's own editable_bundle_item_rates
@@ -1709,6 +1710,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosBomStockAnalysis,
 	TestDokosBundleFollowsSubmitRename,
 	TestDokosBundleQtyMismatchTranslatesVoucherType,
+	TestDokosBundleReservation,  # @dokos
 	TestDokosGetItemDetailsPermission,
 	TestDokosItemFormLayout,
 	TestDokosMaterialRequestSalesOrderQty,
@@ -1894,6 +1896,7 @@ __all__ = [
 	"TestDokosPostgresQueryParity",
 	"TestDokosPostgresZeroDivisorGuards",
 	"TestDokosProductBundle",
+	"TestDokosBundleReservation",  # @dokos
 	"TestDokosProductPriceImports",
 	"TestDokosProjectCostingPort",
 	"TestDokosProjectFormUXPort",

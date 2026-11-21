@@ -49,15 +49,19 @@ class SalesOrderStockReservation:
 
 		for d in self.doc.get("items"):
 			if (not so_item_rows or d.name in so_item_rows) and not d.delivered_by_supplier:
-				# @dokos: a row pinned to a superseded bundle version is still a bundle, even
-				# though has_product_bundle() (which looks up the *active* bundle for the item)
-				# no longer says so. Without the row check we'd reserve the non-stock bundle
-				# parent instead of its packed components.
-				if d.get("product_bundle") or self.doc.has_product_bundle(d.item_code):  # @dokos
-					for p in self.doc.get("packed_items"):
-						if p.parent_detail_docname == d.name and p.parent_item == d.item_code:
-							_valid_for_reserve(p.item_code, p.warehouse)
-				else:
+				# @dokos: keep pinned bundle rows scoped to their parent, even if the bundle is inactive.
+				packed_items = [  # @dokos
+					p
+					for p in self.doc.get("packed_items")  # @dokos
+					if p.parent_detail_docname == d.name and p.parent_item == d.item_code  # @dokos
+				]  # @dokos
+				for p in packed_items:
+					_valid_for_reserve(p.item_code, p.warehouse)
+				if (
+					not packed_items
+					and not d.get("product_bundle")
+					and not self.doc.has_product_bundle(d.item_code)
+				):  # @dokos
 					_valid_for_reserve(d.item_code, d.warehouse)
 
 		for item_code, warehouse in item_wh_list:
