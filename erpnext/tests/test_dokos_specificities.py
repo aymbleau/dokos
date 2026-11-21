@@ -919,7 +919,7 @@ Work Order / BOM configurator (upstream PR #62095 port, MR !13687)
 
 Projects (pm view: planning, capacity, time logs)
 - timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
-- Activity Type.color + Task Assignment.activity_type (PM view planning)    -> HERE (TestDokosPlanningFields)
+- Activity Type.color + Task Assignment.activity_type + Project Type health delays (PM view)    -> HERE (TestDokosPlanningFields)
 - add_time_log keeps one draft Timesheet per employee and week (PM view)    -> HERE (TestDokosWeeklyTimesheetBucketing)
 - PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
 - task.check_if_child_exists keeps its `name: str` annotation and its read check
@@ -11612,6 +11612,12 @@ class TestDokosPlanningFields(ERPNextTestSuite):
 		field = frappe.get_meta("Task Assignment").get_field("activity_type")
 		self.assertIsNotNone(field)
 		self.assertEqual(field.options, "Activity Type")
+
+	def test_project_type_has_health_delays(self):
+		meta = frappe.get_meta("Project Type")
+		for fieldname in ("health_active_days", "health_idle_days"):
+			with self.subTest(fieldname=fieldname):
+				self.assertEqual(meta.get_field(fieldname).fieldtype, "Int")
 
 
 class TestDokosWeeklyTimesheetBucketing(ERPNextTestSuite):
