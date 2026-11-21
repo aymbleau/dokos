@@ -128,3 +128,20 @@ class TestProjectHealth(TestProjectManagementBase):
 	def test_endpoint_skips_unknown_projects(self):
 		result = ph.get_projects_health(frappe.as_json([self.project.name, "_Missing"]), TODAY)
 		self.assertEqual(list(result), [self.project.name])
+
+
+class TestPortfolio(TestProjectManagementBase):
+	def test_portfolio_follows_the_list_filters(self):
+		from erpnext.projects import project_management as pm
+
+		other = frappe.get_doc(
+			{"doctype": "Project", "project_name": "_Test PM Portfolio Closed", "status": "Completed"}
+		).insert()
+		result = pm.get_portfolio(frappe.as_json({"status": "Open"}), TODAY)
+		names = [p["name"] for p in result["projects"]]
+		self.assertIn(self.project.name, names)
+		self.assertNotIn(other.name, names)
+		row = next(p for p in result["projects"] if p["name"] == self.project.name)
+		self.assertEqual(row["project_name"], "_Test PM Project")
+		self.assertEqual((row["health"], row["computed_health"]), (ph.NOT_STARTED, ph.NOT_STARTED))
+		self.assertFalse(row["overridden"])
