@@ -11,7 +11,11 @@
  "field_order": [
   "project_type",
   "is_default",
-  "description"
+  "description",
+  "health_section",
+  "health_active_days",
+  "column_break_health",
+  "health_idle_days"
  ],
  "fields": [
   {
@@ -32,11 +36,37 @@
    "fieldname": "is_default",
    "fieldtype": "Check",
    "label": "Is Default"
+  },
+  {
+   "fieldname": "health_section",
+   "fieldtype": "Section Break",
+   "label": "Project Health",
+   "description": "Delays used to derive the health of the projects of this type from their logged time. Leave empty to use 14 and 30 days."
+  },
+  {
+   "default": "14",
+   "fieldname": "health_active_days",
+   "fieldtype": "Int",
+   "label": "Active If Time Logged Within (Days)",
+   "non_negative": 1,
+   "description": "A project with time logged within this delay is Active."
+  },
+  {
+   "fieldname": "column_break_health",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "30",
+   "fieldname": "health_idle_days",
+   "fieldtype": "Int",
+   "label": "Idle After (Days)",
+   "non_negative": 1,
+   "description": "A project with no time logged for longer than this delay is Idle. Between the two delays it is Slowing."
   }
  ],
  "icon": "tag",
  "links": [],
- "modified": "2024-08-16 19:24:29.480229",
+ "modified": "2026-11-20 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project Type",
