@@ -906,6 +906,28 @@ def create_project_with_plan(
 
 
 # ---------------------------------------------------------------------------------------
+# Portfolio mode
+# ---------------------------------------------------------------------------------------
+
+
+@frappe.whitelist()
+def get_portfolio(filters: str | list | dict | None = None, date: str | None = None) -> dict:  # @dokos
+	"""Projects matching the Project list ``filters`` with their health of the week (see
+	``project_status_update.get_projects_status``). Returns ``{"projects": [...]}``."""
+	from erpnext.projects.doctype.project_status_update.project_status_update import get_projects_status
+
+	projects = frappe.get_list(
+		"Project",
+		filters=_parse(filters, {}),
+		fields=["name", "project_name", "project_type", "customer", "status", "expected_end_date"],
+		order_by="modified desc",
+		limit=PLAN_PROJECT_LIMIT,
+	)
+	status = get_projects_status([p.name for p in projects], date)
+	return {"projects": [{**p, **status[p.name]} for p in projects if p.name in status]}
+
+
+# ---------------------------------------------------------------------------------------
 # Log Time weekly grid
 # ---------------------------------------------------------------------------------------
 
