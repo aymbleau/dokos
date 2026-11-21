@@ -106,13 +106,13 @@ class TestDokosProductBundle(ERPNextTestSuite):
 
 		doc = frappe.new_doc("Sales Order")
 		doc.update({"company": "_Test Company", "transaction_date": frappe.utils.today()})
-		for item_code in (priced, plain):
+		for item_code, qty in ((priced, 1), (plain, 1), (priced, 0)):  # @dokos
 			doc.append(
 				"items",
 				{
 					"item_code": item_code,
-					"qty": 1,
-					"stock_qty": 1,
+					"qty": qty,  # @dokos
+					"stock_qty": qty,  # @dokos
 					"rate": 100,
 					"warehouse": "_Test Warehouse - _TC",
 				},

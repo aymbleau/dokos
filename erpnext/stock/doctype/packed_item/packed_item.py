@@ -139,7 +139,8 @@ def make_packing_list(doc, order_packed_items=None):
 					if location:
 						update_packed_item_with_pick_list_info(item_row, pi_row, location)
 
-					if bundle.editable_bundle_item_rates:  # @dokos
+					# @dokos: pricing is configured on each bundle; zero-quantity rows keep their rate.
+					if bundle.editable_bundle_item_rates and item_row.qty:  # @dokos
 						update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if not reset:
