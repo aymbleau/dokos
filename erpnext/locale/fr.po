@@ -38743,6 +38743,7 @@ msgid "Group account"
 msgstr "Compte de regroupement"
 
 #: erpnext/accounts/report/pos_register/pos_register.js:56
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
 msgid "Group by"
 msgstr "Grouper par"
 
@@ -107575,10 +107576,6 @@ msgstr "Changer la santé de {0}"
 msgctxt "Project Health"
 msgid "Health of the week"
 msgstr "Santé de la semaine"
-
-#: erpnext/public/js/projects/pm/PMViewPortfolio.js
-msgid "Group by"
-msgstr "Regrouper par"
 
 #: erpnext/public/js/projects/pm/PMViewPortfolio.js
 msgctxt "Project Health"
