@@ -996,7 +996,8 @@ class PurchaseInvoice(BuyingController):
 			frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
 
 	def update_project(self):
-		update_purchase_cost({d.project for d in self.items if d.project})
+		projects = {row.project or self.project for row in self.items}
+		update_purchase_cost(projects - {None, ""})
 
 	def validate_supplier_invoice(self):
 		if self.bill_no:
