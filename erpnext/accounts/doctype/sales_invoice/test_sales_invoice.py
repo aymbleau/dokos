@@ -4576,23 +4576,28 @@ class TestSalesInvoice(ERPNextTestSuite):
 
 		tax_amount = flt(rate * (12 / 100), 2)
 		si_gl_entries = [
-			["_Test Account Excise Duty - TCP1", 0.0, tax_amount, nowdate()],
-			["Unrealized Profit - TCP1", tax_amount, 0.0, nowdate()],
+			["_Test Account Excise Duty - TCP1", 0.0, tax_amount, si.posting_date],  # @dokos
+			["Unrealized Profit - TCP1", tax_amount, 0.0, si.posting_date],  # @dokos
 		]
 
-		check_gl_entries(self, si.name, si_gl_entries, add_days(nowdate(), -1))
+		check_gl_entries(self, si.name, si_gl_entries, add_days(si.posting_date, -1))  # @dokos
 
 		pi_gl_entries = [
-			["_Test Account Excise Duty - TCP1", tax_amount, 0.0, nowdate()],
-			["Unrealized Profit - TCP1", 0.0, tax_amount, nowdate()],
+			["_Test Account Excise Duty - TCP1", tax_amount, 0.0, target_doc.posting_date],  # @dokos
+			["Unrealized Profit - TCP1", 0.0, tax_amount, target_doc.posting_date],  # @dokos
 		]
 
 		# Sale and Purchase both should be at valuation rate
 		self.assertEqual(si.items[0].rate, rate)
 		self.assertEqual(target_doc.items[0].rate, rate)
 
+		# @dokos: use the invoice posting date across a date change.
 		check_gl_entries(
-			self, target_doc.name, pi_gl_entries, add_days(nowdate(), -1), voucher_type="Purchase Invoice"
+			self,
+			target_doc.name,
+			pi_gl_entries,
+			add_days(target_doc.posting_date, -1),
+			voucher_type="Purchase Invoice",
 		)
 
 	def test_internal_transfer_gl_precision_issues(self):
