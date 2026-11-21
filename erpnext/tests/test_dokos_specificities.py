@@ -25,6 +25,7 @@ RFQ: preserve supplier email endpoint argument annotation -> HERE (TestDokosRFQE
 Production Plan: preserve set_status return annotation -> HERE (TestDokosProductionPlanEndpointAnnotations)
 Job Card: preserve endpoint annotation imports -> HERE (TestDokosPrunedImportsStillUsed)
 Stock Controller: do not call an unavailable inventory dimension validator -> HERE (TestDokosStockControllerValidation)
+Blanket Order: retain search endpoint argument annotations -> HERE (TestDokosBlanketOrderEndpointAnnotations)
 Workstation: complete pending sub-operations before submitting -> inline // @dokos in manufacturing/doctype/workstation/workstation.js
 Migration: retain the title repair patch -> HERE (TestDokosPatchesTxtIntegrity)
 Project costing, hook scripts, build assets, party metadata and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
@@ -918,7 +919,7 @@ Work Order / BOM configurator (upstream PR #62095 port, MR !13687)
 
 Projects (pm view: planning, capacity, time logs)
 - timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
-- Activity Type.color + Task Assignment.activity_type (PM view planning)    -> HERE (TestDokosPlanningFields)
+- Activity Type.color + Task Assignment.activity_type + Project Type health delays (PM view)    -> HERE (TestDokosPlanningFields)
 - add_time_log keeps one draft Timesheet per employee and week (PM view)    -> HERE (TestDokosWeeklyTimesheetBucketing)
 - PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
 - task.check_if_child_exists keeps its `name: str` annotation and its read check
@@ -11612,6 +11613,12 @@ class TestDokosPlanningFields(ERPNextTestSuite):
 		self.assertIsNotNone(field)
 		self.assertEqual(field.options, "Activity Type")
 
+	def test_project_type_has_health_delays(self):
+		meta = frappe.get_meta("Project Type")
+		for fieldname in ("health_active_days", "health_idle_days"):
+			with self.subTest(fieldname=fieldname):
+				self.assertEqual(meta.get_field(fieldname).fieldtype, "Int")
+
 
 class TestDokosWeeklyTimesheetBucketing(ERPNextTestSuite):
 	"""@dokos: timesheet.find_ts_for_time_log only reuses a draft Timesheet whose dates lie in
@@ -17025,3 +17032,15 @@ class TestDokosStockControllerValidation(FrappeTestCase):
 		source = inspect.getsource(StockController.validate)
 		if "self.validate_inventory_dimension_mandatory()" in source:
 			self.assertTrue(callable(getattr(StockController, "validate_inventory_dimension_mandatory", None)))
+
+
+class TestDokosBlanketOrderEndpointAnnotations(FrappeTestCase):
+	def test_search_argument_annotations(self):
+		from erpnext.controllers.queries import get_blanket_orders
+
+		parameters = inspect.signature(get_blanket_orders).parameters
+		for name in ("doctype", "txt", "searchfield"):
+			self.assertIs(parameters[name].annotation, str)
+		for name in ("start", "page_len"):
+			self.assertIs(parameters[name].annotation, int)
+		self.assertIs(parameters["filters"].annotation, dict)
