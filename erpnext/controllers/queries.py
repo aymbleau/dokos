@@ -769,9 +769,10 @@ def get_account_list(
 	)
 
 
+# @dokos: retain whitelisted argument validation.
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_blanket_orders(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):  # @dokos: retain whitelisted argument validation.
+def get_blanket_orders(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
 	from erpnext.selling.doctype.quotation.quotation import get_existing_customer_name
 
 	party = filters.get("party")
