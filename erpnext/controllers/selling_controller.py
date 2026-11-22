@@ -1038,21 +1038,6 @@ class SellingController(StockController):
 			self.set_item_gross_profit(item)
 
 	def set_gross_profit(self):
-<<<<<<< HEAD
-		if self.doctype in ["Sales Order", "Quotation"]:
-			for item in self.items:
-				# stock_uom_rate is not reset yet when an item is selected
-				rate = flt(item.rate) * flt(self.conversion_rate) / (flt(item.conversion_factor) or 1)
-				item.gross_profit = flt(
-<<<<<<< HEAD
-					((flt(item.stock_uom_rate) - flt(item.valuation_rate)) * item.stock_qty),
-					self.precision("amount", item),
-=======
-					(rate - flt(item.valuation_rate)) * item.stock_qty,
-					self.precision("gross_profit", item),
->>>>>>> 2bb8dc0 (fix(selling): calculate gross profit from the row's current rate)
-				)
-=======
 		for item in self.items:
 			self.set_item_gross_profit(item)
 
@@ -1061,12 +1046,11 @@ class SellingController(StockController):
 			return
 
 		# stock_uom_rate is not reset yet when an item is selected
-		rate = flt(item.rate) * flt(self.conversion_rate) / (flt(item.conversion_factor) or 1)
+		rate = flt(item.rate) / (flt(item.conversion_factor) or 1)
 		item.gross_profit = flt(
 			(rate - flt(item.valuation_rate)) * flt(item.stock_qty),
-			self.precision("gross_profit", item),
+			self.precision("amount", item),
 		)
->>>>>>> 24ace7c (fix(selling): set gross profit only on the selected row)
 
 				if item.meta.has_field("overhead_amount"):
 					# @dokos: only labour lines costed from their activity carry a share of overheads
