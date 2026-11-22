@@ -269,6 +269,70 @@ class TestDokosGrossProfitUsesUnitCostPrice(ERPNextTestSuite):
 		self.assertEqual(row.unit_cost_price, 37)
 		self.assertEqual(row.gross_profit, 126)
 
+	def test_row_in_another_uom_keeps_unit_cost_price(self):
+		"""The port of PR #67427 (MR !15756) moved the rule into set_item_gross_profit and
+		put the bare valuation_rate back. The rate per stock UOM is compared with the cost."""
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(item_code="_Test Item", qty=1, rate=1200, do_not_save=True)
+		so.conversion_rate = 1
+		row = so.items[0]
+		row.update(
+			{
+				"conversion_factor": 12,
+				"stock_qty": 12,
+				"gross_profit_calculation_rule": "Manual",
+				"base_unit_cost_price": 70,
+				"valuation_rate": 80,
+			}
+		)
+
+		so.set_gross_profit()
+
+		# (1200 / 12 rate per stock unit - 70 manual cost) x 12, never the valuation rate of 80
+		self.assertEqual(row.gross_profit, 360)
+
+	def test_sales_invoice_gets_gross_profit(self):
+		"""Upstream sets gross profit on Sales Order and Quotation only; dokos also sets it on
+		the Sales Invoice (#666). The port of PR #67427 dropped the Sales Invoice again."""
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		si = create_sales_invoice(item_code="_Test Item", qty=2, rate=50, do_not_save=True)
+		si.conversion_rate = 1
+		row = si.items[0]
+		row.update(
+			{
+				"gross_profit_calculation_rule": "Manual",
+				"base_unit_cost_price": 37,
+				"stock_qty": 2,
+				"gross_profit": 0,
+			}
+		)
+
+		si.set_gross_profit()
+
+		# (50 rate - 37 manual cost) x 2
+		self.assertEqual(row.gross_profit, 26)
+
+	def test_item_details_set_the_rule_cost(self):
+		"""Item details still give the row its cost basis: process_item_selection reads it.
+		The port of PR #67427 deleted the whole helper with the upstream get_gross_profit."""
+		from erpnext.stock.get_item_details import set_unit_cost_price
+
+		out = set_unit_cost_price(
+			frappe._dict(
+				gross_profit_calculation_rule="Supplier Cost Price",
+				supplier_unit_cost_price=60,
+				valuation_rate=80,
+				additional_costs_amount=5,
+			)
+		)
+
+		self.assertEqual(out.base_unit_cost_price, 60)
+		self.assertEqual(out.unit_cost_price, 65)
+		# the gross profit is not computed here: the row has no rate yet (PR #67427)
+		self.assertNotIn("gross_profit", out)
+
 
 class TestDokosSalesBankAccount(ERPNextTestSuite):
 	"""@dokos (#633): Sales Order and Sales Invoice carry the company bank account to print.

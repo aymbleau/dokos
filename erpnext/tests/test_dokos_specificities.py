@@ -1280,7 +1280,9 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
 - DN->SI takes the cost fields of the SO row (DN rows have none) -> HERE
   (TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost)
 - set_gross_profit subtracts the rule-derived unit_cost_price, not valuation_rate (clobbered
-  by the company-currency port, PR #63122, MR !14296) -> HERE (TestDokosGrossProfitUsesUnitCostPrice)
+  by the company-currency port, PR #63122, MR !14296); the per-row set_item_gross_profit of
+  PR #67427 (MR !15756) keeps it, the Sales Invoice and the cost fields of get_item_details
+  (set_unit_cost_price) -> HERE (TestDokosGrossProfitUsesUnitCostPrice)
 - SO->MR back-links sales_order_item; SO->Project uses the default Project Type -> HERE
   (runtime check moved HERE (TestDokosProjectTypeFromSalesOrder) when PR #61087 dropped it)
   (TestDokosMapperSpecificities)
