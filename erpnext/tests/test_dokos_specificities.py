@@ -30,7 +30,7 @@ Coverage catalog — every identified @dokos specificity and where it is guarded
 (these are the tests used to validate the migration).
 
 - Disabled Sales Partner link search and publication tests -> HERE (TestDokosSalesPartnerCoverage)
-- MRP demand filtering and float-rounding regression tests survive ports -> HERE (TestDokosMRPCoverage)  # @dokos
+- MRP demand filtering and float-rounding regression tests survive ports without duplicate methods -> HERE (TestDokosMRPCoverage)  # @dokos
 - BOM production item matching and Work Order variant test -> HERE (TestDokosBOMProductionMatching)
 - Warehouse capacity dashboard regression tests -> HERE (TestDokosPutawayCoverage)
 

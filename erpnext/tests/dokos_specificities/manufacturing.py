@@ -71,6 +71,25 @@ class TestDokosMRPCoverage(ERPNextTestSuite):
 			)
 		)
 
+	# @dokos: duplicate test methods silently replace the earlier regression test.
+	def test_mrp_report_test_methods_are_unique(self):
+		from erpnext.manufacturing.report.material_requirements_planning_report import (
+			test_material_requirements_planning_report as report_tests,
+		)
+
+		module = ast.parse(inspect.getsource(report_tests))
+		case = next(
+			node
+			for node in module.body
+			if isinstance(node, ast.ClassDef) and node.name == "TestMaterialRequirementsPlanningReport"
+		)
+		names = [
+			node.name
+			for node in case.body
+			if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
+		]
+		self.assertEqual(len(names), len(set(names)), "MRP test methods must not be defined twice")
+
 
 class TestDokosBOMProductionMatching(ERPNextTestSuite):
 	def test_production_bom_matching_preserves_item_case_for_lookup(self):
