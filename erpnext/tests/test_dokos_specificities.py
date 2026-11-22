@@ -22,6 +22,7 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
+- Subcontracting Order: preserve service row removal hooks when the table is hidden -> inline // @dokos in subcontracting/doctype/subcontracting_order/subcontracting_order.js
 - Payment Request actions -> inline // @dokos in accounts/doctype/payment_request/payment_request.js
 - Timesheet timer dates -> inline // @dokos in projects/doctype/timesheet/timesheet.js
 Item selection: preserve the unknown-item validation test -> HERE (TestDokosItemSelectionGuard)
