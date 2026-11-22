@@ -305,7 +305,7 @@ def _get_item_details(
 	# type-validation hands it a *copied* dict and in-place mutation would be lost here (#666)
 	out.update(get_supplier_cost(out))
 	out.update(get_activity_cost_rate(out, ctx.company))  # @dokos
-	get_gross_profit(out)
+	set_unit_cost_price(out)  # @dokos
 	if ctx.doctype == "Material Request":
 		out.rate = ctx.rate or out.price_list_rate
 		out.amount = flt(ctx.qty) * flt(out.rate)
@@ -2407,24 +2407,22 @@ def get_hours_per_stock_unit(stock_uom: str | None, company: str | None = None) 
 	return flt(get_uom_conv_factor(stock_uom, HOUR_UOM))
 
 
-def get_gross_profit(out: frappe._dict):
-	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule") or "Valuation Rate"  # @dokos
+# @dokos: the cost basis of the row, from its gross profit calculation rule. Upstream dropped
+# get_gross_profit (frappe/erpnext#67427) because the row has no rate yet here; the gross profit
+# itself is now set by SellingController.set_item_gross_profit, but the fork still needs the cost.
+def set_unit_cost_price(out: frappe._dict):
+	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule") or "Valuation Rate"
 	if gross_profit_calculation_rule == MANUAL_COST_PRICE_RULE:
-		# @dokos: the row owns its cost — never overwrite it from an item details refetch
+		# the row owns its cost — never overwrite it from an item details refetch
 		return out
 
-	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
-		gross_profit_calculation_rule
-	)  # @dokos
+	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(gross_profit_calculation_rule)
 	if out.get(gross_profit_calculation_field):
-		unit_cost_price = out.get(gross_profit_calculation_field) + flt(
-			out.get("additional_costs_amount")
-		)  # @dokos
 		out.update(
 			{
-				"gross_profit": ((out.base_rate - unit_cost_price) * out.stock_qty),  # @dokos
-				"base_unit_cost_price": out.get(gross_profit_calculation_field),  # @dokos
-				"unit_cost_price": unit_cost_price,  # @dokos
+				"base_unit_cost_price": out.get(gross_profit_calculation_field),
+				"unit_cost_price": out.get(gross_profit_calculation_field)
+				+ flt(out.get("additional_costs_amount")),
 			}
 		)
 
