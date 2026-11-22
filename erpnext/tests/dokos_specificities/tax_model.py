@@ -172,6 +172,7 @@ class TestDokosTaxModel(ERPNextTestSuite):
 		# @dokos: per-row values preserved, not reset to the child-doctype defaults
 		self.assertEqual(row.add_deduct_tax, "Deduct")
 		self.assertEqual(row.included_in_print_rate, 1)
+		self.assertEqual(row.description, "Reverse charge VAT")  # @dokos
 
 	def test_inclusive_tax_flag_set_on_doc_flags_and_settings(self):
 		"""@dokos: set_print_templates_for_taxes must expose show_inclusive_tax_in_print
