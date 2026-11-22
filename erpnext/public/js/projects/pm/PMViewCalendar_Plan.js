@@ -16,6 +16,7 @@ import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 import { PMViewBaseCalendar } from "./PMViewBaseCalendar";
 import { openProjectQuickEntry } from "./PMProjectQuickEntry";
 import { dialogLink, openProjectDialog, openTaskDialog } from "./PMRecordDialog";
+import { healthPill } from "./PMViewPortfolio";
 import {
 	activityColor,
 	avatar,
@@ -902,7 +903,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 						text: project.project_name || project.name,
 						open: () => this.openProject(project),
 					}),
-					projectStatusPill(project.status)
+					this.projectPill(project)
 				),
 				// @dokos: the switch sits under the title, which keeps the whole width
 				subtitle || withSwitch
@@ -932,6 +933,16 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				{ quiet: project.employees.length > 0 }
 			)
 		);
+	}
+
+	/** @dokos: health of the week of an open project (reason as tooltip), else its status. */
+	projectPill(project) {
+		if (!project.health) return projectStatusPill(project.status);
+		const pill = healthPill(project.health);
+		const reason = project.health_reason;
+		if (reason)
+			pill.title = project.overridden ? `${reason} (${__("edited", null, "Project Health")})` : reason;
+		return pill;
 	}
 
 	/**
