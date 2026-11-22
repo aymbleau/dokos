@@ -1059,23 +1059,53 @@ class SellingController(StockController):
 			self.set_item_gross_profit(item)
 
 	def set_item_gross_profit(self, item):
-		if self.doctype not in ["Sales Order", "Quotation"]:
+		if self.doctype not in ["Sales Order", "Quotation", "Sales Invoice"]:  # @dokos
 			return
+
+		if self.doctype == "Sales Invoice" and (
+			self.get("update_stock") or item.get("dn_detail") or flt(item.incoming_rate)
+		):
+			# @dokos: mirror the actual stock cost only when one exists (update_stock,
+			# DN-linked row, internal transfer); otherwise keep the theoretical
+			# valuation_rate inherited from the Sales Order (#666)
+			item.valuation_rate = item.incoming_rate
+
+		gross_profit_calculation_rule = (
+			item.get("gross_profit_calculation_rule") or "Valuation Rate"
+		)  # @dokos
+		gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
+			gross_profit_calculation_rule
+		)  # @dokos
+
+		# @dokos: cost is the rule-derived unit_cost_price (Manual / Activity Cost / ...),
+		# not the bare valuation_rate; both are in company currency, like the JS
+		unit_cost_price = 0.0
+		if gross_profit_calculation_rule == MANUAL_COST_PRICE_RULE:
+			# @dokos: the user typed this cost, so an explicit 0 is a real cost and there is
+			# nothing to fall back to. Mirrors the JS calculate_cost_price.
+			unit_cost_price = flt(item.base_unit_cost_price) + flt(item.get("additional_costs_amount"))
+			item.unit_cost_price = unit_cost_price
+		elif item.get("unit_cost_price"):
+			unit_cost_price = item.get("unit_cost_price")
+		elif item.get(gross_profit_calculation_field):
+			# Set unit_cost_price to allow further margin/markup calculation
+			unit_cost_price = item.get(gross_profit_calculation_field)
+			item.unit_cost_price = unit_cost_price
 
 		# stock_uom_rate is not reset yet when an item is selected
 		rate = flt(item.rate) * flt(self.conversion_rate) / (flt(item.conversion_factor) or 1)
 		item.gross_profit = flt(
-			(rate - flt(item.valuation_rate)) * flt(item.stock_qty),
+			(rate - flt(unit_cost_price)) * flt(item.stock_qty),  # @dokos
 			self.precision("gross_profit", item),
 		)
 
-				if item.meta.has_field("overhead_amount"):
-					# @dokos: only labour lines costed from their activity carry a share of overheads
-					item.overhead_amount = (
-						flt(flt(item.overhead_rate) * flt(item.stock_qty), item.precision("overhead_amount"))
-						if gross_profit_calculation_rule == ACTIVITY_COST_RULE
-						else 0.0
-					)
+		if item.meta.has_field("overhead_amount"):
+			# @dokos: only labour lines costed from their activity carry a share of overheads
+			item.overhead_amount = (
+				flt(flt(item.overhead_rate) * flt(item.stock_qty), item.precision("overhead_amount"))
+				if gross_profit_calculation_rule == ACTIVITY_COST_RULE
+				else 0.0
+			)
 
 	def set_profit_margins(self):
 		if self.doctype in ("Quotation", "Sales Order", "Sales Invoice"):
