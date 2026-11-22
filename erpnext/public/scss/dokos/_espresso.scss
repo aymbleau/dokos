@@ -642,6 +642,10 @@
 // ---------------------------------------------------------------------------------------------
 // button (+ spinner)
 // ---------------------------------------------------------------------------------------------
+:where(.es-button) {
+	display: inline-flex;
+}
+
 .es-button {
 	// v5 desk: primary actions are Dodock navy (btn-primary), not develop's near-black — a solid
 	// façade button must read as the same kind of action as the form's own Save button.
@@ -663,7 +667,6 @@
 	--es-bt-h: calc(var(--dk-space) * 7);
 	--es-bt-icon: calc(var(--dk-space) * 4);
 
-	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: calc(var(--dk-space) * 2);
