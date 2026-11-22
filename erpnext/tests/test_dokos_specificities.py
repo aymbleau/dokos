@@ -16,7 +16,7 @@ asserted behaviour is identical.
 
 Stock Entry: preserve transfer bundle creation -> HERE (TestDokosStockEntryTransferBundle)
 
-Purchase Receipt: retain all-rejected internal transfer regression -> HERE (TestDokosStructuralGuards)
+Purchase Receipt and Invoice: retain fork-specific test setup and regressions -> HERE (TestDokosStructuralGuards)
 
 Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDokosSubcontractingReturnRates)
 
@@ -2927,6 +2927,17 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import TestPurchaseReceipt
 
 		self.assertTrue(callable(getattr(TestPurchaseReceipt, "test_internal_transfer_pr_with_every_unit_rejected", None)))
+
+	def test_purchase_tests_keep_fork_accounting_setup(self):
+		# @dokos: submitted invoices are renamed, and asset receipts need the fork account.
+		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import TestPurchaseInvoice
+		from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import setup_asset_rbnb
+
+		self.assertIn("return_invoice.reload()", inspect.getsource(
+			TestPurchaseInvoice.test_standalone_return_updates_paid_invoice_status
+		))
+		self.assertTrue(callable(setup_asset_rbnb))
+		self.assertTrue(callable(TestPurchaseInvoice.test_duplicate_with_write_off_account_is_not_paid))
 
 	def test_subcontracting_inventory_dimension_test_resets_required_flag(self):
 		from erpnext.subcontracting.doctype.subcontracting_receipt.test_subcontracting_receipt import (
