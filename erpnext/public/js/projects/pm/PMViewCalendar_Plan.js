@@ -75,10 +75,14 @@ const resourceId = {
 	task: (task) => `task::${task}`,
 	taskEmployee: (task, employee) => `taskemp::${task}::${employee}`,
 	add: (project) => `add::${project}`,
+	done: (project) => `done::${project}`, // @dokos: the folded completed tasks
 	team: (employee) => `team::${employee}`,
 };
 
 const kindOf = (resource) => resource?.extendedProps?.kind;
+// @dokos: tasks in progress first, the late ones on top; completed ones are folded
+const TASK_STATUS_ORDER = { Overdue: 0, Working: 1, "Pending Review": 2, Open: 3 };
+const byStatus = (a, b) => (TASK_STATUS_ORDER[a.status] ?? 4) - (TASK_STATUS_ORDER[b.status] ?? 4);
 /** @dokos: sum of the minutes of a `{day: minutes}` map. */
 const sumValues = (perDay) => Object.values(perDay || {}).reduce((sum, minutes) => sum + (minutes || 0), 0);
 const addDays = (date, days) => moment(date, "YYYY-MM-DD").add(days, "days").format("YYYY-MM-DD");
@@ -386,11 +390,24 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			}
 			return rows;
 		}
-		for (const task of trees[project.name].roots) this.pushTaskRows(payload, rows, project, task, 0);
+		this.pushRootTasks(payload, rows, project);
 		if (frappe.model.can_create("Task")) {
 			rows.push({ id: resourceId.add(project.name), title: "", props: { kind: "add", project } });
 		}
 		return rows;
+	}
+
+	/** @dokos: the root tasks by status, then the completed ones behind a "done" row. */
+	pushRootTasks(payload, rows, project) {
+		const roots = payload._index.trees[project.name].roots;
+		const done = roots.filter((task) => task.status === "Completed");
+		const open = roots.filter((task) => task.status !== "Completed").sort(byStatus); // stable: dates kept
+		for (const task of open) this.pushTaskRows(payload, rows, project, task, 0);
+		if (!done.length) return;
+		const id = resourceId.done(project.name);
+		const expanded = this.isOpen(id, false);
+		rows.push({ id, title: "", props: { kind: "done", project, tasks: done, expanded } });
+		if (expanded) for (const task of done) this.pushTaskRows(payload, rows, project, task, 0);
 	}
 
 	/** @dokos: a task row, then (expanded) its subtasks or its team, recursively. */
@@ -503,11 +520,15 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			for (const row of rows) events.push(this.chipEvent(ev, row, employees, canWriteTA));
 		}
 
-		// Daily totals on the project rows
+		// Daily totals on the project rows: planned, and logged up to today (@dokos)
+		const today = frappe.datetime.get_today();
 		for (const project of payload.projects) {
 			const capacityOf = (day) =>
 				project.employees.reduce((sum, e) => sum + (payload.capacity?.[e.employee]?.[day] || 0), 0);
-			for (const [day, minutes] of Object.entries(minutesByProjectDay[project.name] || {})) {
+			const planned = minutesByProjectDay[project.name] || {};
+			const logged = project.logged || {};
+			for (const day of new Set([...Object.keys(planned), ...Object.keys(logged)])) {
+				const minutes = planned[day] || 0;
 				events.push({
 					id: `sum::${project.name}::${day}`,
 					resourceId: resourceId.project(project.name),
@@ -515,8 +536,14 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					end: addDays(day, 1),
 					allDay: true,
 					display: "background",
-					classNames: ["pm-sum"],
-					extendedProps: { kind: "sum", minutes, capacity: capacityOf(day) },
+					classNames: ["pm-sum", day < today && !logged[day] && "pm-sum--unlogged"].filter(Boolean),
+					extendedProps: {
+						kind: "sum",
+						minutes,
+						capacity: capacityOf(day),
+						logged: logged[day] || 0,
+						past: day <= today,
+					},
 				});
 			}
 
@@ -807,6 +834,8 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				return this.renderTaskCell(props);
 			case "add":
 				return this.renderAddCell(props);
+			case "done":
+				return this.renderDoneCell(props);
 			case "load":
 				return this.renderLoadCell(props);
 			case "team":
@@ -1214,6 +1243,20 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		);
 	}
 
+	/** @dokos: "3 completed tasks", a toggle showing them under the open ones. */
+	renderDoneCell({ project, tasks, expanded }) {
+		const id = resourceId.done(project.name);
+		const label = __("{0} completed tasks", [tasks.length], "PM View");
+		const toggle = this.toggleButton({ expanded, name: label, key: id, rowId: id });
+		toggle.setAttribute("data-pm-key", `toggle::${id}`);
+		return h(
+			"div",
+			{ class: "pm-cell pm-cell--done" },
+			toggle,
+			h("span", { class: "ellipsis", text: label })
+		);
+	}
+
 	renderAddCell({ project }) {
 		const input = h("input", {
 			type: "text",
@@ -1354,7 +1397,13 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					],
 				};
 			case "sum":
-				return { domNodes: [this.renderRatio(props.minutes, props.capacity, "pm-sum-body")] };
+				return {
+					domNodes: [
+						props.past && props.logged
+							? this.renderLogged(props.logged, props.minutes)
+							: this.renderRatio(props.minutes, props.capacity, "pm-sum-body"),
+					],
+				};
 			case "load":
 				return {
 					domNodes: [
@@ -1458,6 +1507,24 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		);
 	}
 
+	/** @dokos: a past day of a project row: the time logged, its bar against the planned time. */
+	renderLogged(logged, planned) {
+		const ratio = planned ? logged / planned : 1;
+		return h(
+			"div",
+			{ class: "pm-sum-body pm-sum-body--logged" },
+			h("span", { class: "pm-ratio-label" }, icon("check", "xs"), formatMinutes(logged)),
+			h(
+				"span",
+				{ class: "pm-bar", attrs: { "aria-hidden": "true" } },
+				h("span", {
+					class: "pm-bar-fill",
+					style: { width: `${Math.min(100, Math.round(ratio * 100))}%` },
+				})
+			)
+		);
+	}
+
 	/**
 	 * @dokos: a Team load day cell, narrow enough for the 2-week and month columns: what is
 	 * left of the capacity ("3h", "▲ -2h59") above the assigned load (hidden in the month view),
@@ -1520,6 +1587,15 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				[...summary, formatDayRange(ymd(event.start), ymd(last))].filter(Boolean).join(", ")
 			);
 			el.setAttribute("aria-haspopup", "dialog");
+		} else if (props.kind === "sum" && props.past) {
+			// @dokos: what was planned and what was logged that day
+			const label = [
+				formatDay(ymd(event.start), "weekdayDayMonth"),
+				__("Logged {0}", [formatMinutes(props.logged)], "PM View"),
+				__("Planned {0}", [formatMinutes(props.minutes)], "PM View"),
+			].join(" · ");
+			el.title = label;
+			el.setAttribute("aria-label", label);
 		} else if (props.kind === "load" && (props.load || props.capacity)) {
 			// @dokos: the exact values behind the rounded ones of the cell
 			const label = [

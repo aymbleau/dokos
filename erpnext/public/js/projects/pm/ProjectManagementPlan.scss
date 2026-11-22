@@ -555,6 +555,29 @@
 		}
 	}
 
+	// @dokos: a past day of a project row shows the time logged (a check, green bar);
+	// a past day with work planned but nothing logged keeps its planned value, faded
+	.pm-sum-body--logged {
+		.pm-ratio-label {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 2px;
+		}
+
+		.pm-icon {
+			color: var(--dk-tone-green);
+		}
+
+		.pm-bar-fill {
+			background: var(--dk-tone-green);
+		}
+	}
+
+	.pm-sum--unlogged .pm-sum-body {
+		opacity: 0.55;
+	}
+
 	// @dokos: Team load day cell: what is left of the capacity, the assigned load below,
 	// then the bar; short lines that fit the 2-week and month columns
 	.pm-load-body {
@@ -768,6 +791,11 @@ a.pm-cell-title,
 }
 
 // @dokos: Project Type separator
+// @dokos: "3 completed tasks" toggle under the open tasks of a project
+.pm-cell--done {
+	color: var(--pm-ink-meta);
+}
+
 .pm-group-title {
 	font-size: var(--text-xs);
 	font-weight: var(--dk-weight-semibold);
