@@ -87,10 +87,12 @@ test.describe("Down payment invoice", () => {
 				await erp.create_from("Sales Invoice");
 				await page.locator(".option-tile", { hasText: "Down Payment Invoice" }).click();
 				await desk.fill_field("down_payment_label", "Down payment");
+				// The percentage is pre-filled with the company default, and fill_field appends.
+				await desk.get_field(down_payment.field).clear();
 				const input = await desk.fill_field(down_payment.field, down_payment.value);
 				await input.blur();
 				if (down_payment_name === "amount") {
-					await expect(desk.get_open_dialog().locator('[data-fieldname="down_payment_percentage"]')).not.toBeVisible();
+					await expect(desk.get_open_dialog().locator('.frappe-control[data-fieldname="down_payment_percentage"]')).not.toBeVisible();
 				}
 				await desk.get_open_dialog().locator(".btn.btn-primary", { hasText: "Save" }).click();
 				await erp.await_form_idle();
