@@ -4,7 +4,12 @@ import frappe
 
 from erpnext.accounts.doctype.account.test_account import create_account
 from erpnext.accounts.doctype.pos_profile.test_pos_profile import make_pos_profile
-from erpnext.accounts.party import get_default_price_list, get_party_account, set_price_list
+from erpnext.accounts.party import (  # @dokos
+	get_default_contact,
+	get_default_price_list,
+	get_party_account,
+	set_price_list,
+)
 from erpnext.selling.doctype.customer.test_customer import get_customer_dict
 from erpnext.tests.utils import ERPNextTestSuite
 

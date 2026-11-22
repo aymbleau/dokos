@@ -541,7 +541,15 @@ def find_party_account(
 
 		account = frappe.get_cached_value("Company", company, default_account_name)
 	else:
-		account = get_party_account_from_settings(party_type, party, company)
+		# @dokos: tax-category mappings precede the cached party and group accounts.
+		account = None  # @dokos
+		if tax_category:  # @dokos
+			account = get_party_account_from_tax_category(party_type, company, tax_category)
+		if party_type in ["Customer", "Supplier"]:  # @dokos
+			if party_tax_category := frappe.get_cached_value(party_type, party, "tax_category"):
+				account = get_party_account_from_tax_category(party_type, company, party_tax_category)
+		if not account:  # @dokos
+			account = get_party_account_from_settings(party_type, party, company)
 
 		if not account and party_type in ["Customer", "Supplier"]:
 			party_group_doctype = "Customer Group" if party_type == "Customer" else "Supplier Group"

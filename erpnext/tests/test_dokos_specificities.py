@@ -570,7 +570,7 @@ Portal payments (upstream #62535 port: arguments rebuilt from the document only)
 - get_or_make_payment_request reuse: own order only, amount from the document
   -> HERE (TestDokosPortalPaymentPort)
 - find_party_account keeps the @dokos tax_category lookup (NameError after the split)
-  -> ruff F821 + inline # @dokos in accounts/party.py
+  -> HERE (TestDokosTaxModel)
 - no get_plan_rate import (commented out in dokos; ImportError on module load)
   -> every payment_request test imports the module
 
