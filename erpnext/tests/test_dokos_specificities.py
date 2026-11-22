@@ -1488,6 +1488,12 @@ Bank transaction reference mismatch warning backport (dokos MR !15303, backport 
 - fr.po keeps one entry per msgid: the -Xtheirs tail conflict pulled ~4800 lines of develop-only
   strings (intra-EU declaration, PM calendar, supplier overview...) and 1038 duplicate msgids
   into v5-dev's hand-maintained fr.po; the warning itself is translated  -> HERE (TestDokosPort15303)
+
+Sales Order calendar permission port (upstream PR #68459, MR !15771)
+- sales_order.get_events builds its query with frappe.get_query(ignore_permissions=False),
+  which already applies the list-view match conditions (develop #55208); #68459 patches the
+  v16 raw-SQL variant, and its -Xtheirs port pasted that SQL over the fork query and left
+  `query.run()` dangling -> NameError on every calendar/Gantt load    -> HERE (TestDokosPort68459)
 """
 
 import ast
@@ -4400,6 +4406,29 @@ class TestDokosSalesOrderTrash(ERPNextTestSuite):
 			SalesOrder.on_trash(sales_order)
 
 		parent_on_trash.assert_called_once()
+
+
+class TestDokosPort68459(ERPNextTestSuite):
+	"""@dokos: the Sales Order calendar/Gantt endpoint keeps the permission-aware get_query."""
+
+	def test_get_events_runs_and_flags_rows(self):
+		# the -Xtheirs port of #68459 left `data = query.run(...)` after upstream's SQL with
+		# `query` never bound -> NameError on every call
+		from erpnext.selling.doctype.sales_order.sales_order import get_events
+
+		data = get_events("2000-01-01", "2100-12-31")
+		self.assertIsInstance(data, list)
+		for row in data:
+			self.assertEqual((row.allDay, row.convertToUserTz), (0, 0))
+
+	def test_get_events_uses_permission_aware_query(self):
+		# get_query(ignore_permissions=False) is what makes calendar events match the list
+		# view; the raw frappe.db.sql variant needs get_match_cond bolted on (#68459)
+		from erpnext.selling.doctype.sales_order import sales_order
+
+		source = inspect.getsource(sales_order.get_events)
+		self.assertIn('frappe.get_query("Sales Order", filters=filters, ignore_permissions=False)', source)
+		self.assertNotIn("frappe.db.sql", source)
 
 
 class TestDokosSalesOrderSchema(ERPNextTestSuite):
