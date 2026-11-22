@@ -155,6 +155,26 @@ class TestDokosQuotationRevisionPort(ERPNextTestSuite):
 		self.assertEqual({k: v for k, v in labels.items() if v == frappe._("Subscription")}, {})
 
 
+class TestDokosSalesOrderCollectionSummaryJs(ERPNextTestSuite):
+	"""@dokos: sales_order.js keeps render_collection_summary, the Payment KPI block.
+
+	Port of upstream PR #67452 (MR !15740) appended get_unreserved_qty at the file tail;
+	-Xtheirs swapped it for the dokos function while refresh still calls it, so every
+	Sales Order form would raise a ReferenceError.
+	"""
+
+	def test_render_collection_summary_is_defined(self):
+		import re
+		from pathlib import Path
+
+		source = Path(
+			frappe.get_app_path("erpnext", "selling/doctype/sales_order/sales_order.js")
+		).read_text()
+		self.assertIn("render_collection_summary(frm); // @dokos", source)
+		self.assertRegex(source, re.compile(r"^function render_collection_summary\(frm\) \{", re.M))
+		self.assertIn("payment_collection.get_collection_summary", source)
+
+
 class TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost(ERPNextTestSuite):
 	"""@dokos: a Sales Invoice made from a Delivery Note keeps the Sales Order row's cost price.
 
