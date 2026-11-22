@@ -541,6 +541,8 @@ Expired quotation guidance (#656)
 - credit note from return DN sets update_billed_amount_in_sales_order (SO per_billed roll-back) -> HERE (TestDokosStructuralGuards) + delivery_note/test_delivery_note.py
 - work_order.js "Create > Pick List" xcalls work_order.work_order.create_pick_list; upstream/
   develop moved it to a work_order/mapper.py absent on v5-dev (dead path = runtime 404)   -> HERE (TestDokosStructuralGuards)
+- stock_entry.js frm.events.* calls all resolve to a handler in the file (the #68396 port's
+  -Xtheirs resolution deleted @dokos get_items_from_warehouse, "Get Items From > Warehouse") -> HERE (TestDokosStructuralGuards)
 - material_request.js supplier dialog calls material_request.material_request.* (v5-dev keeps
   the mappers in the controller; develop's material_request/mapper.py is absent here)      -> HERE (TestDokosStructuralGuards)
 - Purchase Order "Get Items From > Material Request" keeps only the order supplier's items:
@@ -3360,6 +3362,28 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		fn = frappe.get_attr(dotted_path)  # raises if the module/function does not exist
 		self.assertTrue(callable(fn), f"{dotted_path} is not callable")
 		self.assertIn(fn, frappe.whitelisted, f"{dotted_path} is not @frappe.whitelist()")
+
+	def test_stock_entry_js_form_events_are_defined(self):
+		# stock_entry.js calls form handlers through frm.events.<name>(frm). The @dokos
+		# "Get Items From > Warehouse" button calls get_items_from_warehouse, which upstream does
+		# not have: a conflict resolution that keeps the upstream side deletes the handler and
+		# leaves the button raising a TypeError (#68396 port). Every called handler must exist.
+		import pathlib
+		import re
+
+		js = pathlib.Path(
+			frappe.get_app_path("erpnext", "stock", "doctype", "stock_entry", "stock_entry.js")
+		).read_text()
+
+		called = set(re.findall(r"frm\.events\.(\w+)\(", js))
+		self.assertIn("get_items_from_warehouse", called, "the Warehouse button no longer calls its handler")
+		defined = set(re.findall(r"^\t(\w+)(?:: function)? ?\(", js, re.MULTILINE))
+		# Landed Cost Taxes and Charges handlers come from the shared setup file
+		common_js = pathlib.Path(
+			frappe.get_app_path("erpnext", "public", "js", "utils", "landed_taxes_and_charges_common.js")
+		).read_text()
+		defined |= set(re.findall(r"^\s+(\w+): function ?\(", common_js, re.MULTILINE))
+		self.assertEqual(sorted(called - defined), [], "stock_entry.js calls undefined frm.events handlers")
 
 	def test_material_request_js_server_targets_resolve(self):
 		# material_request.js "Create > Purchase Order" now opens a per-item supplier dialog that
