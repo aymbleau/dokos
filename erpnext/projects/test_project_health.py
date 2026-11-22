@@ -145,3 +145,40 @@ class TestPortfolio(TestProjectManagementBase):
 		self.assertEqual(row["project_name"], "_Test PM Project")
 		self.assertEqual((row["health"], row["computed_health"]), (ph.NOT_STARTED, ph.NOT_STARTED))
 		self.assertFalse(row["overridden"])
+
+
+class TestPlanHealth(TestProjectManagementBase):
+	def test_plan_carries_the_health_of_open_projects(self):
+		from erpnext.projects import project_management as pm
+		from erpnext.projects.doctype.project_status_update import project_status_update as psu
+
+		closed = frappe.get_doc(
+			{"doctype": "Project", "project_name": "_Test PM Plan Closed", "status": "Completed"}
+		).insert()
+		psu.set_project_status(self.project.name, ph.SLOWING, "Waiting for the customer")
+		plan = pm.get_plan(
+			TODAY, add_days(TODAY, 6), [["Project", "name", "in", [self.project.name, closed.name]]]
+		)
+		rows = {p["name"]: p for p in plan["projects"]}
+		self.assertEqual(rows[self.project.name]["health"], ph.SLOWING)
+		self.assertEqual(rows[self.project.name]["health_reason"], "Waiting for the customer")
+		self.assertTrue(rows[self.project.name]["overridden"])
+		self.assertNotIn("health", rows[closed.name])
+
+	def test_plan_carries_the_time_logged_per_day(self):
+		from erpnext.projects import project_management as pm
+
+		today = frappe.utils.today()
+		add_time_log(
+			frappe._dict(
+				employee=self.employee,
+				project=self.project.name,
+				activity_type=self.design,
+				hours=1.5,
+				from_time=f"{today} 10:00:00",
+			)
+		)
+		plan = pm.get_plan(
+			add_days(today, -3), add_days(today, 3), [["Project", "name", "=", self.project.name]]
+		)
+		self.assertEqual(plan["projects"][0]["logged"], {today: 90})
