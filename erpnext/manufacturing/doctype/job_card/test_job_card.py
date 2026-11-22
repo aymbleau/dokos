@@ -3453,7 +3453,7 @@ class TestJobCard(ERPNextTestSuite):
 			employees=[{"employee": employee}],
 		)
 
-	def test_semi_fg_batch_auto_pull_on_manufacture(self):
+	def test_manufacture_entry_process_loss_not_taken_from_previous_operation(self):  # @dokos
 		from erpnext.manufacturing.doctype.operation.test_operation import make_operation
 		from erpnext.stock.doctype.item.test_item import make_item
 
