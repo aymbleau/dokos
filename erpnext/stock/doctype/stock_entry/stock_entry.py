@@ -623,7 +623,6 @@ class StockEntry(StockController, SubcontractingInwardController):
 				for_update=True,
 			)
 
-<<<<<<< HEAD
 			reset_fields = ("stock_uom", "item_name")
 			for field in reset_fields:
 				item.set(field, item_details.get(field))
@@ -643,9 +642,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 				if field == "conversion_factor" and item.uom == item_details.get("stock_uom"):
 					item.set(field, item_details.get(field))
 
-			# @dokos: subcontracting accounts are handled by Stock Entry Detail.
-			if self.purpose == "Manufacture":
-				item.set("expense_account", item_details.get("expense_account"))
+			if not item.transfer_qty and item.qty:
+				item.transfer_qty = flt(
+					flt(item.qty) * flt(item.conversion_factor), self.precision("transfer_qty", item)
+				)
 
 	def validate_fg_completed_qty(self):
 		if self.purpose != "Manufacture" or not self.from_bom:
@@ -718,9 +718,6 @@ class StockEntry(StockController, SubcontractingInwardController):
 			and not row.s_warehouse
 			and bom_item in (row.item_code, frappe.get_cached_value("Item", row.item_code, "variant_of"))
 		)
-=======
-			item.validate_and_update_item_details(item_details)
->>>>>>> 5b56de6 (fix(subcontracting): keep the Difference Account set on a Subcontracting Delivery row)
 
 	def validate_difference_account(self):
 		if not cint(erpnext.is_perpetual_inventory_enabled(self.company)):
