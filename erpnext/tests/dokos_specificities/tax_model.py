@@ -25,6 +25,35 @@ class TestDokosTaxModel(ERPNextTestSuite):
 	add_deduct_tax, description, ...}), NOT ERPNext's ``{account_head: rate}`` dict.
 	NOT_APPLICABLE_TAX is stored as the *rate value*, not the dict key."""
 
+	def test_party_account_preserves_tax_category_precedence(self):  # @dokos
+		from erpnext.accounts.party import find_party_account
+
+		for party_type in ("Customer", "Supplier"):
+			for explicit, default, mappings, expected in (
+				("Explicit", None, {"Explicit": "Explicit Account"}, "Explicit Account"),
+				(
+					"Explicit",
+					"Default",
+					{"Explicit": "Explicit Account", "Default": "Default Account"},
+					"Default Account",
+				),
+				("Explicit", "Default", {"Explicit": "Explicit Account"}, "Party Account"),
+				(None, None, {}, "Party Account"),
+			):
+				with (  # @dokos
+					self.subTest(party_type=party_type, explicit=explicit, default=default),
+					patch("erpnext.accounts.party.frappe.get_cached_value", return_value=default),
+					patch(
+						"erpnext.accounts.party.get_party_account_from_tax_category",
+						side_effect=lambda _type, _company, category: mappings.get(category),
+					),
+					patch(
+						"erpnext.accounts.party.get_party_account_from_settings", return_value="Party Account"
+					),
+					patch("erpnext.accounts.party.get_party_gle_currency", return_value=None),
+				):
+					self.assertEqual(find_party_account(party_type, "Party", "Company", explicit), expected)
+
 	def test_fork_item_tax_template_tests_remain_defined(self):
 		"""@dokos: ports must retain the fork's side and tax-category regression tests."""
 		from erpnext.accounts.doctype.item_tax_template.test_item_tax_template import TestItemTaxTemplate
