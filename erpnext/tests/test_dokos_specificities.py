@@ -14,6 +14,8 @@ module-level helpers in ``controllers.accounts_controller`` and methods directly
 doctype controllers. The develop-side classes below are realigned to that v5-dev layout; the
 asserted behaviour is identical.
 
+Stock Entry: preserve transfer bundle creation -> HERE (TestDokosStockEntryTransferBundle)
+
 Purchase Receipt: retain all-rejected internal transfer regression -> HERE (TestDokosStructuralGuards)
 
 Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDokosSubcontractingReturnRates)
@@ -7470,6 +7472,24 @@ class TestDokosSplitCoProductCost(ERPNextTestSuite):
 				StockEntry._set_incoming_item_rate(doc, item, 1000, 1000, True, False, [])
 		self.assertEqual([item.basic_rate for item in rows], [100, 100])
 		self.assertEqual(sum(item.basic_amount for item in rows), 200)
+
+
+class TestDokosStockEntryTransferBundle(ERPNextTestSuite):
+	def test_transfer_copies_the_outgoing_bundle(self):
+		from types import SimpleNamespace
+		from unittest.mock import Mock, patch
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		row = SimpleNamespace(ste_detail="source-row", s_warehouse="Source", serial_and_batch_bundle=None)
+		doc = SimpleNamespace(
+			outgoing_stock_entry="OUT-1", get=lambda key: [row], make_package_for_transfer=Mock(return_value="NEW")
+		)
+		with patch("frappe.get_all", return_value=[("source-row", "OLD")]):
+			StockEntry.make_serial_and_batch_bundle_for_transfer(doc)
+
+		doc.make_package_for_transfer.assert_called_once_with("OLD", "Source", "Outward", do_not_submit=True)
+		self.assertEqual(row.serial_and_batch_bundle, "NEW")
 
 
 class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
