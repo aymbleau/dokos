@@ -4,13 +4,13 @@
 frappe.provide("erpnext.integrations");
 
 frappe.ui.form.on("Plaid Settings", {
-	enabled: function (frm) {
+	enabled: function(frm) {
 		frm.toggle_reqd("plaid_client_id", frm.doc.enabled);
 		frm.toggle_reqd("plaid_secret", frm.doc.enabled);
 		frm.toggle_reqd("plaid_public_key", frm.doc.enabled);
 		frm.toggle_reqd("plaid_env", frm.doc.enabled);
 	},
-	refresh: function (frm) {
+	refresh: function(frm) {
 		if (frm.doc.enabled) {
 			frm.add_custom_button(__("Link a new bank account"), () => {
 				new erpnext.integrations.plaidLink(frm);
@@ -21,36 +21,36 @@ frappe.ui.form.on("Plaid Settings", {
 			});
 		}
 
-			frm.add_custom_button(
-				__("Sync Now"),
-				() => {
-					frappe.call({
-						method: "erpnext.erpnext_integrations.doctype.plaid_settings.plaid_settings.enqueue_synchronization",
-						freeze: true,
-						callback: () => {
-							let bank_transaction_link = frappe.utils.get_form_link(
-								"Bank Transaction",
-								"",
-								true,
-								__("Bank Transaction")
-							);
+		frm.add_custom_button(
+			__("Sync Now"),
+			() => {
+				frappe.call({
+					method:
+						"erpnext.erpnext_integrations.doctype.plaid_settings.plaid_settings.enqueue_synchronization",
+					freeze: true,
+					callback: () => {
+						let bank_transaction_link = frappe.utils.get_form_link(
+							"Bank Transaction",
+							"",
+							true,
+							__("Bank Transaction")
+						);
 
-							frappe.msgprint({
-								title: __("Sync Started"),
-								message: __(
-									"The sync has started in the background, please check the {0} list for new records.",
-									[bank_transaction_link]
-								),
-								alert: 1,
-							});
-						},
-					});
-				},
-				null,
-				"primary"
-			);
-		}
-	},
+						frappe.msgprint({
+							title: __("Sync Started"),
+							message: __(
+								"The sync has started in the background, please check the {0} list for new records.",
+								[bank_transaction_link]
+							),
+							alert: 1
+						});
+					}
+				});
+			},
+			null,
+			"primary"
+		);
+	}
 });
 
 erpnext.integrations.plaidLink = class plaidLink {
@@ -69,7 +69,7 @@ erpnext.integrations.plaidLink = class plaidLink {
 	}
 
 	async get_link_token() {
-		const token = await this.frm.call("get_link_token").then((resp) => resp.message);
+		const token = await this.frm.call("get_link_token").then(resp => resp.message);
 		if (!token) {
 			frappe.throw(__("Cannot retrieve link token. Check Error Log for more information"));
 		}
@@ -87,13 +87,13 @@ erpnext.integrations.plaidLink = class plaidLink {
 					me.linkHandler.open();
 				}
 			})
-			.catch((error) => {
+			.catch(error => {
 				me.onScriptError(error);
 			});
 	}
 
 	loadScript(src) {
-		return new Promise(function (resolve, reject) {
+		return new Promise(function(resolve, reject) {
 			if (document.querySelector('script[src="' + src + '"]')) {
 				resolve();
 				return;
@@ -119,7 +119,7 @@ erpnext.integrations.plaidLink = class plaidLink {
 			token: me.token,
 			onSuccess: me.plaid_success,
 			language: lang,
-			countryCodes: ["CA", "FR", "IE", "ES", "GB", "US"],
+			countryCodes: ["CA", "FR", "IE", "ES", "GB", "US"]
 		});
 	}
 
@@ -141,25 +141,25 @@ erpnext.integrations.plaidLink = class plaidLink {
 				options: "Company",
 				label: __("Company"),
 				fieldname: "company",
-				reqd: 1,
+				reqd: 1
 			},
-			(data) => {
+			data => {
 				me.company = data.company;
 				frappe
 					.xcall(
 						"erpnext.erpnext_integrations.doctype.plaid_settings.plaid_settings.add_institution",
 						{
 							token: token,
-							response: response,
+							response: response
 						}
 					)
-					.then((result) => {
+					.then(result => {
 						frappe.xcall(
 							"erpnext.erpnext_integrations.doctype.plaid_settings.plaid_settings.add_bank_accounts",
 							{
 								response: response,
 								bank: result,
-								company: me.company,
+								company: me.company
 							}
 						);
 					})
