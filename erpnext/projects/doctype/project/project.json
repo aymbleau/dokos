@@ -315,6 +315,23 @@
    "read_only": 1
   },
   {
+   "fieldname": "cost_estimate_section",
+   "fieldtype": "Section Break",
+   "label": "Cost Estimate"
+  },
+  {
+   "description": "Estimated cost of the job by cost type. A project made from a sales order gets it from the order lines.",
+   "fieldname": "cost_estimate",
+   "fieldtype": "Table",
+   "label": "Cost Estimate",
+   "options": "Project Cost Estimate"
+  },
+  {
+   "fieldname": "cost_by_type_html",
+   "fieldtype": "HTML",
+   "label": "Estimate vs Actual"
+  },
+  {
    "collapsible": 1,
    "fieldname": "project_details",
    "fieldtype": "Section Break",
