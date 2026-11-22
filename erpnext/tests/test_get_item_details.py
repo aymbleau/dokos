@@ -1287,3 +1287,30 @@ class TestGetItemDetail(ERPNextTestSuite):
 		details = get_item_details(dict(ctx, item_code=batch_item))
 		self.assertEqual((details.batch_no, details.price_list_rate), (batch_no, 99))
 		self.assertEqual(len(get_item_details(dict(ctx, item_code=serial_item)).serial_no.split("\n")), 2)
+
+	# @dokos: preserve the unknown-item validation tests across upstream ports.
+	def test_unknown_item_code_is_a_validation_error(self):
+		"""@dokos: an unknown item code must not answer 404, which the desk reads as a missing page."""
+		with self.assertRaises(frappe.ValidationError) as raised:
+			get_item_details(
+				frappe._dict(
+					{
+						"item_code": "_Test Unknown Item Code",
+						"company": "_Test Company",
+						"customer": "_Test Customer",
+						"doctype": "Sales Order",
+						"qty": 1,
+					}
+				)
+			)
+		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
+
+	def test_item_selection_with_unknown_item_code_is_a_validation_error(self):
+		sales_order = frappe.new_doc("Sales Order")
+		sales_order.company = "_Test Company"
+		sales_order.customer = "_Test Customer"
+		sales_order.append("items", {"item_code": "_Test Unknown Item Code", "qty": 1})
+
+		with self.assertRaises(frappe.ValidationError) as raised:
+			sales_order.process_item_selection(item_idx=1)
+		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
