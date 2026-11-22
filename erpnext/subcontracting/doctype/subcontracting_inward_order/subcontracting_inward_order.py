@@ -373,10 +373,13 @@ class SubcontractingInwardOrder(SubcontractingController):
 				"qty_consumed_per_unit",
 			)
 			qty = flt(
-				qty_consumed_per_unit * data.process_loss_qty,
+				rm_item.required_qty
+				- rm_item.received_qty
+				+ rm_item.returned_qty
+				+ qty_consumed_per_unit * data.process_loss_qty,
 				frappe.get_precision("Subcontracting Inward Order Received Item", "required_qty"),
 			)
-			return rm_item.required_qty - rm_item.received_qty + rm_item.returned_qty + qty
+			return max(qty, 0)
 
 		if target_doc and target_doc.get("items"):
 			target_doc.items = []
@@ -390,12 +393,14 @@ class SubcontractingInwardOrder(SubcontractingController):
 				if not rm_item.required_qty or not rm_item.is_customer_provided_item:
 					continue
 
+				qty = calculate_qty_as_per_bom(rm_item)
+
 				target.append(
 					"items",
 					{
 						"scio_detail": rm_item.get("name"),
 						"item_code": rm_item.get("rm_item_code"),
-						"qty": calculate_qty_as_per_bom(rm_item),
+						"qty": qty,
 						"t_warehouse": rm_item.get("warehouse"),
 						"stock_uom": rm_item.get("stock_uom"),
 					},
