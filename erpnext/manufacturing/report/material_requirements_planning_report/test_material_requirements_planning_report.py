@@ -15,7 +15,9 @@ from erpnext.manufacturing.report.material_requirements_planning_report.material
 	MaterialRequirementsPlanningReport,
 	convert_to_daily_bucket_data,
 	execute,
-	get_item_lead_time,
+	get_item_lead_times,
+	get_manufacture_lead_time,
+	get_purchase_lead_days,
 	make_order,
 )
 from erpnext.selling.doctype.product_bundle.test_product_bundle import make_product_bundle
@@ -146,7 +148,7 @@ class TestMaterialRequirementsPlanningReport(ERPNextTestSuite):
 			}
 		).insert()
 
-		lead_time = get_item_lead_time(item, "Manufacture")
+		lead_time = get_manufacture_lead_time(get_item_lead_times([item])[item], 1)
 		self.assertAlmostEqual(lead_time, 7 / 1440 + 2, places=8)
 
 	def test_purchase_lead_time_uses_supplier_and_item_lead_times(self):
@@ -162,8 +164,9 @@ class TestMaterialRequirementsPlanningReport(ERPNextTestSuite):
 			}
 		).insert()
 
-		self.assertEqual(get_item_lead_time(rm_a, "Purchase"), 21)
-		self.assertEqual(get_item_lead_time(rm_b, "Purchase"), 9)
+		lead_days = get_purchase_lead_days([rm_a, rm_b], get_item_lead_times([rm_a, rm_b]))
+		self.assertEqual(lead_days[rm_a], 21)
+		self.assertEqual(lead_days[rm_b], 9)
 
 	def test_purchase_lead_time_uses_ordering_supplier(self):
 		rm = make_item("_Test MRP Ordering Supplier Lead RM", {"is_stock_item": 1}).name
@@ -176,8 +179,9 @@ class TestMaterialRequirementsPlanningReport(ERPNextTestSuite):
 			}
 		).insert()
 
-		self.assertEqual(get_item_lead_time(rm, "Purchase"), 3)
-		self.assertEqual(get_item_lead_time(rm, "Purchase", supplier=SUPPLIER), 11)
+		lead_times = get_item_lead_times([rm])
+		self.assertEqual(get_purchase_lead_days([rm], lead_times)[rm], 3)
+		self.assertEqual(get_purchase_lead_days([rm], lead_times, {rm: SUPPLIER})[rm], 11)
 
 	@freeze_time("2026-09-01 10:00:00.123456")
 	def test_manufacturing_buffer_moves_release_date_earlier(self):
@@ -875,6 +879,36 @@ class TestMaterialRequirementsPlanningReport(ERPNextTestSuite):
 				self.assertTrue(buckets)
 				self.assertEqual({bucket.parent_warehouse for bucket in buckets}, {WAREHOUSE})
 
+	# @dokos: keep the initialized lead-time cache in this regression test.
+	def test_float_noise_in_qty_does_not_round_up_chart_and_lead_time(self):
+		qty = 7 / 3 * 27  # 63.00000000000001
+		report = MaterialRequirementsPlanningReport(frappe._dict())
+		chart = report.get_detailed_view_chart_data([make_chart_row(add_days(today(), 1), planned_qty=qty)])
+		self.assertEqual(chart["data"]["datasets"][0]["values"], [63])
+
+		item = make_item(properties={"is_stock_item": 1}).name
+		frappe.get_doc(
+			{"doctype": "Item Lead Time", "item_code": item, "manufacturing_time_in_mins": 160}
+		).insert()
+		row = frappe._dict(
+			item_code=item, type_of_material="Manufacture", required_qty=qty, delivery_date=today()
+		)
+		report.lead_times = get_item_lead_times([item])
+		report.set_lead_time(row)
+		self.assertEqual(row.lead_time, 7)
+
+	def test_sales_orders_of_other_items_are_left_out_when_no_mps_row_is_in_range(self):
+		plan = make_mrp_plan(self)
+		other_item = make_item(properties={"is_stock_item": 1}).name
+		make_mrp_sales_order(other_item, 3, add_days(today(), 15))
+
+		rows = get_mrp_row_list(
+			frappe.get_doc("Master Production Schedule", plan.mps),
+			from_date=add_days(today(), 11),
+			to_date=add_days(today(), 20),
+		)
+		self.assertFalse([row for row in rows if row.item_code == other_item])
+
 	def test_sales_order_of_an_mps_item_used_in_a_bom_is_counted_once(self):
 		plan = make_mrp_plan(self, rm_qty=1)
 		delivery_date = add_days(today(), 30)
@@ -896,35 +930,7 @@ class TestMaterialRequirementsPlanningReport(ERPNextTestSuite):
 		rm_rows = sorted((row.indent, row.required_qty) for row in rows if row.item_code == plan.rm_item)
 		self.assertEqual(rm_rows, [(0, 5), (1, 10)])
 
-	# @dokos: retain coverage lost during the upstream port conflict.
-	def test_sales_orders_of_other_items_are_left_out_when_no_mps_row_is_in_range(self):
-		plan = make_mrp_plan(self)
-		other_item = make_item(properties={"is_stock_item": 1}).name
-		make_mrp_sales_order(other_item, 3, add_days(today(), 15))
-
-		rows = get_mrp_row_list(
-			frappe.get_doc("Master Production Schedule", plan.mps),
-			from_date=add_days(today(), 11),
-			to_date=add_days(today(), 20),
-		)
-		self.assertFalse([row for row in rows if row.item_code == other_item])
-
-	def test_float_noise_in_qty_does_not_round_up_chart_and_lead_time(self):
-		qty = 7 / 3 * 27  # 63.00000000000001
-		report = MaterialRequirementsPlanningReport(frappe._dict())
-		chart = report.get_detailed_view_chart_data([make_chart_row(add_days(today(), 1), planned_qty=qty)])
-		self.assertEqual(chart["data"]["datasets"][0]["values"], [63])
-
-		item = make_item(properties={"is_stock_item": 1}).name
-		frappe.get_doc(
-			{"doctype": "Item Lead Time", "item_code": item, "manufacturing_time_in_mins": 160}
-		).insert()
-		row = frappe._dict(
-			item_code=item, type_of_material="Manufacture", required_qty=qty, delivery_date=today()
-		)
-		report.set_lead_time(row)
-		self.assertEqual(row.lead_time, 7)
-
+	# @dokos: retain coverage for closed sales order rows.
 	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
 	def test_closed_sales_order_rows_are_not_planned(self):
 		from erpnext.controllers.item_close import update_closed_status
