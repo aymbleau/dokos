@@ -164,3 +164,21 @@ class TestPlanHealth(TestProjectManagementBase):
 		self.assertEqual(rows[self.project.name]["health_reason"], "Waiting for the customer")
 		self.assertTrue(rows[self.project.name]["overridden"])
 		self.assertNotIn("health", rows[closed.name])
+
+	def test_plan_carries_the_time_logged_per_day(self):
+		from erpnext.projects import project_management as pm
+
+		today = frappe.utils.today()
+		add_time_log(
+			frappe._dict(
+				employee=self.employee,
+				project=self.project.name,
+				activity_type=self.design,
+				hours=1.5,
+				from_time=f"{today} 10:00:00",
+			)
+		)
+		plan = pm.get_plan(
+			add_days(today, -3), add_days(today, 3), [["Project", "name", "=", self.project.name]]
+		)
+		self.assertEqual(plan["projects"][0]["logged"], {today: 90})
