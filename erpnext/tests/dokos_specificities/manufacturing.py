@@ -55,6 +55,22 @@ class TestDokosMRPCoverage(ERPNextTestSuite):
 			)
 		)
 
+	# @dokos: retain the float-rounding regression when upstream adds report tests.
+	def test_mrp_float_rounding_regression_test_is_discoverable(self):
+		from erpnext.manufacturing.report.material_requirements_planning_report.test_material_requirements_planning_report import (
+			TestMaterialRequirementsPlanningReport,
+		)
+
+		self.assertTrue(
+			callable(
+				getattr(
+					TestMaterialRequirementsPlanningReport,
+					"test_float_noise_in_qty_does_not_round_up_chart_and_lead_time",
+					None,
+				)
+			)
+		)
+
 
 class TestDokosBOMProductionMatching(ERPNextTestSuite):
 	def test_production_bom_matching_preserves_item_case_for_lookup(self):
