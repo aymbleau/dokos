@@ -164,9 +164,11 @@ def get_item_details(
 		validate_pricing_context(ctx)
 	validate_item_exists(ctx.item_code)  # @dokos
 	out = _get_item_details(ctx, doc, for_validate, overwrite_warehouse)
-	for warehouse in (out.warehouse, ctx.warehouse):
-		if warehouse:
-			erpnext.require_user_permission("Warehouse", warehouse)
+	# @dokos: privileged internal callers bypass Warehouse User Permissions as well.
+	if not privileged:
+		for warehouse in (out.warehouse, ctx.warehouse):
+			if warehouse:
+				erpnext.require_user_permission("Warehouse", warehouse)
 
 	return out
 
