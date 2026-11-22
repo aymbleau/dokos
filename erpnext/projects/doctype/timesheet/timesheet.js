@@ -2,41 +2,41 @@
 // License: GNU General Public License v3. See license.txt
 
 frappe.ui.form.on("Timesheet", {
-	setup: function(frm) {
+	setup: function (frm) {
 		frappe.require("/assets/erpnext/js/projects/timer.js");
 
 		frm.ignore_doctypes_on_cancel_all = ["Sales Invoice"];
 
-		frm.fields_dict.employee.get_query = function() {
+		frm.fields_dict.employee.get_query = function () {
 			return {
 				filters: {
-					status: "Active"
-				}
+					status: "Active",
+				},
 			};
 		};
 
-		frm.fields_dict["time_logs"].grid.get_field("task").get_query = function(frm, cdt, cdn) {
+		frm.fields_dict["time_logs"].grid.get_field("task").get_query = function (frm, cdt, cdn) {
 			var child = locals[cdt][cdn];
 			return {
 				filters: {
 					project: child.project,
 					status: ["!=", "Cancelled"],
-					is_group: 0
-				}
+					is_group: 0,
+				},
 			};
 		};
 
-		frm.fields_dict["time_logs"].grid.get_field("project").get_query = function() {
+		frm.fields_dict["time_logs"].grid.get_field("project").get_query = function () {
 			return {
 				filters: {
 					company: frm.doc.company,
-					status: "Open"
-				}
+					status: "Open",
+				},
 			};
 		};
 	},
 
-	onload: function(frm) {
+	onload: function (frm) {
 		if (frm.doc.__islocal && frm.doc.time_logs) {
 			calculate_time_and_amount(frm);
 		}
@@ -46,10 +46,10 @@ frappe.ui.form.on("Timesheet", {
 		}
 	},
 
-	refresh: function(frm) {
+	refresh: function (frm) {
 		if (frm.doc.docstatus == 1) {
 			if (frm.doc.total_billable_hours > frm.doc.total_billed_hours) {
-				frm.add_custom_button(__("Create Sales Invoice"), function() {
+				frm.add_custom_button(__("Create Sales Invoice"), function () {
 					frm.trigger("make_invoice");
 				});
 			}
@@ -57,7 +57,7 @@ frappe.ui.form.on("Timesheet", {
 
 		if (frm.doc.docstatus < 1) {
 			let button = __("Start Timer");
-			$.each(frm.doc.time_logs || [], function(i, row) {
+			$.each(frm.doc.time_logs || [], function (i, row) {
 				if (row.from_time <= frappe.datetime.now_datetime() && !row.completed) {
 					button = __("Resume Timer");
 				}
@@ -65,9 +65,9 @@ frappe.ui.form.on("Timesheet", {
 
 			frm.add_custom_button(
 				__(button),
-				function() {
+				function () {
 					var flag = true;
-					$.each(frm.doc.time_logs || [], function(i, row) {
+					$.each(frm.doc.time_logs || [], function (i, row) {
 						// Fetch the row for which from_time is not present
 						if (flag && row.activity_type && !row.from_time) {
 							erpnext.timesheet.timer(frm, row);
@@ -98,16 +98,16 @@ frappe.ui.form.on("Timesheet", {
 		}
 
 		let filters = {
-			status: "Open"
+			status: "Open",
 		};
 
 		if (frm.doc.customer) {
 			filters["customer"] = frm.doc.customer;
 		}
 
-		frm.set_query("parent_project", function(doc) {
+		frm.set_query("parent_project", function (doc) {
 			return {
-				filters: filters
+				filters: filters,
 			};
 		});
 
@@ -116,35 +116,35 @@ frappe.ui.form.on("Timesheet", {
 		frm.trigger("set_route_options_for_new_task");
 	},
 
-	customer: function(frm) {
-		frm.set_query("parent_project", function(doc) {
-			return {
-				filters: {
-					customer: doc.customer
-				}
-			};
-		});
-		frm.set_query("project", "time_logs", function(doc) {
+	customer: function (frm) {
+		frm.set_query("parent_project", function (doc) {
 			return {
 				filters: {
 					customer: doc.customer,
-					status: "Open"
-				}
+				},
+			};
+		});
+		frm.set_query("project", "time_logs", function (doc) {
+			return {
+				filters: {
+					customer: doc.customer,
+					status: "Open",
+				},
 			};
 		});
 		frm.refresh();
 	},
 
-	currency: function(frm) {
+	currency: function (frm) {
 		let base_currency = frappe.defaults.get_global_default("currency");
 		if (frm.doc.currency && base_currency != frm.doc.currency) {
 			frappe.call({
 				method: "erpnext.setup.utils.get_exchange_rate",
 				args: {
 					from_currency: frm.doc.currency,
-					to_currency: base_currency
+					to_currency: base_currency,
 				},
-				callback: function(r) {
+				callback: function (r) {
 					if (r.message) {
 						frm.set_value("exchange_rate", flt(r.message));
 						frm.set_df_property(
@@ -153,20 +153,20 @@ frappe.ui.form.on("Timesheet", {
 							"1 " + frm.doc.currency + " = [?] " + base_currency
 						);
 					}
-				}
+				},
 			});
 		}
 		frm.trigger("set_dynamic_field_label");
 	},
 
-	exchange_rate: function(frm) {
-		$.each(frm.doc.time_logs, function(i, d) {
+	exchange_rate: function (frm) {
+		$.each(frm.doc.time_logs, function (i, d) {
 			calculate_billing_costing_amount(frm, d.doctype, d.name);
 		});
 		calculate_time_and_amount(frm);
 	},
 
-	set_dynamic_field_label: function(frm) {
+	set_dynamic_field_label: function (frm) {
 		let base_currency = frappe.defaults.get_global_default("currency");
 		frm.set_currency_labels(
 			["base_total_costing_amount", "base_total_billable_amount", "base_total_billed_amount"],
@@ -197,7 +197,7 @@ frappe.ui.form.on("Timesheet", {
 			let time_logs_grid = frm.fields_dict.time_logs.grid;
 			$.each(
 				["base_billing_rate", "base_billing_amount", "base_costing_rate", "base_costing_amount"],
-				function(i, d) {
+				function (i, d) {
 					if (frappe.meta.get_docfield(time_logs_grid.doctype, d))
 						time_logs_grid.set_column_disp(d, frm.doc.currency != base_currency);
 				}
@@ -206,22 +206,22 @@ frappe.ui.form.on("Timesheet", {
 		frm.refresh_fields();
 	},
 
-	set_route_options_for_new_task: frm => {
+	set_route_options_for_new_task: (frm) => {
 		let task_field = frm.get_docfield("time_logs", "task");
 
 		if (task_field) {
-			task_field.get_route_options_for_new_doc = row => ({ project: row.doc.project });
+			task_field.get_route_options_for_new_doc = (row) => ({ project: row.doc.project });
 		}
 	},
 
-	make_invoice: function(frm) {
+	make_invoice: function (frm) {
 		let fields = [
 			{
 				fieldtype: "Link",
 				label: __("Item Code"),
 				fieldname: "item_code",
-				options: "Item"
-			}
+				options: "Item",
+			},
 		];
 
 		if (!frm.doc.customer) {
@@ -230,16 +230,16 @@ frappe.ui.form.on("Timesheet", {
 				label: __("Customer"),
 				fieldname: "customer",
 				options: "Customer",
-				default: frm.doc.customer
+				default: frm.doc.customer,
 			});
 		}
 
 		let dialog = new frappe.ui.Dialog({
 			title: __("Create Sales Invoice"),
-			fields: fields
+			fields: fields,
 		});
 
-		dialog.set_primary_action(__("Create Sales Invoice"), args => {
+		dialog.set_primary_action(__("Create Sales Invoice"), (args) => {
 			dialog.hide();
 			return frappe.call({
 				type: "GET",
@@ -248,37 +248,37 @@ frappe.ui.form.on("Timesheet", {
 					source_name: frm.doc.name,
 					item_code: args.item_code,
 					customer: frm.doc.customer || args.customer,
-					currency: frm.doc.currency
+					currency: frm.doc.currency,
 				},
 				freeze: true,
-				callback: function(r) {
+				callback: function (r) {
 					if (!r.exc) {
 						frappe.model.sync(r.message);
 						frappe.set_route("Form", r.message.doctype, r.message.name);
 					}
-				}
+				},
 			});
 		});
 		dialog.show();
 	},
 
-	parent_project: function(frm) {
+	parent_project: function (frm) {
 		set_project_in_timelog(frm);
 	},
 
-	employee: function(frm) {
+	employee: function (frm) {
 		if (frm.doc.employee && frm.doc.time_logs) {
 			const selected_employee = frm.doc.employee;
-			frm.doc.time_logs.forEach(row => {
+			frm.doc.time_logs.forEach((row) => {
 				if (row.activity_type) {
 					frappe.call({
 						method: "erpnext.projects.doctype.timesheet.timesheet.get_activity_cost",
 						args: {
 							employee: frm.doc.employee,
 							activity_type: row.activity_type,
-							currency: frm.doc.currency
+							currency: frm.doc.currency,
 						},
-						callback: function(r) {
+						callback: function (r) {
 							if (r.message) {
 								if (selected_employee !== frm.doc.employee) return;
 								row.billing_rate = r.message["billing_rate"];
@@ -286,33 +286,33 @@ frappe.ui.form.on("Timesheet", {
 								frm.refresh_fields("time_logs");
 								calculate_billing_costing_amount(frm, row.doctype, row.name);
 							}
-						}
+						},
 					});
 				}
 			});
 		}
-	}
+	},
 });
 
 frappe.ui.form.on("Timesheet Detail", {
-	time_logs_remove: function(frm) {
+	time_logs_remove: function (frm) {
 		calculate_time_and_amount(frm);
 	},
 
 	task: (frm, cdt, cdn) => {
 		let row = frm.selected_doc;
 		if (row.task) {
-			frappe.db.get_value("Task", row.task, "project", r => {
+			frappe.db.get_value("Task", row.task, "project", (r) => {
 				frappe.model.set_value(cdt, cdn, "project", r.project);
 			});
 		}
 	},
 
-	from_time: function(frm, cdt, cdn) {
+	from_time: function (frm, cdt, cdn) {
 		calculate_end_time(frm, cdt, cdn);
 	},
 
-	to_time: function(frm, cdt, cdn) {
+	to_time: function (frm, cdt, cdn) {
 		var child = locals[cdt][cdn];
 
 		if (frm._setting_hours) return;
@@ -321,7 +321,7 @@ frappe.ui.form.on("Timesheet Detail", {
 		frappe.model.set_value(cdt, cdn, "hours", isNaN(hours) ? 0 : hours);
 	},
 
-	time_logs_add: function(frm, cdt, cdn) {
+	time_logs_add: function (frm, cdt, cdn) {
 		if (frm.doc.parent_project) {
 			frappe.model.set_value(cdt, cdn, "project", frm.doc.parent_project);
 		}
@@ -329,36 +329,36 @@ frappe.ui.form.on("Timesheet Detail", {
 		calculate_time_and_amount(frm);
 	},
 
-	hours: function(frm, cdt, cdn) {
+	hours: function (frm, cdt, cdn) {
 		calculate_end_time(frm, cdt, cdn);
 		update_billing_hours(frm, cdt, cdn);
 		calculate_billing_costing_amount(frm, cdt, cdn);
 		calculate_time_and_amount(frm);
 	},
 
-	billing_hours: function(frm, cdt, cdn) {
+	billing_hours: function (frm, cdt, cdn) {
 		calculate_billing_costing_amount(frm, cdt, cdn);
 		calculate_time_and_amount(frm);
 	},
 
-	billing_rate: function(frm, cdt, cdn) {
+	billing_rate: function (frm, cdt, cdn) {
 		calculate_billing_costing_amount(frm, cdt, cdn);
 		calculate_time_and_amount(frm);
 	},
 
-	costing_rate: function(frm, cdt, cdn) {
+	costing_rate: function (frm, cdt, cdn) {
 		calculate_billing_costing_amount(frm, cdt, cdn);
 		calculate_time_and_amount(frm);
 	},
 
-	is_billable: function(frm, cdt, cdn) {
+	is_billable: function (frm, cdt, cdn) {
 		update_billing_hours(frm, cdt, cdn);
 		update_time_rates(frm, cdt, cdn);
 		calculate_billing_costing_amount(frm, cdt, cdn);
 		calculate_time_and_amount(frm);
 	},
 
-	activity_type: function(frm, cdt, cdn) {
+	activity_type: function (frm, cdt, cdn) {
 		if (!frappe.get_doc(cdt, cdn).activity_type) return;
 
 		frappe.call({
@@ -366,20 +366,20 @@ frappe.ui.form.on("Timesheet Detail", {
 			args: {
 				employee: frm.doc.employee,
 				activity_type: frm.selected_doc.activity_type,
-				currency: frm.doc.currency
+				currency: frm.doc.currency,
 			},
-			callback: function(r) {
+			callback: function (r) {
 				if (r.message) {
 					frappe.model.set_value(cdt, cdn, "billing_rate", r.message["billing_rate"]);
 					frappe.model.set_value(cdt, cdn, "costing_rate", r.message["costing_rate"]);
 					calculate_billing_costing_amount(frm, cdt, cdn);
 				}
-			}
+			},
 		});
-	}
+	},
 });
 
-var calculate_end_time = function(frm, cdt, cdn) {
+var calculate_end_time = function (frm, cdt, cdn) {
 	let child = locals[cdt][cdn];
 
 	if (!child.from_time) {
@@ -397,7 +397,7 @@ var calculate_end_time = function(frm, cdt, cdn) {
 	}
 };
 
-var update_billing_hours = function(frm, cdt, cdn) {
+var update_billing_hours = function (frm, cdt, cdn) {
 	let child = frappe.get_doc(cdt, cdn);
 	if (!child.is_billable) {
 		frappe.model.set_value(cdt, cdn, "billing_hours", 0.0);
@@ -407,14 +407,14 @@ var update_billing_hours = function(frm, cdt, cdn) {
 	}
 };
 
-var update_time_rates = function(frm, cdt, cdn) {
+var update_time_rates = function (frm, cdt, cdn) {
 	let child = frappe.get_doc(cdt, cdn);
 	if (!child.is_billable) {
 		frappe.model.set_value(cdt, cdn, "billing_rate", 0.0);
 	}
 };
 
-var calculate_billing_costing_amount = function(frm, cdt, cdn) {
+var calculate_billing_costing_amount = function (frm, cdt, cdn) {
 	let row = frappe.get_doc(cdt, cdn);
 	let billing_amount = 0.0;
 	let base_billing_amount = 0.0;
@@ -432,7 +432,7 @@ var calculate_billing_costing_amount = function(frm, cdt, cdn) {
 	frappe.model.set_value(cdt, cdn, "costing_amount", flt(row.costing_rate) * flt(row.hours));
 };
 
-var calculate_time_and_amount = function(frm) {
+var calculate_time_and_amount = function (frm) {
 	let tl = frm.doc.time_logs || [];
 	let total_working_hr = 0;
 	let total_billing_hr = 0;
@@ -457,7 +457,7 @@ var calculate_time_and_amount = function(frm) {
 };
 
 // set employee (and company) to the one that's currently logged in
-const set_employee_and_company = function(frm) {
+const set_employee_and_company = function (frm) {
 	const options = { user_id: frappe.session.user };
 	const fields = ["name", "company"];
 	frappe.db.get_value("Employee", options, fields).then(({ message }) => {
@@ -471,7 +471,7 @@ const set_employee_and_company = function(frm) {
 
 function set_project_in_timelog(frm) {
 	if (frm.doc.parent_project) {
-		$.each(frm.doc.time_logs || [], function(i, item) {
+		$.each(frm.doc.time_logs || [], function (i, item) {
 			frappe.model.set_value(item.doctype, item.name, "project", frm.doc.parent_project);
 		});
 	}
