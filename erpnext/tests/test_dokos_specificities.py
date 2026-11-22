@@ -848,6 +848,11 @@ backported as-is onto v5-dev where that code is still live)
 - no @frappe.whitelist function anywhere in erpnext annotates a parameter or return with a
   name the module does not bind (the invariant behind the two entries above)  -> HERE
   (TestDokosPrunedImportsStillUsed)
+- stock.utils keeps `from frappe.utils.data import DateTimeLikeObject` (whitelisted
+  get_stock_balance annotates posting_date/posting_time) and stock_controller keeps `Min`
+  (get_subcontracting_transfers): the #67317 port (!15749) took upstream's import lines
+                                                                              -> HERE
+  (TestDokosPrunedImportsStillUsed)
 
 VAT forecast provider (TaxesPayable -> VATPayable, MR !11734 backported as !11818)
 - providers/taxes.py is gone and VATPayable is registered after Payables, so it can read
@@ -10888,6 +10893,9 @@ class TestDokosPrunedImportsStillUsed(ERPNextTestSuite):
 		"erpnext.buying.doctype.purchase_order.purchase_order",
 		"erpnext.stock.doctype.quality_inspection.quality_inspection",
 		"erpnext.setup.doctype.holiday_list.holiday_list",
+		# @dokos: #67317 port (!15749) took upstream's import lines and dropped `Min` / `DateTimeLikeObject`
+		"erpnext.controllers.stock_controller",
+		"erpnext.stock.utils",
 	)
 
 	def _source_of(self, module_name):
