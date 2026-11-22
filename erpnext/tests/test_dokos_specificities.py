@@ -336,6 +336,9 @@ Mapping / inter-company
   defaults to the company's default bank account, kept from order to invoice
                                                             -> HERE (TestDokosSalesBankAccount)
   + inline // @dokos in quotation.js (expired-quotation SO button) / sales_order.js
+- sales_order.js keeps render_collection_summary (Payment KPI block) — PR #67452 port
+  (!15740) -Xtheirs tail swap left refresh calling a deleted function
+                                                            -> HERE (TestDokosSalesOrderCollectionSummaryJs)
 
 Subscription
 - Simulation guard (no Subscription load while unsaved)     -> subscription/test_subscription.py
@@ -1695,6 +1698,7 @@ from erpnext.tests.dokos_specificities.sales_mapping import (
 	TestDokosQuotationMapperFlagsArgs,
 	TestDokosQuotationRevisionPort,
 	TestDokosSalesBankAccount,
+	TestDokosSalesOrderCollectionSummaryJs,
 )
 from erpnext.tests.dokos_specificities.sepa_direct_debit import TestDokosSepaDirectDebitCollection
 from erpnext.tests.dokos_specificities.setup import (
@@ -1920,6 +1924,7 @@ __all__ = [
 	"TestDokosRepostAccountingLedger",
 	"TestDokosReportDimensionFilters",
 	"TestDokosSalesBankAccount",
+	"TestDokosSalesOrderCollectionSummaryJs",
 	"TestDokosSalesOrderSubscription",
 	"TestDokosScssBundleImports",
 	"TestDokosSepaDirectDebitCollection",
