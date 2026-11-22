@@ -30,6 +30,7 @@ Portal party lists retain Customer and Supplier identity filtering -> HERE (Test
 RFQ: preserve supplier email endpoint argument annotation -> HERE (TestDokosRFQEmailAnnotation)
 Production Plan: preserve set_status return annotation -> HERE (TestDokosProductionPlanEndpointAnnotations)
 Job Card: preserve endpoint annotation imports -> HERE (TestDokosPrunedImportsStillUsed)
+Job Card: preserve distinct process-loss and semi-finished batch tests -> HERE (TestDokosStructuralGuards)
 Stock Controller: do not call an unavailable inventory dimension validator -> HERE (TestDokosStockControllerValidation)
 Blanket Order: retain search endpoint argument annotations -> HERE (TestDokosBlanketOrderEndpointAnnotations)
 Workstation: complete pending sub-operations before submitting -> inline // @dokos in manufacturing/doctype/workstation/workstation.js
@@ -2923,6 +2924,18 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 	"""Cheap, deterministic guards for the regression *classes* a refactor can hit:
 	a lost module-level export (breaks install), a partially-hardcoded constant, and
 	stripped DocType fields. Each of these would catch the corresponding drop instantly."""
+
+	def test_job_card_manufacturing_regressions_are_distinct(self):
+		# @dokos: A port renamed the process-loss test and shadowed the batch test.
+		path = Path(frappe.get_app_path("erpnext", "manufacturing", "doctype", "job_card", "test_job_card.py"))
+		tree = ast.parse(path.read_text())
+		test_class = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "TestJobCard")
+		names = [node.name for node in test_class.body if isinstance(node, ast.FunctionDef)]
+		for name in (
+			"test_manufacture_entry_process_loss_not_taken_from_previous_operation",
+			"test_semi_fg_batch_auto_pull_on_manufacture",
+		):
+			self.assertEqual(names.count(name), 1, name)
 
 	def test_purchase_receipt_keeps_all_rejected_transfer_test(self):
 		# @dokos: the transit valuation port replaced this independent regression case.
