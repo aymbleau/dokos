@@ -313,23 +313,7 @@
    "read_only": 1
   },
   {
-   "fieldname": "cost_estimate_section",
-   "fieldtype": "Section Break",
-   "label": "Cost Estimate"
-  },
-  {
-   "description": "Estimated cost of the job by cost type. A project made from a sales order gets it from the order lines.",
-   "fieldname": "cost_estimate",
-   "fieldtype": "Table",
-   "label": "Cost Estimate",
-   "options": "Project Cost Estimate"
-  },
-  {
-   "fieldname": "cost_by_type_html",
-   "fieldtype": "HTML",
-   "label": "Estimate vs Actual"
-  },
-  {
+   "collapsible": 1,
    "fieldname": "project_details",
    "fieldtype": "Section Break",
    "label": "Costing and Billing",
@@ -401,6 +385,7 @@
    "options": "Cost Center"
   },
   {
+   "collapsible": 1,
    "fieldname": "margin",
    "fieldtype": "Section Break",
    "label": "Margin",
@@ -608,7 +593,7 @@
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2026-11-19 12:00:00.000000",
+ "modified": "2026-11-22 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",
