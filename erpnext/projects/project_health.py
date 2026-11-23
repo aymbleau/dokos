@@ -90,7 +90,8 @@ class ProjectHealth:
 	def risks(self, name: str, project) -> list[dict]:
 		reasons = []
 		if overdue := self.overdue_tasks.get(name):
-			reasons.append(reason("overdue_tasks", _("{0} overdue tasks").format(overdue)))
+			text = _("1 overdue task") if overdue == 1 else _("{0} overdue tasks").format(overdue)
+			reasons.append(reason("overdue_tasks", text))
 		if project.expected_end_date and getdate(project.expected_end_date) < self.today:
 			reasons.append(
 				reason(
@@ -101,9 +102,12 @@ class ProjectHealth:
 				)
 			)
 		if missed := self.missed_assignments.get(name):
-			reasons.append(
-				reason("no_time_logged", _("{0} past assignments without time logged").format(missed))
+			text = (
+				_("1 past assignment without time logged")
+				if missed == 1
+				else _("{0} past assignments without time logged").format(missed)
 			)
+			reasons.append(reason("no_time_logged", text))
 		for employee, day in self.over_capacity.get(name, []):
 			reasons.append(
 				reason(
@@ -114,6 +118,9 @@ class ProjectHealth:
 				)
 			)
 		return reasons
+
+	def active_delay(self, project: str) -> int:
+		return self.delays(self.project_rows[project].project_type)[0]
 
 	def delays(self, project_type: str | None) -> tuple[int, int]:
 		row = self.type_rows.get(project_type) or {}
@@ -179,7 +186,7 @@ class ProjectHealth:
 			frappe.qb.from_(ta)
 			.join(row)
 			.on((row.parent == ta.name) & (row.parenttype == "Task Assignment"))
-			.select(ta.name, ta.project, ta.start_date, ta.end_date, row.employee)
+			.select(ta.name, ta.project, ta.start_date, ta.end_date, ta.duration, row.employee)
 			.where(
 				(row.parentfield == "assigned_to")
 				& ta.project.isin(self.projects)
@@ -212,10 +219,13 @@ class ProjectHealth:
 		)
 
 	def find_missed(self, rows) -> dict[str, int]:
-		"""Number of ended assignments per project with no time logged by any assignee."""
+		"""Number of assignments per project ended within the active delay, with work planned
+		and no time logged by any assignee. An older one is history: the lack of activity
+		already shows as Slowing or Idle."""
 		ended = {}
 		for r in rows:
-			if r.end_date < self.today:
+			since = add_days(self.today, -self.active_delay(r.project))
+			if flt(r.duration) > 0 and since <= r.end_date < self.today:
 				ended.setdefault(r.name, []).append(r)
 		if not ended:
 			return {}

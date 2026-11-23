@@ -112,8 +112,9 @@ export function remainingText(load, capacity, format = formatMinutes) {
 
 /** @dokos: "12h" / "7.5h" from a number of hours. */
 export function formatHours(hours) {
-	const value = Math.round((Number(hours) || 0) * 100) / 100;
-	return `${value}h`;
+	const value = Number(hours) || 0;
+	// @dokos: "139h", "7.5h": decimals only matter on small values
+	return `${Math.abs(value) >= 10 ? Math.round(value) : Math.round(value * 10) / 10}h`;
 }
 
 /**
