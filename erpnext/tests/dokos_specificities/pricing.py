@@ -340,6 +340,28 @@ class TestDokosItemPriceSelectionPriority(ERPNextTestSuite):
 		self.assertIn("additional_costs_percentage", row)
 		self.assertIn("additional_costs_amount", row)
 
+	def test_party_price_in_stock_uom_without_a_doctype(self):
+		# PR #67430 reads the stock qty precision from ctx.doctype; subscription plans call
+		# get_price_list_rate_for without one, and frappe.get_meta(None) raised
+		item = self._prices(
+			[
+				{"price_list_rate": 100, "uom": "_Test UOM 1"},
+				{"price_list_rate": 8, "customer": self.customer},
+			]
+		)
+		self.addCleanup(frappe.db.rollback)
+
+		rate = self._rate(
+			item,
+			uom="_Test UOM 1",
+			stock_uom="_Test UOM",
+			conversion_factor=10,
+			customer=self.customer,
+			transaction_date=nowdate(),
+		)
+		# the customer's stock UOM price, times the row's conversion factor
+		self.assertEqual(rate, 80)
+
 
 class TestDokosItemPriceCompany(ERPNextTestSuite):
 	"""@dokos: Item Price has a ``company`` field (company-specific selling prices).
