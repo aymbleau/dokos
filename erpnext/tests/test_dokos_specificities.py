@@ -1489,11 +1489,10 @@ Bank transaction reference mismatch warning backport (dokos MR !15303, backport 
   strings (intra-EU declaration, PM calendar, supplier overview...) and 1038 duplicate msgids
   into v5-dev's hand-maintained fr.po; the warning itself is translated  -> HERE (TestDokosPort15303)
 
-Sales Order calendar permission port (upstream PR #68459, MR !15771)
-- sales_order.get_events builds its query with frappe.get_query(ignore_permissions=False),
-  which already applies the list-view match conditions (develop #55208); #68459 patches the
-  v16 raw-SQL variant, and its -Xtheirs port pasted that SQL over the fork query and left
-  `query.run()` dangling -> NameError on every calendar/Gantt load    -> HERE (TestDokosPort68459)
+Sales Order calendar read-permission port (upstream PR #68474, MR !15772)
+- sales_order.get_events refuses select-only users before building the permission-aware
+  frappe.get_query; the -Xtheirs port pasted the v16 raw SQL over the fork query and left
+  `query.run()` dangling -> NameError on every calendar/Gantt load    -> HERE (TestDokosPort68474)
 """
 
 import ast
@@ -4389,6 +4388,26 @@ class TestDokosSubscriptionMapping(ERPNextTestSuite):
 		subscription = make_subscription(sales_order.name)
 		self.assertEqual(subscription.doctype, "Subscription")
 		self.assertEqual(subscription.customer, sales_order.customer)
+
+
+class TestDokosPort68474(ERPNextTestSuite):
+	"""@dokos: the Sales Order calendar endpoint gates select-only users on the get_query version."""
+
+	def test_get_events_refuses_select_only_user(self):
+		from erpnext.selling.doctype.sales_order.sales_order import get_events
+
+		with patch("frappe.only_has_select_perm", return_value=True):
+			self.assertRaises(frappe.PermissionError, get_events, "2000-01-01", "2100-12-31")
+
+	def test_get_events_runs_for_reader(self):
+		# the -Xtheirs port left `data = query.run(...)` after upstream's raw SQL with `query`
+		# never bound -> NameError on every call
+		from erpnext.selling.doctype.sales_order.sales_order import get_events
+
+		data = get_events("2000-01-01", "2100-12-31")
+		self.assertIsInstance(data, list)
+		for row in data:
+			self.assertEqual((row.allDay, row.convertToUserTz), (0, 0))
 
 
 class TestDokosSalesOrderTrash(ERPNextTestSuite):
