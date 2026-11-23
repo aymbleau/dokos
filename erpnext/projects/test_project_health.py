@@ -107,6 +107,11 @@ class TestProjectHealth(TestProjectManagementBase):
 		self.log(-7)
 		self.assertEqual(self.health()["health"], ph.ACTIVE)
 
+	def test_assignment_without_work_or_ended_long_ago_is_not_a_risk(self):
+		make_assignment(self.project.name, self.employee, add_days(TODAY, -8), add_days(TODAY, -6), 0)
+		make_assignment(self.project.name, self.employee, add_days(TODAY, -22), add_days(TODAY, -20), 2)
+		self.assertNotIn("no_time_logged", self.codes(self.health()))
+
 	def test_time_logged_by_someone_else_does_not_cover_an_assignment(self):
 		make_assignment(self.project.name, self.employee, add_days(TODAY, -8), add_days(TODAY, -6), 2)
 		self.log(-7, employee=self.other)
