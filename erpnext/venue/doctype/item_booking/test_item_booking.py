@@ -410,6 +410,43 @@ class TestItemBooking(BaseTestWithBookableItem):
 		self.assertEqual(len(availabilities), 7)  # 7 slots in the week
 
 	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
+	def test_availability_ignores_bookings_ended_before_line_start(self):
+		from erpnext.venue.doctype.item_booking.item_booking import ItemBookingAvailabilities
+
+		av = ItemBookingAvailabilities(
+			item=self.ITEM_BOOKABLE_1.name,
+			start=getdate(),
+			end=add_to_date(getdate(), days=1),
+			uom="Hour",
+		)
+
+		dt_base = datetime.combine(getdate(), datetime.min.time())
+		line = {
+			"start": dt_base.replace(hour=14),
+			"end": dt_base.replace(hour=18),
+			"base_start": dt_base.replace(hour=8),
+			"whole": False,
+		}
+		scheduled_items = [
+			{
+				"name": f"_TestPastBooking{hour}",
+				"starts_on": dt_base.replace(hour=hour),
+				"ends_on": dt_base.replace(hour=hour + 1),
+				"user": "Administrator",
+				"status": "Confirmed",
+			}
+			for hour in (8, 9, 10, 11)
+		]
+
+		for simultaneous_booking_allowed in (True, False):
+			with self.subTest(simultaneous_booking_allowed=simultaneous_booking_allowed):
+				slots = av._get_all_slots(line, simultaneous_booking_allowed, scheduled_items)
+				self.assertEqual(
+					[s["starts_on"].hour for s in slots],
+					[14, 15, 16, 17],
+				)
+
+	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
 	def test_availabilities_exceptional_closing_opening(self):
 		availabilities = get_availabilities(
 			self.ITEM_BOOKABLE_2.name, start="2777-01-01", end="2777-01-02", uom="Hour"
