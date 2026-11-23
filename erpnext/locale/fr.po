@@ -102109,3 +102109,11 @@ msgstr "Saisi {0}"
 msgctxt "PM View"
 msgid "Planned {0}"
 msgstr "Planifié {0}"
+
+#: erpnext/projects/project_health.py
+msgid "1 overdue task"
+msgstr "1 tâche en retard"
+
+#: erpnext/projects/project_health.py
+msgid "1 past assignment without time logged"
+msgstr "1 affectation passée sans temps saisi"
