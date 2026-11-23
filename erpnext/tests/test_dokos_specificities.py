@@ -760,6 +760,8 @@ Item / pricing dashboard
 Item Price selection priority (diverges from upstream ERPNext)
 - get_item_price orders party > company > batch > uom > valid_from (upstream: valid_from first) -> HERE (TestDokosItemPriceSelectionPriority)
 - get_price_list_rate_for defaults transaction_date to nowdate() so validity is always enforced -> HERE (TestDokosItemPriceSelectionPriority)
+- PR #67430 party price in the stock UOM runs without a ctx stock_uom/doctype (subscription
+  plans called frappe.get_meta(None))                    -> HERE (TestDokosItemPriceSelectionPriority)
 - company price outranks a newer shared price; get_item_price keeps the additional_costs_* columns
   (upstream PR #60158 / MR !13075 appended its own sort keys and dropped the select) -> HERE (TestDokosItemPriceSelectionPriority)
 - Item Price duplicate key includes company; a buying price drops its company (PR #60158 / MR !13075
