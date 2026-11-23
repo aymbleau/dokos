@@ -33,6 +33,7 @@ Production Plan: preserve set_status return annotation -> HERE (TestDokosProduct
 Job Card: preserve endpoint annotation imports -> HERE (TestDokosPrunedImportsStillUsed)
 Job Card: preserve distinct process-loss and semi-finished batch tests -> HERE (TestDokosStructuralGuards)
 Stock Controller: do not call an unavailable inventory dimension validator -> HERE (TestDokosStockControllerValidation)
+Stock Entry: closed Work Order check stays in stock_entry_handler.base (returned Manufacture/Consumption refused) -> HERE (test_closed_work_order_check_lives_in_the_handler)
 Blanket Order: retain search endpoint argument annotations -> HERE (TestDokosBlanketOrderEndpointAnnotations)
 Workstation: complete pending sub-operations before submitting -> inline // @dokos in manufacturing/doctype/workstation/workstation.js
 Migration: retain the title repair patch -> HERE (TestDokosPatchesTxtIntegrity)
@@ -7907,6 +7908,28 @@ class TestDokosStockEntryValidationOwnership(ERPNextTestSuite):
 				"On the fork this validation lives in stock_entry_handler.*; the controller copy "
 				"is dead code that hides whatever the port meant to change inside it",
 			)
+
+	def test_closed_work_order_check_lives_in_the_handler(self):
+		# discriminator: the #67988 port (ft-pr-68674) pasted upstream's
+		# is_new_entry_against_closed_work_order onto StockEntry with ~1000 lines of the monolith,
+		# so the fix never reached the handler that the fork actually calls.
+		from types import SimpleNamespace
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.base import BaseStockEntry
+
+		self.assertNotIn("is_new_entry_against_closed_work_order", vars(StockEntry))
+
+		def refused(purpose):
+			handler = BaseStockEntry.__new__(BaseStockEntry)
+			handler.doc = SimpleNamespace(purpose=purpose, docstatus=1, is_return=1)
+			handler._wo_doc = SimpleNamespace(status="Closed")
+			return handler._is_new_entry_against_closed_work_order()
+
+		# only a returned transfer may still give material back to a closed Work Order
+		self.assertFalse(refused("Material Transfer for Manufacture"))
+		self.assertTrue(refused("Manufacture"))
+		self.assertTrue(refused("Material Consumption for Manufacture"))
 
 	def test_validate_difference_account_delegates_to_the_child_controller(self):
 		# discriminator: re-inlining upstream's body keeps the method name and the call site,
