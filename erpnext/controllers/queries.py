@@ -1241,9 +1241,9 @@ def get_purchase_receipts(doctype: str, txt: str, searchfield: str, start: int, 
 	return frappe.get_list(
 		"Purchase Receipt",
 		filters=pr_filters,
-		# @dokos: title + posting_date are the link-dropdown description (Asset form); keep them.
-		# All three are parent-level fields, so group_by name still yields one row per document.
-		fields=["name", "title", "posting_date"],
+		# @dokos: supplier_name + title + posting_date are the link-dropdown description (Asset form); keep them.
+		# All are parent-level fields, so group_by name still yields one row per document.
+		fields=["name", "supplier_name", "title", "posting_date"],
 		group_by="name",
 		order_by="name",
 		limit_start=start,
@@ -1278,9 +1278,9 @@ def get_purchase_invoices(doctype: str, txt: str, searchfield: str, start: int, 
 	return frappe.get_list(
 		"Purchase Invoice",
 		filters=pi_filters,
-		# @dokos: title + posting_date are the link-dropdown description (Asset form); keep them.
-		# All three are parent-level fields, so group_by name still yields one row per document.
-		fields=["name", "title", "posting_date"],
+		# @dokos: supplier_name + title + posting_date are the link-dropdown description (Asset form); keep them.
+		# All are parent-level fields, so group_by name still yields one row per document.
+		fields=["name", "supplier_name", "title", "posting_date"],
 		group_by="name",
 		order_by="name",
 		limit_start=start,
