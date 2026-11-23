@@ -178,7 +178,6 @@
    "allow_on_submit": 1,
    "fieldname": "title",
    "fieldtype": "Data",
-   "hidden": 1,
    "label": "Title",
    "no_copy": 1,
    "print_hide": 1
@@ -1322,7 +1321,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-11-15 00:15:02.659558",
+ "modified": "2026-11-23 14:24:59.473344",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Purchase Receipt",

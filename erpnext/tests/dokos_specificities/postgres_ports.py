@@ -195,7 +195,7 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 	  SerialBatchIdentity, which case-folds on Postgres (upstream PR #59049 replaced the
 	  dokos Lower(POI.serial_no) lookup with this upstream-native equivalent)
 	- lead_conversion_time.get_first_contact_date: empty first-contact result returns None
-	- queries.get_purchase_receipts / get_purchase_invoices: keep name + title + posting_date
+	- queries.get_purchase_receipts / get_purchase_invoices: keep name + supplier_name + title + posting_date
 	  in the SELECT (the Asset-form link-dropdown description); the qb conversion (PR #56249)
 	  reduced both to name-only while adding DISTINCT -- a silent description regression.
 	"""
@@ -269,6 +269,11 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 
 		for fn in (queries.get_purchase_receipts, queries.get_purchase_invoices):
 			src = self._src(fn)
+			self.assertRegex(
+				src,
+				r"\.supplier_name\b|[\"']supplier_name[\"']",
+				f"{fn.__name__} must select supplier_name for the link-dropdown description",
+			)
 			self.assertRegex(
 				src,
 				r"\.title\b|[\"']title[\"']",
