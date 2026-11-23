@@ -138,6 +138,10 @@ class Subscription(Document):
 	def on_update(self) -> None:
 		self.set_customer_status()
 
+	# @dokos: the customer's Subscriber status is stored, so a deleted subscription must refresh it
+	def after_delete(self) -> None:
+		frappe.get_doc("Customer", self.customer).set_status(update=True, update_modified=False)
+
 	def validate_dimensions_company(self) -> None:
 		# The scheduler submits the orders: catch another company's value while a user can fix it
 		for row in [self, *self.plans]:
