@@ -343,6 +343,8 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 				return this.renderTaskRow(props);
 			case "add":
 				return this.renderAddCell(props);
+			case "done":
+				return this.renderDoneCell(props);
 			default:
 				return h("div");
 		}

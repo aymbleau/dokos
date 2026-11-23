@@ -5,7 +5,7 @@
 // by its manager), task progress, logged hours and the reason of its health.
 // Same contract as the other modes: make / destroy / refresh and a `fullcalendar` shim.
 
-import { openProjectDialog } from "./PMRecordDialog";
+import { dialogLink, openProjectDialog } from "./PMRecordDialog";
 import { formatHours, groupProjectsByType, h, icon } from "./PMRender";
 
 const API = "erpnext.projects.project_management.get_portfolio";
@@ -263,20 +263,12 @@ export class PMViewPortfolio {
 	}
 
 	renderRow(p) {
-		const link = h("a", {
+		const link = dialogLink({
 			class: "pm-portfolio-name ellipsis",
-			href: frappe.utils.get_form_link("Project", p.name),
+			doctype: "Project",
+			name: p.name,
 			text: p.project_name || p.name,
-			title: p.project_name || p.name,
-			attrs: { "aria-haspopup": "dialog" },
-			on: {
-				click: (e) => {
-					if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-					e.preventDefault();
-					e.stopPropagation(); // the desk router would follow the link
-					openProjectDialog(p.name, { on_saved: () => this.refresh() });
-				},
-			},
+			open: () => openProjectDialog(p.name, { on_saved: () => this.refresh() }),
 		});
 		const sub = [p.name, p.customer].filter(Boolean).join(" · ");
 		return h(

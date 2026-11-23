@@ -107581,3 +107581,18 @@ msgstr "Santé de la semaine"
 msgctxt "Project Health"
 msgid "Computed on Monday {0}: {1}"
 msgstr "Calculé le lundi {0} : {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} completed tasks"
+msgstr "{0} tâches terminées"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Logged {0}"
+msgstr "Saisi {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Planned {0}"
+msgstr "Planifié {0}"

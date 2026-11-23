@@ -9,7 +9,7 @@ import re
 
 import frappe
 from frappe import _
-from frappe.query_builder.functions import IfNull
+from frappe.query_builder.functions import CalendarDate, IfNull, Sum
 from frappe.utils import add_days, add_to_date, cint, flt, get_datetime, get_first_day_of_week, getdate
 
 from erpnext.projects.capacity import _clean_employees, _get_leaves, date_range, get_capacity, get_load
@@ -261,6 +261,8 @@ def get_plan(
 			"user_id": info.get("user_id"),
 		}
 
+	health = _plan_health(projects)
+	logged = _logged_minutes(project_names, start, min(end, getdate()))
 	result_projects = []
 	for p in projects:
 		result_projects.append(
@@ -277,6 +279,8 @@ def get_plan(
 				"allocated_hours": flt(allocated_minutes[p.name] / 60, 2),
 				"employees": [_employee(e) for e in project_employees[p.name]],
 				"tasks": tasks_by_project[p.name],
+				"logged": logged.get(p.name, {}),
+				**health.get(p.name, {}),
 			}
 		)
 
@@ -908,6 +912,51 @@ def create_project_with_plan(
 # ---------------------------------------------------------------------------------------
 # Portfolio mode
 # ---------------------------------------------------------------------------------------
+
+
+def _logged_minutes(projects: list[str], start, end) -> dict[str, dict[str, int]]:  # @dokos
+	"""Minutes logged per project and day (``{project: {date: minutes}}``) on draft and
+	submitted timesheets, from ``start`` to ``end``. Daily totals of readable projects only:
+	the Plan shows them on the project row, like the health shows the hours."""
+	if not projects or start > end:
+		return {}
+	detail, timesheet = frappe.qb.DocType("Timesheet Detail"), frappe.qb.DocType("Timesheet")
+	day = CalendarDate(detail.from_time)
+	rows = (
+		frappe.qb.from_(detail)
+		.join(timesheet)
+		.on(timesheet.name == detail.parent)
+		.select(detail.project, day.as_("day"), Sum(detail.hours).as_("hours"))
+		.where(detail.parenttype == "Timesheet")
+		.where(timesheet.docstatus < 2)
+		.where(detail.project.isin(projects))
+		.where(day.between(start, end))
+		.groupby(detail.project, day)
+	).run(as_dict=True)
+	result = {}
+	for row in rows:
+		result.setdefault(row.project, {})[str(row.day)] = round(flt(row.hours) * 60)
+	return result
+
+
+def _plan_health(projects: list) -> dict[str, dict]:  # @dokos
+	"""Health of the week of the open projects of the Plan: ``health``, the first reason
+	(``health_reason``) and ``overridden``. Other statuses keep their status pill."""
+	from erpnext.projects.doctype.project_status_update.project_status_update import get_projects_status
+
+	names = [p.name for p in projects if p.status == "Open"]
+	if not names:
+		return {}
+	result = {}
+	for name, status in get_projects_status(names).items():
+		reason = status["note"] if status["overridden"] and status["note"] else None
+		reason = reason or next((r["message"] for r in status["reasons"]), None)
+		result[name] = {
+			"health": status["health"],
+			"health_reason": reason,
+			"overridden": status["overridden"],
+		}
+	return result
 
 
 @frappe.whitelist()
