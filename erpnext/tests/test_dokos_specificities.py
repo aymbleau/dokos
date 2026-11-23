@@ -382,6 +382,8 @@ Manufacturing / shop floor
   store total_completed_qty + for_quantity, and the endpoint saves its time log first, so
   the qty was counted twice and every semi FG completion threw validate_job_card_qty
                                                             -> HERE (TestDokosQuickCompleteForQuantity)
+- quick_complete_job_card's ignore_scheduled_time_overlap flag skips the Scheduled Time overlap
+  lookup (PR #67471 port dropped the check)             -> HERE (TestDokosQuickCompleteIgnoresScheduledTime)
 - Job Card align_start_to_working_time keeps its get_sorted_working_hours helper (MR !13640 /
   PR #60650 -Xtheirs pasted over it -> NameError)           -> HERE (TestDokosJobCardWorkingHoursAlignment)
 - The operator dashboard behaviour tests (quick transfer rollback, transfer preview, quick
@@ -1605,6 +1607,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosMRPCoverage,
 	TestDokosOperationComponentCost,  # @dokos
 	TestDokosQuickCompleteForQuantity,
+	TestDokosQuickCompleteIgnoresScheduledTime,
 	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
 	TestDokosWorkOrderItemsSkipItemlessRows,
@@ -1923,6 +1926,7 @@ __all__ = [
 	"TestDokosQueryPaymentLedgerIsAdvance",
 	"TestDokosQuickPayment",
 	"TestDokosModeOfPaymentHelpers",
+	"TestDokosQuickCompleteIgnoresScheduledTime",
 	"TestDokosQuickStockEntryRollback",
 	"TestDokosExpiredQuotationMessage",
 	"TestDokosQuotationMapperFlagsArgs",
