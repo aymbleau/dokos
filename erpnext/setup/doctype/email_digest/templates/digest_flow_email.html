@@ -162,7 +162,7 @@
 				{%- endfor %}
 			</table>
 			{%- if bank.empty %}
-			<p style="margin:10px 0 0;font-family:{{ font }};font-size:12px;line-height:18px;color:#6B6B6B;">{{ _("{0} other bank accounts are at zero.").format(bank.empty) }}</p>
+			<p style="margin:10px 0 0;font-family:{{ font }};font-size:12px;line-height:18px;color:#6B6B6B;">{{ _("Bank accounts at zero: {0}").format(bank.empty) }}</p>
 			{%- endif %}
 		</td></tr>
 		{%- endif %}
