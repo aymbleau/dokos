@@ -130,6 +130,53 @@ class TestDokosProductBundle(ERPNextTestSuite):
 			"only the bundle flagged editable_bundle_item_rates is priced from its components",
 		)
 
+	def test_return_keeps_bundle_rate_with_the_bundle_flag(self):
+		"""@dokos: a return keeps its original's bundle rate (PR #67449). Upstream gates
+		`set_price_from_children` on return_against; the port pasted that over the fork's
+		commented-out Selling Settings read, so the guard never reached the per-bundle check."""
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.packed_item import packed_item
+
+		component = _ensure_item("_Test Dokos Priced Bundle Component")
+		priced = _ensure_item("_Test Dokos Priced Bundle", is_stock_item=0)
+		bundle = frappe.db.get_value("Product Bundle", {"new_item_code": priced, "is_active": 1})
+		bundle = bundle or self._make_bundle_version(priced, component).name
+		frappe.db.set_value("Product Bundle", bundle, "editable_bundle_item_rates", 1)
+
+		def priced_item_codes(return_against):
+			doc = frappe.new_doc("Delivery Note")
+			doc.update(
+				{
+					"company": "_Test Company",
+					"posting_date": frappe.utils.today(),
+					"is_return": 1 if return_against else 0,
+					"return_against": return_against,
+				}
+			)
+			doc.append(
+				"items",
+				{
+					"item_code": priced,
+					"qty": -1 if return_against else 1,
+					"stock_qty": -1 if return_against else 1,
+					"rate": 100,
+					"warehouse": "_Test Warehouse - _TC",
+				},
+			)
+			with (
+				patch.object(packed_item, "update_product_bundle_rate") as priced_rows,
+				patch.object(packed_item, "set_product_bundle_rate_amount"),
+				patch.object(packed_item, "get_returned_packed_qty", return_value={}),
+			):
+				packed_item.make_packing_list(doc)
+			return [call.args[2].item_code for call in priced_rows.call_args_list]
+
+		self.assertEqual(priced_item_codes(None), [priced])
+		self.assertEqual(
+			priced_item_codes("_Test Dokos Original DN"), [], "a return keeps its original's rate"
+		)
+
 
 class TestDokosBundleReservation(ERPNextTestSuite):  # @dokos
 	def test_reservation_uses_matching_packed_rows_and_skips_empty_pinned_bundle(self):  # @dokos
