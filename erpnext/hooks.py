@@ -202,6 +202,7 @@ treeviews = [
 jinja = {
 	"methods": [
 		"erpnext.stock.serial_batch_bundle.get_serial_or_batch_nos",
+		"erpnext.setup.doctype.email_digest.digest_email.render_digest_email",  # @dokos
 	],
 	"filters": [
 		"frappe.contacts.doctype.address.address.get_condensed_address",
