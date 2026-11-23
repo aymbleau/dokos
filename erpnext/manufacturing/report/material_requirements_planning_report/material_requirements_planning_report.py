@@ -1465,24 +1465,6 @@ def convert_to_daily_bucket_data(data):
 	return bucketed_data
 
 
-@frappe.request_cache
-def get_item_capacity(item_code, bucket_size):
-	capacity = frappe.db.get_value(
-		"Item Lead Time",
-		{"item_code": item_code},
-		"capacity_per_day",
-	)
-
-	if not capacity:
-		return 0.0
-
-	no_of_days = 7 if bucket_size == "Weekly" else 30
-	if bucket_size == "Daily":
-		no_of_days = 1
-
-	return math.ceil(cint(capacity) * no_of_days)
-
-
 @frappe.whitelist()
 def make_order(selected_rows: str | list, company: str, warehouse: str | None = None, mps: str | None = None):
 	if not frappe.has_permission("Purchase Order", "create"):

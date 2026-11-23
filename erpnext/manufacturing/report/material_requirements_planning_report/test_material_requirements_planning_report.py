@@ -903,6 +903,7 @@ class TestMaterialRequirementsPlanningReport(ERPNextTestSuite):
 		self.assertEqual(min(dates), getdate(from_date))
 		self.assertEqual(max(dates), getdate(to_date))
 
+	# @dokos: keep the initialized lead-time cache in this regression test.
 	def test_float_noise_in_qty_does_not_round_up_chart_and_lead_time(self):
 		qty = 7 / 3 * 27  # 63.00000000000001
 		report = MaterialRequirementsPlanningReport(frappe._dict())
