@@ -17025,7 +17025,14 @@ class TestDokosStockEntryGetItemsPermissionPort(ERPNextTestSuite):
 			raise Stop
 
 		for method in (StockEntry.get_items, StockEntry.get_stock_and_rate):
-			doc = types.SimpleNamespace(pick_list=None, check_source_documents_permission=lambda: refuse(0))
+			# job_card/purpose: upstream #68586 refuses Get Items on a Job Card output entry
+			# from the document's own fields before the permission check.
+			doc = types.SimpleNamespace(
+				pick_list=None,
+				job_card=None,
+				purpose=None,
+				check_source_documents_permission=lambda: refuse(0),
+			)
 			with self.assertRaises(Stop):
 				method(doc)
 
