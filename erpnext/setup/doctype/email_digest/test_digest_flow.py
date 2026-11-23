@@ -45,7 +45,7 @@ class TestDigestFlow(IntegrationTestCase):
 
 	@needs_data_actions
 	def test_flow_has_one_step_per_section(self):
-		digest = self.make_digest(cards=("sales_order", "credit_balance", "issue"))
+		digest = self.make_digest(cards=("sales_order", "invoiced_amount", "issue"))
 		flow = frappe.get_doc("Automation Flow", make_digest_flow(digest.name, "Administrator"))
 
 		self.assertFalse(flow.enabled)
@@ -81,7 +81,10 @@ class TestDigestFlow(IntegrationTestCase):
 			flow = frappe.get_doc("Automation Flow", make_digest_flow(digest.name, "Administrator", use_ai=1))
 
 		self.assertEqual([row.action_type for row in flow.actions][-2:], ["GenerateText", "SendNotification"])
-		self.assertIn(self.company, json.loads(flow.actions[-2].params)["prompt"])
+		params = json.loads(flow.actions[-2].params)
+		self.assertIn(self.company, params["prompt"])
+		self.assertIn("- sales_orders: ", params["prompt"])
+		self.assertEqual(params["max_tokens"], 4000)
 		self.assertEqual(json.loads(flow.actions[-1].params)["message"], "{{ steps.summary.html }}")
 
 	def test_needs_enabled_recipients(self):
@@ -110,8 +113,31 @@ class TestDigestFlow(IntegrationTestCase):
 		self.assertEqual(run.status, "Success", run.error_summary)
 		self.assertEqual(len(run.steps), len(flow.actions))
 		message = frappe.get_all("Email Queue", pluck="message")[0]
-		self.assertIn("Sales Register", message)
+		self.assertIn("Accounts Receivable Summary", message)
 		self.assertIn("Open Projects", message)
+		for step in run.steps:
+			self.assertNotIn('"truncated"', step.output or "", step.step_key)
+
+	@needs_data_actions
+	def test_invoice_totals_are_number_cards_with_a_date_range(self):
+		digest = self.make_digest(cards=("income", "income_year_to_date", "bank_balance", "credit_balance"))
+		flow = frappe.get_doc("Automation Flow", make_digest_flow(digest.name, "Administrator"))
+		actions = {row.step_key: row for row in flow.actions if row.action_type != "SendNotification"}
+
+		self.assertEqual(list(actions), ["sales_invoices", "sales_invoices_this_year", "bank_balances"])
+		for key, start in (("sales_invoices", "days=-7"), ("sales_invoices_this_year", "get_year_start")):
+			self.assertEqual(actions[key].action_type, "ReadNumberCard")
+			params = json.loads(actions[key].params)
+			self.assertEqual(params["number_card"], "Total Outgoing Bills")
+			filters = json.loads(params["filters"])
+			self.assertEqual(filters["company"], self.company)
+			self.assertEqual(filters["posting_date"][0], "Between")
+			self.assertIn(start, filters["posting_date"][1][0])
+
+		from frappe.automation_engine.actions.data import ReadNumberCard
+
+		output = ReadNumberCard().execute(None, json.loads(actions["sales_invoices"].params), {})
+		self.assertIn("formatted_value", output)
 
 
 def _action_classes():
