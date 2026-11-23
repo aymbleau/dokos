@@ -395,6 +395,8 @@ Stock / product bundle
 - make_packing_list prices from children on the Product Bundle's own editable_bundle_item_rates
   flag and skips zero-quantity rows (PR #67702 -Xtheirs -> NameError)  # @dokos
                                                             -> HERE (TestDokosProductBundle)
+- make_packing_list keeps a return's bundle rate under the per-bundle flag (PR #67449 pasted
+  upstream's return_against gate onto the Selling Settings read)  -> HERE (TestDokosProductBundle)
 - POS Settings refuses an invoice type other than Sales Invoice outside tests ("use of POS
   Invoices is prohibited in Dokos"), before the upstream checks (dokos!14265)
                                                             -> HERE (TestDokosPOSSettingsInvoiceTypeProhibited)
