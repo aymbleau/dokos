@@ -284,7 +284,7 @@ export class PMViewPortfolio {
 			h("td", {
 				class: "pm-portfolio-num",
 				attrs: { "data-label": __("Logged", null, "PM View") },
-				text: p.hours ? formatHours(p.hours) : "—",
+				text: p.hours ? formatHours(p.hours >= 10 ? Math.round(p.hours) : p.hours) : "—", // 260h, not 260.39h
 			}),
 			h("td", {
 				class: "pm-portfolio-nowrap",
