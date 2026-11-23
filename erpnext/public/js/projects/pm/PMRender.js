@@ -339,6 +339,7 @@ function toDate(day) {
 /** @dokos: named date formats of the view (Intl options). */
 const DATE_FORMATS = {
 	weekday: { weekday: "short" }, // "mar." / "Tue"
+	weekdayInitial: { weekday: "narrow" }, // "M" (@dokos: month column headers)
 	weekdayDay: { weekday: "short", day: "numeric" }, // "mar. 22" / "22 Tue"
 	weekdayDayMonth: { weekday: "short", day: "numeric", month: "short" }, // "mar. 22 sept."
 	longDay: { weekday: "long", day: "numeric", month: "long" }, // "mardi 22 septembre"

@@ -102192,3 +102192,8 @@ msgstr "Blocs de données, par clé d'étape :"
 #, python-brace-format
 msgid "Summarise the {0} activity digest of the company {1} for its managers. headline: one or two sentences with the most important fact and what to do first. priorities: at most three short actions (customers to chase, suppliers to pay, orders to bill), each naming the customer, supplier or document and its amount. Use only the figures of the data. Write in the language of these instructions."
 msgstr "Résume le compte rendu d'activité {0} de la société {1} pour ses responsables. headline : une ou deux phrases avec le fait le plus important et ce qu'il faut faire en premier. priorities : trois actions courtes au plus (clients à relancer, fournisseurs à payer, commandes à facturer), chacune nommant le client, le fournisseur ou le document et son montant. Utilise uniquement les chiffres des données. Écris dans la langue de ces instructions."
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "no estimate"
+msgstr "sans estimation"
