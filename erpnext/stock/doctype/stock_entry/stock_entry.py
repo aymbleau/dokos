@@ -1625,28 +1625,66 @@ class StockEntry(StockController, SubcontractingInwardController):
 				if cstr(d.s_warehouse) or (finished_item_row and d.is_finished_item):
 					sle.recalculate_rate = 1
 
-				allowed_types = [
-					"Material Transfer",
-					"Send to Subcontractor",
-					"Material Transfer for Manufacture",
-				]
+	def set_secondary_items(self):
+		if self.purpose in ["Manufacture", "Repack"]:
+			secondary_items_dict = self.get_bom_secondary_items()
+			for item in secondary_items_dict.values():
+				item["to_warehouse"] = self.get_secondary_item_warehouse(item.secondary_item_type)
 
 				if self.purpose in allowed_types and d.serial_and_batch_bundle and self.docstatus == 1:
 					sle.serial_and_batch_bundle = self.make_package_for_transfer(
 						d.serial_and_batch_bundle, d.t_warehouse
 					)
 
-				if sle.serial_and_batch_bundle and self.docstatus == 2:
-					bundle_id = frappe.get_cached_value(
-						"Serial and Batch Bundle",
-						{
-							"voucher_detail_no": d.name,
-							"voucher_no": self.name,
-							"is_cancelled": 0,
-							"type_of_transaction": "Inward",
-						},
-						"name",
-					)
+			self.add_to_stock_entry_detail(secondary_items_dict, bom_no=self.bom_no)
+
+	def get_secondary_item_warehouse(self, secondary_item_type):
+		if secondary_item_type == "Scrap" and self.pro_doc and self.pro_doc.get("scrap_warehouse"):
+			return self.pro_doc.scrap_warehouse
+		return self.to_warehouse
+
+	def get_bom_secondary_items(self):
+		"""Skip the BOM estimate of a secondary item whose actual qty the Job Cards recorded."""
+		secondary_items = self.get_secondary_items(self.fg_completed_qty)
+		if self.purpose != "Manufacture":
+			return secondary_items
+
+		recorded = {(row.item_code, row.secondary_item_type) for row in self.get_job_card_secondary_items()}
+		return {
+			key: row
+			for key, row in secondary_items.items()
+			if (row.item_code, row.secondary_item_type) not in recorded
+		}
+
+	def set_process_loss_qty(self):
+		from erpnext.manufacturing.doctype.work_order.work_order import get_upstream_process_loss
+
+		if self.purpose not in ("Manufacture", "Repack"):
+			return
+
+		precision = self.precision("process_loss_qty")
+		process_loss_qty = self.get_pending_process_loss_qty()
+		if process_loss_qty and flt(self.process_loss_qty, precision) != flt(process_loss_qty, precision):
+			self.process_loss_qty = flt(process_loss_qty, precision)
+
+			frappe.msgprint(_("The Process Loss Qty has reset as per job cards Process Loss Qty"), alert=True)
+
+		has_upstream_loss = self.work_order and get_upstream_process_loss(
+			frappe.get_doc("Work Order", self.work_order)
+		)
+		if not self.process_loss_percentage and not self.process_loss_qty and not has_upstream_loss:
+			self.process_loss_percentage = frappe.get_cached_value(
+				"BOM", self.bom_no, "process_loss_percentage"
+			)
+
+		if self.process_loss_percentage and not self.process_loss_qty:
+			self.process_loss_qty = flt(
+				(flt(self.fg_completed_qty) * flt(self.process_loss_percentage)) / 100
+			)
+		elif self.process_loss_qty and self.fg_completed_qty:
+			self.process_loss_percentage = flt(
+				(flt(self.process_loss_qty) / flt(self.fg_completed_qty)) * 100
+			)
 
 					if sle.serial_and_batch_bundle != bundle_id:
 						sle.serial_and_batch_bundle = bundle_id
@@ -1869,11 +1907,25 @@ class StockEntry(StockController, SubcontractingInwardController):
 		if not items:
 			return
 
-		order = frappe.get_doc("Subcontracting Order", self.subcontracting_order)
-		# the order takes one request per supplied item, so each warehouse goes separately
-		for warehouse in {item.warehouse for item in items}:
-			order.make_raw_material_reservations(
-				items=[item for item in items if item.warehouse == warehouse], stock_entry=self.name
+		item_dict = {}
+		rows = [row for row in self.get_secondary_items_from_job_card() if row.stock_qty > 0]
+		bom_rows = self.get_bom_secondary_item_details(rows)
+		for row in rows:
+			bom_row = bom_rows.get(row.bom_secondary_item, frappe._dict())
+			entry = frappe._dict(
+				{
+					"item_code": row.item_code,
+					"uom": row.stock_uom,
+					"from_warehouse": "",
+					"qty": row.stock_qty,
+					"conversion_factor": 1,
+					"secondary_item_type": row.secondary_item_type,
+					"valuation_type": bom_row.get("valuation_type"),
+					"item_name": row.item_name,
+					"description": row.description,
+					"bom_secondary_item": row.bom_secondary_item,
+					"to_warehouse": self.get_secondary_item_warehouse(row.secondary_item_type),
+				}
 			)
 
 	def get_subcontracting_reservation_items(self) -> list:
@@ -1898,7 +1950,9 @@ class StockEntry(StockController, SubcontractingInwardController):
 					}
 				)
 
-		return list(items.values())
+	def get_job_card_secondary_items(self):
+		if not hasattr(self, "pro_doc"):
+			self.pro_doc = None
 
 	def get_returned_components_to_reserve(self) -> list:
 		"""Returned components, up to what the order's reservations do not hold yet; the rest is released."""
@@ -1925,7 +1979,15 @@ class StockEntry(StockController, SubcontractingInwardController):
 			item.qty_to_reserve = flt(max(min(item.qty_to_reserve, needed_qty[item.name]), 0), precision)
 			needed_qty[item.name] -= item.qty_to_reserve
 
-		return [item for item in items if item.qty_to_reserve > 0]
+		if self.job_card:
+			other = other.where(job_card.name == self.job_card)
+
+		return other.run(as_dict=1)
+
+	def get_secondary_items_from_job_card(self):
+		other = self.get_job_card_secondary_items()
+		if not other:
+			return []
 
 	def validate_reserved_stock_not_moved_on(self):
 		"""Cancelling an entry whose reserved stock a later entry moved on would leave both entries' reservations."""
