@@ -716,21 +716,22 @@ class TestDokosOperationComponentCost(ERPNextTestSuite):  # @dokos
 		operation = frappe._dict(name="OP", workstation="WS", operation="Assembly", actual_operating_cost=12)
 		component = frappe._dict(operating_component="Rent", operating_cost=3)
 		with (
-			patch.object(frappe, "get_all", return_value=[component]),
 			patch.object(frappe, "get_precision", return_value=2),
 			patch.object(operations_cost, "get_component_account", return_value=None),
 			patch.object(operations_cost, "_get_operation_cost_and_qty", return_value=(12, 1)),
 		):
 			self.assertTrue(
-				operations_cost._add_operation_workstation_costs(entry, order, operation, "Expense")
+				operations_cost._add_operation_workstation_costs(
+					entry, order, operation, [component], "Expense"
+				)
 			)
 			self.assertEqual(entry.additional_costs[0]["amount"], 12)
-		with patch.object(frappe, "get_all", return_value=[]):
 			self.assertFalse(
-				operations_cost._add_operation_workstation_costs(entry, order, operation, "Expense")
+				operations_cost._add_operation_workstation_costs(entry, order, operation, [], "Expense")
 			)
-		operation.actual_operating_cost = 0
-		with patch.object(frappe, "get_all", return_value=[component]):
+			operation.actual_operating_cost = 0
 			self.assertFalse(
-				operations_cost._add_operation_workstation_costs(entry, order, operation, "Expense")
+				operations_cost._add_operation_workstation_costs(
+					entry, order, operation, [component], "Expense"
+				)
 			)
