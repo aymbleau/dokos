@@ -598,7 +598,10 @@ class JobCard(Document):
 	def get_overlapping_time_logs(self, args, open_job_cards=None, include_running=False):
 		time_logs = []
 		time_logs.extend(self.get_time_logs(args, "Job Card Time Log", include_running=include_running))
-		time_logs.extend(self.get_time_logs(args, "Job Card Scheduled Time", open_job_cards=open_job_cards))
+		if not self.flags.get("ignore_scheduled_time_overlap"):  # @dokos
+			time_logs.extend(
+				self.get_time_logs(args, "Job Card Scheduled Time", open_job_cards=open_job_cards)
+			)
 		return time_logs
 
 	def get_production_capacity(self, workstation=None):
