@@ -659,6 +659,28 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		update_collection.assert_called_once_with([order.name])
 		order.update_project.assert_called_once_with(None)
 
+	def test_sales_order_status_change_refreshes_payment_collection(self):
+		# @dokos: every Sales Order status change refreshes its Payment Collection (a closed order
+		# owes only what was billed). The -Xtheirs port of PR #67504 (MR !15836) replaced that
+		# call with upstream's "close inward orders only on Closed" block.
+		from erpnext.selling.doctype.sales_order.services import status as status_module
+
+		for status in ("Closed", "On Hold"):
+			with self.subTest(status=status):
+				order = mock.Mock(name="order", docstatus=1, status="To Bill")
+				order.name = "_Test Dokos Sales Order"
+				service = status_module.StatusService(order)
+				with (
+					mock.patch.object(status_module, "update_sales_order_collection") as update_collection,
+					mock.patch.object(status_module, "SubcontractingService"),
+					mock.patch.object(status_module, "clear_doctype_notifications"),
+					mock.patch.object(service, "check_modified_date"),
+					mock.patch.object(service, "_validate_no_reserved_stock"),
+				):
+					service.update_status(status)
+
+				update_collection.assert_called_once_with([order.name])
+
 	def test_stock_controller_module_has_no_unbound_globals(self):
 		# @dokos: the -Xtheirs port of PR #67315 (MR !15510) replayed an old import block and
 		# dropped Order and Min, which later upstream fixes already on develop use (serial and

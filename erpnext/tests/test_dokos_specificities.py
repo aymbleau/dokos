@@ -1329,6 +1329,9 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
 - SalesOrder.on_update_after_submit refreshes the Payment Collection totals next to upstream's
   project refresh (PR #68326's -Xtheirs port replaced the call) -> HERE
   (TestDokosStructuralGuards, test_sales_order_update_after_submit_refreshes_payment_collection)
+- SalesOrder status changes (close, hold, reopen) refresh the Payment Collection totals next to
+  upstream's inward-order close (PR #67504's -Xtheirs port replaced the call) -> HERE
+  (TestDokosStructuralGuards, test_sales_order_status_change_refreshes_payment_collection)
 - stock_controller.py keeps the Order and Min query builder imports (PR #67315's -Xtheirs port
   replayed an import block older than the upstream fixes on develop that use them) -> HERE
   (TestDokosStructuralGuards, test_stock_controller_module_has_no_unbound_globals)
