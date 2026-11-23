@@ -656,7 +656,6 @@ class TestPackedItem(ERPNextTestSuite):
 			d.qty /= 2
 		self.assertReturns(expected_returns, dn_ret.packed_items)
 
-	@ERPNextTestSuite.change_settings("Selling Settings", {"editable_bundle_item_rates": 1})
 	def test_bundle_rate_from_components_is_per_row_uom(self):
 		"""The bundle row's rate is per its own UOM, so a Box of 12 bundles costs 12 components."""
 		bundle = make_item(
@@ -667,7 +666,7 @@ class TestPackedItem(ERPNextTestSuite):
 			}
 		).name
 		component = make_item(properties={"is_stock_item": 1}).name
-		make_product_bundle(bundle, [component], 1)
+		make_product_bundle(bundle, [component], 1).db_set("editable_bundle_item_rates", 1)  # @dokos
 
 		so = make_sales_order(item_code=bundle, qty=1, do_not_save=True)
 		so.items[0].update({"uom": "Box", "conversion_factor": 12})
@@ -680,6 +679,7 @@ class TestPackedItem(ERPNextTestSuite):
 
 	def test_return_keeps_bundle_rate_of_original(self):
 		"""A return credits its original's bundle rate, not one rebuilt from component rates."""
+		from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
 		from erpnext.stock.doctype.delivery_note.mapper import make_sales_return
 
 		so = make_sales_order(item_code=self.bundle, warehouse=self.warehouse, qty=1, rate=100)
@@ -690,8 +690,11 @@ class TestPackedItem(ERPNextTestSuite):
 		dn.save()
 		dn.submit()
 
-		with self.change_settings("Selling Settings", {"editable_bundle_item_rates": 1}):
-			dn_ret = make_sales_return(dn.name)
-			dn_ret.save()
+		# @dokos: the price-from-children flag belongs to each Product Bundle
+		frappe.get_doc("Product Bundle", get_active_product_bundle(self.bundle)).db_set(
+			"editable_bundle_item_rates", 1
+		)
+		dn_ret = make_sales_return(dn.name)
+		dn_ret.save()
 
 		self.assertEqual(dn_ret.items[0].rate, 100)
