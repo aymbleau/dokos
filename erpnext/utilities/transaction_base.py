@@ -18,7 +18,10 @@ from frappe.utils import (
 )
 
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
-from erpnext.accounts.doctype.pricing_rule.pricing_rule import validate_pricing_context
+from erpnext.accounts.doctype.pricing_rule.pricing_rule import (
+	reset_pricing_rule_details,
+	validate_pricing_context,
+)
 from erpnext.controllers.status_updater import StatusUpdater
 from erpnext.manufacturing.doctype.blanket_order.blanket_order_pricing import get_effective_base_rate
 from erpnext.setup.doctype.uom.uom import validate_uoms_are_enabled
@@ -497,6 +500,7 @@ class TransactionBase(StatusUpdater):
 		validate_item_exists(item_obj.item_code)  # @dokos
 
 		if cint(reset_item_details):
+			self.reset_pricing_rule_values(item_obj)
 			# Do not carry item-specific values from the previously selected item.
 			for fieldname in (
 				"weight_per_unit",
@@ -526,14 +530,15 @@ class TransactionBase(StatusUpdater):
 		self.conversion_factor(item_obj, item_details)
 		self.calculate_taxes_and_totals()
 
-		# @dokos: the item details carry the cost basis (base_unit_cost_price, unit_cost_price,
-		# gross_profit) but not the margins derived from it, and calculate_taxes_and_totals() does
-		# not compute them either — set_profit_margins() only runs from SellingController.validate().
-		# Without this the markup / gross profit percentages shown right after picking an item stay
-		# at 0 until the document is saved. Both methods guard on the selling doctypes.
-		if hasattr(self, "set_profit_margins"):
-			self.set_gross_profit()
-			self.set_profit_margins()
+	def reset_pricing_rule_values(self, item_obj: object) -> None:
+		"""Clear the margin that the previous item's pricing rules set. Item details reset the discount."""
+		if not item_obj.pricing_rules:
+			return
+
+		reset_values = reset_pricing_rule_details(item_obj.pricing_rules, frappe._dict())
+		for fieldname in ("margin_type", "margin_rate_or_amount"):
+			if fieldname in reset_values:
+				item_obj.set(fieldname, reset_values[fieldname])
 
 	def get_selected_item_row(self, parentfield: str, item_idx: int):
 		if not self.get_table_field_doctype(parentfield):
