@@ -410,7 +410,7 @@ class TestItemBooking(BaseTestWithBookableItem):
 		self.assertEqual(len(availabilities), 7)  # 7 slots in the week
 
 	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
-	def test_bookings_ended_before_line_start_do_not_create_slots(self):
+	def test_availability_ignores_bookings_ended_before_line_start(self):
 		from erpnext.venue.doctype.item_booking.item_booking import ItemBookingAvailabilities
 
 		av = ItemBookingAvailabilities(
