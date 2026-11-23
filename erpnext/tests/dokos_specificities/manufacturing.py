@@ -239,6 +239,28 @@ class TestDokosQuickCompleteForQuantity(ERPNextTestSuite):
 		self.assertIn("auto_submit", passed, "@dokos: the one-click endpoint must still auto-submit")
 
 
+class TestDokosQuickCompleteIgnoresScheduledTime(ERPNextTestSuite):
+	"""@dokos: quick_complete_job_card logs time retroactively and sets
+	``flags.ignore_scheduled_time_overlap`` so other jobs' planned slots do not block it.
+	get_overlapping_time_logs must then skip the Job Card Scheduled Time lookup; the
+	PR #67471 port pasted upstream's unconditional lookup over the check."""
+
+	def _queried_doctypes(self, ignore_scheduled_time_overlap):
+		queried = []
+		doc = SimpleNamespace(
+			flags=frappe._dict(ignore_scheduled_time_overlap=ignore_scheduled_time_overlap),
+			get_time_logs=lambda args, doctype, **kwargs: queried.append(doctype) or [],
+		)
+		job_card.JobCard.get_overlapping_time_logs(doc, frappe._dict(), include_running=True)
+		return queried
+
+	def test_flag_skips_scheduled_time(self):
+		self.assertEqual(self._queried_doctypes(True), ["Job Card Time Log"])
+
+	def test_scheduled_time_checked_without_flag(self):
+		self.assertEqual(self._queried_doctypes(False), ["Job Card Time Log", "Job Card Scheduled Time"])
+
+
 class TestDokosJobCardOperatorTestsKept(ERPNextTestSuite):
 	"""@dokos: the behavioural tests of the operator dashboard endpoints stay in test_job_card.py.
 
