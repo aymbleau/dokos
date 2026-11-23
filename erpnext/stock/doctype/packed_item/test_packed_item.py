@@ -238,10 +238,13 @@ class TestPackedItem(ERPNextTestSuite):
 			"Product Bundle", {"new_item_code": self.bundle}, "editable_bundle_item_rates", 0
 		)  # @dokos
 
-	@ERPNextTestSuite.change_settings(
-		"Selling Settings", {"editable_bundle_item_rates": 1, "allow_zero_qty_in_sales_order": 1}
-	)
+	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_zero_qty_in_sales_order": 1})
 	def test_zero_qty_bundle_row_keeps_its_rate(self):
+		# @dokos: editable bundle item rates is a Product Bundle setting
+		bundle = frappe.db.get_value("Product Bundle", {"new_item_code": self.bundle})
+		frappe.db.set_value("Product Bundle", bundle, "editable_bundle_item_rates", 1)
+		self.addCleanup(frappe.db.set_value, "Product Bundle", bundle, "editable_bundle_item_rates", 0)
+
 		so = make_sales_order(item_code=self.bundle, qty=1, rate=100, do_not_save=True)
 		so.items[0].qty = 0
 		so.save()

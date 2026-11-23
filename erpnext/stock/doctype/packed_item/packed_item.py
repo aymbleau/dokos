@@ -145,7 +145,8 @@ def make_packing_list(doc, order_packed_items=None):
 						update_packed_item_with_pick_list_info(item_row, pi_row, location)
 
 					# a zero qty row has no component amount to price it from
-					if set_price_from_children and item_row.qty:
+					# @dokos: per-bundle setting, not Selling Settings
+					if bundle.editable_bundle_item_rates and item_row.qty:
 						update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if not reset:
