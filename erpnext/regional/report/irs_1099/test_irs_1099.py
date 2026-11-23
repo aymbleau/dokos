@@ -1,6 +1,8 @@
 # Copyright (c) 2024, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+from unittest.mock import patch  # @dokos
+
 import frappe
 from frappe.utils import nowdate
 
@@ -110,7 +112,11 @@ class TestIRS1099(ERPNextTestSuite):
 	def test_total_payments_in_company_currency(self):
 		supplier = make_1099_supplier(currency="EUR", payable_account=make_eur_payable_account())
 		pi = make_us_purchase_invoice(supplier, currency="EUR", conversion_rate=1.1, qty=10, rate=100)
-		payment = get_payment_entry("Purchase Invoice", pi.name, bank_account="_Test Bank EUR - _TC1")
+		# @dokos: pin the EUR rate so the payment does not depend on the live exchange rate service
+		with patch(
+			"erpnext.accounts.doctype.payment_entry.payment_entry.get_exchange_rate", return_value=1.1
+		):
+			payment = get_payment_entry("Purchase Invoice", pi.name, bank_account="_Test Bank EUR - _TC1")
 		payment.source_exchange_rate = payment.target_exchange_rate = 1.1
 		payment.reference_no, payment.reference_date = "_Test Payment", nowdate()
 		payment.submit()
