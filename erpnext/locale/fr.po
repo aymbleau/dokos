@@ -107658,8 +107658,8 @@ msgid "Open the payables"
 msgstr "Ouvrir les comptes fournisseurs"
 
 #, python-brace-format
-msgid "{0} other bank accounts are at zero."
-msgstr "{0} autres comptes bancaires sont à zéro."
+msgid "Bank accounts at zero: {0}"
+msgstr "Comptes bancaires à zéro : {0}"
 
 #, python-brace-format
 msgid "And {0} more in the report"
