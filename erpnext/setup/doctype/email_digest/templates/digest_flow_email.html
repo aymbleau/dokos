@@ -1,0 +1,197 @@
+{#- @dokos: the email of a digest flow, see digest_email.py. Email-safe: tables and inline styles only. -#}
+{%- set font = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" -%}
+{%- set tones = {
+	"gray": "color:#525252;background-color:#F3F3F3;",
+	"amber": "color:#9A4A00;background-color:#FFF1DB;",
+	"red": "color:#B42318;background-color:#FFE7E7;",
+	"blue": "color:#1D5FB8;background-color:#E6F0FF;",
+} -%}
+{%- macro badge(item) -%}
+<span style="display:inline-block;font-family:{{ font }};{{ tones[item.tone] }}border-radius:999px;padding:2px 8px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;">{{ item.label | e }}</span>
+{%- endmacro -%}
+{%- macro strong(text) -%}
+<strong style="color:#171717;font-weight:600;">{{ text | e }}</strong>
+{%- endmacro -%}
+{%- macro section_header(title, aside) -%}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+	<tr>
+		<td style="font-family:{{ font }};font-size:16px;line-height:24px;font-weight:600;color:#171717;">{{ title | e }}</td>
+		<td align="right" style="font-family:{{ font }};font-size:13px;line-height:24px;color:#6B6B6B;">{{ aside }}</td>
+	</tr>
+</table>
+{%- endmacro -%}
+{%- macro party_row(row, first, muted_amount=False) -%}
+<tr>
+	<td style="padding:10px 14px;{% if not first %}border-top:1px solid #EDEDED;{% endif %}font-family:{{ font }};font-size:14px;line-height:20px;">
+		<a href="{{ row.url | e }}" style="color:#171717;font-weight:500;text-decoration:none;">{{ row.name | e }}</a>
+	</td>
+	<td width="110" style="padding:10px 0;{% if not first %}border-top:1px solid #EDEDED;{% endif %}">{{ badge(row.badge) }}</td>
+	<td width="120" align="right" style="padding:10px 14px;{% if not first %}border-top:1px solid #EDEDED;{% endif %}font-family:{{ font }};font-size:14px;line-height:20px;white-space:nowrap;{% if muted_amount %}color:#6B6B6B;{% else %}color:#171717;font-weight:500;{% endif %}">{{ row.amount | e }}</td>
+</tr>
+{%- endmacro -%}
+{%- macro button(url, label) -%}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;">
+	<tr>
+		<td style="background-color:#171717;border-radius:8px;">
+			<a href="{{ url | e }}" style="display:inline-block;padding:7px 14px;font-family:{{ font }};font-size:13px;line-height:18px;font-weight:500;color:#FFFFFF;text-decoration:none;">{{ label | e }}</a>
+		</td>
+	</tr>
+</table>
+{%- endmacro -%}
+{%- macro more_line(count) -%}
+{%- if count -%}
+<tr><td colspan="3" style="padding:8px 14px;border-top:1px solid #EDEDED;font-family:{{ font }};font-size:12px;line-height:18px;color:#6B6B6B;">{{ _("And {0} more in the report").format(count) }}</td></tr>
+{%- endif -%}
+{%- endmacro -%}
+{%- set section_style = "padding:24px 32px;border-top:1px solid #EDEDED;" -%}
+{%- set list_style = "border:1px solid #EDEDED;border-radius:10px;border-collapse:separate;margin-top:12px;" -%}
+{%- set group_style = "padding:8px 14px;background-color:#F8F8F8;font-family:" ~ font ~ ";font-size:12px;line-height:16px;font-weight:500;color:#6B6B6B;" -%}
+{%- if summary %}<div style="display:none;max-height:0;overflow:hidden;">{{ summary.headline | e }}</div>{% endif %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8F8F8;">
+<tr><td align="center" style="padding:32px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+
+	<!-- Masthead -->
+	<tr><td style="padding:0 4px 14px;">
+		<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+			<tr>
+				<td style="font-family:{{ font }};font-size:14px;line-height:20px;font-weight:600;color:#171717;">{{ company | e }}</td>
+				<td align="right" style="font-family:{{ font }};font-size:13px;line-height:20px;color:#6B6B6B;">{{ period | e }}</td>
+			</tr>
+		</table>
+	</td></tr>
+
+	<!-- Card -->
+	<tr><td style="background-color:#FFFFFF;border:1px solid #EDEDED;border-radius:12px;">
+	<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+
+		<tr><td style="padding:28px 32px 24px;">
+			<h1 style="margin:0;font-family:{{ font }};font-size:22px;line-height:28px;font-weight:600;color:#171717;">{{ title | e }}</h1>
+			{%- if summary %}
+			<p style="margin:12px 0 0;font-family:{{ font }};font-size:15px;line-height:23px;color:#383838;">{{ summary.headline | e }}</p>
+			{%- if summary.priorities %}
+			<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
+				{%- for priority in summary.priorities %}
+				<tr>
+					<td valign="top" style="padding:3px 10px 3px 0;font-family:{{ font }};font-size:13px;line-height:20px;font-weight:600;color:#6B6B6B;">{{ loop.index }}</td>
+					<td style="padding:3px 0;font-family:{{ font }};font-size:14px;line-height:20px;color:#171717;">{{ priority | e }}</td>
+				</tr>
+				{%- endfor %}
+			</table>
+			{%- endif %}
+			{%- endif %}
+		</td></tr>
+
+		{%- if kpis %}
+		<tr><td style="padding:0 26px 22px;">
+			<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+				{%- for pair in kpis | batch(2) %}
+				<tr>
+					{%- for kpi in pair %}
+					<td width="50%" valign="top" style="padding:6px;">
+						<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #EDEDED;border-radius:10px;border-collapse:separate;">
+							<tr><td style="padding:14px 16px;">
+								<div style="font-family:{{ font }};font-size:13px;line-height:18px;color:#6B6B6B;">{{ kpi.label | e }}</div>
+								<div style="margin-top:4px;font-family:{{ font }};font-size:22px;line-height:28px;font-weight:600;color:#171717;white-space:nowrap;">{{ kpi.value | e }}</div>
+								{%- if kpi.note %}<div style="margin-top:4px;font-family:{{ font }};font-size:12px;line-height:16px;color:#6B6B6B;">{{ kpi.note | e }}</div>{% endif %}
+							</td></tr>
+						</table>
+					</td>
+					{%- endfor %}
+					{%- if pair | length == 1 %}<td width="50%" style="padding:6px;"></td>{% endif %}
+				</tr>
+				{%- endfor %}
+			</table>
+		</td></tr>
+		{%- endif %}
+
+		{%- if receivables %}
+		<tr><td style="{{ section_style }}">
+			{%- if receivables.rows %}
+			{{ section_header(_("To chase"), _("{0} customers · {1} overdue").format(receivables.count, strong(receivables.overdue))) }}
+			<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="{{ list_style }}">
+				{%- for row in receivables.rows %}{{ party_row(row, loop.first) }}{% endfor %}
+				{{ more_line(receivables.more) }}
+			</table>
+			{%- else %}
+			{{ section_header(_("To chase"), "") }}
+			<p style="margin:8px 0 0;font-family:{{ font }};font-size:14px;line-height:20px;color:#383838;">{{ _("No overdue customer invoice.") }}</p>
+			{%- endif %}
+			{%- if receivables.not_due %}
+			<p style="margin:10px 0 0;font-family:{{ font }};font-size:12px;line-height:18px;color:#6B6B6B;">{{ _("{0} not due yet.").format(receivables.not_due | e) }}</p>
+			{%- endif %}
+			{%- if receivables.report_url %}{{ button(receivables.report_url, _("Open the receivables")) }}{% endif %}
+		</td></tr>
+		{%- endif %}
+
+		{%- if payables and payables.groups %}
+		<tr><td style="{{ section_style }}">
+			{{ section_header(_("To pay"), _("{0} overdue · {1} in total").format(strong(payables.overdue), payables.total | e)) }}
+			<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="{{ list_style }}">
+				{%- for group in payables.groups %}
+				{%- if payables.show_group_labels %}
+				<tr><td colspan="3" style="{{ group_style }}{% if not loop.first %}border-top:1px solid #EDEDED;{% endif %}">{{ group.label | e }}</td></tr>
+				{%- endif %}
+				{%- set outer = loop %}
+				{%- for row in group.rows %}{{ party_row(row, loop.first and outer.first and not payables.show_group_labels, row.badge.tone == "blue") }}{% endfor %}
+				{%- endfor %}
+				{{ more_line(payables.more) }}
+			</table>
+			{%- if payables.report_url %}{{ button(payables.report_url, _("Open the payables")) }}{% endif %}
+		</td></tr>
+		{%- endif %}
+
+		{%- if bank and bank.accounts %}
+		<tr><td style="{{ section_style }}">
+			{{ section_header(_("Treasury"), strong(bank.total)) }}
+			{%- set shades = ["#383838", "#8F8F8F", "#C7C7C7", "#E2E2E2"] %}
+			<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;border-collapse:separate;border-radius:999px;">
+				<tr>
+					{%- for account in bank.accounts if account.share > 0 %}
+					<td width="{{ account.share }}%" height="8" style="height:8px;font-size:0;line-height:0;background-color:{{ shades[[loop.index0, 3] | min] }};{% if loop.first %}border-radius:999px 0 0 999px;{% endif %}{% if loop.last %}border-radius:0 999px 999px 0;{% endif %}{% if loop.first and loop.last %}border-radius:999px;{% endif %}">&nbsp;</td>
+					{%- endfor %}
+				</tr>
+			</table>
+			<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
+				{%- for account in bank.accounts %}
+				<tr>
+					<td width="16" style="padding:5px 0;"><span style="display:inline-block;width:8px;height:8px;border-radius:999px;background-color:{{ shades[[loop.index0, 3] | min] if account.share > 0 else '#E2E2E2' }};"></span></td>
+					<td style="padding:5px 0;font-family:{{ font }};font-size:14px;line-height:20px;color:#171717;">{{ account.name | e }}</td>
+					<td align="right" style="padding:5px 0;font-family:{{ font }};font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;{% if account.balance < 0 %}color:#B42318;{% else %}color:#171717;{% endif %}">{{ account.amount | e }}</td>
+				</tr>
+				{%- endfor %}
+			</table>
+			{%- if bank.empty %}
+			<p style="margin:10px 0 0;font-family:{{ font }};font-size:12px;line-height:18px;color:#6B6B6B;">{{ _("{0} other bank accounts are at zero.").format(bank.empty) }}</p>
+			{%- endif %}
+		</td></tr>
+		{%- endif %}
+
+		{%- if reports %}
+		<tr><td style="{{ section_style }}">
+			{{ section_header(_("Reports"), "") }}
+			<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="{{ list_style }}">
+				{%- for report in reports %}
+				<tr>
+					<td style="padding:10px 14px;{% if not loop.first %}border-top:1px solid #EDEDED;{% endif %}font-family:{{ font }};font-size:14px;line-height:20px;">
+						{%- if report.url %}<a href="{{ report.url | e }}" style="color:#171717;font-weight:500;text-decoration:none;">{{ report.label | e }}</a>{% else %}{{ report.label | e }}{% endif %}
+					</td>
+					<td align="right" style="padding:10px 14px;{% if not loop.first %}border-top:1px solid #EDEDED;{% endif %}font-family:{{ font }};font-size:13px;line-height:20px;color:#6B6B6B;white-space:nowrap;">{{ _("{0} lines").format(report.count) }}</td>
+				</tr>
+				{%- endfor %}
+			</table>
+		</td></tr>
+		{%- endif %}
+
+	</table>
+	</td></tr>
+
+	<!-- Note under the card -->
+	<tr><td style="padding:16px 4px 0;font-family:{{ font }};font-size:12px;line-height:19px;color:#6B6B6B;">
+		{%- if summary %}{{ _("The amounts come directly from your reports. Only the summary at the top is written by AI.") }}{% else %}{{ _("The amounts come directly from your reports.") }}{% endif %}
+		<a href="{{ site_url | e }}/app" style="color:#525252;">{{ _("Open Dokos") }}</a>
+	</td></tr>
+
+</table>
+</td></tr>
+</table>

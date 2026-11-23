@@ -107609,3 +107609,74 @@ msgstr "1 affectation passée sans temps saisi"
 msgctxt "PM View"
 msgid "no estimate"
 msgstr "sans estimation"
+
+msgid "Daily activity digest"
+msgstr "Compte rendu d'activité quotidien"
+
+msgid "Weekly activity digest"
+msgstr "Compte rendu d'activité hebdomadaire"
+
+msgid "Monthly activity digest"
+msgstr "Compte rendu d'activité mensuel"
+
+msgid "Net total of the period"
+msgstr "Total HT de la période"
+
+msgid "Net total since January 1"
+msgstr "Total HT depuis le 1er janvier"
+
+#, python-brace-format
+msgid "{0}–{1} days"
+msgstr "{0}–{1} j"
+
+#, python-brace-format
+msgid "{0}+ days"
+msgstr "{0} j et +"
+
+msgid "To chase"
+msgstr "À relancer"
+
+#, python-brace-format
+msgid "{0} customers · {1} overdue"
+msgstr "{0} clients · {1} en retard"
+
+msgid "No overdue customer invoice."
+msgstr "Aucune facture client en retard."
+
+#, python-brace-format
+msgid "{0} not due yet."
+msgstr "{0} pas encore échus."
+
+msgid "Open the receivables"
+msgstr "Ouvrir les comptes clients"
+
+#, python-brace-format
+msgid "{0} overdue · {1} in total"
+msgstr "{0} échus · {1} au total"
+
+msgid "Open the payables"
+msgstr "Ouvrir les comptes fournisseurs"
+
+#, python-brace-format
+msgid "{0} other bank accounts are at zero."
+msgstr "{0} autres comptes bancaires sont à zéro."
+
+#, python-brace-format
+msgid "And {0} more in the report"
+msgstr "Et {0} de plus dans le rapport"
+
+msgid "The amounts come directly from your reports. Only the summary at the top is written by AI."
+msgstr "Les montants viennent directement de vos rapports. Seul le résumé en tête est rédigé par l'IA."
+
+msgid "The amounts come directly from your reports."
+msgstr "Les montants viennent directement de vos rapports."
+
+msgid "Open Dokos"
+msgstr "Ouvrir Dokos"
+
+msgid "Data blocks, by step key:"
+msgstr "Blocs de données, par clé d'étape :"
+
+#, python-brace-format
+msgid "Summarise the {0} activity digest of the company {1} for its managers. headline: one or two sentences with the most important fact and what to do first. priorities: at most three short actions (customers to chase, suppliers to pay, orders to bill), each naming the customer, supplier or document and its amount. Use only the figures of the data. Write in the language of these instructions."
+msgstr "Résume le compte rendu d'activité {0} de la société {1} pour ses responsables. headline : une ou deux phrases avec le fait le plus important et ce qu'il faut faire en premier. priorities : trois actions courtes au plus (clients à relancer, fournisseurs à payer, commandes à facturer), chacune nommant le client, le fournisseur ou le document et son montant. Utilise uniquement les chiffres des données. Écris dans la langue de ces instructions."
