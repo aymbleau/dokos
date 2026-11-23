@@ -60,32 +60,37 @@ class TestDigestFlow(IntegrationTestCase):
 		)
 		send = json.loads(flow.actions[-1].params)
 		self.assertEqual(flow.actions[-1].action_type, "SendNotification")
-		self.assertIn("{{ steps.sales_orders.html }}", send["message"])
-		self.assertIn("{{ steps.open_issues.formatted_value }}", send["message"])
+		config = get_email_config(send["message"])
+		self.assertEqual(config["receivables"], "receivables")
+		self.assertEqual(config["reports"], [{"key": "sales_orders", "label": "New Sales Orders"}])
+		self.assertEqual(config["kpis"], [{"key": "open_issues", "label": "Open Issues", "scope": ""}])
+		self.assertEqual(config["summary"], "")
 		self.assertEqual(json.loads(flow.actions[0].params)["dynamic_date_period"], "Weekly")
 
 	@needs_data_actions
 	def test_ai_summary_step(self):
 		from frappe.automation_engine.actions.base import AutomationAction
 
-		class GenerateText(AutomationAction):
-			action_type = "GenerateText"
+		class AIJsonOutput(AutomationAction):
+			action_type = "AIJsonOutput"
 			requires_document = False
 
 		frappe.local.automation_actions = None
 		with patch(
 			"frappe.automation_engine.actions.base._iter_action_classes",
-			side_effect=lambda: iter([*_action_classes(), GenerateText]),
+			side_effect=lambda: iter([*_action_classes(), AIJsonOutput]),
 		):
 			digest = self.make_digest(cards=("sales_order",))
 			flow = frappe.get_doc("Automation Flow", make_digest_flow(digest.name, "Administrator", use_ai=1))
 
-		self.assertEqual([row.action_type for row in flow.actions][-2:], ["GenerateText", "SendNotification"])
+		self.assertEqual([row.action_type for row in flow.actions][-2:], ["AIJsonOutput", "SendNotification"])
 		params = json.loads(flow.actions[-2].params)
 		self.assertIn(self.company, params["prompt"])
 		self.assertIn("- sales_orders: ", params["prompt"])
-		self.assertEqual(params["max_tokens"], 4000)
-		self.assertEqual(json.loads(flow.actions[-1].params)["message"], "{{ steps.summary.html }}")
+		self.assertEqual(params["inputs"], "sales_orders")
+		self.assertEqual(json.loads(params["json_schema"])["required"], ["headline", "priorities"])
+		config = get_email_config(json.loads(flow.actions[-1].params)["message"])
+		self.assertEqual(config["summary"], "summary")
 
 	def test_needs_enabled_recipients(self):
 		digest = self.make_digest(cards=("sales_order",), recipients=("test@example.com",))
@@ -113,8 +118,9 @@ class TestDigestFlow(IntegrationTestCase):
 		self.assertEqual(run.status, "Success", run.error_summary)
 		self.assertEqual(len(run.steps), len(flow.actions))
 		message = frappe.get_all("Email Queue", pluck="message")[0]
-		self.assertIn("Accounts Receivable Summary", message)
+		self.assertIn("Weekly activity digest", message)
 		self.assertIn("Open Projects", message)
+		self.assertNotIn("render_digest_email", message)
 		for step in run.steps:
 			self.assertNotIn('"truncated"', step.output or "", step.step_key)
 
@@ -138,6 +144,14 @@ class TestDigestFlow(IntegrationTestCase):
 
 		output = ReadNumberCard().execute(None, json.loads(actions["sales_invoices"].params), {})
 		self.assertIn("formatted_value", output)
+
+
+def get_email_config(message: str) -> dict:
+	"""The config of the render_digest_email call in a Send Notification message."""
+	prefix, suffix = "{{ render_digest_email(steps, ", ") }}"
+	if not (message.startswith(prefix) and message.endswith(suffix)):
+		raise AssertionError(message)
+	return json.loads(message[len(prefix) : -len(suffix)])
 
 
 def _action_classes():
