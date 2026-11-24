@@ -376,6 +376,8 @@ Manufacturing / shop floor
   roll back to a savepoint on NegativeStockError instead of committing a submitted Stock Entry
   with a half-written stock ledger                          -> HERE (TestDokosQuickStockEntryRollback)
   + behavioural end-to-end in work_order/test_work_order.py
+- the six Work Order quick action / transfer preview tests stay in test_work_order.py (MR !15923
+  -Xtheirs pasted the upstream transferred-qty tests over them) -> HERE (TestDokosWorkOrderOperatorTestsKept)
 - BOM calculate_rm_cost persists a row whose derived base_rate changed, not only its rate
   (48d439e5df; assignment dropped by PR #57532)             -> HERE (TestDokosBomRmCostBaseRatePersist)
 - quick_complete_job_card does not forward for_quantity: PR #57685 made set_for_quantity()
@@ -1614,6 +1616,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
 	TestDokosWorkOrderItemsSkipItemlessRows,
+	TestDokosWorkOrderOperatorTestsKept,
 	TestDokosWorkOrderPreviewRoute,
 )
 from erpnext.tests.dokos_specificities.mapper_extraction import (
