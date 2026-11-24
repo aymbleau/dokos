@@ -12,6 +12,7 @@ import json
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import Max, Min
 from frappe.utils import add_days, getdate, now_datetime, today
 
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
@@ -294,10 +295,12 @@ def enqueue_push(company: str, from_date: str, to_date: str) -> str:
 def enqueue_retry(company: str) -> str:
 	"""Re-push everything currently Pending or Failed for a company."""
 	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
-	dates = frappe.db.get_all(
-		"MyUnisoft Entry Sync",
-		filters={"company": company, "status": ["in", ("Pending", "Failed")]},
-		fields=["min(posting_date) as from_date", "max(posting_date) as to_date"],
+	sync = frappe.qb.DocType("MyUnisoft Entry Sync")
+	dates = (
+		frappe.qb.from_(sync)
+		.select(Min(sync.posting_date).as_("from_date"), Max(sync.posting_date).as_("to_date"))
+		.where((sync.company == company) & sync.status.isin(("Pending", "Failed")))
+		.run(as_dict=True)
 	)
 	if not dates or not dates[0].from_date:
 		return _("Nothing to retry for {0}.").format(company)

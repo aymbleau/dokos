@@ -140,17 +140,22 @@ function sync_journals(frm) {
 		freeze_message: __("Reading the MyUnisoft journals…"),
 		callback(r) {
 			if (!r.message) return;
-			const { added, skipped } = r.message;
+			const { added, skipped, blocked = [] } = r.message;
 			let message = `${__("Mapped")}: ${added.length}`;
 
+			// A default folder ships its standard sales and OD journals blocked for manual
+			// entry; the API still accepts postings there, so they are mapped and flagged.
+			if (blocked.length) {
+				message += `<br><br>${__(
+					"Mapped onto a MyUnisoft journal blocked for manual entry. The API accepts entries there, but check with the accountant:"
+				)} ${blocked.map((name) => frappe.utils.escape_html(name)).join(", ")}`;
+			}
+
 			// Unmapped journals are the normal case, not a failure: MyUnisoft journal codes
-			// are free-form and the standard purchase/sales journals often ship blocked.
+			// are free-form, so an ambiguous match is left to the operator.
 			if (skipped.length) {
 				const lines = skipped.map((s) => {
-					const reason =
-						s.reason === "blocked"
-							? __("the matching MyUnisoft journal is blocked")
-							: __("no unambiguous match");
+					const reason = __("no unambiguous match");
 					const options = (s.candidates || [])
 						.map(
 							(c) => `${c.code} (${c.diary_type_code})${c.blocked ? " — " + __("blocked") : ""}`
@@ -167,7 +172,7 @@ function sync_journals(frm) {
 
 			frappe.msgprint({
 				title: __("Journals"),
-				indicator: skipped.length ? "orange" : "green",
+				indicator: skipped.length || blocked.length ? "orange" : "green",
 				message,
 			});
 			frm.reload_doc();

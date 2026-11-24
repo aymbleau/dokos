@@ -35,7 +35,7 @@ frappe.query_reports["MyUnisoft Chart of Accounts Reconciliation"] = {
 			label_differs: "orange",
 			missing_in_myunisoft: "red",
 			missing_in_dokos: "red",
-			blocked_in_myunisoft: "red",
+			blocked_in_myunisoft: "orange",
 			invalid_number: "red",
 			missing_number: "red",
 		};
