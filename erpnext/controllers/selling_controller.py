@@ -1061,107 +1061,15 @@ class SellingController(StockController):
 			self.set_item_gross_profit(item)
 
 	def set_item_gross_profit(self, item):
-		if self.doctype not in ["Sales Order", "Quotation", "Sales Invoice"]:  # @dokos
+		if self.doctype not in ["Sales Order", "Quotation"]:
 			return
-
-		if self.doctype == "Sales Invoice":  # @dokos: standardize fields between documents
-			item.valuation_rate = item.incoming_rate
-
-		gross_profit_calculation_rule = (
-			item.get("gross_profit_calculation_rule") or "Valuation Rate"
-		)  # @dokos
-		gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
-			gross_profit_calculation_rule
-		)  # @dokos
-
-		# @dokos: cost is the rule-derived unit_cost_price (Manual / Activity Cost / ...),
-		# not the bare valuation_rate that upstream subtracts (frappe/erpnext#67427)
-		unit_cost_price = 0.0
-		if gross_profit_calculation_rule == MANUAL_COST_PRICE_RULE:
-			# @dokos: the user typed this cost, so an explicit 0 is a real cost and there is
-			# nothing to fall back to. Mirrors the JS calculate_cost_price.
-			unit_cost_price = flt(item.base_unit_cost_price) + flt(item.get("additional_costs_amount"))
-			item.unit_cost_price = unit_cost_price
-		elif item.get("unit_cost_price"):
-			unit_cost_price = item.get("unit_cost_price")
-		elif item.get(gross_profit_calculation_field):
-			# Set unit_cost_price to allow further margin/markup calculation
-			unit_cost_price = item.get(gross_profit_calculation_field)
-			item.unit_cost_price = unit_cost_price
 
 		# stock_uom_rate is not reset yet when an item is selected
 		rate = flt(item.rate) / (flt(item.conversion_factor) or 1)
 		item.gross_profit = flt(
-			(rate - flt(unit_cost_price)) * flt(item.stock_qty),  # @dokos
+			(rate - flt(item.valuation_rate)) * flt(item.stock_qty),
 			self.precision("amount", item),
 		)
-
-		if item.meta.has_field("overhead_amount"):
-			# @dokos: only labour lines costed from their activity carry a share of overheads
-			item.overhead_amount = (
-				flt(flt(item.overhead_rate) * flt(item.stock_qty), item.precision("overhead_amount"))
-				if gross_profit_calculation_rule == ACTIVITY_COST_RULE
-				else 0.0
-			)
-
-	def set_profit_margins(self):
-		if self.doctype in ("Quotation", "Sales Order", "Sales Invoice"):
-			total_gross_profit = 0.0
-			total_cost = 0.0
-			total_selling_amount = 0.0
-			for item in self.items:
-				total_gross_profit += item.gross_profit or 0.0
-				total_cost += (item.unit_cost_price or 0.0) * (item.stock_qty or 0.0)
-				total_selling_amount += item.base_amount or 0.0
-				if item.unit_cost_price and item.stock_qty:
-					item.gross_profit_percentage = flt(
-						item.gross_profit / (item.unit_cost_price * item.stock_qty) * 100.0,
-						self.precision("amount", item),
-					)
-				else:
-					item.gross_profit_percentage = 0.0  # @dokos: reset when no cost basis (supplier price 0)
-
-				# @dokos: unit_cost_price is per stock UOM, so compare it with the rate per stock UOM
-				# (a row in Box of 12 otherwise compares a box price with a unit cost, PR #67427)
-				stock_uom_base_rate = flt(item.base_rate) / (flt(item.conversion_factor) or 1)
-				if stock_uom_base_rate:
-					item.markup_percentage = flt(
-						(stock_uom_base_rate - (item.unit_cost_price or 0.0)) / stock_uom_base_rate * 100.0,
-						self.precision("amount", item),
-					)
-				else:
-					item.markup_percentage = 0.0  # @dokos: no selling rate → no markup (JS parity)
-
-			self.gross_profit_percentage = flt(
-				total_gross_profit / total_cost * 100.0 if total_cost else 0.0,
-				precision=self.precision("gross_profit_percentage"),
-			)
-
-			self.markup_percentage = flt(
-				(total_selling_amount - total_cost) / total_selling_amount * 100.0
-				if total_selling_amount
-				else 0.0,
-				precision=self.precision("markup_percentage"),
-			)
-
-			if self.meta.has_field("net_margin"):
-				self.set_contribution_and_net_margins(total_selling_amount, total_cost)
-
-	def set_contribution_and_net_margins(self, total_selling_amount: float, total_cost: float):
-		"""@dokos: margin before overheads (contribution) and after overheads (net), as a share of the price."""
-		total_overhead = sum(flt(item.get("overhead_amount")) for item in self.items)
-		contribution_margin = total_selling_amount - total_cost
-		net_margin = contribution_margin - total_overhead
-
-		def share_of_price(margin):
-			return margin / total_selling_amount * 100.0 if total_selling_amount else 0.0
-
-		self.contribution_margin = flt(contribution_margin, self.precision("contribution_margin"))
-		self.contribution_margin_percentage = flt(
-			share_of_price(contribution_margin), self.precision("contribution_margin_percentage")
-		)
-		self.net_margin = flt(net_margin, self.precision("net_margin"))
-		self.net_margin_percentage = flt(share_of_price(net_margin), self.precision("net_margin_percentage"))
 
 	def set_customer_address(self):
 		address_dict = {

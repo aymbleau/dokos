@@ -3006,19 +3006,6 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		}
 	}
 
-	setup_item_catalog() {
-		const has_items_field = frappe.meta.get_docfield(this.frm.doc.doctype + " Item", "item_code");
-		const read_only = this.frm.read_only || this.frm.doc.docstatus > 0;
-		if (has_items_field && !read_only) {
-			if (!this.item_catalog) {
-				this.item_catalog = new erpnext.ItemCatalog({ frm: this.frm });
-			}
-			this.item_catalog.show_button();
-		} else {
-			this.item_catalog?.hide_button();
-		}
-	}
-
 	setup_item_selector() {
 		// TODO: remove item selector
 

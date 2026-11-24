@@ -1130,7 +1130,9 @@ def get_sre_held_qty_for_voucher_detail_nos(voucher_detail_nos: list[str]) -> di
 	return {voucher_detail_no: flt(qty) for voucher_detail_no, qty in data}
 
 
-def get_sre_reserved_serial_nos_details(item_code: str, warehouse: str, serial_nos: list = None) -> dict:
+def get_sre_reserved_serial_nos_details(
+	item_code: str, warehouse: str, serial_nos: list | None = None
+) -> dict:
 	"""Returns a dict of `Serial No` reserved in Stock Reservation Entry. The dict is like {serial_no: sre_name, ...}"""
 
 	sre = frappe.qb.DocType("Stock Reservation Entry")

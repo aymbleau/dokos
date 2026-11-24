@@ -309,7 +309,7 @@ def get_dimension_with_children(doctype, dimensions):
 	return all_dimensions
 
 
-def get_dimensions(with_cost_center_and_project: str | bool = False):
+def get_dimensions(with_cost_center_and_project=False):
 	c = frappe.qb.DocType("Accounting Dimension Detail")
 	p = frappe.qb.DocType("Accounting Dimension")
 	dimension_filters = (
@@ -346,7 +346,7 @@ def get_dimensions(with_cost_center_and_project: str | bool = False):
 
 
 @frappe.whitelist()
-def get_dimensions_for_user(with_cost_center_and_project: str | bool = False):  # @dokos: typed, require_type_annotated_api_methods
+def get_dimensions_for_user(with_cost_center_and_project=False):
 	"""`get_dimensions` for client scripts, with defaults only for the companies the user can see.
 
 	`override_whitelisted_methods` sends calls to `get_dimensions` here.

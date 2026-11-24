@@ -487,9 +487,7 @@ class TestPackedItem(ERPNextTestSuite):
 			}
 		).name
 		component = make_item(properties={"is_stock_item": 1}).name
-		# @dokos: editable bundle item rates is a Product Bundle setting
-		product_bundle = make_product_bundle(bundle, [component], 1)
-		frappe.db.set_value("Product Bundle", product_bundle.name, "editable_bundle_item_rates", 1)
+		make_product_bundle(bundle, [component], 1)
 
 		so = make_sales_order(item_code=bundle, qty=1, do_not_save=True)
 		so.items[0].update({"uom": "Box", "conversion_factor": 12})
@@ -511,14 +509,6 @@ class TestPackedItem(ERPNextTestSuite):
 			row.rate = 10
 		dn.save()
 		dn.submit()
-
-		# @dokos: editable bundle item rates is a Product Bundle setting
-		product_bundle = frappe.db.get_value("Product Bundle", {"new_item_code": self.bundle})
-		frappe.db.set_value("Product Bundle", product_bundle, "editable_bundle_item_rates", 1)
-		self.addCleanup(
-			frappe.db.set_value, "Product Bundle", product_bundle, "editable_bundle_item_rates", 0
-		)
-		frappe.clear_document_cache("Product Bundle", product_bundle)
 
 		with self.change_settings("Selling Settings", {"editable_bundle_item_rates": 1}):
 			dn_ret = make_sales_return(dn.name)

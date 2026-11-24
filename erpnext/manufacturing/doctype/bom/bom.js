@@ -1234,20 +1234,8 @@ erpnext.bom.fetch_secondary_item_cost = function (doc, cdt, cdn) {
 		method: "erpnext.manufacturing.doctype.bom.bom.get_secondary_item_valuation_rate",
 		args: args,
 		callback(r) {
-			const row = locals[cdt][cdn];
-			doc = locals[doc.doctype][doc.name];
-			// the form may have been reloaded meanwhile
-			if (!doc || !row || row.valuation_type !== "Valuation Rate") return;
-
-			// the item, company or warehouse changed while the rate was being fetched
-			if (
-				row.item_code !== args.item_code ||
-				doc.company !== args.company ||
-				(doc.default_target_warehouse || "") !== args.warehouse
-			) {
-				erpnext.bom.fetch_secondary_item_cost(doc, cdt, cdn);
-				return;
-			}
+			// the row may have left Valuation Rate while the rate was being fetched
+			if (row.valuation_type !== "Valuation Rate") return;
 
 			const loss_qty = Math.min(
 				flt(
@@ -1257,8 +1245,7 @@ erpnext.bom.fetch_secondary_item_cost = function (doc, cdt, cdn) {
 				flt(row.stock_qty)
 			);
 			const produced_qty = flt(row.stock_qty) - loss_qty;
-			const conversion_rate = flt(doc.conversion_rate || 1);
-			const cost = (flt(r.message) / conversion_rate) * produced_qty;
+			const cost = flt(r.message.rate) * produced_qty;
 			frappe.model
 				.set_value(cdt, cdn, {
 					cost: cost,

@@ -2793,11 +2793,6 @@ def get_outstanding_reference_documents(args: str | dict, validate: bool = False
 	if isinstance(args, str):
 		args = json.loads(args)
 
-	# @dokos: trusted server-side callers (frappe.flags.ignore_permissions) skip the endpoint
-	# gate and the voucher read filter, like the party read check below (3fcddaac805).
-	if frappe.flags.ignore_permissions:
-		return _get_outstanding_reference_documents(args, validate)
-
 	frappe.has_permission("Payment Entry", "create", throw=True)
 	if args.get("company"):
 		frappe.has_permission("Company", doc=args["company"], throw=True)

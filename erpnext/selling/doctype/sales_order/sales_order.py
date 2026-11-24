@@ -743,7 +743,6 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		# hold and reopen leave the inward orders as they are: a user may have closed them on purpose
 		if status == "Closed":
 			self.close_inward_orders()
-		update_sales_order_collection([self.name])  # @dokos: a closed order owes only what was billed
 		self.notify_update()
 		clear_doctype_notifications(self)
 		self.update_blanket_order()
