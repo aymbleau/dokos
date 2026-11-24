@@ -26,7 +26,8 @@ def render_digest_email(steps: dict, config: dict) -> str:
 	"""The HTML of the digest email. `config` is written by digest_flow.get_message."""
 	steps = steps or {}
 	config = frappe._dict(config or {})
-	return frappe.render_template(TEMPLATE, get_email_context(steps, config))
+	# TEMPLATE is a fixed path inside the app, never user input.
+	return frappe.render_template(TEMPLATE, get_email_context(steps, config))  # nosemgrep
 
 
 def get_email_context(steps: dict, config) -> dict:
