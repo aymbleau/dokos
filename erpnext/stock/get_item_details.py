@@ -583,7 +583,7 @@ def update_bin_details(ctx: ItemDetailsCtx, out: ItemDetails, doc):
 	if ctx.doctype == "Material Request" and ctx.material_request_type == "Material Transfer":
 		# Source Warehouse ignores user permissions, so hide only the stock of one the user cannot see
 		is_permitted = erpnext._is_within_user_permissions("Warehouse", ctx.from_warehouse)
-		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse if is_permitted else None))
+		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse if is_permitted else None))  # @dokos: see _get_bin_details
 
 	elif out.get("warehouse"):
 		bin_details = _get_bin_details(  # @dokos: see _get_bin_details
