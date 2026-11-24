@@ -3859,6 +3859,40 @@ class TestPaymentRequestFailedNotification(ERPNextTestSuite):  # @dokos
 		self.assertEqual(self.count_alerts(pr.name), 1)
 		self.assertEqual(self.count_emails(pr.name), 1)
 
+	def test_owner_is_notified(self):
+		owner = "pr-failed-owner@example.com"
+		create_user(owner, "Accounts User")
+		pr = self.make_request()
+		frappe.db.set_value("Payment Request", pr.name, "owner", owner)
+
+		frappe.get_doc("Payment Request", pr.name).set_failed()
+
+		self.assertTrue(frappe.db.exists("Notification Log", {"document_name": pr.name, "for_user": owner}))
+		self.assertIn(owner, self.email_recipients(pr.name))
+
+	def test_noreply_owner_gets_no_email(self):
+		owner = "bot-noreply@example.com"
+		create_user(owner, "Accounts User")
+		pr = self.make_request()
+		frappe.db.set_value("Payment Request", pr.name, "owner", owner)
+
+		frappe.get_doc("Payment Request", pr.name).set_failed()
+
+		self.assertNotIn(owner, self.email_recipients(pr.name))
+		self.assertIn(self.ACCOUNTS_MANAGER, self.email_recipients(pr.name))
+
+	def email_recipients(self, payment_request):
+		queues = frappe.get_all(
+			"Email Queue",
+			{"reference_doctype": "Payment Request", "reference_name": payment_request},
+			pluck="name",
+		)
+		return {
+			r.recipient
+			for q in queues
+			for r in frappe.get_all("Email Queue Recipient", {"parent": q}, ["recipient"])
+		}
+
 	def test_other_status_change_does_not_notify(self):
 		pr = self.make_request()
 
