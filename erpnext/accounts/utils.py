@@ -1626,6 +1626,16 @@ def get_account_balances_coa(company: str, include_default_fb_balances: bool = F
 	return accounts_data
 
 
+@erpnext.allow_regional
+def get_payment_gateway_account_placement(company: str) -> dict:  # @dokos
+	"""Where a payment gateway's ledger goes: ``parent_account`` and ``account_number``.
+
+	Empty by default, which puts it under the company's bank group with no number. Regions
+	override it to follow their chart of accounts.
+	"""
+	return {}
+
+
 def create_payment_gateway_account(gateway, payment_channel="Email", company=None):
 	from erpnext.setup.setup_wizard.operations.install_fixtures import create_bank_account
 
@@ -1654,7 +1664,13 @@ def create_payment_gateway_account(gateway, payment_channel="Email", company=Non
 	if not bank_account:
 		# try creating one
 		bank_account = create_bank_account(
-			frappe._dict({"company_name": company, "bank_account": _(gateway)})
+			frappe._dict(
+				{
+					"company_name": company,
+					"bank_account": _(gateway),
+					**get_payment_gateway_account_placement(company),  # @dokos
+				}
+			)
 		)
 
 	if not bank_account:
