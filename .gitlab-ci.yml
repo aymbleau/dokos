@@ -1,7 +1,9 @@
 include:
   - project: "dokos/docli"
     ref: develop
-    file: "/.gitlab-ci.base.yml"
+    file:
+      - "/.gitlab-ci.base.yml"
+      - "/.gitlab-ci.test-impact.yml"
   - project: "dokos/marketplace"
     ref: main
     file: "/ci/publish-release.gitlab-ci.yml"
@@ -19,14 +21,26 @@ variables:
   # Merges into develop/vN-dev/vN-fix were already tested by the merged-results
   # MR pipeline; those branches get a nightly schedule instead (see docli).
   SKIP_INTEGRATION_PUSH_PIPELINES: "true"
+  # Test impact analysis: python package whose tests the planner selects (see docli),
+  # and the flags of the full run below, so selected modules run the same way.
+  TIA_APP: "erpnext"
+  TIA_RUN_TESTS_ARGS: "--lightmode"
+
+# Picks the Python tests a merge request needs; any doubt means the full suite.
+plan_tests:
+  extends: .tia_plan
 
 tests:
   image: $DOCLI_IMAGE
   stage: Test
   parallel: 4
-  # Start without waiting for the Semgrep/Lint stages, and let a newer pipeline
-  # on the same MR cancel this one instead of finishing a superseded run.
-  needs: []
+  # Start right after the test plan, without waiting for the Semgrep stage, and
+  # let a newer pipeline on the same MR cancel this one instead of finishing a
+  # superseded run. No plan (schedules, tags) means the full suite.
+  needs:
+    - job: plan_tests
+      artifacts: true
+      optional: true
   interruptible: true
 
   rules:
@@ -51,6 +65,7 @@ tests:
     MYSQL_ROOT_PASSWORD: "test_dodock"
 
   before_script:
+    - !reference [.tia_skip_shard]
     - set -e
     - !reference [.github_auth]
     # bench init/get-app trigger pip/yarn installs that resolve some git+https
@@ -77,6 +92,7 @@ tests:
     - wait $build_pid
 
   script:
+    - !reference [.tia_run_selected]
     - bench --site test_site run-parallel-tests --app erpnext --lightmode --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL
 
   artifacts:
