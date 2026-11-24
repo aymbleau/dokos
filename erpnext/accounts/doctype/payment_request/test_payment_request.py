@@ -3898,3 +3898,83 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 			frappe.ValidationError, "already processed", cancel_old_payment_requests, "Sales Order", so.name
 		)
 		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 1)
+
+
+@patch(
+	"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.send_email",
+	new=SEND_EMAIL_MOCK,
+)
+@patch(
+	"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.get_payment_request_base_url",
+	new=GET_PAYMENT_REQUEST_BASE_URL_MOCK,
+)
+@patch(
+	"erpnext.accounts.doctype.payment_request.payment_request._get_payment_gateway_controller",
+	new=GET_PAYMENT_GATEWAY_CONTROLLER_MOCK,
+)
+class TestPaymentRequestFailedNotification(ERPNextTestSuite):  # @dokos
+	"""The standard "Payment Request Failed" notification tells the Accounts Managers once."""
+
+	ACCOUNTS_MANAGER = "pr-failed-accounts-manager@example.com"
+
+	def setUp(self):
+		frappe.reload_doc("accounts", "notification", "payment_request_failed")
+		create_user(self.ACCOUNTS_MANAGER, "Accounts Manager")
+		# a bench can mute notifications for all its sites; this test is about sending one
+		muted = frappe.conf.get("mute_notifications")
+		frappe.conf.mute_notifications = 0
+		self.addCleanup(setattr, frappe.conf, "mute_notifications", muted)
+
+	def make_request(self):
+		si = create_sales_invoice()
+		result = create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			send_email=0,
+		)
+		return frappe.get_doc("Payment Request", result["name"])
+
+	def count_alerts(self, payment_request):
+		return frappe.db.count(
+			"Notification Log",
+			{
+				"document_type": "Payment Request",
+				"document_name": payment_request,
+				"for_user": self.ACCOUNTS_MANAGER,
+			},
+		)
+
+	def count_emails(self, payment_request):
+		return frappe.db.count(
+			"Email Queue", {"reference_doctype": "Payment Request", "reference_name": payment_request}
+		)
+
+	def test_set_failed_notifies_accounts_managers(self):
+		pr = self.make_request()
+
+		pr.set_failed()
+
+		self.assertEqual(self.count_alerts(pr.name), 1)
+		self.assertEqual(self.count_emails(pr.name), 1)
+
+	def test_gateway_failure_notifies_once(self):
+		pr = self.make_request()
+
+		# as the Stancer status check calls it, with the gateway payment id
+		pr.on_payment_authorized(status="Failed", reference_no="paym_failed_test")
+		# the daily status check reports the same failure again
+		frappe.get_doc("Payment Request", pr.name).on_payment_authorized(
+			status="Failed", reference_no="paym_failed_test"
+		)
+
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), "Failed")
+		self.assertEqual(self.count_alerts(pr.name), 1)
+		self.assertEqual(self.count_emails(pr.name), 1)
+
+	def test_other_status_change_does_not_notify(self):
+		pr = self.make_request()
+
+		pr.on_payment_authorized(status="Pending")
+
+		self.assertEqual(self.count_alerts(pr.name), 0)

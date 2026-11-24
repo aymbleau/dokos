@@ -102000,3 +102000,26 @@ msgstr "Éditeur"
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
 msgid "État Récapitulatif TVA Enabled"
 msgstr "État récapitulatif TVA actif"
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+#, python-format
+msgid "Payment failed: {0}"
+msgstr "Échec du paiement : {0}"
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+#, python-format
+msgid "Payment failed: {0} - {1}"
+msgstr "Échec du paiement : {0} - {1}"
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+#, python-format
+msgid "The payment gateway reported that the payment of {0} by {1} failed."
+msgstr "La passerelle de paiement indique que le paiement de {0} par {1} a échoué."
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+msgid "Not provided by the payment gateway"
+msgstr "Non communiquée par la passerelle de paiement"
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+msgid "Check the payment in the gateway dashboard. Then ask the customer to update their payment method, or create a new payment request."
+msgstr "Vérifiez le paiement dans le tableau de bord de la passerelle. Demandez ensuite au client de mettre à jour son moyen de paiement, ou créez une nouvelle demande de paiement."

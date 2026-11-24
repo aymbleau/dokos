@@ -1,0 +1,34 @@
+<h4>{{ _("Payment failed: {0}").format(doc.name) }}</h4>
+
+<p>{{ _("The payment gateway reported that the payment of {0} by {1} failed.").format(frappe.bold(frappe.utils.fmt_money(doc.grand_total, currency=doc.currency)), frappe.bold(doc.party_name or doc.party)) }}</p>
+
+<table style="margin-bottom: 1rem; width: 70%">
+	<tr>
+		<td style="font-weight: bold; width: 40%">{{ _("Payment Request") }}</td>
+		<td>{{ frappe.utils.get_link_to_form("Payment Request", doc.name) }}</td>
+	</tr>
+	{% if doc.reference_doctype and doc.reference_name %}
+	<tr>
+		<td style="font-weight: bold; width: 40%">{{ _(doc.reference_doctype) }}</td>
+		<td>{{ frappe.utils.get_link_to_form(doc.reference_doctype, doc.reference_name) }}</td>
+	</tr>
+	{% endif %}
+	{% if doc.payment_gateway %}
+	<tr>
+		<td style="font-weight: bold; width: 40%">{{ _("Payment Gateway") }}</td>
+		<td>{{ doc.payment_gateway }}</td>
+	</tr>
+	{% endif %}
+	{% if doc.transaction_reference %}
+	<tr>
+		<td style="font-weight: bold; width: 40%">{{ _("Transaction Reference") }}</td>
+		<td>{{ doc.transaction_reference }}</td>
+	</tr>
+	{% endif %}
+	<tr>
+		<td style="font-weight: bold; width: 40%">{{ _("Reason for Failure") }}</td>
+		<td>{{ doc.failed_reason or _("Not provided by the payment gateway") }}</td>
+	</tr>
+</table>
+
+<p>{{ _("Check the payment in the gateway dashboard. Then ask the customer to update their payment method, or create a new payment request.") }}</p>
