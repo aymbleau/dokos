@@ -134,3 +134,17 @@ class TestAccountingJournal(ERPNextTestSuite):
 		journal.company = "_Test Company 1"
 		with self.assertRaises(frappe.CannotChangeConstantError):
 			journal.save()
+
+	def test_default_journals_are_not_duplicated(self):  # @dokos
+		"""Creating the default journals twice must not append their rules again."""
+		from erpnext.setup.setup_wizard.operations.company_setup import create_accounting_journals
+
+		company = "_Test Company"
+		create_accounting_journals(company)
+		before = frappe.db.count("Accounting Journal Rule", {"parenttype": "Accounting Journal"})
+
+		create_accounting_journals(company)
+
+		self.assertEqual(
+			frappe.db.count("Accounting Journal Rule", {"parenttype": "Accounting Journal"}), before
+		)
