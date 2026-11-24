@@ -699,3 +699,4 @@ erpnext.patches.v16_0.recalculate_returned_qty_of_customer_material_returned_in_
 erpnext.patches.dokos.v6_0.set_receipt_status_for_existing_bank_transactions
 erpnext.patches.dokos.v6_0.clear_redundant_transaction_titles
 erpnext.patches.dokos.v6_0.remove_obsolete_title_list_column
+erpnext.patches.dokos.v6_0.remove_duplicate_accounting_journal_rules
