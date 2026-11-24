@@ -1291,8 +1291,12 @@ class PaymentRequest(Document):
 			if curr_status == "Requested":
 				self.db_set("status", "Pending", commit=True)
 			self.run_method("set_payment_method_registered")
-		elif next_status == "Failed":
-			self.db_set("status", "Failed", commit=True)
+		elif next_status == "Failed" and curr_status != "Failed":
+			# @dokos: same path as the v2 gateways, so the Sales Order collection is refreshed and the
+			# "Payment Request Failed" notification fires once, not on each daily status check.
+			self.set_failed()
+			if not frappe.in_test:
+				frappe.db.commit()
 
 		if not reference_no:
 			# @dokos: no commit in tests, it would pin the test's data for the next tests
