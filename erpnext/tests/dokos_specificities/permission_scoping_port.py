@@ -52,7 +52,7 @@ class TestDokosPermissionScopingPort(ERPNextTestSuite):
 	def test_selling_controller_gross_profit_names_are_bound(self):
 		from erpnext.controllers import selling_controller
 
-		for name in ("GROSS_PROFIT_CALCULATION_RULES", "MANUAL_COST_PRICE_RULE"):
+		for name in ("GROSS_PROFIT_CALCULATION_RULES", "MANUAL_COST_PRICE_RULE", "ACTIVITY_COST_RULE"):
 			self.assertTrue(
 				hasattr(selling_controller, name),
 				f"selling_controller must import {name}: the gross-profit block uses it",

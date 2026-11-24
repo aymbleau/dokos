@@ -4708,13 +4708,16 @@ class TestSalesOrder(ERPNextTestSuite):
 			frappe.ValidationError, make_sales_order, item_code=bundle, qty=1, rate=1, do_not_submit=True
 		)
 
-	@change_settings("Selling Settings", {"validate_selling_price": 1, "editable_bundle_item_rates": 1})
+	@change_settings("Selling Settings", {"validate_selling_price": 1})  # @dokos
 	def test_selling_price_validation_for_bundle_priced_from_components(self):
 		bundle = make_item("_Test Bundle Priced From Components", {"is_stock_item": 0}).name
 		component = make_item("_Test Component Priced For Bundle", {"is_stock_item": 1}).name
 		make_stock_entry(item_code=component, target="_Test Warehouse - _TC", qty=1, basic_rate=100)
 		make_item_price(component, "Standard Selling", 400)
 		make_product_bundle(bundle, [component])
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": bundle}, "editable_bundle_item_rates", 1
+		)  # @dokos
 
 		so = make_sales_order(item_code=bundle, qty=1, rate=1, do_not_submit=True)
 		self.assertEqual(so.items[0].rate, 400)

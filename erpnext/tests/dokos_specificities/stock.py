@@ -63,6 +63,25 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		self.assertTrue(is_product_bundle(bundle_item, product_bundle_name=first.name))
 		self.assertFalse(is_product_bundle("_Test Dokos Bundle Component"))
 
+	def test_bundle_cost_sums_last_purchase_rate_of_the_row_version(self):
+		"""@dokos: set_valuation_rate values a bundle row from the version chosen on the row
+		and also sums its components' last_purchase_rate, so the gross profit works with the
+		"Last purchase rate" rule (#666). PR #67434 (MR !15914) pasted upstream's body over
+		it: NameError on ``product_bundle``/``last_purchase_rate`` for every bundle row."""
+		from erpnext.stock.get_item_details import set_valuation_rate
+
+		bundle_item = _ensure_item("_Test Dokos Bundle Cost Item", is_stock_item=0)
+		component = _ensure_item("_Test Dokos Bundle Cost Component")
+		frappe.db.set_value("Item", component, "last_purchase_rate", 40)
+		first = self._make_bundle_version(bundle_item, component, qty=2)
+		self._make_bundle_version(bundle_item, component, qty=5)
+
+		out = frappe._dict(warehouse="_Test Warehouse - _TC")
+		ctx = frappe._dict(item_code=bundle_item, company="_Test Company", product_bundle=first.name)
+		set_valuation_rate(out, ctx)
+
+		self.assertEqual(out.last_purchase_rate, 80)
+
 	def test_delivery_note_packing_list_keyed_by_item_code(self):
 		"""@dokos: PackingService.get_product_bundle_list must return new_item_code
 		values, not Product Bundle names. Bundle names are versioned ('PB-<item>-NNN'),
@@ -129,6 +148,32 @@ class TestDokosProductBundle(ERPNextTestSuite):
 			[priced],
 			"only the bundle flagged editable_bundle_item_rates is priced from its components",
 		)
+
+	@ERPNextTestSuite.change_settings(
+		"Selling Settings", {"validate_selling_price": 1, "editable_bundle_item_rates": 0}
+	)
+	def test_selling_price_check_follows_the_bundle_flag(self):
+		"""@dokos: validate_selling_price skips a bundle row priced from its components. PR
+		#67434 (MR !15914) reads that flag from Selling Settings; dokos keeps it on each
+		Product Bundle, so priced bundles were refused below their components' value."""
+		component = _ensure_item("_Test Dokos Price Check Bundle Component")
+		priced = _ensure_item("_Test Dokos Price Check Priced Bundle", is_stock_item=0)
+		plain = _ensure_item("_Test Dokos Price Check Plain Bundle", is_stock_item=0)
+		priced_bundle = self._make_bundle_version(priced, component)
+		frappe.db.set_value("Product Bundle", priced_bundle.name, "editable_bundle_item_rates", 1)
+		self._make_bundle_version(plain, component)
+
+		def check(item_code):
+			doc = frappe.new_doc("Sales Order")
+			doc.update({"company": "_Test Company", "transaction_date": frappe.utils.today()})
+			doc.append(
+				"items",
+				{"item_code": item_code, "qty": 1, "base_net_rate": 1, "valuation_rate": 100},
+			)
+			doc.validate_selling_price()
+
+		check(priced)
+		self.assertRaises(frappe.ValidationError, check, plain)
 
 	def test_return_keeps_bundle_rate_with_the_bundle_flag(self):
 		"""@dokos: a return keeps its original's bundle rate (PR #67449). Upstream gates

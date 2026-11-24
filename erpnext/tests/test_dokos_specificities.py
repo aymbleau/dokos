@@ -256,8 +256,9 @@ Multi-currency FX convergence port (PR #59144, MR !11964)
 
 Whitelisted-method permission scoping port (PR #59100, MR !11904)
 - pos_invoice.get_stock_availability keeps the product_bundle param -> HERE (TestDokosPermissionScopingPort)
-- selling_controller imports GROSS_PROFIT_CALCULATION_RULES / MANUAL_COST_PRICE_RULE
-  (dropped again by the UOM-restriction port, PR #59754, MR !12308)
+- selling_controller imports GROSS_PROFIT_CALCULATION_RULES / MANUAL_COST_PRICE_RULE /
+  ACTIVITY_COST_RULE (dropped again by the UOM-restriction port, PR #59754, MR !12308,
+  and by the bundle selling-price port, PR #67434, MR !15914)
                                                             -> HERE (TestDokosPermissionScopingPort)
 - get_bin_details / _get_bin_details return {} for an empty item_code (untagged until MR !11904;
   in-process callers moved to _get_bin_details by upstream #61869, MR !13833)
@@ -393,12 +394,16 @@ Manufacturing / shop floor
 Stock / product bundle
 - Reservation respects pinned bundle rows and their parent item -> HERE (TestDokosBundleReservation)  # @dokos
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
+- set_valuation_rate sums the row version's components' last_purchase_rate (#666; pasted
+  over by PR #67434, MR !15914)                             -> HERE (TestDokosProductBundle)
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
 - make_packing_list prices from children on the Product Bundle's own editable_bundle_item_rates
   flag and skips zero-quantity rows (PR #67702 -Xtheirs -> NameError)  # @dokos
                                                             -> HERE (TestDokosProductBundle)
 - make_packing_list keeps a return's bundle rate under the per-bundle flag (PR #67449 pasted
   upstream's return_against gate onto the Selling Settings read)  -> HERE (TestDokosProductBundle)
+- validate_selling_price skips bundle rows on the Product Bundle's own editable_bundle_item_rates
+  flag, not Selling Settings' (PR #67434, MR !15914)        -> HERE (TestDokosProductBundle)
 - POS Settings refuses an invoice type other than Sales Invoice outside tests ("use of POS
   Invoices is prohibited in Dokos"), before the upstream checks (dokos!14265)
                                                             -> HERE (TestDokosPOSSettingsInvoiceTypeProhibited)
