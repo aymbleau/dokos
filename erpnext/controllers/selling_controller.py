@@ -16,6 +16,7 @@ from erpnext.controllers.stock_controller import StockController
 from erpnext.selling.doctype.customer.customer import is_customer_blocked
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import validate_terms_and_conditions
 from erpnext.stock.doctype.item.item import set_item_default, validate_item_uoms
+from erpnext.stock.doctype.packed_item.packed_item import get_bundle_version_for_row
 from erpnext.stock.get_item_details import (  # @dokos: gross-profit calculation rules
 	ACTIVITY_COST_RULE,
 	GROSS_PROFIT_CALCULATION_RULES,
@@ -507,7 +508,14 @@ class SellingController(StockController):
 			if flt(item.base_net_rate) < flt(last_purchase_rate_in_sales_uom):
 				throw_message(item.idx, item.item_name, last_purchase_rate_in_sales_uom, "last purchase rate")
 
-			if is_internal_customer or not is_stock_item:
+			# a bundle row is valued from the version it is packed from, so match that one
+			bundle = not is_stock_item and get_bundle_version_for_row(item, self)  # @dokos
+			# bundle rows priced from their components get their final rate only once packed
+			# @dokos: the flag lives on each Product Bundle, not on Selling Settings
+			is_bundle = bundle and not frappe.get_cached_value(
+				"Product Bundle", bundle, "editable_bundle_item_rates"
+			)
+			if is_internal_customer or not (is_stock_item or is_bundle):
 				continue
 
 			rate_field = "valuation_rate" if self.doctype in ["Sales Order", "Quotation"] else "incoming_rate"
