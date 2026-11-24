@@ -139,6 +139,8 @@ def fetch_candidate_entries(company: str, from_date, to_date, connection=None, c
 		)
 	)
 
+	pushed_ids |= pushed_opening_entry_ids(company, from_date, to_date, client)
+
 	site = frappe.local.site
 	candidates = []
 	for entry in entries:
@@ -149,6 +151,35 @@ def fetch_candidate_entries(company: str, from_date, to_date, connection=None, c
 			continue
 		candidates.append(entry)
 	return candidates
+
+
+def pushed_opening_entry_ids(company: str, from_date, to_date, client) -> set[int]:
+	"""MyUnisoft ids of the opening entries this site pushed for the window's fiscal years.
+
+	Validated entries come back from ``POST /entries`` without ``entry_origin_partner_id``,
+	and an opening entry has no ``MyUnisoft Entry Sync`` row, so neither of the other two
+	checks recognises it: it was offered for import back into Dokos. Look each one up by
+	its partner id instead, one call per fiscal year.
+	"""
+	from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
+
+	abbr = frappe.get_cached_value("Company", company, "abbr")
+	fiscal_years = frappe.get_all(
+		"Fiscal Year",
+		filters={"year_start_date": ("<=", getdate(to_date)), "year_end_date": (">=", getdate(from_date))},
+		pluck="name",
+	)
+
+	ids = set()
+	for fiscal_year in fiscal_years:
+		try:
+			found = client.find_entry(f"dokos-{frappe.local.site}-{abbr}-AN-{fiscal_year}")
+		except MyUnisoftAPIError:
+			continue
+		entry_id = extract_entry_id(found or {})
+		if entry_id:
+			ids.add(entry_id)
+	return ids
 
 
 # ---------------------------------------------------------------------------- resolve + validate
@@ -182,7 +213,10 @@ class ImportEntryResolver:
 		not be resolved is left ``None``; :meth:`validate` is what turns that into a blocking
 		problem.
 		"""
-		diary_id = entry.get("diary_id")
+		# ``POST /entries`` nests the diary (``{"diary": {"id", "code", ...}}``); a flat
+		# ``diary_id`` is still read in case another route returns that shape.
+		diary = entry.get("diary") or {}
+		diary_id = diary.get("id") or entry.get("diary_id")
 		posting_date = getdate(entry.get("date_piece")) if entry.get("date_piece") else None
 		fiscal_year = fiscal_year_for_date(self.fiscal_years, posting_date) if posting_date else None
 
@@ -205,6 +239,7 @@ class ImportEntryResolver:
 
 		return {
 			"myunisoft_diary_id": diary_id,
+			"myunisoft_diary_code": diary.get("code") or entry.get("diary_code"),
 			"accounting_journal": self.diary_reverse_map.get(diary_id),
 			"posting_date": posting_date,
 			"fiscal_year": fiscal_year,
@@ -411,10 +446,10 @@ def stage_import(company: str, from_date: str, to_date: str) -> dict:
 				"posting_date": resolved["posting_date"],
 				"fiscal_year": resolved["fiscal_year"],
 				"myunisoft_diary_id": resolved["myunisoft_diary_id"],
-				"myunisoft_diary_code": entry.get("diary_code"),
+				"myunisoft_diary_code": resolved["myunisoft_diary_code"],
 				"accounting_journal": resolved["accounting_journal"],
 				"resolution_problems": frappe.as_json(entry_row["problems"], indent=1),
-				"payload": frappe.as_json(entry, indent=1, default=str),
+				"payload": frappe.as_json(entry, indent=1),
 				"status": "Failed" if entry_row["blocked"] else "Pending Review",
 			}
 		)
