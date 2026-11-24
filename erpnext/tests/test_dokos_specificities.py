@@ -1307,6 +1307,9 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
   last year, per day, adding same-day counts across doctypes; unfiltered it summed whole
   tables under one date and could time out the Connections counts -> HERE
   (TestDokosCustomerTimelineData)
+- boot_session exposes the Selling/Buying "show amount with tax in linked transactions" flags
+  for the linked transaction cards (set_linked_transaction_amounts; the -Xtheirs port of
+  PR #68511 deleted it and kept the call)                  -> HERE (TestDokosBootLinkedTransactionAmounts)
 - RFQ honours allow_zero_qty_in_supplier_quotation (source +
   behavioural; PR #59855 dropped the setting read and dedented the body) -> HERE (TestDokosMapperSpecificities)
 - Pick List groups Sales Orders by company AND currency    -> HERE (TestDokosMapperSpecificities)
@@ -1536,6 +1539,7 @@ from erpnext.tests.dokos_specificities.bank_statement import (
 	TestDokosBankTransactionRewriteIntegrity,
 	TestDokosPlaidAutomaticSync,
 )
+from erpnext.tests.dokos_specificities.boot import TestDokosBootLinkedTransactionAmounts
 from erpnext.tests.dokos_specificities.build_integrity import (
 	TestDokosDoctypeJsHookShape,
 	TestDokosErpnextBundleImports,
@@ -1840,6 +1844,7 @@ __all__ = [
 	"TestDokosCustomerGroupRoleSync",
 	"TestDokosCustomerStatus",
 	"TestDokosCustomerTimelineData",
+	"TestDokosBootLinkedTransactionAmounts",
 	"TestDokosDashboardAndOnboardingJson",
 	"TestDokosDefaultWarehouseLookup",
 	"TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost",
