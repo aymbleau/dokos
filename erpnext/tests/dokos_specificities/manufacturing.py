@@ -297,6 +297,41 @@ class TestDokosJobCardOperatorTestsKept(ERPNextTestSuite):
 		)
 
 
+class TestDokosWorkOrderOperatorTestsKept(ERPNextTestSuite):
+	"""@dokos: the behavioural tests of the Work Order quick actions stay in test_work_order.py.
+
+	They sit in an upstream test file, so a port that conflicts there loses them silently:
+	MR !15923 (PR #67354) resolved its test_work_order.py conflict with -Xtheirs and pasted
+	the upstream transferred-qty tests over all six of them.
+	"""
+
+	DOKOS_TESTS: ClassVar[tuple[str, ...]] = (
+		"test_quick_transfer_raw_materials",
+		"test_quick_create_finished_goods",
+		"test_quick_transfer_keeps_draft_on_insufficient_stock",
+		"test_transfer_preview_follows_requested_qty",
+		"test_transfer_preview_flags_serial_and_batch_rows",
+		"test_quick_create_finished_goods_keeps_draft_on_insufficient_stock",
+	)
+
+	def test_dokos_tests_are_still_defined(self):
+		path = Path(
+			frappe.get_app_path("erpnext", "manufacturing", "doctype", "work_order", "test_work_order.py")
+		)
+		tree = ast.parse(path.read_text())
+		test_class = next(
+			node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "TestWorkOrder"
+		)
+		defined = {node.name for node in test_class.body if isinstance(node, ast.FunctionDef)}
+
+		missing = [name for name in self.DOKOS_TESTS if name not in defined]
+		self.assertFalse(
+			missing,
+			f"@dokos: TestWorkOrder lost {missing} -- a port probably resolved a "
+			"test_work_order.py conflict to the upstream side; restore them",
+		)
+
+
 class TestDokosJobCardWorkingHoursAlignment(ERPNextTestSuite):
 	"""Job Card scheduling aligns a planned start on the workstation's working hours.
 
