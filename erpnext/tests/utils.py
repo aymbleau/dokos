@@ -187,7 +187,8 @@ class BootStrapTestData:
 		self.make_item_attribute()
 		self.make_asset_maintenance_team()
 		self.make_asset_category()
-		self.update_stock_settings()  # @dokos
+		self.update_stock_settings()
+		self.update_manufacturing_settings()
 		self.make_item()
 		self.make_product_bundle()
 		self.make_location()
@@ -266,6 +267,9 @@ class BootStrapTestData:
 		# @dokos: dokos defaults this to 1, upstream to 0; upstream tests rely on unrestricted UOMs
 		stock_settings.allow_uom_with_conversion_rate_defined_in_item = 0
 		stock_settings.save()
+
+	def update_manufacturing_settings(self):
+		frappe.db.set_single_value("Manufacturing Settings", "enable_operations_and_job_cards", 1)
 
 	def make_records(self, key, records):
 		doctype = records[0].get("doctype")
