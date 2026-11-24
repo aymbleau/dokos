@@ -3054,21 +3054,34 @@ class StockEntry(StockController, SubcontractingInwardController):
 			)
 			allowed_qty = wo_qty + ((allowance_percentage / 100) * wo_qty)
 
-			# No work order could mean independent Manufacture entry, if so skip validation
-			if self.work_order and self.fg_completed_qty > allowed_qty:
-				frappe.throw(
-					_("For quantity {0} should not be greater than allowed quantity {1}").format(
-						flt(self.fg_completed_qty), allowed_qty
-					)
-				)
+			self.add_to_stock_entry_detail(secondary_items, bom_no=self.bom_no)
 
-	def update_stock_ledger(self, allow_negative_stock=False, via_landed_cost_voucher=False):
-		"""On submit, post the source legs, recalculate once for bundles picked while posting them,
-		then post the target legs. Only the second call updates batch qty, for the whole voucher."""
-		source_entries, target_entries = [], []
-		finished_item_row = self.get_finished_item_row()
-		self.get_sle_for_source_warehouse(source_entries, finished_item_row)
-		self.get_sle_for_target_warehouse(target_entries, finished_item_row)
+		# Finished goods
+		self.load_items_from_bom()
+
+	def get_items_from_manufacture_stock_entry(self):
+		SE = frappe.qb.DocType("Stock Entry")
+		SED = frappe.qb.DocType("Stock Entry Detail")
+		query = frappe.qb.from_(SED).join(SE).on(SED.parent == SE.name).where(SE.docstatus == 1)
+
+		common_fields = [
+			SED.item_code,
+			SED.item_name,
+			SED.description,
+			SED.stock_uom,
+			SED.uom,
+			SED.conversion_factor,
+			SED.is_finished_item,
+			SED.secondary_item_type,
+			SED.valuation_type,
+			SED.bom_secondary_item,
+			SED.batch_no,
+			SED.serial_no,
+			SED.use_serial_batch_fields,
+			SED.s_warehouse,
+			SED.t_warehouse,
+			SED.bom_no,
+		]
 
 		if self.docstatus == 2:
 			self.make_sl_entries(
@@ -3239,10 +3252,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 				sl_entries.append(sle)
 
-	def get_gl_entries(self, inventory_account_map):
-		gl_entries = super().get_gl_entries(inventory_account_map)
-
-		item_account_wise_additional_cost = self._build_additional_cost_per_item_account()
+			self.add_to_stock_entry_detail(secondary_items_dict, bom_no=self.bom_no)
 
 		if item_account_wise_additional_cost:
 			self._append_additional_cost_gl_entries(gl_entries, item_account_wise_additional_cost)
@@ -3532,10 +3542,17 @@ class StockEntry(StockController, SubcontractingInwardController):
 				)
 			)
 
-	def cancel_stock_reservation_entries_for_subcontracting(self):
-		from erpnext.stock.doctype.stock_reservation_entry.stock_reservation_entry import (
-			cancel_stock_reservation_entries,
-		)
+		# net of the BOM's rounded loss qty, as BOM costing counts it; that loss can take the whole qty
+		precision = frappe.get_precision("Stock Entry Detail", "qty")
+		for item in item_dict.values():
+			item.from_warehouse = ""
+			item.qty = flt(item.qty - flt(item.process_loss_qty), precision)
+
+		return {key: item for key, item in item_dict.items() if item.qty > 0}
+
+	def set_secondary_items_from_job_card(self):
+		if self.purpose not in ["Manufacture", "Repack"]:
+			return
 
 		if self.purpose == "Send to Subcontractor" or self.is_reserved_components_return:
 			cancel_stock_reservation_entries(
