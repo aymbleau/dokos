@@ -822,13 +822,22 @@ class BuyingController(SubcontractingController):
 				item.valuation_rate = (
 					net_rate
 					+ item.item_tax_amount
-					+ flt(item.landed_cost_voucher_amount)
+					+ self.get_accepted_landed_cost(item)  # @dokos
 					+ flt(item.get("amount_difference_with_purchase_invoice"))
 				) / qty_in_stock_uom
 			else:
 				item.valuation_rate = 0.0
 
 		update_regional_item_valuation_rate(self)
+
+	# @dokos: rejected material of a transfer keeps its transit value, so its share of the charge is expensed
+	def get_accepted_landed_cost(self, row) -> float:
+		landed_cost = flt(row.landed_cost_voucher_amount)
+		accepted_qty = get_stock_qty(row, row.qty)
+		if not landed_cost or not accepted_qty or not self.has_rejected_stock(row):
+			return landed_cost
+
+		return landed_cost * accepted_qty / (accepted_qty + get_stock_qty(row, row.rejected_qty))
 
 	def get_rejected_valuation_rate(self, row) -> float:
 		if not is_rejected_material_valued(self.doctype, row.name):
