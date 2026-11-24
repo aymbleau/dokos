@@ -107604,3 +107604,8 @@ msgstr "1 tâche en retard"
 #: erpnext/projects/project_health.py
 msgid "1 past assignment without time logged"
 msgstr "1 affectation passée sans temps saisi"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "no estimate"
+msgstr "sans estimation"

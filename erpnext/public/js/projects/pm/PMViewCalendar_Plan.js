@@ -775,6 +775,23 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					duration: { months: 1 },
 					slotMinWidth: 44,
 					buttonText: __("Month"),
+					// @dokos: "lun. 2" needs 50px, a month column has 44: weekday initial above the day
+					slotLabelContent: ({ date }) => ({
+						domNodes: [
+							h(
+								"span",
+								{
+									class: "pm-month-day",
+									title: formatDay(ymd(date), "weekdayDayMonth"),
+								},
+								h("span", {
+									class: "pm-month-weekday",
+									text: formatDay(ymd(date), "weekdayInitial"),
+								}),
+								h("span", { text: String(date.getDate()) })
+							),
+						],
+					}),
 				},
 			},
 			headerToolbar: {
@@ -1312,11 +1329,15 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					);
 				}
 				const ratio = planned ? Math.min(1, allocated / planned) : 1;
+				// @dokos: assigned work without any expected time: "of 0h" read as a mistake
+				const budget = planned
+					? __("of {0}", [formatHours(planned)], "PM View")
+					: __("no estimate", null, "PM View");
 				return h(
 					"div",
 					{ class: "pm-planned-stack" },
 					text(formatHours(allocated), "pm-planned-main"),
-					text(__("of {0}", [formatHours(planned)], "PM View"), "pm-planned-sub"),
+					text(budget, "pm-planned-sub"),
 					h(
 						"span",
 						{ class: "pm-bar pm-planned-bar", attrs: { "aria-hidden": "true" } },
@@ -1339,7 +1360,12 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					"div",
 					{ class: "pm-planned-stack" },
 					text(formatMinutes(assigned), "pm-planned-main"),
-					expected ? text(__("of {0}", [formatHours(expected)], "PM View"), "pm-planned-sub") : null
+					text(
+						expected
+							? __("of {0}", [formatHours(expected)], "PM View")
+							: __("no estimate", null, "PM View"),
+						"pm-planned-sub"
+					)
 				);
 			}
 			case "load": {
