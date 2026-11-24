@@ -95500,7 +95500,7 @@ msgstr "Montant total de la contribution pour les commandes : {0}"
 #: erpnext/manufacturing/doctype/bom/bom.json:378
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json:235
 msgid "Total Cost"
-msgstr "Coût Total"
+msgstr "Coût total"
 
 #. Label of the base_total_cost (Currency) field in DocType 'BOM'
 #: erpnext/manufacturing/doctype/bom/bom.json:389
