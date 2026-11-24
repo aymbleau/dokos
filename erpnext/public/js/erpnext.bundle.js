@@ -32,6 +32,7 @@ import "./utils/event_slot_booking_quick_entry"; // @dokos
 import "./call_popup/call_popup";
 import "./utils/dimension_tree_filter";
 import "./utils/ledger_preview.js";
+import "./utils/payment_ledger.js";
 import "./utils/unreconcile.js";
 import "./utils/item_close";
 import "./utils/barcode_scanner";
