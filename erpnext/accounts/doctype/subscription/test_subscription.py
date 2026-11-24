@@ -2246,6 +2246,23 @@ class TestSubscription(ERPNextTestSuite):
 			],
 		)
 
+	# @dokos: a customer whose only subscription was deleted stayed a Subscriber
+	def test_deleting_last_subscription_clears_subscriber_status(self):
+		customer = frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": "_Test Deleted Subscription Customer",
+				"customer_group": "_Test Customer Group",
+				"territory": "_Test Territory",
+			}
+		).insert()
+		subscription = create_subscription(customer=customer.name)
+		self.assertEqual(frappe.db.get_value("Customer", customer.name, "status"), "Subscriber")
+
+		subscription.delete()
+
+		self.assertEqual(frappe.db.get_value("Customer", customer.name, "status"), "Enabled")
+
 
 # @dokos: dokos/dokos#766 -- the scheduled jobs loop over every subscription of the site
 def only_subscriptions(*names):
@@ -2425,7 +2442,7 @@ def create_portal_user(email="_test_portal_subscriber@example.com"):
 
 def create_subscription(*args, **kwargs):
 	subscription = frappe.new_doc("Subscription")
-	subscription.customer = "_Test Customer"
+	subscription.customer = kwargs.get("customer") or "_Test Customer"  # @dokos
 	subscription.company = "_Test Company"
 	subscription.currency = "INR"
 	subscription.contact_person = kwargs.get("contact_person")  # @dokos

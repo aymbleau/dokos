@@ -162,6 +162,14 @@ const columns = [
 	{ field: "bank_party_name", label: __("Party"), primary: true },
 	{ field: "description", label: __("Description"), html: true },
 	{
+		field: "amount",
+		label: __("Amount"),
+		align: "right",
+		numeric: true,
+		format: formatAmount,
+		sortable: true,
+	},
+	{
 		field: "debit",
 		label: __("Debit"),
 		align: "right",
@@ -193,14 +201,6 @@ const columns = [
 		html: true,
 		noSelect: true,
 		format: formatCashFlowCategory,
-	},
-	{
-		field: "amount",
-		label: __("Amount"),
-		align: "right",
-		numeric: true,
-		format: formatAmount,
-		sortable: true,
 	},
 	{
 		field: "link",

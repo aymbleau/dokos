@@ -13,27 +13,46 @@ from frappe import _
 
 CRON = {"Daily": "0 8 * * *", "Weekly": "0 8 * * 1", "Monthly": "0 8 1 * *"}
 ROW_LIMIT = 20
+# The Write with AI default (2000 tokens) cuts a digest of several sections mid-sentence.
+AI_MAX_TOKENS = 4000
 TODAY = "{{ frappe.utils.today() }}"
+# Same ranges as the Run Report action (get_period_date_range): one period that ends today.
+PERIOD_START = {
+	"Daily": "{{ frappe.utils.add_to_date(frappe.utils.today(), days=-1) }}",
+	"Weekly": "{{ frappe.utils.add_to_date(frappe.utils.today(), days=-7) }}",
+	"Monthly": "{{ frappe.utils.add_to_date(frappe.utils.today(), months=-1) }}",
+}
+YEAR_START = "{{ frappe.utils.get_year_start(frappe.utils.today(), as_str=True) }}"
 
 # (digest cards, step key, step): a step runs when one of its cards is enabled.
 # "period" steps read the digest period; "year" steps read the year to date.
+# Invoice totals are number cards: a register gives invoice rows, so a row limit cuts the total,
+# and its output is too large for a flow step (step_output_limit).
 STEPS = [
 	(
-		("income", "invoiced_amount", "sales_invoice"),
+		("income", "sales_invoice"),
 		"sales_invoices",
-		{"report": "Sales Register", "period": True},
+		{"number_card": "Total Outgoing Bills", "date_field": "posting_date", "period": True},
 	),
 	(
 		("expenses_booked", "purchase_invoice"),
 		"purchase_invoices",
-		{"report": "Purchase Register", "period": True},
+		{"number_card": "Total Incoming Bills", "date_field": "posting_date", "period": True},
 	),
-	(("income_year_to_date",), "sales_invoices_this_year", {"report": "Sales Register", "year": True}),
-	(("expense_year_to_date",), "purchase_invoices_this_year", {"report": "Purchase Register", "year": True}),
+	(
+		("income_year_to_date",),
+		"sales_invoices_this_year",
+		{"number_card": "Total Outgoing Bills", "date_field": "posting_date", "year": True},
+	),
+	(
+		("expense_year_to_date",),
+		"purchase_invoices_this_year",
+		{"number_card": "Total Incoming Bills", "date_field": "posting_date", "year": True},
+	),
 	(("sales_order",), "sales_orders", {"report": "Sales Order Analysis", "period": True}),
 	(("purchase_order",), "purchase_orders", {"report": "Purchase Order Analysis", "period": True}),
 	(
-		("credit_balance",),
+		("invoiced_amount",),
 		"receivables",
 		{
 			"report": "Accounts Receivable Summary",
@@ -49,7 +68,7 @@ STEPS = [
 		},
 	),
 	(
-		("bank_balance",),
+		("bank_balance", "credit_balance"),
 		"bank_balances",
 		{"report": "Account Balance", "filters": {"report_date": TODAY, "account_type": "Bank"}},
 	),
@@ -120,13 +139,19 @@ def get_actions(digest, use_ai: bool) -> list[dict]:
 	if not recipients:
 		frappe.throw(_("Add at least one enabled recipient to the digest"))
 
-	actions = [make_action(key, step, digest) for key, step in steps]
+	actions = [make_action(key, step, digest) for key, step, _label in steps]
 	if use_ai:
 		actions.append(
 			{
 				"action_type": "GenerateText",
 				"step_key": "summary",
-				"params": json.dumps({"prompt": get_prompt(digest), "include_document": 0}),
+				"params": json.dumps(
+					{
+						"prompt": get_prompt(digest, steps),
+						"include_document": 0,
+						"max_tokens": AI_MAX_TOKENS,
+					}
+				),
 			}
 		)
 	actions.append(
@@ -145,25 +170,28 @@ def get_actions(digest, use_ai: bool) -> list[dict]:
 	return actions
 
 
-def get_data_steps(digest) -> list[tuple[str, dict]]:
+def get_data_steps(digest) -> list[tuple[str, dict, str]]:
+	"""(step key, step, label) of each step a section of the digest asks for.
+
+	The label is the digest's own label of the first section the step covers: two steps
+	can read the same number card, so the card label cannot tell them apart.
+	"""
 	steps = []
 	for cards, key, step in STEPS:
-		if not any(digest.get(card) for card in cards):
+		enabled = [card for card in cards if digest.get(card)]
+		if not enabled:
 			continue
 		if step.get("report") and not frappe.db.exists("Report", step["report"]):
 			continue
 		if step.get("number_card") and not frappe.db.exists("Number Card", step["number_card"]):
 			continue
-		steps.append((key, step))
+		steps.append((key, step, _(digest.meta.get_label(enabled[0]))))
 	return steps
 
 
 def make_action(key: str, step: dict, digest) -> dict:
 	if step.get("number_card"):
-		doctype = frappe.db.get_value("Number Card", step["number_card"], "document_type")
-		filters = {"company": digest.company} if frappe.get_meta(doctype).has_field("company") else {}
-		params = {"number_card": step["number_card"], "filters": filters}
-		return {"action_type": "ReadNumberCard", "step_key": key, "params": json.dumps(params)}
+		return make_number_card_action(key, step, digest)
 
 	params = {
 		"report": step["report"],
@@ -177,6 +205,18 @@ def make_action(key: str, step: dict, digest) -> dict:
 	return {"action_type": "RunReport", "step_key": key, "params": json.dumps(params)}
 
 
+def make_number_card_action(key: str, step: dict, digest) -> dict:
+	doctype = frappe.db.get_value("Number Card", step["number_card"], "document_type")
+	filters = {"company": digest.company} if frappe.get_meta(doctype).has_field("company") else {}
+	start = PERIOD_START[digest.frequency] if step.get("period") else YEAR_START if step.get("year") else None
+	if start:
+		filters[step["date_field"]] = ["Between", [start, TODAY]]
+		# Read Number Card renders the Jinja of a filters string, not of the values in a list.
+		filters = json.dumps(filters)
+	params = {"number_card": step["number_card"], "filters": filters}
+	return {"action_type": "ReadNumberCard", "step_key": key, "params": json.dumps(params)}
+
+
 def get_recipients(digest) -> list[str]:
 	users = [row.recipient for row in digest.recipients if row.recipient]
 	if not users:
@@ -188,17 +228,30 @@ def get_message(steps, use_ai: bool) -> str:
 	if use_ai:
 		return "{{ steps.summary.html }}"
 	parts = []
-	for key, step in steps:
+	for key, step, label in steps:
 		if step.get("number_card"):
-			parts.append(f"<p><b>{{{{ steps.{key}.label }}}}</b>: {{{{ steps.{key}.formatted_value }}}}</p>")
+			parts.append(
+				f"<p><b>{frappe.utils.escape_html(label)}</b>: {{{{ steps.{key}.formatted_value }}}}</p>"
+			)
 		else:
 			parts.append(f"{{{{ steps.{key}.html }}}}")
 	return "\n".join(parts)
 
 
-def get_prompt(digest) -> str:
-	return _(
+def get_prompt(digest, steps) -> str:
+	intro = _(
 		"Write the {0} activity digest of the company {1} for its managers."
 		" Start with the three most important facts, then one short section per data block."
 		" Compare amounts when it helps and point out what needs an action (late orders, unpaid invoices)."
+		" Use only the figures of the data."
 	).format(_(digest.frequency).lower(), digest.company)
+	blocks = "\n".join(f"- {key}: {label}{get_scope(step)}" for key, step, label in steps)
+	return f"{intro}\n\n{_('Data blocks, by step key:')}\n{blocks}"
+
+
+def get_scope(step) -> str:
+	if step.get("period"):
+		return _(" (net total of the period)")
+	if step.get("year"):
+		return _(" (net total since January 1, the period included)")
+	return ""
