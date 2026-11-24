@@ -38,8 +38,25 @@ class AccountingJournal(Document):
 		self.name = " - ".join(parts)
 
 	def validate(self):
+		self.remove_duplicate_conditions()  # @dokos
 		if self.conditions:
 			self.validate_conditions()
+
+	def remove_duplicate_conditions(self):  # @dokos
+		"""Drop rules identical to an earlier one: they never change which journal is chosen."""
+		seen = set()
+		unique = []
+		for condition in self.conditions:
+			key = rule_key(condition.document_type, condition.condition)
+			if key in seen:
+				continue
+			seen.add(key)
+			unique.append(condition)
+
+		if len(unique) != len(self.conditions):
+			self.conditions = unique
+			for idx, condition in enumerate(self.conditions, start=1):
+				condition.idx = idx
 
 	def validate_conditions(self):
 		for condition in self.conditions:
@@ -49,6 +66,11 @@ class AccountingJournal(Document):
 					frappe.safe_eval(condition.condition, None, get_context(temp_doc))
 				except Exception:
 					frappe.throw(_("The Condition '{0}' is invalid").format(condition))
+
+
+def rule_key(document_type: str | None, condition: str | None) -> tuple[str, str]:  # @dokos
+	"""What makes two journal rules the same: the document type and the condition, blanks ignored."""
+	return (document_type or "", " ".join((condition or "").split()))
 
 
 @frappe.whitelist()

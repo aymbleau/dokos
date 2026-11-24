@@ -117,9 +117,16 @@ def create_accounting_journals(company, bank_account_name=None):
 			}
 		)
 
+	company_abbr = frappe.get_cached_value("Company", company, "abbr")
 	for journal in journals:
+		# @dokos: insert(ignore_if_duplicate=True) skips an existing parent row but still
+		# inserts the child rows, so each call appended the rules to the existing journal
+		# again (a site set up through several Company saves had every rule 5 or 6 times).
+		if frappe.db.exists("Accounting Journal", f"{journal['journal_code'].strip()} - {company_abbr}"):
+			continue
+
 		try:
-			frappe.get_doc(journal).insert(ignore_if_duplicate=True)
+			frappe.get_doc(journal).insert()
 		except Exception:
 			frappe.log_error(title=_("Error while creating accounting journals"))
 
