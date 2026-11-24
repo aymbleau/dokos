@@ -2168,10 +2168,10 @@ msgstr ""
 msgid "A naming series conflict occurred while creating serial numbers. Please change the naming series for the item {0}."
 msgstr "Un conflit de série de nommage s'est produit lors de la création des numéros de série. Veuillez modifier la série de nommage pour l'article {0}."
 
-#: erpnext/templates/emails/confirm_appointment.html:2
+#: erpnext/templates/emails/confirm_appointment.html:1
 #, python-brace-format
-msgid "A new appointment has been created for you on {}"
-msgstr "Un nouveau rendez-vous a été créé pour vous le {}"
+msgid "A new appointment has been created for you with {0}"
+msgstr "Un nouveau rendez-vous a été créé pour vous auprès de {0}"
 
 #: erpnext/accounts/notification/notification_for_new_fiscal_year/notification_for_new_fiscal_year.html:3
 msgid "A new fiscal year has been automatically created."
