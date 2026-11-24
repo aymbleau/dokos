@@ -388,7 +388,10 @@ def lock_source_rate(out: frappe._dict, source_row) -> None:
 
 
 def set_valuation_rate(out: frappe._dict, ctx: frappe._dict):
-	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
+	from erpnext.stock.doctype.packed_item.packed_item import (
+		get_component_stock_qty_per_unit,
+		get_product_bundle_name,  # @dokos
+	)
 
 	# @dokos: value the version selected on the row, falling back to the active one
 	bundle_name = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.get("product_bundle") or "")
@@ -397,21 +400,23 @@ def set_valuation_rate(out: frappe._dict, ctx: frappe._dict):
 		# valued with the same basis. Aggregate every cost basis (not only valuation rate)
 		# so the gross profit works whatever gross_profit_calculation_rule is chosen (#666).
 		valuation_rate = 0.0
-		last_purchase_rate = 0.0
-		product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)
+		last_purchase_rate = 0.0  # @dokos
+		product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)  # @dokos
 
-		for bundle_item in product_bundle.items:
+		for bundle_item in product_bundle.items:  # @dokos
+			# both rates are per component stock unit, so weigh them by the stock qty
+			stock_qty = get_component_stock_qty_per_unit(bundle_item, None)
 			valuation_rate += flt(
 				_get_valuation_rate(bundle_item.item_code, ctx.company, out.get("warehouse")).get(
 					"valuation_rate"
 				)
-				* bundle_item.qty
+				* stock_qty
 			)
-			last_purchase_rate += flt(
-				frappe.get_cached_value("Item", bundle_item.item_code, "last_purchase_rate")
-			) * flt(bundle_item.qty)
+			last_purchase_rate += (  # @dokos
+				flt(frappe.get_cached_value("Item", bundle_item.item_code, "last_purchase_rate")) * stock_qty
+			)
 
-		out.update({"valuation_rate": valuation_rate, "last_purchase_rate": last_purchase_rate})
+		out.update({"valuation_rate": valuation_rate, "last_purchase_rate": last_purchase_rate})  # @dokos
 
 	else:
 		out.update(_get_valuation_rate(ctx.item_code, ctx.company, out.get("warehouse")))
