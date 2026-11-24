@@ -841,7 +841,17 @@ authorized_modes_of_payment = (
 regional_overrides = {
 	"France": {
 		"erpnext.tests.test_regional.test_method": "erpnext.regional.france.utils.test_method",
-		"erpnext.accounts.report.balance_sheet.balance_sheet.execute": "erpnext.regional.france.report.balance_sheet.balance_sheet.execute",
+		"erpnext.accounts.utils.get_payment_gateway_account_placement": "erpnext.regional.france.payment_gateways.get_payment_gateway_account_placement",  # @dokos
+		# PCG balance sheet: the shared report drives it through these extension points
+		# instead of a fork of execute()
+		"erpnext.accounts.report.balance_sheet.balance_sheet.build_balance_sheet_period_list": "erpnext.regional.france.financial_statements.build_balance_sheet_period_list",
+		"erpnext.accounts.report.balance_sheet.balance_sheet.get_section_order": "erpnext.regional.france.financial_statements.get_section_order",
+		"erpnext.accounts.report.financial_statements.load_accounts": "erpnext.regional.france.financial_statements.load_accounts",
+		"erpnext.accounts.report.financial_statements.apply_regional_reclassification": "erpnext.regional.france.balance_sheet_presentation.apply_reclassification",
+		"erpnext.accounts.doctype.financial_report_template.financial_report_engine.include_account_in_row": "erpnext.regional.france.financial_statements.include_account_in_row",
+		"erpnext.accounts.doctype.financial_report_template.financial_report_engine.extend_template_period_list": "erpnext.regional.france.financial_statements.extend_template_period_list",  # @dokos
+		"erpnext.accounts.doctype.financial_report_template.financial_report_engine.complete_account_data": "erpnext.regional.france.financial_statements.complete_account_data",  # @dokos
+		"erpnext.accounts.report.profit_and_loss_statement.profit_and_loss_statement.execute": "erpnext.regional.france.report.profit_and_loss.profit_and_loss.execute",
 		"erpnext.accounts.report.trial_balance.trial_balance.execute": "erpnext.regional.france.report.trial_balance.trial_balance.execute",
 		"erpnext.accounts.report.trial_balance.trial_balance.execute_snapshot_report": "erpnext.regional.france.report.trial_balance.trial_balance.execute_snapshot_report",
 		"erpnext.accounts.doctype.payment_entry.payment_entry.add_regional_taxes": "erpnext.regional.france.extensions.payment_entry.add_regional_taxes",
