@@ -1129,6 +1129,8 @@ class ItemBookingAvailabilities:
 			sch_end = get_datetime(scheduled_item.get("ends_on"))
 			if not sch_start or not sch_end:
 				continue  # For some reason this fails
+			if sch_end <= line_start:
+				continue
 			if sch_start < line_start:
 				# Ok, but the scheduled item begins before the current slot, trim it.
 				current_schedule.append((line_start, sch_end))
