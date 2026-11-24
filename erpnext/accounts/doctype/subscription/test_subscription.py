@@ -520,7 +520,7 @@ class TestSubscription(ERPNextTestSuite):
 
 	# @dokos
 	def test_desk_invoice_of_a_subscription_order_bills_its_period(self):
-		from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice
+		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 
 		subscription = create_subscription(
 			**{
