@@ -100,6 +100,17 @@ def boot_session(bootinfo):
 		bootinfo.sysdefaults.repost_allowed_doctypes = frappe.get_hooks("repost_allowed_doctypes")
 
 
+# @dokos: tells the linked transaction cards (erpnext.utils.timeline_amounts) to show the amount incl. taxes
+def set_linked_transaction_amounts(bootinfo):
+	for settings, key in (
+		("Selling Settings", "show_amount_with_tax_in_linked_sales_transactions"),
+		("Buying Settings", "show_amount_with_tax_in_linked_purchase_transactions"),
+	):
+		bootinfo.sysdefaults[key] = cint(
+			frappe.get_single_value(settings, "show_amount_with_tax_in_linked_transactions")
+		)
+
+
 def get_boot_companies():
 	# every company is listed (currency is needed client-side); ledger defaults only where readable
 	companies = frappe.get_all("Company", fields=list(BOOT_COMPANY_FIELDS), limit_page_length=0)
