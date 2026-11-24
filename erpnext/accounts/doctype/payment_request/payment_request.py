@@ -610,10 +610,6 @@ class PaymentRequest(Document):
 		if not si.items:
 			return
 
-		# @dokos: the subscription links the invoice by these dates
-		si.from_date, si.to_date = frappe.db.get_value(
-			"Sales Order", self.reference_name, ["from_date", "to_date"]
-		)
 		si.allocate_advances_automatically = True
 		# @dokos: explain the missing naming series instead of a bare mandatory field error
 		if invoice_has_no_default_naming_series(si):
