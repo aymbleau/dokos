@@ -3,7 +3,9 @@
 """@dokos: replace an Email Digest with an Automation Flow.
 
 The flow runs standard reports and number cards (Run Report, Read Number Card), can summarise
-them with AI (Write with AI, from Dokos AI) and emails the result (Send Notification).
+them with AI (AI: JSON Output, from Dokos AI) and emails the result (Send Notification).
+The email is laid out by digest_email.render_digest_email from the step outputs: the AI
+writes only the summary, never the amounts.
 """
 
 import json
@@ -13,8 +15,20 @@ from frappe import _
 
 CRON = {"Daily": "0 8 * * *", "Weekly": "0 8 * * 1", "Monthly": "0 8 1 * *"}
 ROW_LIMIT = 20
-# The Write with AI default (2000 tokens) cuts a digest of several sections mid-sentence.
-AI_MAX_TOKENS = 4000
+AI_ACTION = "AIJsonOutput"
+# A headline and three priorities.
+AI_MAX_TOKENS = 1000
+SUMMARY_SCHEMA = {
+	"type": "object",
+	"properties": {
+		"headline": {"type": "string", "minLength": 1, "maxLength": 400},
+		"priorities": {"type": "array", "items": {"type": "string", "maxLength": 200}, "maxItems": 3},
+	},
+	"required": ["headline", "priorities"],
+	"additionalProperties": False,
+}
+# Report steps that the email lays out as a section; the other reports are listed with a link.
+SECTION_STEPS = {"receivables": "receivables", "payables": "payables", "bank_balances": "bank"}
 TODAY = "{{ frappe.utils.today() }}"
 # Same ranges as the Run Report action (get_period_date_range): one period that ends today.
 PERIOD_START = {
@@ -119,7 +133,7 @@ def get_digest_flow_options() -> dict:
 	from frappe.automation_engine.actions.base import get_action_registry
 
 	registry = get_action_registry()
-	return {"available": "RunReport" in registry, "ai_available": "GenerateText" in registry}
+	return {"available": "RunReport" in registry, "ai_available": AI_ACTION in registry}
 
 
 def check_flow_actions(use_ai: bool):
@@ -143,12 +157,13 @@ def get_actions(digest, use_ai: bool) -> list[dict]:
 	if use_ai:
 		actions.append(
 			{
-				"action_type": "GenerateText",
+				"action_type": AI_ACTION,
 				"step_key": "summary",
 				"params": json.dumps(
 					{
 						"prompt": get_prompt(digest, steps),
-						"include_document": 0,
+						"json_schema": json.dumps(SUMMARY_SCHEMA, indent=1),
+						"inputs": ",".join(key for key, _step, _label in steps),
 						"max_tokens": AI_MAX_TOKENS,
 					}
 				),
@@ -162,7 +177,7 @@ def get_actions(digest, use_ai: bool) -> list[dict]:
 					"channel": "Email",
 					"recipients": recipients,
 					"subject": _("{0} digest of {1}").format(_(digest.frequency), digest.company),
-					"message": get_message(steps, use_ai),
+					"message": get_message(digest, steps, use_ai),
 				}
 			),
 		}
@@ -173,8 +188,8 @@ def get_actions(digest, use_ai: bool) -> list[dict]:
 def get_data_steps(digest) -> list[tuple[str, dict, str]]:
 	"""(step key, step, label) of each step a section of the digest asks for.
 
-	The label is the digest's own label of the first section the step covers: two steps
-	can read the same number card, so the card label cannot tell them apart.
+	The label is the digest's own label of the first section the step covers, untranslated: two
+	steps can read the same number card, so the card label cannot tell them apart.
 	"""
 	steps = []
 	for cards, key, step in STEPS:
@@ -185,7 +200,7 @@ def get_data_steps(digest) -> list[tuple[str, dict, str]]:
 			continue
 		if step.get("number_card") and not frappe.db.exists("Number Card", step["number_card"]):
 			continue
-		steps.append((key, step, _(digest.meta.get_label(enabled[0]))))
+		steps.append((key, step, digest.meta.get_label(enabled[0])))
 	return steps
 
 
@@ -224,34 +239,50 @@ def get_recipients(digest) -> list[str]:
 	return frappe.get_all("User", filters={"name": ("in", users), "enabled": 1}, pluck="email")
 
 
-def get_message(steps, use_ai: bool) -> str:
-	if use_ai:
-		return "{{ steps.summary.html }}"
-	parts = []
+def get_message(digest, steps, use_ai: bool) -> str:
+	"""A call of render_digest_email with what each step is for; it renders at each run."""
+	config = {
+		"company": digest.company,
+		"frequency": digest.frequency,
+		"summary": "summary" if use_ai else "",
+		"kpis": [],
+		"reports": [],
+		**dict.fromkeys(SECTION_STEPS.values(), ""),
+	}
 	for key, step, label in steps:
 		if step.get("number_card"):
-			parts.append(
-				f"<p><b>{frappe.utils.escape_html(label)}</b>: {{{{ steps.{key}.formatted_value }}}}</p>"
-			)
+			config["kpis"].append({"key": key, "label": label, "scope": get_scope(step)})
+		elif key in SECTION_STEPS:
+			config[SECTION_STEPS[key]] = key
 		else:
-			parts.append(f"{{{{ steps.{key}.html }}}}")
-	return "\n".join(parts)
+			config["reports"].append({"key": key, "label": label})
+	# JSON with no true, false or null is also a Jinja dict literal.
+	return f"{{{{ render_digest_email(steps, {json.dumps(config, ensure_ascii=False)}) }}}}"
 
 
 def get_prompt(digest, steps) -> str:
 	intro = _(
-		"Write the {0} activity digest of the company {1} for its managers."
-		" Start with the three most important facts, then one short section per data block."
-		" Compare amounts when it helps and point out what needs an action (late orders, unpaid invoices)."
-		" Use only the figures of the data."
+		"Summarise the {0} activity digest of the company {1} for its managers."
+		" headline: one or two sentences with the most important fact and what to do first."
+		" priorities: at most three short actions (customers to chase, suppliers to pay, orders to bill),"
+		" each naming the customer, supplier or document and its amount."
+		" Use only the figures of the data. Write in the language of these instructions."
 	).format(_(digest.frequency).lower(), digest.company)
-	blocks = "\n".join(f"- {key}: {label}{get_scope(step)}" for key, step, label in steps)
+	blocks = "\n".join(f"- {key}: {_(label)}{get_scope_hint(step)}" for key, step, label in steps)
 	return f"{intro}\n\n{_('Data blocks, by step key:')}\n{blocks}"
 
 
 def get_scope(step) -> str:
+	"""What a number card adds up: "period", "year" or nothing."""
 	if step.get("period"):
-		return _(" (net total of the period)")
+		return "period"
 	if step.get("year"):
-		return _(" (net total since January 1, the period included)")
+		return "year"
 	return ""
+
+
+def get_scope_hint(step) -> str:
+	from erpnext.setup.doctype.email_digest.digest_email import get_scope_label
+
+	scope = get_scope_label(get_scope(step))
+	return f" ({scope.lower()})" if scope else ""
