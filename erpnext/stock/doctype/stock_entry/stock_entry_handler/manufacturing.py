@@ -526,12 +526,56 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 			return
 		for key in self.available_materials:
 			row = self.available_materials[key]
-			# upstream #63123: a material is only covered by the entries that consumed it
-			pending_qty = transferred_qty - sum(row.consumed_for.values())
-			if flt(min(pending_qty_to_mfg, pending_qty) - fg_completed_qty, fg_precision) <= 0:
+			pending_qty, covered_qty = self.get_material_pending_qty(key, transferred_qty, pending_qty_to_mfg)
+			if flt(covered_qty - fg_completed_qty, fg_precision) <= 0:
 				# an entry for all that is pending consumes what is left
 				pending_qty = fg_completed_qty
 			self._append_transfer_based_rm(row, pending_qty)
+
+	def get_material_pending_qty(self, key, transferred_qty, pending_qty_to_mfg):
+		"""Qty the material left in WIP is for, and the part of it that is ready to manufacture."""
+		if self.doc.work_order and self.wo_doc.transfer_material_against == "Job Card":
+			# upstream #67460
+			pending_qty = self.get_job_card_material_pending_qty(key, transferred_qty)
+			return pending_qty, pending_qty
+
+		# upstream #63123: a material is only covered by the entries that consumed it
+		pending_qty = transferred_qty - sum(self.available_materials[key].consumed_for.values())
+		return pending_qty, min(pending_qty_to_mfg, pending_qty)
+
+	def get_job_card_material_pending_qty(self, key, transferred_qty):
+		"""The Work Order's transferred qty follows the completed operations, not the moved material,
+		so use the item's moved share of its required qty, over its alternatives and warehouses."""
+		item_code = key[2] or key[0]
+		consumed_for = {}
+		for material_key, row in self.available_materials.items():
+			if (material_key[2] or material_key[0]) == item_code:
+				consumed_for.update(row.consumed_for)
+
+		# material moved in excess is spread over the order qty
+		transferred_for_qty = min(
+			self.get_material_transferred_for_qty(item_code), max(flt(self.wo_doc.qty), transferred_qty)
+		)
+		return transferred_for_qty - sum(consumed_for.values())
+
+	def get_material_transferred_for_qty(self, item_code):
+		"""Finished goods qty the item moved to WIP is for, as its share of the required qty."""
+		required_qty = sum(
+			flt(d.required_qty) for d in self.wo_doc.required_items if d.item_code == item_code
+		)
+		if not required_qty:
+			return flt(self.wo_doc.qty)
+
+		return self.transferred_qty_by_item[item_code] * flt(self.wo_doc.qty) / required_qty
+
+	@cached_property
+	def transferred_qty_by_item(self):
+		# @dokos: upstream re-queries the transfer rows; the handler already loaded them
+		qty = defaultdict(float)
+		for row in self._transfer_entries:
+			qty[row.original_item or row.item_code] += flt(row.transfer_qty)
+
+		return qty
 
 	def _append_transfer_based_rm(self, row, pending_qty_to_mfg):
 		item_args = self.get_item_dict(row)
@@ -539,12 +583,18 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 			# keep the requirement an alternative item was transferred for (upstream #58131)
 			item_args["original_item"] = row.original_item
 		is_return = self.doc.get("is_return")
-		qty = row.qty if is_return else (flt(row.qty) * flt(self.doc.fg_completed_qty)) / pending_qty_to_mfg
-		if not flt(qty, frappe.get_precision("Stock Entry Detail", "qty")):
-			# like upstream, a material already fully consumed gets no row
-			return
+		# drop float noise only, so 7.000000000000001 is not ceiled to 8 and 0.004 still is to 1 (upstream #67460)
+		qty = (
+			row.qty
+			if is_return
+			else flt(flt(row.qty) * flt(self.doc.fg_completed_qty) / pending_qty_to_mfg, 9)
+		)
 		item_args["qty"] = ceil_qty_if_uom_has_whole_number(qty, row.uom)
 		item_args["transfer_qty"] = item_args["qty"]
+		# like upstream, a material already fully consumed gets no row; checked after the whole
+		# number ceil, so a share below qty precision still takes a whole unit (upstream #67460)
+		if not flt(item_args["qty"], frappe.get_precision("Stock Entry Detail", "qty")):
+			return
 		if is_return:
 			item_args["s_warehouse"], item_args["t_warehouse"] = row.s_warehouse, row.t_warehouse
 		else:
