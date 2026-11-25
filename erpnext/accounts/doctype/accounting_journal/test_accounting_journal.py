@@ -53,7 +53,7 @@ class TestAccountingJournal(ERPNextTestSuite):
 		)
 
 	def test_patch_removes_duplicated_rules(self):
-		from erpnext.patches.dokos.v6_0 import remove_duplicate_accounting_journal_rules
+		from erpnext.patches.dokos.v5_0 import remove_duplicate_accounting_journal_rules
 
 		journal = frappe.get_doc("Accounting Journal", "MD - _TC")
 		journal.set("conditions", [{"document_type": "Journal Entry"}])
