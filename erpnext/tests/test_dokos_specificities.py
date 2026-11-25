@@ -66,6 +66,10 @@ Global Defaults: list the in-words print migration only once -> HERE (TestDokosG
 
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
 Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
+Sales Order: the payment collection summary on the form dashboard; the #68842 port (-Xtheirs)
+  replaced render_collection_summary with upstream's get_unreserved_qty while its call stayed in
+  refresh (!16015) -> HERE (TestDokosSalesOrderCollectionSummaryJS) + inline // @dokos in
+  selling/doctype/sales_order/sales_order.js
 Payment Entry: clear stale company bank account when ledger account has no match -> inline // @dokos in accounts/doctype/payment_entry/payment_entry.js
 General Ledger: the formatter translates voucher / party type columns; the #65016 port (-Xtheirs)
   replaced it with upstream's onload (!14906) -> inline // @dokos in accounts/report/general_ledger/general_ledger.js
@@ -17342,3 +17346,14 @@ class TestDokosStockEntryBatchSplit(ERPNextTestSuite):
 		self.assertEqual(len(rows), 1)
 		self.assertEqual(rows[0].batch_no, "B")
 		self.assertEqual(rows[0].use_serial_batch_fields, 1)
+
+
+class TestDokosSalesOrderCollectionSummaryJS(ERPNextTestSuite):
+	"""The Sales Order form calls render_collection_summary on refresh: its definition must stay."""
+
+	def test_collection_summary_renderer_is_defined(self):
+		path = Path(frappe.get_app_path("erpnext", "selling", "doctype", "sales_order", "sales_order.js"))
+		source = path.read_text()
+		self.assertIn("render_collection_summary(frm)", source)
+		self.assertRegex(source, r"(?m)^function render_collection_summary\(frm\) \{")
+		self.assertIn("payment_collection.get_collection_summary", source)
