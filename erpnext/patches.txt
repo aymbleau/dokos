@@ -702,3 +702,4 @@ erpnext.patches.dokos.v6_0.set_receipt_status_for_existing_bank_transactions
 erpnext.patches.dokos.v6_0.clear_redundant_transaction_titles
 erpnext.patches.dokos.v6_0.remove_obsolete_title_list_column
 erpnext.patches.dokos.v6_0.remove_duplicate_accounting_journal_rules
+erpnext.patches.v16_0.set_reserved_components_return_cutoff
