@@ -1148,6 +1148,11 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
   set_purpose_for_stock_entry / validate_bom); the check lives once on StockEntry, is called from
   validate() and set_actual_qty(), and the fork-only members survive
                                                                 -> HERE (TestDokosStockEntryWarehouseCompany)
+- a Material to Supplier entry whose material was consumed cannot be cancelled (upstream #68795
+  port, MR !15967): the check lives on SendToSubcontractorStockEntry.on_cancel; -Xtheirs pasted it
+  with upstream's monolith update_subcontract_order_supplied_items / update_transferred_qty /
+  inline batch check into StockEntry (undefined get_bin, get_supplied_items, getdate)
+                                                                -> HERE (TestDokosStockEntryConsumedCancelPort)
 - StockEntry.validate runs upstream's reference company / row parent checks (#67037) and still
   dispatches to purpose_cls; the MR !15411 port re-added ~280 lines of the upstream monolith and
   deleted remove_fg_completed_qty                                -> HERE (TestDokosStockEntryReferenceCompanyPort)
@@ -16981,6 +16986,75 @@ class TestDokosStockEntryWarehouseCompany(ERPNextTestSuite):
 		doc = types.SimpleNamespace(company="_Test Company", get=lambda key: rows)
 		with self.assertRaises(InvalidWarehouseCompany):
 			StockEntry.validate_warehouses_company(doc)
+
+
+class TestDokosStockEntryConsumedCancelPort(ERPNextTestSuite):
+	"""@dokos: upstream #68795 refuses to cancel a Material to Supplier entry whose material the
+	order's receipts already consumed. Upstream adds the check to the ``StockEntry`` monolith; on
+	v5-dev the cancel path of that purpose is ``SendToSubcontractorStockEntry.on_cancel``. The
+	-Xtheirs port (MR !15967) re-added upstream's pre-refactor ``update_subcontract_order_supplied_items``
+	/ ``get_stock_in_transferred_qty`` / ``update_transferred_qty`` and replaced
+	``item.validate_batch()`` with upstream's inline batch check, all on ``StockEntry``."""
+
+	def _handler(self, consumed_qty, total_supplied_qty):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.subcontracting import (
+			SendToSubcontractorStockEntry,
+		)
+
+		class FakeEntry:  # frappe._dict(items=...) would shadow dict.items
+			subcontracting_order = "SCO-TEST"
+			items = (frappe._dict(sco_rm_detail="RM-ROW"),)
+			subcontract_data = frappe._dict(
+				order_doctype="Subcontracting Order",
+				order_field="subcontracting_order",
+				rm_detail_field="sco_rm_detail",
+				order_supplied_items_field="Subcontracting Order Supplied Item",
+			)
+
+			def get(self, key, default=None):
+				return getattr(self, key, default)
+
+		doc = FakeEntry()
+		handler = SendToSubcontractorStockEntry.__new__(SendToSubcontractorStockEntry)
+		handler.doc = doc
+		rows = [
+			frappe._dict(
+				idx=1, rm_item_code="RM", consumed_qty=consumed_qty, total_supplied_qty=total_supplied_qty
+			)
+		]
+		return handler, rows
+
+	def test_handler_cancel_refuses_consumed_material(self):
+		# discriminator: without the handler check, on_cancel just recomputes the order and passes.
+		handler, rows = self._handler(consumed_qty=5, total_supplied_qty=0)
+		with (
+			patch.object(type(handler), "update_subcontract_order_supplied_items"),
+			patch("frappe.get_all", return_value=rows),
+		):
+			self.assertRaisesRegex(frappe.ValidationError, "already consumed", handler.on_cancel)
+
+		handler, rows = self._handler(consumed_qty=5, total_supplied_qty=5)
+		with (
+			patch.object(type(handler), "update_subcontract_order_supplied_items"),
+			patch("frappe.get_all", return_value=rows),
+		):
+			handler.on_cancel()
+
+	def test_stock_entry_carries_no_monolith_subcontract_copy(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		for name in (
+			"update_subcontract_order_supplied_items",
+			"get_stock_in_transferred_qty",
+			"update_transferred_qty",
+			"validate_consumed_qty_is_still_supplied",
+		):
+			self.assertNotIn(
+				name,
+				vars(StockEntry),
+				f"StockEntry.{name} is an upstream monolith copy: v5-dev runs it in stock_entry_handler",
+			)
+		self.assertIn("item.validate_batch()", inspect.getsource(StockEntry.validate_batch))
 
 
 class TestDokosStockEntryReferenceCompanyPort(ERPNextTestSuite):
