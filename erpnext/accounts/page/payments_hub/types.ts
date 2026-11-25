@@ -85,6 +85,7 @@ export interface Receivable {
 
 export interface CollectOverview {
   kpis: {
+    failed: AmountCount;
     overdue: AmountCount;
     collectable_dd: AmountCount;
     links_out: { count: number };
@@ -220,4 +221,73 @@ export interface ReturnValues {
   reasonCode: string;
   bankTransaction: string;
   feeAmount: number;
+}
+
+// ---- customer payments that went wrong (collections.py)
+
+export type IssueKind = "failed" | "returned" | "stale" | "waiting";
+export type ReasonKind = "soft" | "auth" | "hard" | "dispute" | null;
+export type IssueAction = "retry" | "new_link" | "re_present" | "check_status" | "remind" | "open";
+
+export interface IssueReason {
+  code: string | null;
+  label: string;
+  kind: ReasonKind;
+  source: string | null;
+}
+
+export interface CustomerIssue {
+  key: string;
+  kind: IssueKind;
+  severity: "critical" | "high" | "watch" | "info";
+  reference_doctype: "Sales Invoice" | "Sales Order";
+  reference_name: string;
+  customer: string;
+  customer_name: string | null;
+  due_date: string | null;
+  outstanding_amount: number;
+  currency: string;
+  occurred_on: string;
+  payment_request: string | null;
+  payment_request_status: string | null;
+  channel: { kind: "card" | "link" | "sepa"; label: string };
+  reason: IssueReason | null;
+  attempts: number;
+  sepa: { run: string; row: string; mandate: string | null } | null;
+  next_step: { action: IssueAction; date?: string | null };
+}
+
+export interface CustomerIssues {
+  items: CustomerIssue[];
+  counts: { failed: number; pending: number };
+}
+
+export interface IssueOption {
+  action: IssueAction;
+  date?: string | null;
+  disabled: string | null;
+  recommended: boolean;
+}
+
+export interface TimelineEvent {
+  on: string;
+  kind: "sent" | "failed" | "paid" | "returned" | "presented" | "reminder";
+  title: string;
+  detail: string | null;
+  doctype: string | null;
+  name: string | null;
+  amount: number | null;
+}
+
+export interface CustomerItem {
+  reference_doctype: "Sales Invoice" | "Sales Order";
+  reference_name: string;
+  customer: string;
+  customer_name: string | null;
+  due_date: string | null;
+  outstanding_amount: number;
+  currency: string;
+  issue: CustomerIssue | null;
+  options: IssueOption[];
+  timeline: TimelineEvent[];
 }

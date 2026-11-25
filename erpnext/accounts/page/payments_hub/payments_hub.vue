@@ -184,7 +184,7 @@ let active = true;
 /** Move to another screen; the desk route follows so the browser's back button works. */
 function go(next: Partial<HubRoute>) {
 	const target: HubRoute = { ...route.value, id: null, ...next };
-	if (target.screen !== "runs") target.id = null;
+	target.id = parseRoute(routeSegments(target)).id;
 	if (sameRoute(target, route.value)) return;
 	route.value = target;
 	setRoute(PAGE, ...routeSegments(target));
@@ -247,9 +247,11 @@ const SCREENS: Record<Lane, Record<Screen, Component>> = {
 
 const currentScreen = computed(() => SCREENS[route.value.lane][route.value.screen]);
 // a new company or run remounts the screen, so nothing of the previous one lingers
-const screenKey = computed(
-	() => `${company.value}:${route.value.lane}:${route.value.screen}:${route.value.id || ""}`
-);
+// (a view of the collect inbox is not a new screen: the inbox keeps its data and selection)
+const screenKey = computed(() => {
+	const id = route.value.screen === "runs" ? route.value.id || "" : "";
+	return `${company.value}:${route.value.lane}:${route.value.screen}:${id}`;
+});
 const screenRef = shallowRef<{ focusHeading?: () => void; closeOverlays?: () => void } | null>(null);
 
 // the new screen's title takes the focus, so a screen reader announces where the user landed

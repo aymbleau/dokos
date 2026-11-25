@@ -6,9 +6,13 @@ export type Screen = "overview" | "inbox" | "runs" | "track";
 export interface HubRoute {
   lane: Lane;
   screen: Screen;
-  /** a run's name, only on the `runs` screen */
+  /** a run's name on the `runs` screen; the view of the collect `inbox` (see `COLLECT_VIEWS`) */
   id: string | null;
 }
+
+/** The views of the collect inbox: what needs a person, failed, pending, every open invoice. */
+export type CollectView = "action" | "failed" | "pending" | "open";
+export const COLLECT_VIEWS: CollectView[] = ["action", "failed", "pending", "open"];
 
 export const LANES: Lane[] = ["pay", "collect"];
 export const SCREENS: Screen[] = ["overview", "inbox", "runs", "track"];
@@ -21,8 +25,20 @@ export function parseRoute(route: string[] | string | null | undefined): HubRout
   if (segments[0] === PAGE_NAME) segments.shift();
   const lane = (LANES as string[]).includes(segments[0]) ? (segments[0] as Lane) : "pay";
   const screen = (SCREENS as string[]).includes(segments[1]) ? (segments[1] as Screen) : "overview";
-  const id = screen === "runs" && segments[2] ? segments[2] : null;
+  const id = routeId(lane, screen, segments[2]);
   return { lane, screen, id };
+}
+
+function routeId(lane: Lane, screen: Screen, segment: string | undefined): string | null {
+  if (!segment) return null;
+  if (screen === "runs") return segment;
+  if (screen === "inbox" && lane === "collect" && (COLLECT_VIEWS as string[]).includes(segment)) return segment;
+  return null;
+}
+
+/** The view the collect inbox opens on: what needs a person, unless the route names another. */
+export function collectView(route: HubRoute): CollectView {
+  return (COLLECT_VIEWS as string[]).includes(route.id || "") ? (route.id as CollectView) : "action";
 }
 
 export function routeSegments(route: HubRoute): string[] {
