@@ -335,6 +335,7 @@
    "fieldname": "paid_amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
+   "in_preview": 1,
    "label": "Paid Amount",
    "options": "paid_from_account_currency",
    "reqd": 1
