@@ -724,6 +724,7 @@ Accounts query-builder port (PR #56111)
 hooks.py scheduler / DocType JSON (MR !16011, PR #63403 -Xtheirs clobber)
 - weekly project health Monday cron stays in scheduler_events['cron'] -> HERE (TestDokosStructuralGuards)
 - Repost Item Valuation keeps skip_unchanged_entries                  -> HERE (TestDokosDoctypeJsonIntegrity)
+- test bootstrap records count as shared setup in the test impact map -> HERE (TestDokosBootstrapIsSharedSetup)
 
 patches.txt integrity (port clobber hotspot, PR #56032)
 - every patches.txt entry resolves to an importable module     -> HERE (TestDokosPatchesTxtIntegrity)
@@ -1565,6 +1566,7 @@ from erpnext.tests.dokos_specificities.bank_statement import (
 )
 from erpnext.tests.dokos_specificities.boot import TestDokosBootLinkedTransactionAmounts
 from erpnext.tests.dokos_specificities.build_integrity import (
+	TestDokosBootstrapIsSharedSetup,
 	TestDokosDoctypeJsHookShape,
 	TestDokosErpnextBundleImports,
 	TestDokosPackageJsonIntegrity,

@@ -680,3 +680,31 @@ class TestDokosPackageJsonIntegrity(ERPNextTestSuite):
 		self.assertIn("Dodock", package["description"])
 		self.assertIn("gitlab.com/dokos/dokos", package["repository"]["url"])
 		self.assertEqual(package["author"], "Dokos SAS")
+
+
+class TestDokosBootstrapIsSharedSetup(ERPNextTestSuite):
+	"""The test bootstrap runs inside ``ImpactMapRecorder.shared_setup()``.
+
+	Its records are created once and kept for every later test file. Outside the block, the
+	test impact map ties the code that creates them (company.py, fiscal_year.py...) to the
+	first test file that imported ``erpnext/tests/utils.py`` only, and a change there would
+	select too few tests.
+	"""
+
+	def test_bootstrap_call_is_inside_shared_setup(self):
+		import ast
+
+		import erpnext.tests.utils as utils
+
+		with open(utils.__file__, encoding="utf-8") as f:
+			tree = ast.parse(f.read())
+		blocks = [
+			node
+			for node in tree.body
+			if isinstance(node, ast.With)
+			and ast.unparse(node.items[0].context_expr) == "ImpactMapRecorder.shared_setup()"
+		]
+		calls = [ast.unparse(node) for block in blocks for node in block.body]
+		self.assertIn("BootStrapTestData()", calls)
+		bare = [n for n in tree.body if isinstance(n, ast.Expr) and ast.unparse(n) == "BootStrapTestData()"]
+		self.assertEqual(bare, [], "BootStrapTestData() also runs outside shared_setup()")
