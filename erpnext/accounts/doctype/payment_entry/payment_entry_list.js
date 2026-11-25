@@ -2,8 +2,9 @@
 // License: See license.txt
 
 frappe.listview_settings["Payment Entry"] = {
+	add_fields: ["unallocated_amount", "party_type"],
 	get_indicator: function (doc) {
-		// @dokos
+		// @dokos: the indicator shows the reconciliation status (Unreconciled/Reconciled), not upstream's "Unallocated"
 		if (doc.docstatus == 1) {
 			return [
 				__(doc.status, null, "Payment Entry"),
@@ -18,7 +19,7 @@ frappe.listview_settings["Payment Entry"] = {
 			];
 		}
 	},
-	has_indicator_for_draft: true,
+	has_indicator_for_draft: true, // @dokos
 	onload: function (listview) {
 		if (listview.page.fields_dict.party_type) {
 			listview.page.fields_dict.party_type.get_query = function () {
