@@ -844,6 +844,7 @@ authorized_modes_of_payment = (
 regional_overrides = {
 	"France": {
 		"erpnext.tests.test_regional.test_method": "erpnext.regional.france.utils.test_method",
+		"erpnext.accounts.utils.get_payment_gateway_account_placement": "erpnext.regional.france.payment_gateways.get_payment_gateway_account_placement",  # @dokos
 		"erpnext.accounts.report.balance_sheet.balance_sheet.execute": "erpnext.regional.france.report.balance_sheet.balance_sheet.execute",
 		"erpnext.accounts.report.trial_balance.trial_balance.execute": "erpnext.regional.france.report.trial_balance.trial_balance.execute",
 		"erpnext.accounts.report.trial_balance.trial_balance.execute_snapshot_report": "erpnext.regional.france.report.trial_balance.trial_balance.execute_snapshot_report",

@@ -107,7 +107,10 @@ def compare(company: str) -> dict:
 		elif remote_account.get("blocked"):
 			diagnosis, message = (
 				"blocked_in_myunisoft",
-				_("{0} is blocked in MyUnisoft and will refuse entries.").format(number),
+				_(
+					"{0} is blocked for manual entry in MyUnisoft. The API still accepts entries on it, "
+					"but check with the accountant that this account should be used."
+				).format(number),
 			)
 		elif number in consolidated_numbers:
 			diagnosis, message = (

@@ -165,7 +165,7 @@ msgstr "% d'occupation"
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:262
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:345
 msgid "% Of Grand Total"
-msgstr "&#37; du total général"
+msgstr "&#37; du total TTC"
 
 #. Label of the per_ordered (Percent) field in DocType 'Material Request'
 #: erpnext/stock/doctype/material_request/material_request.json:204
@@ -6779,7 +6779,7 @@ msgstr "Montant de l'acompte ne peut être supérieur à {0} {1}"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:920
 #, python-brace-format
 msgid "Advance paid against {0} {1} cannot be greater than Grand Total {2}"
-msgstr "L'avance payée pour {0} {1} ne peut pas être supérieure au total général {2}"
+msgstr "L'avance payée pour {0} {1} ne peut pas être supérieure au total TTC {2}"
 
 #. Description of the 'Only Include Allocated Payments' (Check) field in
 #. DocType 'Purchase Invoice'
@@ -13402,7 +13402,7 @@ msgstr "Coût unitaire de base par unité"
 
 #: erpnext/accounts/report/transactions_tax_summary/transactions_tax_summary.py:201
 msgid "Base Grand Total"
-msgstr "Total général de base"
+msgstr "Total TTC (devise société)"
 
 #. Label of the base_hour_rate (Currency) field in DocType 'BOM Operation'
 #: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:123
@@ -59696,7 +59696,7 @@ msgstr "Payé au type de compte"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:483
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1456
 msgid "Paid amount + Write Off Amount can not be greater than Grand Total"
-msgstr "Le Montant payé + Montant Repris ne peut pas être supérieur au Total Général"
+msgstr "Le montant payé + le montant passé en perte ne peut pas être supérieur au total TTC"
 
 #. Label of the paid_by_group (Currency) field in DocType 'France Tax
 #. Declaration Preparation'
@@ -82815,7 +82815,7 @@ msgstr "Définir depuis l'entrepôt"
 #. Profile'
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json:443
 msgid "Set Grand Total to Default Payment Method"
-msgstr "Le montant total par défaut pour la méthode de paiement est défini comme le Total général"
+msgstr "Affecter le total TTC au mode de paiement par défaut"
 
 #. Description of the 'Territory Targets' (Section Break) field in DocType
 #. 'Territory'
@@ -92123,7 +92123,7 @@ msgstr "La fréquence de mise à jour de l'avancement des projets et du détail 
 
 #: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:169
 msgid "The grand total of a Proforma Invoice cannot be negative."
-msgstr "Le total général d'une facture pro forma ne peut pas être négatif."
+msgstr "Le total TTC d'une facture pro forma ne peut pas être négatif."
 
 #. Description of the 'Gross Weight' (Float) field in DocType 'Packing Slip'
 #: erpnext/stock/doctype/packing_slip/packing_slip.json:135
@@ -95500,7 +95500,7 @@ msgstr "Montant total de la contribution pour les commandes : {0}"
 #: erpnext/manufacturing/doctype/bom/bom.json:378
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json:235
 msgid "Total Cost"
-msgstr "Coût Total"
+msgstr "Coût total"
 
 #. Label of the base_total_cost (Currency) field in DocType 'BOM'
 #: erpnext/manufacturing/doctype/bom/bom.json:389
@@ -95902,7 +95902,7 @@ msgstr "Montant Total Payé"
 
 #: erpnext/controllers/accounts_controller.py:3632
 msgid "Total Payment Amount in Payment Schedule must be equal to Grand / Rounded Total"
-msgstr "Le montant total du paiement dans l'échéancier doit être égal au Total Général / Total Arrondi"
+msgstr "Le montant total de l'échéancier de paiement doit être égal au total TTC ou au total arrondi"
 
 #: erpnext/accounts/doctype/payment_request/payment_request.py:364
 #, python-brace-format
