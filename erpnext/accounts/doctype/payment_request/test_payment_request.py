@@ -4009,6 +4009,9 @@ class TestPaymentRequestFailedNotification(ERPNextTestSuite):  # @dokos
 	def test_other_status_change_does_not_notify(self):
 		pr = self.make_request()
 
-		pr.on_payment_authorized(status="Pending")
+		# the Requested -> Pending path commits, which would keep this test's invoice and its
+		# auto-created Item Price for the next tests
+		with patch.object(frappe.db, "commit"):
+			pr.on_payment_authorized(status="Pending")
 
 		self.assertEqual(self.count_alerts(pr.name), 0)
