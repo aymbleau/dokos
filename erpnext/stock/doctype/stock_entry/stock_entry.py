@@ -2019,9 +2019,26 @@ class StockEntry(StockController, SubcontractingInwardController):
 			cancel_stock_reservation_entries,
 		)
 
-		if self.purpose == "Send to Subcontractor" or self.is_reserved_components_return:
-			cancel_stock_reservation_entries(
-				from_voucher_type="Stock Entry", from_voucher_no=self.name, notify=False
+		item_dict = {}
+		rows = [row for row in self.get_secondary_items_from_job_card() if row.stock_qty > 0]
+		bom_rows = self.get_bom_secondary_item_details(rows)
+		for row in rows:
+			bom_row = bom_rows.get(row.bom_secondary_item, frappe._dict())
+			entry = frappe._dict(
+				{
+					"item_code": row.item_code,
+					"uom": row.stock_uom,
+					"stock_uom": row.stock_uom,
+					"from_warehouse": "",
+					"qty": row.stock_qty,
+					"conversion_factor": 1,
+					"secondary_item_type": row.secondary_item_type,
+					"valuation_type": bom_row.get("valuation_type"),
+					"item_name": row.item_name,
+					"description": row.description,
+					"bom_secondary_item": row.bom_secondary_item,
+					"to_warehouse": self.get_secondary_item_warehouse(row.secondary_item_type),
+				}
 			)
 
 	def cancel_stock_reserve_for_wip_and_fg(self):
