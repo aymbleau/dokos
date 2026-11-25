@@ -61,45 +61,52 @@ class TestFilesToSend(unittest.TestCase):
 
 
 class TestAttachmentRunIsRecorded(unittest.TestCase):
-	def test_run_summary_does_not_overwrite_the_push_summary(self):
+	def test_run_is_logged_as_an_attachments_exchange(self):
 		connection = MagicMock(push_attachments=1)
 		with (
 			patch.object(attachments, "get_connection", return_value=connection),
 			patch.object(attachments, "get_client"),
+			patch.object(attachments, "record_run") as record_run,
 			patch("frappe.get_all", return_value=[]),
 			patch("frappe.db.commit"),
 		):
 			result = attachments.push_attachments("_Test")
 
 		self.assertEqual(result["entries"], 0)
-		values = connection.db_set.call_args.args[0]
-		self.assertEqual(set(values), {"last_attachments_at", "last_attachments_summary"})
+		company, provider, exchange, status, _summary = record_run.call_args.args
+		self.assertEqual(
+			(company, provider, exchange, status), ("_Test", "MyUnisoft", "Attachments", "Success")
+		)
+		connection.db_set.assert_not_called()
 
 
 class TestReconciliationSchedule(unittest.TestCase):
-	def connection(self, frequency, last):
-		return SimpleNamespace(reconciliation_frequency=frequency, last_reconciliation_at=last)
+	def is_due(self, frequency, last):
+		connection = SimpleNamespace(company="_Test", reconciliation_frequency=frequency)
+		run = last and SimpleNamespace(started_at=last)
+		with patch("erpnext.regional.france.integrations.myunisoft.tasks.last_run", return_value=run):
+			return is_due(connection)
 
 	def test_a_connection_never_reconciled_is_due(self):
-		self.assertTrue(is_due(self.connection("Monthly", None)))
+		self.assertTrue(self.is_due("Monthly", None))
 
 	def test_a_recent_run_is_not_due(self):
 		import frappe.utils
 
-		self.assertFalse(is_due(self.connection("Monthly", frappe.utils.today())))
+		self.assertFalse(self.is_due("Monthly", frappe.utils.today()))
 
 	def test_an_old_run_is_due(self):
 		import frappe.utils
 
 		stale = frappe.utils.add_days(frappe.utils.today(), -40)
-		self.assertTrue(is_due(self.connection("Monthly", stale)))
+		self.assertTrue(self.is_due("Monthly", stale))
 
 	def test_daily_becomes_due_sooner_than_monthly(self):
 		import frappe.utils
 
 		two_days_ago = frappe.utils.add_days(frappe.utils.today(), -2)
-		self.assertTrue(is_due(self.connection("Daily", two_days_ago)))
-		self.assertFalse(is_due(self.connection("Monthly", two_days_ago)))
+		self.assertTrue(self.is_due("Daily", two_days_ago))
+		self.assertFalse(self.is_due("Monthly", two_days_ago))
 
 	def test_every_frequency_option_is_known(self):
 		"""A frequency the doctype offers but the scheduler does not know would never run."""
