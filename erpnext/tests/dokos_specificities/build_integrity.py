@@ -662,8 +662,10 @@ class TestDokosPackageJsonIntegrity(ERPNextTestSuite):
 
 	def test_cashflow_app_is_installed_and_built(self):
 		scripts = self._package()["scripts"]
-		# PR #63053 (MR !14404) dropped both again when it added upstream's islands app
-		for app in ("cashflow", "payments_hub"):
+		# PR #63053 (MR !14404) dropped both again when it added upstream's islands app.
+		# The Payments Hub is no longer a Vite app of its own: it is a Frappe UI page island,
+		# built by framework from erpnext/accounts/page/payments_hub.
+		for app in ("cashflow",):
 			for script in ("postinstall", "build"):
 				with self.subTest(app=app, script=script):
 					self.assertIn(

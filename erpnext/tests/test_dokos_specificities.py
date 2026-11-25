@@ -937,7 +937,8 @@ Projects
   Information tab, render_cost_by_type / set_estimated_costing helpers, "Set estimate"
   sends the user to the cost estimate table when it has rows
                                                              -> HERE (TestDokosProjectCostingPort)
-- root package.json installs and builds cashflow and payments_hub next to islands
+- root package.json installs and builds cashflow next to islands (the Payments Hub is a page
+  island now, built by framework)
                                                              -> HERE (TestDokosPackageJsonIntegrity)
 - Task.validate_progress msgid stays free of "% f" (babel python-format) after PR #59870
   re-imported "Progress % for a task ..."                     -> HERE (TestDokosTaskProgressMessageNotPythonFormat)
@@ -1475,14 +1476,18 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
   deleted item (v5 swapped frappe.db.get_value for frappe.get_cached_value, which returns
   None instead of a tuple -> TypeError on submit)          -> HERE (TestDokosStatusUpdaterRowCondition)
 - Payments Hub desk page (accounts/page/payments_hub, roles Accounts User/Manager + System
-  Manager, loads the erpnext/payments_hub Vite widget), its top-level "Payments Hub" link right
-  after Payment Entry in accounts/sidebar/accounts/accounts.json (ft-pr-59766 rewrote the sidebar
-  from upstream's copy and dropped it) and its Payments workspace shortcut,
+  Manager, a "Frappe UI" page island built by framework from payments_hub.island.js), its
+  top-level "Payments" link right above the Treasury group in accounts/sidebar/accounts/accounts.json
+  (ft-pr-59766 rewrote the sidebar from upstream's copy and dropped it) and its Payments workspace
+  shortcut,
   accounts/payments_hub/api.py endpoints whitelisted; Payment Order approval (Accounts Settings
   payment_approval_threshold, "Payment Approver" role, four-eyes, release refused while Pending)
   -> HERE (TestDokosPaymentsHub); behaviour in accounts/payments_hub/test_api.py
 - Accounts sidebar keeps FEC Import and FEC Import Settings in Setup (ft-pr-66736)
   -> HERE (TestDokosPaymentsHub)
+- Accounts sidebar keeps the SEPA, Treasury and Tax returns groups (lost in the per-module
+  sidebar conversion; v5 restored them in aabfb5fb8f1, develop later)
+  -> HERE (TestDokosPaymentsHub.test_accounts_sidebar_keeps_the_dokos_groups)
 - Dashboard Chart "Profit and Loss" keeps the fork's filters (Monthly, accumulated values);
   ft-pr-59766 added one key to the file and pasted upstream's Yearly filters_json over it
   -> HERE (TestDokosDashboardAndOnboardingJson)

@@ -44,10 +44,11 @@ def _load(*parts) -> dict:
 
 
 class TestDokosPaymentsHub(ERPNextTestSuite):
-	"""@dokos: the Payments Hub page (``/app/payments-hub``), its sidebar entry and its API.
+	"""@dokos: the Payments Hub page (``/desk/payments-hub``), its sidebar entry and its API.
 
-	The page body is the Vite widget of ``erpnext/payments_hub``; the page files only load it.
-	Its endpoints live in ``accounts/payments_hub/api.py`` (the widget calls them by dotted path,
+	The page is a Frappe UI page island: framework's page-island build compiles
+	``accounts/page/payments_hub`` (``payments_hub.island.js`` and its Vue files), and desk mounts it.
+	Its endpoints live in ``accounts/payments_hub/api.py`` (the island calls them by dotted path,
 	so nothing imports them)."""
 
 	def test_page_exists_with_its_roles(self):
@@ -58,29 +59,48 @@ class TestDokosPaymentsHub(ERPNextTestSuite):
 		self.assertEqual(
 			{row["role"] for row in page["roles"]}, {"Accounts User", "Accounts Manager", "System Manager"}
 		)
-		with open(frappe.get_app_path("erpnext", "accounts", "page", "payments_hub", "payments_hub.js")) as f:
-			script = f.read()
-		self.assertIn("/assets/erpnext/payments_hub/", script)
-		self.assertIn("ErpnextPaymentsHub", script)
-		self.assertIn('id="payments-hub"', script)
+
+	def test_page_is_an_island(self):
+		import os
+
+		page = _load("page", "payments_hub", "payments_hub.json")
+		self.assertEqual(page.get("type"), "Frappe UI")
+		# empty: framework builds the island from the page folder, under `erpnext.page.payments-hub`
+		self.assertFalse(page.get("island"))
+		folder = frappe.get_app_path("erpnext", "accounts", "page", "payments_hub")
+		self.assertTrue(os.path.exists(os.path.join(folder, "payments_hub.island.js")))
+		self.assertTrue(os.path.exists(os.path.join(folder, "payments_hub.vue")))
+		# a page script would never run for a Frappe UI page
+		self.assertFalse(os.path.exists(os.path.join(folder, "payments_hub.js")))
 
 	def test_sidebar_and_workspace_link_the_page(self):
-		# @dokos: upstream PR #59766 ("simpler sidebars") dropped the Payments section this link sat in
-		# and rewrote the file from its own copy, which took the link with it. It is now a top-level
-		# entry right after Payment Entry -- top-level because a child of a closed section is hidden.
+		# @dokos: a top-level entry ("Payments") right above the Treasury group -- top-level because
+		# a child of a closed section is hidden.
 		items = _load("sidebar", "accounts", "accounts.json")["items"]
-		payment_entry = next(
+		treasury = next(
 			i
 			for i, item in enumerate(items)
-			if item.get("link_type") == "DocType" and item.get("link_to") == "Payment Entry"
+			if item["type"] == "Section Break" and item["label"] == "Treasury"
 		)
-		hub = items[payment_entry + 1]
+		hub = items[treasury - 1]
 		self.assertEqual(
 			(hub["type"], hub["link_type"], hub["link_to"], hub["label"], hub["child"]),
-			("Link", "Page", "payments-hub", "Payments Hub", 0),
+			("Link", "Page", "payments-hub", "Payments", 0),
 		)
+		self.assertEqual([item.get("link_to") for item in items].count("payments-hub"), 1)
 		shortcuts = _load("workspace", "payments", "payments.json")["shortcuts"]
 		self.assertIn(("Page", "payments-hub"), [(s["type"], s["link_to"]) for s in shortcuts])
+
+	def test_accounts_sidebar_keeps_the_dokos_groups(self):
+		# @dokos: the per-module sidebar conversion dropped these groups; v5 restored them in
+		# aabfb5fb8f1, develop only later.
+		items = _load("sidebar", "accounts", "accounts.json")["items"]
+		sections = [item["label"] for item in items if item["type"] == "Section Break"]
+		for label in ("SEPA", "Treasury", "Tax returns"):
+			self.assertIn(label, sections)
+		links = {(item.get("link_type"), item.get("link_to")) for item in items}
+		self.assertIn(("Page", "cash-flow-forecast"), links)
+		self.assertIn(("DocType", "Sepa Mandate"), links)
 
 	def test_accounts_sidebar_keeps_fec_import_links(self):  # @dokos
 		items = _load("sidebar", "accounts", "accounts.json")["items"]
