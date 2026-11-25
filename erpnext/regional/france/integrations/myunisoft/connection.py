@@ -9,9 +9,12 @@ public entry point in this package takes ``company`` as its first argument.
 
 import frappe
 from frappe import _
-from frappe.utils import now_datetime
 
+from erpnext.regional.doctype.accounting_integration_log.accounting_integration_log import record_run
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError, MyUnisoftClient
+
+#: How this integration is named in the Accounting Integration Log.
+PROVIDER = "MyUnisoft"
 
 
 def get_connection(company: str, enabled_only: bool = True):
@@ -70,13 +73,13 @@ def check_health(company: str, store: bool = True) -> dict:
 		result = {"status": "ok", "message": _describe_key(info), "info": info}
 
 	if store:
-		connection.db_set(
-			{
-				"last_health_status": result["status"],
-				"last_health_check": now_datetime(),
-				"last_health_message": result["message"],
-			},
-			update_modified=False,
+		record_run(
+			company,
+			PROVIDER,
+			"Connection",
+			"Success" if result["status"] == "ok" else "Failed",
+			result["message"],
+			error=None if result["status"] == "ok" else result["message"],
 		)
 	return result
 

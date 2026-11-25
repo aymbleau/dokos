@@ -19,7 +19,11 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, getdate, now_datetime, today
 
-from erpnext.regional.france.integrations.myunisoft.connection import get_client, get_connection
+from erpnext.regional.doctype.accounting_integration_log.accounting_integration_log import (
+	last_run,
+	record_run,
+)
+from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER, get_client, get_connection
 from erpnext.regional.france.integrations.myunisoft.mapping import (
 	build_account_number_map,
 	canonical_account_number,
@@ -429,6 +433,7 @@ def get_or_create_import_row(company: str, connection: str, myunisoft_entry_id: 
 def stage_import(company: str, from_date: str, to_date: str) -> dict:
 	"""Log every import candidate for review. Never creates a Journal Entry."""
 	frappe.has_permission("MyUnisoft Import Log", "write", throw=True)
+	started_at = now_datetime()
 	connection = get_connection(company, enabled_only=False)
 	result = build_import(company, from_date, to_date)
 
@@ -459,12 +464,28 @@ def stage_import(company: str, from_date: str, to_date: str) -> dict:
 		else:
 			staged += 1
 
+	counts = {"staged": staged, "blocked": blocked, "already_reviewed": already_reviewed}
+	log_staging(company, from_date, to_date, counts, started_at)
 	frappe.db.commit()
-	summary = _("Staged {0}, blocked {1}, already reviewed {2}").format(staged, blocked, already_reviewed)
-	connection.db_set(
-		{"last_import_at": now_datetime(), "last_import_summary": summary}, update_modified=False
+	return counts
+
+
+def log_staging(company: str, from_date, to_date, counts: dict, started_at) -> None:
+	if counts["staged"]:
+		status = "To Review"
+	else:
+		status = "Partial" if counts["blocked"] else "Success"
+	record_run(
+		company,
+		PROVIDER,
+		"Import",
+		status,
+		_("{0} to {1}: {2} to review, {3} blocked, {4} already reviewed").format(
+			from_date, to_date, counts["staged"], counts["blocked"], counts["already_reviewed"]
+		),
+		counts=counts,
+		started_at=started_at,
 	)
-	return {"staged": staged, "blocked": blocked, "already_reviewed": already_reviewed}
 
 
 @frappe.whitelist()
@@ -485,10 +506,10 @@ def enqueue_stage_import(company: str, from_date: str, to_date: str) -> str:
 def scheduled_stage(company: str) -> dict:
 	"""One company's scheduled staging run. Mirrors sync.scheduled_push."""
 	connection = get_connection(company, enabled_only=False)
-	last = connection.last_import_at
+	last = last_run(company, PROVIDER, "Import", whole_runs_only=True)
 	from_date = getdate(connection.import_from_date)
 	if last:
-		from_date = max(from_date, getdate(add_days(last, -SCHEDULED_LOOKBACK_DAYS)))
+		from_date = max(from_date, getdate(add_days(last.started_at, -SCHEDULED_LOOKBACK_DAYS)))
 	return stage_import(company, from_date, today())
 
 
@@ -561,9 +582,31 @@ def accept_import_log(name: str) -> dict:
 			update_modified=False,
 		)
 		frappe.log_error(frappe.get_traceback(), f"MyUnisoft accept_import_log: {name}")
+		log_review(
+			row, "Failed", _("Entry {0} could not be accepted").format(row.myunisoft_entry_id), str(exc)
+		)
 		return {"accepted": False, "error": str(exc)}
 
+	log_review(
+		row,
+		"Success",
+		_("Entry {0} accepted as {1}").format(row.myunisoft_entry_id, journal_entry.name),
+		reference=("Journal Entry", journal_entry.name),
+	)
 	return {"accepted": True, "voucher_no": journal_entry.name}
+
+
+def log_review(row, status: str, summary: str, error: str | None = None, reference=None) -> None:
+	"""A review decision is about one entry, so it always carries a reference."""
+	record_run(
+		row.company,
+		PROVIDER,
+		"Import",
+		status,
+		summary,
+		reference=reference or ("MyUnisoft Import Log", row.name),
+		error=error,
+	)
 
 
 def build_journal_entry(company: str, resolved: dict, entry: dict):
@@ -633,6 +676,7 @@ def reject_import_log(name: str, reason: str | None = None) -> dict:
 		},
 		update_modified=False,
 	)
+	log_review(row, "Success", _("Entry {0} rejected").format(row.myunisoft_entry_id))
 	return {"rejected": True}
 
 

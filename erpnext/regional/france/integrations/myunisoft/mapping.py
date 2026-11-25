@@ -330,6 +330,13 @@ def sync_journals(company: str) -> dict:
 
 	if added:
 		connection.save()
+	log_setup(
+		company,
+		"Partial" if skipped else "Success",
+		_("Journals: {0} linked, {1} on blocked journals, {2} left to link by hand").format(
+			len(added), len(blocked), len(skipped)
+		),
+	)
 
 	return {
 		"added": added,
@@ -381,4 +388,17 @@ def create_missing_exercices(company: str) -> dict:
 		except Exception as exc:
 			failed.append({"fiscal_year": fiscal_year, "error": str(exc)})
 
+	log_setup(
+		company,
+		"Failed" if failed and not created else "Partial" if failed else "Success",
+		_("Fiscal years: {0} created, {1} failed").format(len(created), len(failed)),
+		error="\n".join(f"{f['fiscal_year']}: {f['error']}" for f in failed) or None,
+	)
 	return {"created": created, "failed": failed}
+
+
+def log_setup(company: str, status: str, summary: str, error: str | None = None) -> None:
+	from erpnext.regional.doctype.accounting_integration_log.accounting_integration_log import record_run
+	from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER
+
+	record_run(company, PROVIDER, "Setup", status, summary, error=error)
