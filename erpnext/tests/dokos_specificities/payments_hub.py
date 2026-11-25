@@ -35,6 +35,12 @@ HUB_ENDPOINTS = (
 	"send_payment_link",
 	"create_reminder",
 	"get_exceptions",
+	"get_customer_issues",
+	"get_customer_item",
+	"send_new_payment_link",
+	"retry_payment",
+	"re_present_debit",
+	"refresh_payment_status",
 )
 
 

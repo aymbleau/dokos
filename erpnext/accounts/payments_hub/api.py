@@ -9,6 +9,7 @@ floats. Each one checks the permissions of the documents it reads or changes; li
 import frappe
 from frappe import _
 
+from erpnext.accounts.payments_hub import collections as _collections
 from erpnext.accounts.payments_hub import payables as _payables
 from erpnext.accounts.payments_hub import receivables as _receivables
 from erpnext.accounts.payments_hub import runs as _runs
@@ -233,6 +234,44 @@ def record_direct_debit_run_return(
 		name, row, bank_transaction=bank_transaction, reason_code=reason_code, fee_amount=fee_amount
 	)
 	return _runs.get_direct_debit_run(name)
+
+
+@frappe.whitelist()
+def get_customer_issues(company: str) -> dict:
+	"""Failed, returned and stuck customer payments (see ``collections.py``)."""
+	_check_collect_access(company)
+	return _collections.get_customer_issues(company)
+
+
+@frappe.whitelist()
+def get_customer_item(reference_doctype: str, reference_name: str) -> dict:
+	"""The detail panel of one Sales Invoice or Sales Order."""
+	check_hub_access()
+	return _collections.get_customer_item(reference_doctype, reference_name)
+
+
+@frappe.whitelist()
+def send_new_payment_link(reference_doctype: str, reference_name: str) -> dict:
+	check_hub_access()
+	return _collections.send_new_payment_link(reference_doctype, reference_name)
+
+
+@frappe.whitelist()
+def retry_payment(payment_request: str) -> dict:
+	check_hub_access()
+	return _collections.retry_payment(payment_request)
+
+
+@frappe.whitelist()
+def re_present_debit(sales_invoice: str, collection_date: str) -> dict:
+	check_hub_access()
+	return _collections.re_present_debit(sales_invoice, collection_date)
+
+
+@frappe.whitelist()
+def refresh_payment_status(payment_request: str) -> dict:
+	check_hub_access()
+	return _collections.refresh_payment_status(payment_request)
 
 
 @frappe.whitelist()
