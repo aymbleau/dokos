@@ -580,6 +580,10 @@ Expired quotation guidance (#656)
   process_gl_map/save_entries, so nothing else does)                          -> HERE (TestDokosStructuralGuards)
 - get_item_details keeps the row-selected bundle version (get_product_bundle_name) and the
   configurable gross_profit_calculation_rule (#666; clobbered by PR #56702)   -> HERE (TestDokosStructuralGuards)
+- per-row set_item_gross_profit of PR #67427 (MR !16032) keeps the rule-derived unit_cost_price,
+  the Sales Invoice and the cost fields of get_item_details (set_unit_cost_price); markups and
+  the margin -> rate handlers compare the cost with the rate per stock UOM
+  -> HERE (TestDokosItemGrossProfitKeepsCostRules)
 - sales_common.js profitability handlers include "Sales Invoice" (#666)       -> HERE (TestDokosStructuralGuards)
 - get_item_details passes the transaction company to get_supplier_cost (internal
   supplier in multi-company); the activity-cost port (!13764) reverted the call  -> HERE (TestDokosActivityCostPort)
@@ -3689,8 +3693,9 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		# get_item_details refactors repeatedly clobber:
 		#  - set_valuation_rate values the bundle *version selected on the row*
 		#    (get_product_bundle_name), not just the active bundle;
-		#  - get_gross_profit honours the configurable gross_profit_calculation_rule
-		#    (unit_cost_price / base_unit_cost_price, #666), not only valuation_rate.
+		#  - set_unit_cost_price (get_gross_profit before PR #67427, MR !16032) honours the
+		#    configurable gross_profit_calculation_rule (unit_cost_price / base_unit_cost_price,
+		#    #666), not only valuation_rate.
 		# The Python-3.14 ctx-annotation port (#56702) replaced both (and left an
 		# undefined bundle_name -> NameError). Guard the source so it cannot recur.
 		from erpnext.stock import get_item_details as gid
@@ -3703,12 +3708,12 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"get_product_bundle_name (not get_active_product_bundle).",
 		)
 
-		ggp = inspect.getsource(gid.get_gross_profit)
+		ggp = inspect.getsource(gid.set_unit_cost_price)
 		for token in ("gross_profit_calculation_rule", "unit_cost_price"):
 			self.assertIn(
 				token,
 				ggp,
-				f"@dokos: get_gross_profit must keep the configurable {token} logic (#666).",
+				f"@dokos: set_unit_cost_price must keep the configurable {token} logic (#666).",
 			)
 
 	def test_profitability_handlers_include_sales_invoice(self):
@@ -17486,3 +17491,117 @@ class TestDokosRegionalOverridesIntegrity(ERPNextTestSuite):
 			france.get("erpnext.accounts.utils.get_payment_gateway_account_placement"),
 			"erpnext.regional.france.payment_gateways.get_payment_gateway_account_placement",
 		)
+
+
+class TestDokosItemGrossProfitKeepsCostRules(ERPNextTestSuite):
+	"""@dokos (#666): the port of PR #67427 (MR !16032) replaced set_gross_profit with upstream's
+	per-row version, which subtracts the bare valuation_rate and skips the Sales Invoice, and
+	deleted the cost-rule helpers of get_item_details with upstream's get_gross_profit."""
+
+	def test_row_in_another_uom_keeps_unit_cost_price(self):
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(item_code="_Test Item", qty=1, rate=1200, do_not_save=True)
+		row = so.items[0]
+		row.update(
+			{
+				"conversion_factor": 12,
+				"stock_qty": 12,
+				"gross_profit_calculation_rule": "Manual",
+				"base_unit_cost_price": 70,
+				"valuation_rate": 80,
+			}
+		)
+
+		so.set_gross_profit()
+
+		# (1200 / 12 rate per stock unit - 70 manual cost) x 12, never the valuation rate of 80
+		self.assertEqual(row.gross_profit, 360)
+
+	def test_sales_invoice_gets_gross_profit(self):
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		si = create_sales_invoice(item_code="_Test Item", qty=2, rate=50, do_not_save=True)
+		row = si.items[0]
+		row.update(
+			{
+				"gross_profit_calculation_rule": "Manual",
+				"base_unit_cost_price": 37,
+				"stock_qty": 2,
+				"gross_profit": 0,
+			}
+		)
+
+		si.set_gross_profit()
+
+		# (50 rate - 37 manual cost) x 2
+		self.assertEqual(row.gross_profit, 26)
+
+	def test_item_details_set_the_rule_cost(self):
+		from erpnext.stock.get_item_details import set_unit_cost_price
+
+		out = set_unit_cost_price(
+			frappe._dict(
+				gross_profit_calculation_rule="Supplier Cost Price",
+				supplier_unit_cost_price=60,
+				valuation_rate=80,
+				additional_costs_amount=5,
+			)
+		)
+
+		self.assertEqual(out.base_unit_cost_price, 60)
+		self.assertEqual(out.unit_cost_price, 65)
+		# the gross profit is not computed here: the row has no rate yet (PR #67427)
+		self.assertNotIn("gross_profit", out)
+
+	def test_markup_of_a_row_in_another_uom_uses_the_stock_uom_rate(self):
+		"""unit_cost_price is per stock UOM: the row markup compares it with the rate per stock
+		UOM, not with the price of a box of 12."""
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(item_code="_Test Item", qty=1, rate=1200, do_not_save=True)
+		row = so.items[0]
+		row.update(
+			{
+				"conversion_factor": 12,
+				"stock_qty": 12,
+				"base_rate": 1200,
+				"base_amount": 1200,
+				"gross_profit_calculation_rule": "Manual",
+				"base_unit_cost_price": 70,
+			}
+		)
+
+		so.set_gross_profit()
+		so.set_profit_margins()
+
+		# (1200 / 12 - 70) / (1200 / 12): 30 %, not (1200 - 70) / 1200 = 94.17 %
+		self.assertEqual(row.markup_percentage, 30)
+		# the document markup is built from amounts and agrees with the row
+		self.assertEqual(so.markup_percentage, 30)
+
+	def test_margin_handlers_compare_the_cost_with_the_stock_uom_rate(self):
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), "public/js/utils/sales_common.js")
+		with open(path) as f:
+			source = f.read()
+
+		# the rate set from a margin goes back to the row UOM and the document currency
+		self.assertEqual(source.count("this.row_rate_from_stock_uom_cost_rate("), 2)
+		self.assertIn("((stock_uom_rate - item.unit_cost_price) / stock_uom_rate) * 100.0", source)
+		self.assertNotIn("((rate - item.unit_cost_price) / rate) * 100.0", source)
+
+	def test_item_details_keep_the_dokos_cost_lookups(self):
+		import inspect
+
+		from erpnext.stock import get_item_details as gid
+
+		source = inspect.getsource(gid._get_item_details)
+		for call in (
+			"get_product_bundle_name",
+			"get_supplier_cost",
+			"get_activity_cost_rate",
+			"set_unit_cost_price",
+		):
+			self.assertIn(call, source, f"@dokos: _get_item_details must still call {call} (#666).")
