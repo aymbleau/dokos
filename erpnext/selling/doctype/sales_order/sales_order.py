@@ -2004,6 +2004,10 @@ def make_sales_invoice(
 				"doctype": "Sales Invoice",
 				"field_map": {
 					"party_account_currency": "party_account_currency",
+					# @dokos: the period is no_copy, and a subscription only takes an invoice whose
+					# period matches as the one billing that period
+					"from_date": "from_date",
+					"to_date": "to_date",
 				},
 				"field_no_map": ["payment_terms_template"],
 				"validation": {"docstatus": ["=", 1]},

@@ -40,6 +40,41 @@ class TestAccountingJournal(ERPNextTestSuite):
 			}
 		).insert(ignore_if_duplicate=True)
 
+	def test_identical_rules_are_removed_on_save(self):
+		journal = frappe.get_doc("Accounting Journal", "MD - _TC")
+		journal.set("conditions", [])
+		for condition in ["doc.is_return", "doc.is_return", " doc.is_return ", None, None]:
+			journal.append("conditions", {"document_type": "Journal Entry", "condition": condition})
+		journal.save()
+
+		self.assertEqual(
+			[(row.idx, row.condition) for row in journal.conditions],
+			[(1, "doc.is_return"), (2, None)],
+		)
+
+	def test_patch_removes_duplicated_rules(self):
+		from erpnext.patches.dokos.v5_0 import remove_duplicate_accounting_journal_rules
+
+		journal = frappe.get_doc("Accounting Journal", "MD - _TC")
+		journal.set("conditions", [{"document_type": "Journal Entry"}])
+		journal.save()
+		for idx in (2, 3):
+			duplicate = frappe.copy_doc(journal.conditions[0])
+			duplicate.update(
+				{
+					"parent": journal.name,
+					"parenttype": journal.doctype,
+					"parentfield": "conditions",
+					"idx": idx,
+				}
+			)
+			duplicate.db_insert()
+
+		remove_duplicate_accounting_journal_rules.execute()
+
+		journal.reload()
+		self.assertEqual([(row.idx, row.document_type) for row in journal.conditions], [(1, "Journal Entry")])
+
 	def make(self):
 		test_records = make_test_objects("Sales Invoice")
 		si = frappe.get_doc("Sales Invoice", test_records[0])
@@ -134,3 +169,17 @@ class TestAccountingJournal(ERPNextTestSuite):
 		journal.company = "_Test Company 1"
 		with self.assertRaises(frappe.CannotChangeConstantError):
 			journal.save()
+
+	def test_default_journals_are_not_duplicated(self):  # @dokos
+		"""Creating the default journals twice must not append their rules again."""
+		from erpnext.setup.setup_wizard.operations.company_setup import create_accounting_journals
+
+		company = "_Test Company"
+		create_accounting_journals(company)
+		before = frappe.db.count("Accounting Journal Rule", {"parenttype": "Accounting Journal"})
+
+		create_accounting_journals(company)
+
+		self.assertEqual(
+			frappe.db.count("Accounting Journal Rule", {"parenttype": "Accounting Journal"}), before
+		)

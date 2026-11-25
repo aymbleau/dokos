@@ -56,11 +56,13 @@ def myunisoft_line(number: str, debit: float = 0.0, credit: float = 0.0, label: 
 
 
 def myunisoft_entry(**overrides) -> dict:
+	"""A validated entry as ``POST /entries?type=e`` returns it (docs/accounting/folder/export/
+	ecritures.md in MyUnisoft/api-partenaires): the diary is nested, and there is no
+	``entry_origin_partner_id`` on validated entries."""
 	entry = {
-		"id_entry": 1264419,
-		"diary_id": 101,
+		"entry_id": 1264419,
+		"diary": {"id": 101, "code": "VE", "label": "VENTES", "diary_type_code": "VTE"},
 		"date_piece": "2026-03-10",
-		"entry_origin_partner_id": None,
 		"entry_list": [
 			myunisoft_line("706000", credit=100.0, label="Prestations"),
 			myunisoft_line("411000", debit=100.0, label="Client"),
@@ -202,6 +204,18 @@ class TestImportEntryResolver(unittest.TestCase):
 		resolved = resolver.resolve(entry)
 		problems = resolver.validate(resolved, entry)
 		self.assertTrue(any(p["code"] == "unmapped_diary" and p["severity"] == "error" for p in problems))
+
+	def test_nested_diary_is_resolved(self):
+		"""Regression: the diary was read from a top-level ``diary_id`` that the API never
+		sends, so every imported entry was blocked as having no journal."""
+		resolved = self.resolver().resolve(myunisoft_entry())
+		self.assertEqual(resolved["myunisoft_diary_id"], 101)
+		self.assertEqual(resolved["myunisoft_diary_code"], "VE")
+		self.assertIsNotNone(resolved["accounting_journal"])
+
+	def test_flat_diary_id_is_still_read(self):
+		entry = myunisoft_entry(diary=None, diary_id=101)
+		self.assertEqual(self.resolver().resolve(entry)["myunisoft_diary_id"], 101)
 
 	def test_unmapped_account_is_blocking(self):
 		resolver = self.resolver()
