@@ -10,6 +10,8 @@
  "enable_upload_first_workflow": 1,
  "engine": "InnoDB",
  "field_order": [
+  "pe_ux_tab",
+  "pe_ux_html",
   "payment_tab",
   "type_of_payment",
   "naming_series",
@@ -38,12 +40,15 @@
   "paid_from",
   "paid_from_account_type",
   "paid_from_account_currency",
+  "unreconciled_from_amount",
   "paid_from_bank_account",
   "column_break_18",
   "paid_to",
   "paid_to_account_type",
   "paid_to_account_currency",
+  "unreconciled_to_amount",
   "paid_to_bank_account",
+  "unreconciled_amount",
   "payment_amounts_section",
   "paid_amount",
   "source_exchange_rate",
@@ -104,6 +109,7 @@
   "print_heading",
   "section_break_12",
   "status",
+  "accounting_journal",
   "title",
   "is_opening",
   "base_in_words",
@@ -114,7 +120,9 @@
   "payment_order",
   "in_words",
   "amended_from",
-  "auto_repeat_section",
+  "subscription_tab",
+  "subscription_section",
+  "subscription",
   "auto_repeat",
   "connections_tab"
  ],
@@ -127,11 +135,6 @@
   {
    "fieldname": "pe_ux_html",
    "fieldtype": "HTML"
-  },
-  {
-   "fieldname": "details_tab",
-   "fieldtype": "Tab Break",
-   "label": "Details"
   },
   {
    "fieldname": "type_of_payment",
@@ -628,6 +631,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "hidden": 1,
+   "in_standard_filter": 1,
    "label": "Status",
    "no_copy": 1,
    "options": "\nDraft\nCancelled\nUnreconciled\nReconciled\nPending",
@@ -691,16 +695,6 @@
    "fieldtype": "Section Break",
    "hide_border": 1,
    "label": "Taxes and Charges"
-  },
-  {
-   "fieldname": "taxes_and_charges_tab",
-   "fieldtype": "Tab Break",
-   "label": "Taxes and Charges"
-  },
-  {
-   "fieldname": "more_information_tab",
-   "fieldtype": "Tab Break",
-   "label": "More Information"
   },
   {
    "fieldname": "subscription_tab",

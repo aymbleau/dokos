@@ -154,6 +154,15 @@ class TestDokosPaymentEntryTestModuleIntegrity(ERPNextTestSuite):
 				f"@dokos {name} was dropped from test_payment_entry.py by an upstream port",
 			)
 
+	def test_the_fork_owned_tests_keep_their_imports(self):
+		# PR #66947 dropped `patch` with the upstream tests that used it; dokos tests still do.
+		from erpnext.accounts.doctype.payment_entry import test_payment_entry
+
+		self.assertTrue(
+			hasattr(test_payment_entry, "patch"),
+			"test_payment_entry.py lost `from unittest.mock import patch` — its dokos tests raise NameError",
+		)
+
 
 class TestDokosInterBankTransferAccount(ERPNextTestSuite):
 	"""@dokos: an Internal Transfer is routed through the company's transit account
@@ -641,12 +650,13 @@ class TestDokosPaymentEntryOverviewUX(ERPNextTestSuite):
 	"""
 
 	def test_payment_entry_mounts_the_overview_tab_first(self):
-		# The wizard renders into `pe_ux_html`. `details_tab` is NOT optional: without it every
-		# native field up to the next Tab Break would fall into the "Overview" tab.
+		# The wizard renders into `pe_ux_html`. The Tab Break after it is NOT optional: without it
+		# every native field up to the next Tab Break would fall into the "Overview" tab. Since
+		# PR #66947 upstream ships its own first tab (`payment_tab`), which replaces `details_tab`.
 		schema = _doctype_schema("accounts", "payment_entry")
 		self.assertEqual(
 			schema["field_order"][:3],
-			["pe_ux_tab", "pe_ux_html", "details_tab"],
+			["pe_ux_tab", "pe_ux_html", "payment_tab"],
 			"the @dokos Payment Entry wizard mount point was dropped or reordered in field_order",
 		)
 
@@ -654,7 +664,7 @@ class TestDokosPaymentEntryOverviewUX(ERPNextTestSuite):
 		for fieldname, fieldtype in (
 			("pe_ux_tab", "Tab Break"),
 			("pe_ux_html", "HTML"),
-			("details_tab", "Tab Break"),
+			("payment_tab", "Tab Break"),
 		):
 			self.assertIn(fieldname, fields, f"@dokos field {fieldname} dropped from payment_entry.json")
 			self.assertEqual(
@@ -667,6 +677,47 @@ class TestDokosPaymentEntryOverviewUX(ERPNextTestSuite):
 			fields["pe_ux_html"].get("options"),
 			"pe_ux_html gained an `options` value — frm.refresh() would now wipe the wizard mount",
 		)
+
+	def test_fork_fields_stay_placed_in_the_layout(self):
+		# PR #66947 rewrote field_order; its -Xtheirs port kept the fork's field definitions but
+		# dropped them from field_order, so they fell to the end of the form.
+		schema = _doctype_schema("accounts", "payment_entry")
+		field_order = schema["field_order"]
+		fields = _fields_by_name(schema)
+		self.assertEqual(
+			sorted(set(fields) - set(field_order)),
+			[],
+			"payment_entry.json defines fields that field_order no longer places",
+		)
+		self.assertEqual(
+			sorted(set(field_order) - set(fields)), [], "field_order names fields that are not defined"
+		)
+		for fieldname in (
+			"unreconciled_from_amount",
+			"unreconciled_to_amount",
+			"unreconciled_amount",
+			"accounting_journal",
+			"subscription_tab",
+			"subscription",
+		):
+			self.assertIn(fieldname, field_order, f"@dokos field {fieldname} dropped from field_order")
+
+		# The status options are the reconciliation states; the list filters on them.
+		self.assertTrue(
+			fields["status"].get("in_standard_filter"),
+			"Payment Entry status is no longer a standard list filter",
+		)
+
+	def test_list_indicator_shows_the_reconciliation_status(self):
+		source = frappe.read_file(
+			frappe.get_app_path("erpnext", "accounts", "doctype", "payment_entry", "payment_entry_list.js")
+		)
+		self.assertIn(
+			'doc.status === "Reconciled"',
+			source,
+			"payment_entry_list.js no longer colours the indicator by reconciliation status",
+		)
+		self.assertIn("has_indicator_for_draft: true", source)
 
 	def test_reference_grid_columns_survive(self):
 		# The wizard renders the real `references` grid with an explicit column set
@@ -927,6 +978,21 @@ class TestDokosDefaultModeOfPayment(ERPNextTestSuite):
 		self.assertEqual(pe.mode_of_payment, self.incoming)
 		self.assertEqual(get_default_mode_of_payment("_Test Company", "Pay"), self.outgoing)
 		self.assertIsNone(get_default_mode_of_payment("_Test Company", "Internal Transfer"))
+
+	def test_party_details_carry_the_default_mode_of_payment(self):
+		# The form fills mode_of_payment from get_party_details when the party changes.
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_party_details
+
+		details = get_party_details(
+			"_Test Company", "Customer", self.customer, frappe.utils.nowdate(), payment_type="Receive"
+		)
+		self.assertEqual(details.get("mode_of_payment"), self.incoming)
+
+		frappe.db.set_value("Customer", self.customer, "mode_of_payment", self.cheque)
+		details = get_party_details(
+			"_Test Company", "Customer", self.customer, frappe.utils.nowdate(), payment_type="Receive"
+		)
+		self.assertEqual(details.get("mode_of_payment"), self.cheque)
 
 	def test_party_default_overrides_company_default(self):
 		frappe.db.set_value("Customer", self.customer, "mode_of_payment", self.cheque)

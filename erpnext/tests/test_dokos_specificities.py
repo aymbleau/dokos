@@ -1212,7 +1212,7 @@ drops it silently; the guards read the JSON from disk and assert field ORDER, no
   blank screen there, and silently (render() is wrapped in a try/catch)        -> HERE (TestDokosJournalEntryLedgerUX)
 
 Payment Entry guided wizard (marker-less overlay, same shape as the JE one)
-- payment_entry.json opens with pe_ux_tab / pe_ux_html / details_tab, and pe_ux_html
+- payment_entry.json opens with pe_ux_tab / pe_ux_html / payment_tab, and pe_ux_html
   keeps an EMPTY options (ControlHTML.refresh_input is a no-op only while options is
   empty — otherwise every frm.refresh() wipes the wizard mount)                -> HERE (TestDokosPaymentEntryOverviewUX)
 - Payment Entry Reference keeps the six columns the wizard grid renders, and
@@ -1225,6 +1225,14 @@ Payment Entry guided wizard (marker-less overlay, same shape as the JE one)
   would re-date drafts from posting_date's "Today"), and removes reference rows via
   frappe.model.clear_doc so references_remove fires                            -> HERE (TestDokosPaymentEntryOverviewUX)
 - the frm.events entry points the wizard calls by name still exist upstream    -> HERE (TestDokosPaymentEntryOverviewUX)
+
+Payment Entry layout rewrite (PR #66947, -Xtheirs on payment_entry.json/.py/_list.js)
+- every field defined in payment_entry.json stays in field_order: the port orphaned the
+  unreconciled_* amounts, accounting_journal and the Subscription tab; status stays a
+  standard list filter                                                         -> HERE (TestDokosPaymentEntryOverviewUX)
+- the list indicator shows the reconciliation status, not upstream's "Unallocated" -> HERE (TestDokosPaymentEntryOverviewUX)
+- get_party_details still returns the default mode_of_payment the form applies -> HERE (TestDokosDefaultModeOfPayment)
+- test_payment_entry.py keeps `patch`, used by its dokos tests                 -> HERE (TestDokosPaymentEntryTestModuleIntegrity)
 
 Postgres portability fixes (PR #56251)
 - item heatmap test keeps a day of upper-bound slack (deviates from upstream's

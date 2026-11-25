@@ -3,6 +3,7 @@
 
 
 from itertools import product
+from unittest.mock import patch  # @dokos
 
 import frappe
 from frappe import qb

@@ -4,14 +4,22 @@
 frappe.listview_settings["Payment Entry"] = {
 	add_fields: ["unallocated_amount", "party_type"],
 	get_indicator: function (doc) {
-		if (
-			doc.docstatus == 1 &&
-			flt(doc.unallocated_amount) > 0 &&
-			["Customer", "Supplier"].includes(doc.party_type)
-		) {
-			return [__("Unallocated"), "orange", "docstatus,=,1|unallocated_amount,>,0"];
+		// @dokos: the indicator shows the reconciliation status (Unreconciled/Reconciled), not upstream's "Unallocated"
+		if (doc.docstatus == 1) {
+			return [
+				__(doc.status, null, "Payment Entry"),
+				doc.status === "Reconciled" ? "green" : "orange",
+				`status,==,${doc.status}`,
+			];
+		} else if (doc.docstatus == 0) {
+			return [
+				__(doc.status, null, "Payment Entry"),
+				doc.status === "Draft" ? "blue" : "red",
+				`status,==,${doc.status}`,
+			];
 		}
 	},
+	has_indicator_for_draft: true, // @dokos
 	onload: function (listview) {
 		if (listview.page.fields_dict.party_type) {
 			listview.page.fields_dict.party_type.get_query = function () {

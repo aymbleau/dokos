@@ -2972,6 +2972,7 @@ def get_party_details(
 		"party_bank_account": party_bank_account,
 		"bank_account": bank_account,
 		"party_balance": party_balance,
+		"mode_of_payment": get_default_mode_of_payment(company, payment_type, party_type, party),  # @dokos
 	}
 
 
