@@ -369,6 +369,10 @@ Stock / product bundle
 - make_packing_list keeps stale packed rows in a defaultdict(list) and reads the per-bundle
   editable_bundle_item_rates (-Xtheirs in the port of PR#63323, !14324, swapped in `{}` and
   upstream's undefined set_price_from_children)             -> HERE (TestDokosProductBundle)
+- a return keeps its original's bundle rate: the return_against check sits on the per-bundle
+  editable_bundle_item_rates gate (port of PR#67449, !16051, revived set_price_from_children
+  as a dead local, so a return still repriced its bundle from components)
+                          -> packed_item/test_packed_item.py (test_return_keeps_bundle_rate_of_original)
 - make_packing_list packs the row-selected product_bundle_name, not the item's first active
   bundle (-Xtheirs in the ports of PR#63185, !14718, and
   PR#65094, !14789; PR#66348, !15099)                      -> HERE (TestDokosProductBundle)
