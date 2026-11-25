@@ -179,8 +179,10 @@ def match_journals(company: str, diaries: list[dict]) -> list[dict]:
 
 	Matching is by journal code first, then — because MyUnisoft codes are free-form
 	(``01``, ``15``, ``ECS``) and rarely equal the Dokos code — by a unique diary of the
-	right type. Anything left unmatched, or matched onto a blocked diary, is returned for
-	the operator to resolve rather than guessed at.
+	right type. An unblocked diary is preferred; a blocked one is picked only when it is the
+	sole diary of that type, since MyUnisoft blocks a default folder's standard sales and
+	OD journals for manual entry while the API still accepts postings there. Anything left
+	ambiguous is returned for the operator to resolve rather than guessed at.
 	"""
 	journals = frappe.get_all(
 		"Accounting Journal",
@@ -203,7 +205,8 @@ def match_journals(company: str, diaries: list[dict]) -> list[dict]:
 		if not diary and expected_type:
 			# Only auto-pick when there is exactly one candidate of the right type;
 			# otherwise the operator chooses.
-			candidates = [d for d in by_type.get(expected_type, []) if not d.get("blocked")]
+			of_type = by_type.get(expected_type, [])
+			candidates = [d for d in of_type if not d.get("blocked")] or of_type
 			if len(candidates) == 1:
 				diary = candidates[0]
 
@@ -285,8 +288,8 @@ def sync_journals(company: str) -> dict:
 	"""Fill the journal mapping table from ``GET /diary``.
 
 	Existing rows are preserved: an operator who picked a specific diary must not have that
-	choice overwritten by the automatic match. Blocked diaries are reported instead of
-	written, because saving one would fail validation anyway.
+	choice overwritten by the automatic match. A mapping onto a blocked diary is written
+	and also listed in ``blocked``, so the operator can confirm it with the accountant.
 	"""
 	from erpnext.regional.france.integrations.myunisoft.connection import get_client, get_connection
 
@@ -297,16 +300,16 @@ def sync_journals(company: str) -> dict:
 	existing = {row.accounting_journal for row in connection.journal_mappings}
 	matches = match_journals(company, diaries)
 
-	added, skipped = [], []
+	added, skipped, blocked = [], [], []
 	for match in matches:
 		if match["accounting_journal"] in existing:
 			continue
 		diary = match["diary"]
-		if not diary or match["blocked"]:
+		if not diary:
 			skipped.append(
 				{
 					"accounting_journal": match["accounting_journal"],
-					"reason": "blocked" if match["blocked"] else "no_match",
+					"reason": "no_match",
 					"candidates": match["candidates"],
 				}
 			)
@@ -318,16 +321,19 @@ def sync_journals(company: str) -> dict:
 				"myunisoft_diary_id": diary.get("diary_id"),
 				"myunisoft_diary_code": diary.get("code"),
 				"diary_type_code": diary.get("diary_type_code"),
-				"blocked": 0,
+				"blocked": int(match["blocked"]),
 			},
 		)
 		added.append(match["accounting_journal"])
+		if match["blocked"]:
+			blocked.append(match["accounting_journal"])
 
 	if added:
 		connection.save()
 
 	return {
 		"added": added,
+		"blocked": blocked,
 		"skipped": skipped,
 		"diaries": [
 			{

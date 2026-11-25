@@ -22,7 +22,7 @@ Four layers, cheapest first, each gating the next:
 import frappe
 from frappe import _
 from frappe.query_builder.functions import Sum
-from frappe.utils import add_days, flt, getdate
+from frappe.utils import add_days, flt, getdate, sbool
 
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
 from erpnext.regional.france.integrations.myunisoft.connection import get_client, get_connection
@@ -409,6 +409,25 @@ def overall_status(rows: list[dict], opening: dict, tolerance: float) -> str:
 
 
 @frappe.whitelist()
-def run_reconciliation(company: str, **kwargs) -> dict:
+def run_reconciliation(
+	company: str,
+	from_date: str | None = None,
+	to_date: str | None = None,
+	fiscal_year: str | None = None,
+	mode: str = MODE_CUMULATIVE,
+	fold_auxiliaries: bool | str = True,
+) -> dict:
+	"""Desk and API entry point.
+
+	The parameters are explicit: a ``**kwargs`` signature also receives the request's
+	``cmd``, which ``reconcile`` rejects.
+	"""
 	frappe.has_permission("MyUnisoft Connection", "read", throw=True)
-	return reconcile(company, **kwargs)
+	return reconcile(
+		company,
+		from_date=from_date,
+		to_date=to_date,
+		fiscal_year=fiscal_year,
+		mode=mode,
+		fold_auxiliaries=sbool(fold_auxiliaries),
+	)
