@@ -181,6 +181,8 @@ class Project(Document):
 			color=task_details.color,
 			template_task=task_details.name,
 			priority=task_details.priority,
+			# @dokos: the template task's duration drives the Task's planning (kept since 29fde3e0544)
+			duration=task_details.duration,  # @dokos
 			expected_time=task_details.expected_time,
 			is_milestone=task_details.is_milestone,
 		).insert()
