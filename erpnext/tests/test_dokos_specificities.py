@@ -1493,6 +1493,12 @@ Sales Order calendar read-permission port (upstream PR #68474, MR !15772)
 - sales_order.get_events refuses select-only users before building the permission-aware
   frappe.get_query; the -Xtheirs port pasted the v16 raw SQL over the fork query and left
   `query.run()` dangling -> NameError on every calendar/Gantt load    -> HERE (TestDokosPort68474)
+
+Regional overrides in hooks.py (regional_overrides, a port-clobber hotspot; dokos!15998)
+- every regional_overrides key and target resolves (a -Xtheirs port pulled develop-only
+  extension points whose modules do not exist on v5-*)                      -> HERE (TestDokosRegionalOverridesIntegrity)
+- the France balance_sheet.execute override stays registered                -> HERE (TestDokosRegionalOverridesIntegrity)
+- the France payment gateway placement (517) override stays registered      -> HERE (TestDokosRegionalOverridesIntegrity)
 """
 
 import ast
@@ -17230,3 +17236,43 @@ class TestDokosStockEntryBatchSplit(ERPNextTestSuite):
 		self.assertEqual(len(rows), 1)
 		self.assertEqual(rows[0].batch_no, "B")
 		self.assertEqual(rows[0].use_serial_batch_fields, 1)
+
+
+class TestDokosRegionalOverridesIntegrity(ERPNextTestSuite):
+	"""regional_overrides in hooks.py is replaced wholesale by -Xtheirs port resolutions.
+
+	The backport of dokos!15950 to v5-fix (dokos!15998) replaced the France
+	balance_sheet.execute override with develop's balance-sheet extension points, whose
+	keys and targets (financial_statements.py, profit_and_loss.py) do not exist on v5-*.
+	The France balance sheet silently fell back to the upstream report. The hooks module is
+	read directly: frappe.get_hooks serves a cached copy of the installed checkout."""
+
+	@staticmethod
+	def regional_overrides():
+		import importlib
+
+		return importlib.import_module("erpnext.hooks").regional_overrides
+
+	def test_every_regional_override_resolves(self):
+		for region, overrides in self.regional_overrides().items():
+			for source, target in overrides.items():
+				for path in (source, target):
+					with self.subTest(region=region, path=path):
+						try:
+							self.assertTrue(callable(frappe.get_attr(path)))
+						except (ImportError, AttributeError) as e:
+							self.fail(f"{region} regional override {path} does not resolve: {e}")
+
+	def test_french_balance_sheet_override_is_registered(self):
+		france = self.regional_overrides()["France"]
+		self.assertEqual(
+			france.get("erpnext.accounts.report.balance_sheet.balance_sheet.execute"),
+			"erpnext.regional.france.report.balance_sheet.balance_sheet.execute",
+		)
+
+	def test_french_payment_gateway_placement_override_is_registered(self):
+		france = self.regional_overrides()["France"]
+		self.assertEqual(
+			france.get("erpnext.accounts.utils.get_payment_gateway_account_placement"),
+			"erpnext.regional.france.payment_gateways.get_payment_gateway_account_placement",
+		)
