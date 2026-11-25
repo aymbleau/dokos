@@ -9,11 +9,15 @@ accounts of exactly six numeric digits.
 """
 
 import unittest
+from unittest.mock import patch
+
+import frappe
 
 from erpnext.regional.france.integrations.myunisoft.mapping import (
 	MAX_ACCOUNT_NUMBER_LENGTH,
 	auxiliary_account_number,
 	canonical_account_number,
+	match_journals,
 	normalize_party_name,
 	validate_account_number,
 )
@@ -120,3 +124,49 @@ class TestMyUnisoftAuxiliaryAccounts(unittest.TestCase):
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+#: The diaries of a fresh MyUnisoft folder from the standard model, as ``GET /diary``
+#: returned them: the main purchase, sales and OD journals are blocked for manual entry.
+DEFAULT_FOLDER_DIARIES = [
+	{"diary_id": 1, "code": "01", "diary_type_code": "ACH", "blocked": True},
+	{"diary_id": 2, "code": "02", "diary_type_code": "VTE", "blocked": True},
+	{"diary_id": 3, "code": "03", "diary_type_code": "ACH", "blocked": False},
+	{"diary_id": 15, "code": "15", "diary_type_code": "BQ", "blocked": False},
+	{"diary_id": 20, "code": "20", "diary_type_code": "OD", "blocked": True},
+	{"diary_id": 40, "code": "40", "diary_type_code": "AN", "blocked": False},
+]
+
+
+class TestMyUnisoftJournalMatching(unittest.TestCase):
+	def match(self, journals):
+		rows = [frappe._dict(journal) for journal in journals]
+		with patch("frappe.get_all", return_value=rows):
+			return {m["accounting_journal"]: m for m in match_journals("_Test", DEFAULT_FOLDER_DIARIES)}
+
+	def test_unblocked_diary_is_preferred(self):
+		match = self.match([{"name": "ACH", "journal_code": "ACH", "type": "Purchase"}])["ACH"]
+		self.assertEqual(match["diary"]["code"], "03")
+		self.assertFalse(match["blocked"])
+
+	def test_sole_blocked_diary_of_a_type_is_matched(self):
+		"""The API accepts postings into blocked diaries, verified against the live API."""
+		matches = self.match(
+			[
+				{"name": "VEN", "journal_code": "VEN", "type": "Sales"},
+				{"name": "OD", "journal_code": "OD", "type": "Miscellaneous"},
+			]
+		)
+		self.assertEqual(matches["VEN"]["diary"]["code"], "02")
+		self.assertEqual(matches["OD"]["diary"]["code"], "20")
+		self.assertTrue(matches["VEN"]["blocked"])
+
+	def test_ambiguous_type_is_left_to_the_operator(self):
+		diaries = [
+			*DEFAULT_FOLDER_DIARIES,
+			{"diary_id": 16, "code": "16", "diary_type_code": "BQ", "blocked": False},
+		]
+		rows = [frappe._dict({"name": "BAQ", "journal_code": "BAQ", "type": "Bank"})]
+		with patch("frappe.get_all", return_value=rows):
+			match = match_journals("_Test", diaries)[0]
+		self.assertIsNone(match["diary"])
