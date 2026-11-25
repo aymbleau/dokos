@@ -285,6 +285,23 @@ class TestDokosStockEntryOverTransferGuard(ERPNextTestSuite):
 		with self.assertRaises(frappe.ValidationError):
 			self._service(required_qty=10, transferred_qty=4, transfer_qty=7)._validate_no_excess_transfer()
 
+	@ERPNextTestSuite.change_settings(
+		"Manufacturing Settings", {"backflush_raw_materials_based_on": "Material Transferred for Manufacture"}
+	)
+	def test_over_transfer_follows_the_bom_backflush_setting(self):
+		"""The check reads the BOM backflush setting first (716a83e0942). MR !16013 (PR #68916)
+		resolved its conflict back to the Manufacturing Settings value."""
+		from unittest import mock
+
+		with mock.patch(
+			"erpnext.stock.doctype.stock_entry.services.stock_entry_base.get_backflush_based_on",
+			return_value="BOM",
+		):
+			with self.assertRaises(frappe.ValidationError):
+				self._service(
+					required_qty=10, transferred_qty=4, transfer_qty=7
+				)._validate_no_excess_transfer()
+
 
 class TestDokosMapperArgsSlot(ERPNextTestSuite):
 	"""@dokos: whitelisted mapper methods reached through ``frappe.model.mapper.map_docs``
