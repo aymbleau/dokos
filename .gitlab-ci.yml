@@ -48,6 +48,11 @@ tests:
       when: never
     - if: $CI_COMMIT_TAG != null
       allow_failure: true  # Prevent flaky tests from breaking releases
+    # Test impact analysis: the nightly full run on develop records which test files run
+    # which source files (Dodock's frappe/testing/impact_map.py), for the MR test planner.
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == "develop"
+      variables:
+        TIA_BUILD_MAP: "true"
     - when: always
 
   services:
@@ -80,7 +85,8 @@ tests:
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
     - cp -r apps/frappe/test_sites/test_site sites/
-    - env/bin/python -m pip install --quiet hypothesis==6.68.2 unittest-xml-reporting "freezegun~=1.5.1"
+    # coverage: the nightly run builds the test impact map from coverage data (Dodock pins ~=7.14.1).
+    - env/bin/python -m pip install --quiet hypothesis==6.68.2 unittest-xml-reporting "freezegun~=1.5.1" "coverage~=7.14.1"
     - bench --site test_site add-to-hosts
     - bench start &> bench_start.log &
     - bench build --app frappe,erpnext &
@@ -93,13 +99,27 @@ tests:
 
   script:
     - !reference [.tia_run_selected]
+    # Relative to sites/, where bench runs the command.
+    - if [ "$TIA_BUILD_MAP" = "true" ]; then export IMPACT_MAP_OUTFILE="impact-map-$CI_NODE_INDEX.json"; fi
     - bench --site test_site run-parallel-tests --app erpnext --lightmode --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL
 
   artifacts:
     when: always
     paths:
       - bench_start.log
+      - sites/impact-map-*.json
     expire_in: 1 week
+
+# Merges the shards' impact maps of the nightly develop run and publishes the result for the
+# MR test planner (docli .tia_merge_map). A failure here never hides a test result: the
+# planner then uses the previous map, or the full suite once it is too old.
+impact_map:
+  extends: .tia_merge_map
+  needs:
+    - job: tests
+      artifacts: true
+      optional: true
+  allow_failure: true
 
 ui_tests:
   image: $DOCLI_IMAGE
