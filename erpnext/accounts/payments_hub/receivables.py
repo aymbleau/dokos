@@ -11,17 +11,21 @@ from frappe.query_builder.functions import IfNull, Sum
 from frappe.utils import add_days, cint, flt, getdate
 
 from erpnext.accounts.payments_hub.common import date_str, today
+from erpnext.accounts.payments_hub.risk import HIGH, score_invoices
 
 DSO_DAYS = 90
 # fields flagging a public-sector customer (Chorus Pro), when a regional app adds one
 PUBLIC_CUSTOMER_FIELDS = ("is_public_entity", "is_public_sector", "chorus_pro", "is_chorus_pro")
 
 
-def get_open_receivables(company: str) -> list[frappe._dict]:
+def get_open_receivables(company: str, customer: str | None = None) -> list[frappe._dict]:
 	"""Submitted Sales Invoices of the company with an outstanding amount (returns excluded)."""
+	filters = {"company": company, "docstatus": 1, "is_return": 0, "outstanding_amount": [">", 0]}
+	if customer:
+		filters["customer"] = customer
 	return frappe.get_list(
 		"Sales Invoice",
-		filters={"company": company, "docstatus": 1, "is_return": 0, "outstanding_amount": [">", 0]},
+		filters=filters,
 		fields=[
 			"name",
 			"customer",
@@ -30,6 +34,7 @@ def get_open_receivables(company: str) -> list[frappe._dict]:
 			"outstanding_amount",
 			"currency",
 			"party_account_currency",
+			"base_grand_total",
 		],
 		order_by="due_date asc, name asc",
 	)
@@ -47,6 +52,7 @@ def get_receivables(company: str) -> list[dict]:
 	payment_requests = _get_payment_requests(names)
 	dunning_counts = _get_dunning_counts(names)
 	public_customers = _get_public_customers(customers)
+	risks = score_invoices(company, invoices, dunning_counts)
 
 	return [
 		{
@@ -61,6 +67,7 @@ def get_receivables(company: str) -> list[dict]:
 			"payment_request": payment_requests.get(invoice.name),
 			"dunning_count": dunning_counts.get(invoice.name, 0),
 			"is_public": invoice.customer in public_customers,
+			"risk": risks.get(invoice.name),
 		}
 		for invoice in invoices
 	]
@@ -164,12 +171,14 @@ def get_collect_overview(company: str) -> dict:
 	current = today()
 	overdue = [r for r in receivables if r["due_date"] and getdate(r["due_date"]) < current]
 	collectable = [r for r in receivables if r["mandate"] and not r["in_direct_debit"]]
+	at_risk = [r for r in overdue if r["risk"] and r["risk"]["score"] >= HIGH]
 	links_out = [r for r in receivables if r["payment_request"]]
 	outstanding = sum(r["outstanding_amount"] for r in receivables)
 
 	return {
 		"kpis": {
 			"failed": _kpi(failed),
+			"at_risk": _kpi(at_risk),
 			"overdue": _kpi(overdue),
 			"collectable_dd": _kpi(collectable),
 			"links_out": {"count": len(links_out)},

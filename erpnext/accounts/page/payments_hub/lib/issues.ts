@@ -2,19 +2,24 @@ import type { CustomerIssue, IssueKind, IssueReason } from "../types";
 import type { CollectView } from "./route";
 
 /** The kinds each view of the collect inbox lists. `waiting` is information: never "needs action". */
-const VIEW_KINDS: Record<Exclude<CollectView, "open">, IssueKind[]> = {
-  action: ["failed", "returned", "stale"],
+const VIEW_KINDS: Record<Exclude<CollectView, "open" | "risk">, IssueKind[]> = {
+  action: ["failed", "returned", "at_risk", "stale"],
   failed: ["failed", "returned"],
   pending: ["stale", "waiting"],
 };
 
+/** The risk score from which an invoice is at high risk (risk.py `HIGH`). */
+export const HIGH_RISK = 70;
+
 export function issuesForView(items: CustomerIssue[], view: CollectView): CustomerIssue[] {
   if (view === "open") return items;
+  // "At risk": every item with a high score, a failed payment included
+  if (view === "risk") return items.filter((item) => (item.risk?.score ?? 0) >= HIGH_RISK);
   const kinds = VIEW_KINDS[view];
   return items.filter((item) => kinds.includes(item.kind));
 }
 
-export type IssueGroupKey = "failed" | "stale" | "waiting";
+export type IssueGroupKey = "failed" | "at_risk" | "stale" | "waiting";
 
 export interface IssueGroup {
   key: IssueGroupKey;
@@ -25,13 +30,15 @@ export interface IssueGroup {
 const GROUP_OF: Record<IssueKind, IssueGroupKey> = {
   failed: "failed",
   returned: "failed",
+  at_risk: "at_risk",
   stale: "stale",
   waiting: "waiting",
 };
 
-/** Grouped by what to do: retry or change method, check before chasing, chase. Empty groups dropped. */
+/** Grouped by what to do: retry or change method, act before it fails, check before chasing,
+ * chase. Empty groups dropped. */
 export function groupIssues(items: CustomerIssue[]): IssueGroup[] {
-  const groups: IssueGroup[] = (["failed", "stale", "waiting"] as IssueGroupKey[]).map((key) => ({
+  const groups: IssueGroup[] = (["failed", "at_risk", "stale", "waiting"] as IssueGroupKey[]).map((key) => ({
     key,
     items: [],
     total: 0,

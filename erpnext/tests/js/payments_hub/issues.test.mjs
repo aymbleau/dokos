@@ -14,10 +14,14 @@ import {
   routeSegments,
 } from "../../../accounts/page/payments_hub/lib/route.ts";
 
-const item = (kind, amount = 10) => ({
+const item = (kind, amount = 10, score = null) => ({
   kind,
   outstanding_amount: amount,
   reference_name: `${kind}-${amount}`,
+  risk:
+    score === null
+      ? null
+      : { score, band: score >= 70 ? "high" : "low", factors: [] },
 });
 
 describe("issuesForView", () => {
@@ -43,12 +47,30 @@ describe("issuesForView", () => {
     );
     assert.equal(issuesForView(items, "open").length, 4);
   });
+
+  it("lists at-risk invoices as needing action, and every high score under At risk", () => {
+    const items = [
+      item("failed", 10, 80),
+      item("at_risk", 20, 70),
+      item("waiting", 30, 69),
+      item("stale"),
+    ];
+    assert.deepEqual(
+      issuesForView(items, "action").map((i) => i.kind),
+      ["failed", "at_risk", "stale"]
+    );
+    assert.deepEqual(
+      issuesForView(items, "risk").map((i) => i.kind),
+      ["failed", "at_risk"]
+    );
+  });
 });
 
 describe("groupIssues", () => {
   it("groups failures and returns together, in the order they are worked", () => {
     const groups = groupIssues([
       item("waiting", 5),
+      item("at_risk", 7),
       item("returned", 20),
       item("failed", 30),
     ]);
@@ -56,6 +78,7 @@ describe("groupIssues", () => {
       groups.map((g) => [g.key, g.items.length, g.total]),
       [
         ["failed", 2, 50],
+        ["at_risk", 1, 7],
         ["waiting", 1, 5],
       ]
     );
@@ -96,5 +119,6 @@ describe("collect inbox views in the route", () => {
     assert.equal(parseRoute(["pay", "inbox", "failed"]).id, null);
     assert.equal(parseRoute(["collect", "inbox", "nope"]).id, null);
     assert.equal(collectView(parseRoute(["collect", "inbox"])), "action");
+    assert.equal(collectView(parseRoute(["collect", "inbox", "risk"])), "risk");
   });
 });
