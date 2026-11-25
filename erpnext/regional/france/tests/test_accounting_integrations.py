@@ -84,6 +84,19 @@ class TestAccountingIntegrations(FrenchCompanyTestCase):
 		with self.assertRaises(frappe.PermissionError):
 			api.save_settings(COMPANY, "myunisoft", {"enable_sync": 1})
 
+	def test_a_user_restricted_to_another_company_sees_nothing(self):
+		self.make_reader()
+		other = frappe.get_all("Company", filters={"name": ("!=", COMPANY)}, pluck="name", limit=1)[0]
+		frappe.get_doc(
+			{"doctype": "User Permission", "user": READER, "allow": "Company", "for_value": other}
+		).insert(ignore_permissions=True)
+		frappe.set_user(READER)
+
+		with self.assertRaises(frappe.PermissionError):
+			api.get_overview(COMPANY)
+		with self.assertRaises(frappe.PermissionError):
+			api.get_settings(COMPANY, "myunisoft")
+
 	def test_settings_never_return_a_password(self):
 		fields = {f["fieldname"]: f for s in api.get_settings(COMPANY, "myunisoft") for f in s["fields"]}
 

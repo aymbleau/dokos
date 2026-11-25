@@ -95,6 +95,7 @@ def reconcile() -> None:
 
 def enqueue_balance_check(company: str) -> str:
 	"""The integrations page's "Check balances" action."""
+	frappe.has_permission("MyUnisoft Connection", "write", doc=company, throw=True)
 	frappe.enqueue(
 		"erpnext.regional.france.integrations.myunisoft.tasks.run_reconciliation_for",
 		queue="long",

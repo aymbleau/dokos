@@ -77,7 +77,13 @@ class AccountingIntegrationProvider:
 	# Shared behaviour.
 
 	def can(self, ptype: str) -> bool:
-		return bool(self.connection_doctype) and frappe.has_permission(self.connection_doctype, ptype)
+		"""Permission on this company's connection, so User Permissions on Company apply."""
+		if not self.connection_doctype:
+			return False
+		name = self.connection_name()
+		if name:
+			return frappe.has_permission(self.connection_doctype, ptype, doc=name)
+		return frappe.has_permission(self.connection_doctype, ptype)
 
 	def connection_name(self) -> str | None:
 		return frappe.db.get_value(self.connection_doctype, {"company": self.company})

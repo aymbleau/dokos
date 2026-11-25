@@ -19,6 +19,7 @@ ISSUE_STATUSES = ("Failed", "Partial", "To Review")
 @frappe.whitelist()
 def get_overview(company: str) -> dict:
 	"""Every provider the user can see, with what the page shows for it."""
+	frappe.has_permission("Company", "read", doc=company, throw=True)
 	providers = [p for p in get_providers(company) if p.coming_soon or p.can("read")]
 	if not providers:
 		frappe.throw(_("You are not allowed to see accounting integrations."), frappe.PermissionError)
@@ -67,6 +68,7 @@ def get_activity(
 
 
 def checked_provider(company: str, name: str, ptype: str):
+	frappe.has_permission("Company", "read", doc=company, throw=True)
 	integration = get_provider(company, name)
 	if integration.coming_soon or not integration.can(ptype):
 		frappe.throw(_("You are not allowed to do this."), frappe.PermissionError)
