@@ -93,10 +93,7 @@ def make_packing_list(doc, order_packed_items=None):
 		return
 
 	parent_items_price, reset = {}, False
-	# a return keeps its original's rates
-	set_price_from_children = not doc.get("return_against") and frappe.get_single_value(
-		"Selling Settings", "editable_bundle_item_rates"
-	)
+	# set_price_from_children = frappe.get_single_value("Selling Settings", "editable_bundle_item_rates") # @dokos
 
 	stale_packed_items_table = get_indexed_packed_items_table(doc)
 	if order_packed_items is None:
@@ -149,7 +146,8 @@ def make_packing_list(doc, order_packed_items=None):
 
 					# a zero qty row has no component amount to price it from
 					# @dokos: per-bundle setting, not Selling Settings
-					if bundle.editable_bundle_item_rates and item_row.qty:
+					# a return keeps its original's rates (upstream #67449)
+					if not doc.get("return_against") and bundle.editable_bundle_item_rates and item_row.qty:
 						update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if not reset:
