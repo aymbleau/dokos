@@ -484,39 +484,74 @@ Other
 - get_period_list falls back to the current fiscal year when none is given
   (dropped by the #54650 group-by-dimension port)            -> HERE (TestDokosPeriodListDefaultFiscalYear)
 
-Structural guards
-- a new first row takes the header's accounting dimensions, the next rows copy the first row
-  (08aee66f75d, dropped by the #60678 revert of #59753)      -> HERE (TestDokosStructuralGuards)
-  + inline // @dokos in erpnext/public/js/utils/dimension_tree_filter.js
-- general_ledger re-exports the accounting-journal helpers                    -> HERE (TestDokosStructuralGuards)
-- help_links.js keeps only doc.dokos.io links, no upstream ERPNext manual paths
-  (the #60685 port re-added ~900 lines of dead "user/manual/en" links)       -> HERE (TestDokosStructuralGuards)
-  + inline // @dokos in erpnext/public/js/help_links.js
-- erpnext.utils.get_link_options exists for v16 report ports (develop-only upstream 208519c2a15;
-  Item Variant Details MultiSelectList filters, !13515)       -> inline // @dokos in erpnext/public/js/utils.js
-- add_inventory_dimensions has no upstream `else` that rewrites an existing filter: it only
-  tracks `found`, so upstream's `existing_filter[0]` is undefined there (#60856 port,
-  !13531; mirrors develop 65336b9e620)                        -> inline // @dokos in erpnext/public/js/utils.js
-- save_entries warns when VAT is posted in a declared French VAT period       -> regional/doctype/france_tax_declaration_preparation/test_france_tax_declaration_preparation.py
-- CROSS_PARTY_FIELD_NO_MAP includes the party fields                          -> HERE (TestDokosStructuralGuards)
-- DN -> internal PR mapper keeps CROSS_PARTY_FIELD_NO_MAP + set_warehouse     -> HERE (TestDokosStructuralGuards)
-  (the #61510 port dropped its @dokos tag while rewriting the table maps)
-- Customer/Supplier @dokos schema fields/tabs present                         -> HERE (TestDokosStructuralGuards)
-- Banking Workspace elements deleted and Payments Workspace has merged items       -> HERE (TestDokosStructuralGuards)
-- Customer/Supplier field_order has no duplicate fieldnames (alias port)      -> HERE (TestDokosPartyAliasFieldOrder)
-- PI whitelisted mappers (make_inter_company_sales_invoice / make_purchase_receipt
-  / make_payment_order) kept on v5-dev; develop moved them, so a backport can drop
-  them while JS button call sites remain                                      -> HERE (TestDokosStructuralGuards)
-- Non-test modules import no develop-only erpnext module at module level (PR #60181 port
-  added `erpnext.controllers.mapper` to purchase_invoice.py -> ModuleNotFoundError)       -> HERE (TestDokosStructuralGuards)
-- delivery_note.make_sales_invoice / sales_invoice.create_dunning entrypoints kept in the
-  live controller (dokos!10516 backport landed the fix in a dead develop-only mapper.py)   -> HERE (TestDokosStructuralGuards)
-- quotation.make_sales_order / make_sales_invoice kept in the live controller, and no
-  develop-only quotation/mapper.py (dead + unimportable: pulls lead.mapper and
-  accounts.services.payment_schedule, absent on v5-dev)                                    -> HERE (TestDokosStructuralGuards)
-- no develop-only <doctype>/mapper.py at all, and sales_order.make_project fills the
-  project cost estimate (dokos!13857/!13858 backports first landed it in a dead
-  sales_order/mapper.py)                                                                    -> HERE (TestDokosStructuralGuards)
+Manufacturing
+- BOM secondary-item costing keys the own-cost branch on `valuation_type` (#58431) and lets the
+  percentage rows split raw_material_cost MINUS those rows; MR !11846 (upstream PR #58979) was
+  branched off a pre-rename base and reintroduced the dropped `is_legacy` column plus the gross
+  allocation basis                                           -> HERE
+  (TestDokosBomSecondaryItemCostAllocation, TestDokosBomSecondaryItemLegacyFields)
+- The percentage `valuation_type` literal those guards build their rows with stays a real
+  Select option: the costing service selects percentage rows negatively, so a renamed-away
+  string keeps them green (MR !11855 / upstream PR #59021 renamed "% of FG Cost" to
+  "% of Component Cost" and updated upstream's tests but not this fork-owned file)
+                                                             -> HERE
+  (TestDokosBomSecondaryItemCostAllocation.test_percentage_valuation_type_literal_still_exists)
+- BOM Creator client never runs on TransactionController without an item_code() override, so
+  item selection does not call BOM Creator's (absent) server-side process_item_selection doc
+  method; the old BomConfigurator override (MR !11371) went away with the BOM Creator rebuild
+  of upstream PR #62288 (MR !13951)                          -> HERE (TestDokosBomCreatorItemSelection)
+- BOM Creator tree and operations editor show the translated UOM (`__(uom)`); the -Xtheirs
+  ports of upstream PR #62094 (MR !13848) and PR #62288 (MR !13951) pasted upstream's raw `uom`
+                                                             -> HERE (TestDokosBomCreatorItemSelection
+  .test_bom_creator_tree_translates_uom_labels) + inline // @dokos in public/js/bom_creator/
+- Production Plan raw-material rows (get_items_for_material_requests) carry the originating
+  sales_order_item; the -Xtheirs port of upstream PR #60628 rewrote the "uom" line of
+  _material_request_item_row and dropped the @dokos key beside it
+                                                             -> production_plan/test_production_plan.py
+  (test_material_request_items_carry_sales_order_item)
+
+Projects
+- Project.create_tasks_from_sales_order (SO items -> Tasks)  -> HERE (TestDokosProjectTasksFromSalesOrder)
+- Project.create_task_from_template copies the template task's duration (PR #69182 took the
+  kwargs with -Xtheirs and dropped it)                       -> HERE (TestDokosTaskFromTemplateKeepsDuration)
+- Project form keeps the dokos task manager in tasks_html, the show_dashboard /
+  setup_project_ui / render_financial_cards triggers, opens a duplicate by the name the
+  server returns (project_name not unique) and keeps in_preview on customer /
+  expected_end_date (PR #59586 "Project UX cleanup")
+                                                             -> HERE (TestDokosProjectFormUXPort)
+  + inline // @dokos in projects/doctype/project/project.js
+- PR #64077 (Overview as a Vue island) re-added upstream's Task list into tasks_html (calls
+  undefined open_task / assign_task) and dropped the triggers again; every frm.events.<x>
+  the form calls has a handler, create_task included for the Overview "New Task"
+                                                             -> HERE (TestDokosProjectFormUXPort)
+- Project costing tab port (PR #63053, MR !14404): COST_TYPES / get_cost_by_type,
+  expected margin set with the sales amount, cost estimate fields kept in the Financial
+  Information tab, render_cost_by_type / set_estimated_costing helpers, "Set estimate"
+  sends the user to the cost estimate table when it has rows
+                                                             -> HERE (TestDokosProjectCostingPort)
+- root package.json installs and builds cashflow next to islands (the Payments Hub is a page
+  island now, built by framework)
+                                                             -> HERE (TestDokosPackageJsonIntegrity)
+- Task.validate_progress msgid stays free of "% f" (babel python-format) after PR #59870
+  re-imported "Progress % for a task ..."                     -> HERE (TestDokosTaskProgressMessageNotPythonFormat)
+
+Structural guards (cheap signals that would have caught the original drops)
+- general_ledger re-exports the accounting-journal fallback  -> HERE (TestDokosStructuralGuards)
+- General Ledger report formatter translates voucher_type / party_type /
+  against_voucher_type / voucher_subtype (the -Xtheirs port of PR #65016 / MR !14710
+  replaced it with upstream's onload)                       -> HERE (TestDokosStructuralGuards)
+                                                             + inline // @dokos in accounts/report/general_ledger/general_ledger.js
+- make_reverse_gl_entries binds accounting_number before use  -> HERE (TestDokosStructuralGuards)
+- make_reverse_gl_entries balance-checks a supplied gl_map    -> HERE (TestDokosStructuralGuards)
+- weekly scheduler keeps cash-flow snapshot job (PR #56637)   -> HERE (TestDokosStructuralGuards)
+- CROSS_PARTY_FIELD_NO_MAP includes the party fields         -> HERE (TestDokosStructuralGuards)
+- Customer/Supplier @dokos schema fields/tabs present        -> HERE (TestDokosStructuralGuards)
+- Customer/Supplier mobile_no/email_id keep is_personal_identification_data
+  (PR #57838 primary-contact preview hide, origin 731e76a5f4)  -> HERE (TestDokosStructuralGuards)
+- erpnext.setup.install / erpnext.setup.setup_wizard.operations.install_fixtures have no
+  unbound globals (PR #57217 i18n port dropped the @dokos update_domains /
+  create_default_success_action imports sitting next to the changed `_` import line) -> HERE
+  (TestDokosStructuralGuards)
 
 Expired quotation guidance (#656)
 - make_sales_order refusal names the Selling Settings option that lifts it and links to it
@@ -692,835 +727,55 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
   validate_qty (fetch_items_with_pending_qty), not only by the percentage computation  -> HERE (TestDokosStatusUpdaterRowCondition)
 - get_allowance_for falls back to the global allowance when item_code is empty or points at a
   deleted item (v5 swapped frappe.db.get_value for frappe.get_cached_value, which returns
-  None instead of a tuple -> TypeError on submit)                                      -> HERE (TestDokosStatusUpdaterRowCondition)
-
-Purchase Order -> Purchase Receipt mapper (erpnext/buying/doctype/purchase_order/purchase_order.py)
-- make_purchase_receipt honours the over delivery/receipt allowance (#55247, on v5-dev but not on
-  upstream version-16): a fully received row stays mappable up to the tolerance and its qty /
-  stock_qty / amount follow `target.qty`. The #60467 port (!12928) pasted version-16's body over
-  it and left a one-argument is_unit_price_row() call -> TypeError on every "Create > Purchase
-  Receipt"                                                             -> HERE (TestDokosPurchaseReceiptMapperAllowance)
-  behaviour: test_purchase_order.test_make_purchase_receipt_respects_over_receipt_allowance
-- the drop-ship Purchase Order tests of dokos/dokos!9526 (item-master flag, non-company shipping
-  address, per-line override, Update Items on a mixed PO) were deleted by the same port's
-  conflict resolution                                                  -> HERE (TestDokosPurchaseReceiptMapperAllowance)
-
-Journal Entry ledger UX layer (backport of dokos/dokos!11218) — a PARALLEL entry screen on a
-leading "Data Entry" tab. None of it leaves a marker inside a .json, so a form-builder save or a
-doctype re-import drops it silently; the guards read the JSON from disk and assert field ORDER,
-not presence.
-- journal_entry.json opens with je_ux_tab / je_ux_html / details_tab (dropping details_tab
-  alone would pull every native field into the overlay tab), and details_tab carries
-  show_dashboard so the Connections block renders there rather than on top of the entry
-  screen (dokos/dokos#703)                                                   -> HERE (TestDokosJournalEntryLedgerUX)
-- journal_entry_account.json keeps `project` inside the dimensions section    -> HERE (TestDokosJournalEntryLedgerUX)
-- Journal Entry Template keeps description / icon / color (gallery cards)     -> HERE (TestDokosJournalEntryLedgerUX)
-- Journal Entry Template Account keeps default_debit / default_credit / user_remark -> HERE (TestDokosJournalEntryLedgerUX)
-- from_template sets company only when it changes, maps the default amounts and re-fans the
-  journal onto the rows it just added                                        -> HERE (TestDokosJournalEntryLedgerUX)
-- accounts_add inherits the header accounting journal. NOTE: on this branch the handler is
-  `accounts_add(doc, cdt, cdn)` (pre-refactor signature), so the guard looks for
-  `doc.accounting_journal`, where develop looks for `frm.doc.accounting_journal`
-                                                                             -> HERE (TestDokosJournalEntryLedgerUX)
-- the overlay stays hooked via doctype_js (façade FIRST) + its SCSS import, and declares no
-  module-scope binding (a doctype_js file is a classic script: a top-level `const` leaks into
-  global scope and a duplicate kills both scripts)                           -> HERE (TestDokosJournalEntryLedgerUX)
-- the je_ui façade provides every primitive the overlay calls, and the overlay never bypasses
-  it. This is what keeps journal_entry_ledger.js byte-identical to develop: v5-dev ships no
-  Espresso components (frappe/public/js/frappe/ui/components/ is absent), so the façade
-  hand-rolls them here                                                       -> HERE (TestDokosJournalEntryLedgerUX)
-
-Update Items dialog (accounts_controller.set_order_defaults)
-- a NEW Sales Order row only needs a warehouse when the item is a stock item; service /
-  non-stock rows stay warehouse-less (cc1d004882, "don't force warehouse when is not in
-  stock"). Upstream PR #57876 rewrote this branch into
-  is_warehouse_required_for_new_child_item and dropped both the `# @dokos` marker and the
-  is_stock_item condition                                                    -> HERE
-  (TestDokosNonStockItemWarehouseOnUpdateItems)
-- the margin/discount derivation of a changed row lives only in
-  update_child_item_rate_and_discount and covers every parent doctype (upstream #63176);
-  the port of PR#63181 (!14326) pasted upstream's inline copy into update_child_qty_rate
-                                                                             -> HERE
-  (TestDokosUpdateItemsMarginHelper)
-
-Item form layout (upstream ERPNext renders is_sales_item / is_purchase_item INSIDE the Sales /
-Purchasing tabs those very checkboxes gate; Dokos keeps them in the first tab)
-- no Item tab is hidden by a condition reading a field it renders itself     -> HERE (TestDokosItemFormLayout)
-- is_sales_item / is_purchase_item stay in the general_settings tab          -> HERE (TestDokosItemFormLayout)
-- no two value-carrying fields of an Item child table share a label (they would render as
-  indistinguishable entries in the list-view filter selector)                -> HERE (TestDokosItemFormLayout)
-
-patches.txt tail (dokos-only entries live on the last lines, where every port appends its own)
-- erpnext.patches.v16_0.drop_orphan_banking_sidebar stays listed            -> HERE (TestDokosPatchesTxtIntegrity)
-- erpnext.patches.v16_0.restore_in_words_print_defaults stays listed       -> HERE (TestDokosPatchesTxtIntegrity)
-- erpnext.patches.dokos.v5_0.cleanup_venue_leftovers stays listed           -> HERE (TestDokosPatchesTxtIntegrity)
-- erpnext.patches.dokos.v5_0.cleanup_legacy_workspace_sidebars stays listed -> HERE (TestDokosPatchesTxtIntegrity)
-- every erpnext/patches/dokos/** module on disk has a patches.txt entry
-  (the invariant behind the four per-patch tests above)                     -> HERE (TestDokosPatchesTxtIntegrity)
-- no merge-conflict markers, and every execute:from ... import name resolves
-  (both invisible to the module check; dokos!12420)                         -> HERE (TestDokosPatchesTxtIntegrity)
-- every erpnext/patches/v16_0/** module on disk has a patches.txt entry (dokos!12927 /
-  PR #60461 overwrote the nine v15_0/v16_0 lines closing the file)          -> HERE (TestDokosPatchesTxtIntegrity)
-- every erpnext/patches/dokos/** module imports (develop -> v5-* backports copy develop-only
-  import paths, e.g. sales_order.mapper in MR !13890)                       -> HERE (TestDokosPatchesTxtIntegrity)
-
-Advance payment request on invoice unlink (upstream PR #65684, dokos!15418)
-- the port merged version-16-hotfix with -Xtheirs: sales_invoice.py lost update_collection_of_invoice and
-  the Delivery Note / Stock Reconciliation / SRE / Subcontracting test modules lost fork tests
-- #65684 supersedes the earlier upstream fix #65670 (advance left unallocated): the advance goes back on
-  the order row, so utils.remove_ref_doc_link_from_pe filters on transferred_rows only
-                                                                             -> HERE (TestDokosPort65684)
-
-Timesheet bug review port (upstream PR #60461, backport of #59867, dokos!12927)
-- timesheet.py keeps the imports only the dokos PM-view / weekly time-log API uses
-  (Coalesce, IfNull, add_days, add_to_date, get_first_day_of_week), and sales_invoice.py keeps
-  update_collection_of_invoice (Sales Order payment collection on submit/cancel)
-                                                                             -> HERE (TestDokosTimesheetPortIntegrity)
-- TimesheetDetail.update_cost reads rates through the private _get_activity_cost (added by the
-  #59360 port, MR !13036), never the gated endpoint, and keeps the currency  -> HERE (TestDokosTimesheetPortIntegrity)
-- the same timesheet.py import block was clobbered again by ft-pr-60465 (backport of #60280,
-  dokos!12966), which also used Sum in sales_and_purchase_return.py without importing it
-  (v5 imports only Abs there)                                                -> HERE (TestDokosTimesheetPortIntegrity)
-- ft-pr-66209 (backport of #65707, dokos!15061) clobbered the timesheet.py import block a third
-  time (IfNull, add_days, add_to_date, formatdate, get_first_day_of_week, _get_leaves), and
-  nested test_title_follows_employee under a duplicated make_portal_user  -> HERE (TestDokosTimesheetPortIntegrity)
-
-Stock Valuation Comparison port (upstream PR #60059, backport of #59487, dokos!13039)
-- stock_reconciliation.py keeps its v5 imports (StockReconciliationItem, _get_stock_balance,
-  timedelta, `from __future__ import annotations`): the -Xtheirs conflict resolution swapped
-  them for upstream's, so reconciliation counting and get_stock_balance_for hit NameError
-                                                                             -> HERE (TestDokosStockReconciliationPortIntegrity)
-
-Job Card completion / semi-finished-goods manufacture entry
-- complete_job_card keeps its tail: pending_qty + process_loss_qty are stored, the time logs
-  are added through add_completion_time_logs, and auto_submit is read through cint()
-  (the dialog posts the checkbox as the string "0")                          -> HERE (TestDokosJobCardCompletionFlow)
-- add_completion_time_logs stays a method of JobCard (@dokos extraction of upstream's inline
-  block; upstream ports fold it back into the caller and leave the call site dangling)
-                                                                             -> HERE (TestDokosJobCardCompletionFlow)
-- the overlap check skips Job Card Scheduled Time when ignore_scheduled_time_overlap is set
-  (dashboard completion is retroactive; get_overlapping_time_logs, #61644 port)
-                                                                             -> HERE (TestDokosJobCardCompletionFlow)
-- every `self.x()` JobCard calls resolves to a real method -- set_for_quantity (the completion
-  dialog's qty covers the current cycle only, so the earlier cycles' qty must be kept) was
-  duplicated by a conflict resolution and then de-duplicated to nothing
-                                                                             -> HERE (TestDokosJobCardCompletionFlow)
-- job_card.py / stock_entry_type.py reference no undefined global (a dropped
-  ManufactureStockEntry import or a develop-only helper such as
-  set_previous_operation_serial_batch is a NameError at runtime only)        -> HERE (TestDokosJobCardCompletionFlow)
-- ManufactureEntry only calls StockEntry methods that exist on v5-dev: raw materials are
-  appended row by row with `self.stock_entry.append("items", ...)`, never through upstream's
-  add_to_stock_entry_detail                                                  -> HERE (TestDokosJobCardCompletionFlow)
-- ...and that append stays inside the `for item_code, _dict in item_dict.items()` loop (one
-  resolution nested it in the clean-up loop: stale _dict, silently wrong rows)
-                                                                             -> HERE (TestDokosJobCardCompletionFlow)
-
-Material Request never tracks its quantities on the Sales Order: empty status_updater and
-no update_prevdoc_status() on submit, so several MRs can be made against one SO (upstream
-PR #60446 / MR !13062 put the call back live for Purchase and Subcontracting)
-                                                                        -> HERE (TestDokosMaterialRequestSalesOrderQty)
-  + stock/doctype/material_request/test_material_request.py (test_subcontracting_requested_qty_from_sales_order)
-
-Production Plan raw-material rows carry sales_order_item into the Material Request Plan Item
-(get_material_request_items, dropped by the #60628 port in MR !13440)
-                                                                        -> HERE (TestDokosProductionPlanMaterialRequestSalesOrderItem)
-
-Blanket Order multi-currency port (#58630, MR !13440)
-- blanket_order_pricing prices rows through get_price_list_rate_for (dokos Item Price
-  priority), not upstream's get_item_prices_for_stock_uom                   -> HERE (TestDokosBlanketOrderPort)
-- blanket_order(.json) / blanket_order_item(.json) keep restrict_to_domain + row_format
-                                                                        -> HERE (TestDokosBlanketOrderPort)
-
-Material Request raw-material traceability exemption (upstream PR#58443/#58470 SO-item
-identity check vs. dokos's make_raw_material_request back-link, MR !11575)
-- MaterialRequest.validate_with_previous_doc skips the Sales Order Item identity check when
-  flags.from_raw_material_request is set (BOM-exploded rows deliberately link
-  sales_order_item to the *finished* item's SO row while item_code is the raw material)
-                                                                        -> HERE (TestDokosMaterialRequestRawMaterialExemption)
-- make_raw_material_request (erpnext/selling/doctype/sales_order/sales_order.py; develop's
-  equivalent lives in sales_order/mapper.py) sets that flag before inserting               -> HERE
-  (TestDokosMaterialRequestRawMaterialExemption)
-
-Imports pruned upstream because develop dropped the code that used them (CodeQL sweep #55531,
-backported as-is onto v5-dev where that code is still live)
-- purchase_order keeps `from erpnext.stock.utils import get_bin`: v5-dev still ships the
-  legacy subcontracting flow, so update_reserved_qty_for_subcontract() -- called on every PO
-  on_submit / update_status -- NameErrors without it                          -> HERE
-  (TestDokosPrunedImportsStillUsed)
-- quality_inspection keeps `from typing import Any`: item_query /
-  quality_inspection_query annotate their params with it, and frappe's whitelist type
-  validation reads __annotations__ on every call                              -> HERE
-  (TestDokosPrunedImportsStillUsed)
-- holiday_list keeps `from frappe.utils import DateTimeLikeObject`: the Holiday List
-  calendar endpoint get_events() annotates start/end with it (upstream's import line, taken
-  verbatim by a port, replaces it with cint)                                  -> HERE
-  (TestDokosPrunedImportsStillUsed)
-- setup.utils keeps `from frappe.utils.data import DateTimeLikeObject`: whitelisted
-  get_exchange_rate() annotates transaction_date with it (the #64337 port took upstream's
-  now_datetime import line)                                                   -> HERE
-  (TestDokosPrunedImportsStillUsed.test_no_whitelisted_annotation_references_an_unimported_name)
-- no @frappe.whitelist function anywhere in erpnext annotates a parameter or return with a
-  name the module does not bind (the invariant behind the two entries above)  -> HERE
-  (TestDokosPrunedImportsStillUsed)
-- stock.utils keeps `from frappe.utils.data import DateTimeLikeObject` (whitelisted
-  get_stock_balance annotates posting_date/posting_time) and stock_controller keeps `Min`
-  (get_subcontracting_transfers): the #67317 port (!15749) took upstream's import lines
-                                                                              -> HERE
-  (TestDokosPrunedImportsStillUsed)
-
-VAT forecast provider (TaxesPayable -> VATPayable, MR !11734 backported as !11818)
-- providers/taxes.py is gone and VATPayable is registered after Payables, so it can read
-  context.items_by_provider to date the VAT an expected payment makes exigible
-                                                                              -> HERE (TestDokosVatProvider)
-- the "Taxes" -> "VAT" forecast source rename is carried by all four copies of the option
-  list, and LEGACY_SOURCE_ALIASES keeps scenarios saved under the old name working
-                                                                              -> HERE (TestDokosVatProvider)
-
-VAT declaration (France Tax Declaration Preparation, MR !11734 backported as !11818)
-- GL Entry.vat_declaration survives a form-builder re-export (Link, read_only, indexed)
-                                                                              -> HERE (TestDokosVatDeclaration)
-- the declared-VAT cancellation guard stays wired into make_reverse_gl_entries / make_entry,
-  and the reversal never inherits the original's stamp                        -> HERE (TestDokosVatDeclaration)
-- the General Ledger report keeps the VAT Declaration column and the "not yet declared"
-  filter on both the SQL and the duckdb path                                  -> HERE (TestDokosVatDeclaration)
-- the Journal Entry stamping hook, ignore_links_on_delete entry, Tax returns sidebar section,
-  VAT Declaration Line child doctype and the Tax Category / Item Tax Template exigibility
-  fields are all still declared                                               -> HERE (TestDokosVatDeclaration)
-
-Forecast providers over existing documents (MR !11735 backported as !11819)
-- SEPA direct debits, payment orders and unreconciled journal entries stay registered, and
-  the batch providers run after UnreconciledPayments so they can read what it published
-                                                                              -> HERE (TestDokosDocumentProviders)
-- the five document sources (including the payments / hrms ones) are carried by all four
-  copies of the forecast-source option list                                   -> HERE (TestDokosDocumentProviders)
-- the payments / hrms cash_flow_forecast_providers hooks (guard self-skips until those
-  apps' own v5-dev backports land)                                            -> HERE (TestDokosDocumentProviders)
-- the Pending / Recurring Bank Patterns sources, the weekly proposal job appended (not
-  substituted) to scheduler_events and the Bank Transaction Rule pattern fields
-                                                                              -> HERE (TestDokosRecurringPatterns)
-
-Bank reconciliation: multi-currency payment entries (erpnext/accounts/doctype/bank_reconciliation_tool)
-- Journal Entry matches expose unreconciled_amount alongside the party name -> HERE (TestDokosJournalEntryReconciliation)
-- create_payment_entry_and_reconcile() only *resets the rates* (reset_multicurrency_exchange_rates)
-  and never re-derives one amount from the other: the /banking modal owns both sides and may send
-  non-FX `deductions` (bank charges). Upstream's set_multi_currency_amounts() (PR#59144) belongs to
-  the bulk path only, where the tool builds the entry itself                  -> HERE (TestDokosBankReconciliationMultiCurrency)
-- preview_payment_entry / get_mode_of_payment_fee_account stay whitelisted: the shipped /banking
-  bundle calls both, and accounts/page/bank_reconciliation imports the fee-account helper at
-  module level (dropping it makes the page unimportable)                      -> HERE (TestDokosBankReconciliationMultiCurrency)
-
-BOM secondary item costing (erpnext/manufacturing/doctype/bom/bom.py)
-- v5-dev has BOM Secondary Item.valuation_type (feat #58431, version-16 backport PR#58632):
-  cost allocation keys off valuation_type, no longer is_legacy, an empty
-  cost_allocation_per must not crash the BOM save (PR#58984), and the percentage
-  literal is "% of Component Cost" (PR#59022)                                  -> HERE (TestDokosBOMSecondaryItemCost)
-
-Purchase Order Analysis (erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py)
-- prepare_data translates row status, after the raw "Closed" check (untagged since !9526;
-  #59503 group-by-item port, !14146, rewrote prepare_data around it)          -> HERE (TestDokosPurchaseOrderAnalysisStatus)
-
-BOM Stock Analysis (erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py)
-- get_bom_data LEFT JOINs a per-item pre-aggregated, warehouse-filtered Bin
-  subquery (never the raw Bin), so Sum(qty_consumed_per_unit) is not multiplied
-  by the bin count; PR#59126 (v5 backport of #59116) swapped it back to a raw
-  Bin join + ExistsCriterion; PR#61381 (#60974) moved it to get_stock_qty_by_item
-  and dropped the ExistsCriterion import (NameError with a warehouse filter)   -> HERE (TestDokosBomStockAnalysis)
-
-Shipping Rule validation (erpnext/accounts/doctype/shipping_rule/shipping_rule.py)
-- validate() keeps the dokos branches: non-Selling rules drop shipping_taxes, "Fixed" /
-  "Custom Formula" rules skip from/to condition checks, and "Custom Formula" is mandatory
-  (upstream PR#59163 port rewrote validate() to the bare upstream body)       -> HERE (TestDokosShippingRuleValidation)
-
-Work Order / BOM configurator (upstream PR #62095 port, MR !13687)
-- work_order.get_item_details keeps its type hints (Dodock rejects untyped whitelisted
-  endpoints, so production_item lookup failed)                               -> HERE (TestDokosWorkOrderItemDetailsSignature)
-- work_order.get_default_warehouse keeps `company: str` (upstream PR #67088 / MR !15412
-  took the untyped v16 signature with the Company check)                     -> HERE (TestDokosWorkOrderDefaultWarehouseSignature)
-- BOM Creator tree and operations editor show the translated UOM (`__(uom)`), as the old
-  BOM configurator did; the rebuild of upstream PR #62170 (MR !14009) deleted
-  bom_configurator.bundle.js and pasted upstream's raw `uom`              -> HERE (TestDokosBomCreatorItemSelection
-  .test_bom_creator_tree_translates_uom_labels) + inline // @dokos in public/js/bom_creator/
-- BOM Creator client never runs on TransactionController without an item_code() override
-  (its item_code() posts to BOM Creator's absent process_item_selection doc method); the old
-  BomConfigurator override (MR !11371) went away with the rebuild    -> HERE (TestDokosBomCreatorItemSelection)
-
-Projects (pm view: planning, capacity, time logs)
-- timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
-- Activity Type.color + Task Assignment.activity_type + Project Type health delays (PM view)    -> HERE (TestDokosPlanningFields)
-- add_time_log keeps one draft Timesheet per employee and week (PM view)    -> HERE (TestDokosWeeklyTimesheetBucketing)
-- PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
-- task.check_if_child_exists keeps its `name: str` annotation and its read check
-  (upstream PR #60464 / MR !12967 dropped the annotation)                     -> HERE (TestDokosTaskChildLookup)
-- Task.validate_progress msgid has no "%" (babel python-format), and add_multiple_tasks
-  keeps its `data: str` annotation (upstream PR #60462 / MR !12981)          -> HERE (TestDokosTaskBugReviewPort)
-- Lost Quotations report (upstream PR #60419 port, MR !13230): the new labels and summary
-  cards keep a French translation, and the share column msgid is not python-format
-  ("% of Lost Quotations" reads as "% o", babel rejects its translation)       -> HERE (TestDokosLostQuotationsTranslations)
-- Sales Order -> Project takes the default Project Type (is_default), never a hard-coded
-  "External"; Project.copy_from_template keeps its v5 ``trigger`` argument and the close/cancel
-  task ordering keeps TopologicalSorter (upstream PR #60459 port, MR !12969)  -> HERE (TestDokosProjectPortSpecifics)
-
-package.json (marker-less clobber hotspot, PR #59276 / MR !12008, v5-dev PR #59313 / MR !12077)
-- root postinstall/build keep installing and building the cashflow/ Vite app -> HERE (TestDokosPackageJsonIntegrity)
-- package metadata stays Dodock / Dokos SAS / gitlab.com/dokos  -> HERE (TestDokosPackageJsonIntegrity)
-
-Shared Espresso layer for the desk components (erpnext.dokos.ui + scss/dokos/_espresso.scss),
-backport of dokos/dokos!12247. On this branch the façade hand-builds the es-* markup the Dodock
-develop builders emit, and _espresso.scss carries the matching es-* styles on v5 tokens.
-- every erpnext.dokos.ui.<name> call site is provided by the façade (component files are
-  byte-identical across branches where possible; only the façade differs)    -> HERE (TestDokosEspressoUI)
-- erpnext.bundle.js / .scss keep importing the façade and the shared layer   -> HERE (TestDokosEspressoUI)
-- migrated component stylesheets stay off legacy colour vars / hex literals  -> HERE (TestDokosEspressoUI)
-- the status -> theme map keeps the design-review decisions                  -> HERE (TestDokosEspressoUI)
-
-v16 "polished" roll-up (upstream #59443, MR !12293) -- all -> HERE (TestDokosV16PolishedPort)
-- no JSON-only doctype orphans (Process Subscription, Subscription Settings, Cashier Closing,
-  Transaction Deletion Record re-added by upstream icon/description sweeps -> migrate crash)
-- hooks: single develop_version "6.x.x-develop", apps-screen logo dokos_logo.svg
-- erpnext.__version__ stays on the Dokos major (5.x): upstream merge commits in a port
-  carry upstream's version bump (#61751 port, "16.51.2")
-- DocType JSON fork properties: POS Invoice / POS Opening Entry is_sealed (NF525), Payment
-  Ledger Entry is_submittable, Subscription Plan image_field, PII flags on party/employee fields
-- Subscription / Quality Goal keep their fork fields (resolve-conflict amputation)
-- Work Order tables resolve (develop-only "Work Order Additional Item" not ported)
-- setup/workspace/dokos_settings stays "Dokos Settings"
-- CRM and Support stay visible on the erpnext dock (a3059798b8)
-- Sidebar records keep dokos-only links (Accounting Journal, FEC, SEPA, bank-reconciliation,
-  Quality Risk, Stock Projection, Recurrence Period) and link only existing doctypes
-- get_item_prices keeps Customer/Supplier routing -> TestDokosItemPricingDashboard
-- setup wizard: capture_user_persona defined, erpnext.setup.industry_modules in setup_wizard.js
-
-v16 bug/perf roll-up (upstream #59971, MR !12388) -- all -> HERE (TestDokosV16BugFixRollup)
-- no controller-only orphans: a doctype/report .py with no JSON (Transaction Deletion Record
-  and Item Where Used came back as bare controllers; Dokos removed / never shipped them)
-- General Ledger report keeps the Accounting Journal + VAT Declaration columns (#59342 rewrote
-  the voucher-type column block)
-- process_item_selection refreshes gross profit + margins after picking an item
-  (#59068 rewrote the method tail)
-- Customer form refresh still triggers show_notes / show_activities (#51788 "js-errors"
-  dropped them: upstream has no such methods)  -> HERE + inline // @dokos in selling/doctype/customer/customer.js
-
-Putaway rule (erpnext/stock/doctype/putaway_rule/putaway_rule.py, upstream #60261 port)
-- `_apply_putaway_rule` returns a rebuilt, deep-copied table (dokos!9526); Purchase
-  Receipt and Stock Entry before_validate must assign it back to `items` (upstream
-  mutates in place and drops the assignment)                                 -> HERE (TestDokosPutawayRuleAssignment)
-
-Sales Invoice from Pick List (upstream PR #55635 port)
-- Sales Invoice Item keeps the dokos Cost Calculation fields next to the new
-  against_pick_list / pick_list_item fields (develop's port of #55594 re-imported the
-  doctype and dropped them, 35f3a0e3e3); gross profit on a pick-list invoice
-                                                    -> HERE (TestDokosPickListInvoice) + pick_list/test_pick_list.py
-- create_delivery groups Sales Orders by company and currency as well ("company" in
-  SALES_ORDER_HEADER_FIELDS since the #60425 port), and the
-  bundle row reads the (item_code, product_bundle_name) qty map key
-                                                    -> HERE (TestDokosPickListInvoice)
-
-Stock ledger: attributes ported from develop-only features (erpnext/stock/stock_ledger.py)
-- `update_entries_after` only reads attributes this branch defines. The Moving Average   -> HERE (TestDokosStockLedgerInstanceAttributes)
-  purchase-return port (#60369, !12813) copied upstream's condition
-  `self.skip_serial_batch_valuation or (...)` verbatim while the Item "serial no wise
-  valuation" switch (upstream #59082) was not on this branch yet: AttributeError on every
-  Moving Average return repost. The switch has since been ported. Same port overwrote the pre-existing
-  test_purchase_return_rate_on_repost_ignores_the_rejected_warehouse with its new test
-  instead of adding it. Condition adapted (tagged inline), old test restored.
-
-Stock ledger: internal-transfer legs (erpnext/stock/stock_ledger.py)
-- inward/outward transfer-leg detection covers Delivery Note / Sales Invoice internal
-  transfers (#60363, later than #59546). The v16-hotfix copy of #59546 (#59594, !13027)
-  reverted it to Stock Entry only and left a call to the deleted
-  is_outward_internal_transfer_leg                                       -> HERE (TestDokosInternalTransferLegs)
-
-Valuation rate entry point (erpnext/stock/get_item_details.py)
-- `get_valuation_rate` is the guarded whitelisted endpoint (Item read + Company select,
-  upstream #59284/#59562); `set_valuation_rate` calls the unguarded `_get_valuation_rate`
-  for the item and each Product Bundle component. The #59562 port (!13026) brought the
-  split without the caller switch and dropped the endpoint's type hints   -> HERE (TestDokosValuationRateEntryPoint)
-- the warehouse user permission check (#62027 port, MR !13651) stays in the
-  endpoint; the bundle helper skips it                                       -> HERE (TestDokosValuationRateEntryPoint)
-
-Request for Quotation supplier portal (erpnext/buying/doctype/request_for_quotation/request_for_quotation.py)
-- `add_items` skips zero-qty rows unless Buying Settings
-  `allow_zero_qty_in_supplier_quotation` is on. The port of #59855 (!12952) kept the
-  `if ... or allow_zero_qty` line but dropped the setting read (NameError on every portal
-  quotation) and dedented the body out of the `if`.                         -> HERE (TestDokosRFQPortalZeroQty)
-
-Naming series on the settings forms (upstream PR #54910 port)
-- Accounts / Buying / Selling / Stock Settings build their naming-series table with Dodock's
-  `frappe.ui.NamingSeriesController`. The erpnext copy of that dialog
-  (`erpnext.NamingSeries*`) is not bundled on v5-dev: Accounts Settings still called
-  `erpnext.NamingSeriesController` and Selling Settings `erpnext.NamingSeriesTable`,
-  so both forms threw on refresh                                              -> HERE (TestDokosSettingsNamingSeriesController)
-
-Deletion of accounting transactions (upstream PR #60440 port, MR !13284)
-- AccountsController.on_trash never deletes GL / Payment Ledger entries nor the
-  exchange gain/loss journal (the upstream block stays commented out); the
-  new merge_similar_account_heads description keeps a French translation   -> HERE (TestDokosAccountsControllerOnTrashPort)
-
-Quality Management (upstream PR #59872 port, MR !12965)
-- QualityProcedure.on_trash keeps its allow_root_deletion parameter (the
-  super() call forwards it)                                                   -> HERE (TestDokosQualityManagement)
-- review() dokos-only Annually branch reads today.day (upstream renamed day)   -> HERE (TestDokosQualityManagement)
-- Quality Goal keeps the hidden `procedure` Link used by the procedure
-  builder, a single `weekday` field and no Connections link (the fork form
-  renders the reviews itself)                                                 -> HERE (TestDokosQualityManagement)
-
-Translation markers (Dodock v5-dev has no frappe.N_; upstream #60576 port, MR !12982)
-- no module imports N_ from frappe: the port of #60576 did, so Sales Analytics
-  died with ImportError. Use `from erpnext.setup.utils import identity as N_`
-  (babel already extracts N_ on this branch)                                 -> HERE (TestDokosTranslationMarkers)
-- Sales Analytics "All" view translates the heading row and curve names but
-  keeps the source doc_type as the filter value                              -> HERE (TestDokosTranslationMarkers)
-- Inactive Customers report (upstream PR #60336 port, MR !13228): the per-doctype column
-  labels ("Number of {0}s" ...) and the new error messages keep a French translation
-  (v5-dev's fr.po is maintained by hand)                                     -> HERE (TestDokosInactiveCustomersTranslations)
-- Chart of Accounts Importer (upstream PR #62153 port, MR !13923): the reworded missing-parent
-  error and the new import validation messages keep a French translation   -> HERE (TestDokosChartImporterTranslations)
-
-DocPerm rows on link targets (upstream #59123 "grant select" port, MR !13013)
-- the port appends select-only rows for roles the fork already grants in full;
-  -Xtheirs replaced the fork rows with them (Bank, POS Invoice, POS Profile,
-  tax templates, Shipping Rule, Project Template). Fork rows must keep their
-  rights, select is folded into them, no duplicate (role, permlevel, if_owner)  -> HERE (TestDokosLinkTargetDocPerms)
-
-Item link search index (upstream PR #59350 port, MR !13015)
-- the -Xtheirs port pasted upstream's raw-SQL item_query over v5-dev's qb one
-  (22 F821). The FTS5 candidate list must narrow the qb query, alongside the
-  Party Specific Item restriction                                             -> HERE (TestDokosItemSearchIndexPort)
-- hooks.py keeps `payment_reference_doctypes` next to upstream's
-  `sqlite_search` (the payments app reads it for Payment Request)             -> HERE (TestDokosItemSearchIndexPort)
-- Global Defaults field_order keeps the Pappers tab and lists no upstream-only
-  field (`demo_company` does not exist on v5-dev)                             -> HERE (TestDokosItemSearchIndexPort)
-- Company restriction port (upstream #57124/#57352/#59463, MR !14153): every doc_events
-  handler in hooks.py resolves -- the -Xtheirs port re-registered upstream's
-  transaction_deletion_record.check_for_running_deletion_job on "*" validate, a module
-  Dokos removed (cdba81bb4d), so every document save would raise   -> HERE (TestDokosTransactionDeletionRecordRemoved)
-  The same port also re-pasted the raw-SQL item_query, dropped the Pappers field_order,
-  the Call Log hooks, the CRMNote import, Customer.alias and the Item Prices
-  "Stock Items Only" filter -- all caught by the guards listed in their own sections.
-- Double-% escaping port (upstream #63161, MR !14276): a 3rd -Xtheirs re-paste of the
-  raw-SQL item_query (undefined columns/allowed_items_cond/company_params). v5-dev's qb
-  item_query never calls get_match_cond, so only the bom() hunk applies  -> HERE
-  (test_item_query_orderby_is_case_folded, TestDokosItemSearchIndexPort)
-- Dodock's SQLiteSearch.index_doc only queues (drained every 5 minutes), unlike
-  frappe v16 which writes synchronously: ItemSearch.run_match must return the
-  queued Items as candidates or a new Item is missing from link search until
-  the queue drains                                                            -> HERE (TestDokosItemSearchIndexPort)
-
-Transfer extra materials percentage in Work Order requests (upstream PR #63256 port, MR !14309)
-- upstream patches StockEntry._validate_no_excess_transfer; on v5-dev it lives in
-  stock_entry_handler/material_transfer.py. The -Xtheirs port pasted the hunks into
-  unrelated StockEntry methods (module did not compile) and left the handler without
-  the allowance, so a Material Request issued within the percentage failed on the
-  Stock Entry                                                                 -> HERE (TestDokosPort63256)
-
-Subcontracting template BOM for variants (upstream PR #63049 port, MR !14150)
-- -Xtheirs took upstream's signatures in queries.py: item_query lost the fork's
-  `filters=None` default (Item search index backport) and `bom` lost its type
-  hints, so every BOM link search was rejected by whitelist type validation   -> HERE (TestDokosPort63049)
-
-Setup wizard demo-data removal (upstream PR #60660 port, MR !13217)
-- the -Xtheirs port replaced the fork's treeviews tail with upstream's: dropped the
-  dokos-only "Bank Transaction Category" tree and re-added upstream's
-  `demo_master_doctypes` hook, although dokos ships no setup/demo_data/ files
-  (clear_demo_data then dies on a missing JSON file)                          -> HERE (TestDokosStructuralGuards)
-
-Whitelisted-method permission checks (upstream PR #59284 port, MR !13014)
-- forktool resolved 54 conflicts with -Xtheirs, replacing the fork side with upstream's. That
-  stripped the type hints from every whitelisted signature it touched (whitelist type validation
-  relies on them) and dropped fork code still in use: selling_controller lost the gross-profit
-  imports, queries.py its Lower/Length/Substring imports, point_of_sale its price-list code, and
-  bank_transaction_upload its OFX endpoint and upload_type dispatch      -> HERE (TestDokosPermissionScopingPort)
-- get_bin_details keeps its empty item_code short-circuit; rename_tool.get_doctypes sorts by the
-  translated label                                                          -> HERE (TestDokosPermissionScopingPort)
-- the new checks must not hit paths only dokos reaches: get_default_bank_cash_account honours
-  ignore_permissions (gateway webhook user, payments#29); shipping-rule taxes read the Item Tax
-  Template directly instead of calling get_taxes_and_charges; CRMActivities keeps its
-  early return on unsaved forms (get_open_activities now checks the record)
-                                                                            -> HERE (TestDokosPermissionScopingPort)
-- get_material_requests_based_on_supplier keeps returning dict rows (upstream's bare .run()
-  returns tuples)   -> test_material_request.test_get_material_requests_based_on_supplier
-
-Raw material to finished good serial / batch mapping (upstream PR #59707 port, MR !13035)
-- stock_entry.py must not redefine module-level functions of stock_entry_handler/* (the port
-  appended upstream's validate_sample_quantity / get_supplied_items tail as a 2nd copy)
-                                                                -> HERE (TestDokosStockEntryHandlerNotShadowed)
-- stock_entry_handler.serial_batch.get_expired_batches skips disabled batches (upstream #65145
-  filter landed on a re-added stock_entry.py copy in MR !14827)
-                                                                -> HERE (TestDokosStockEntryHandlerNotShadowed)
-- StockEntry (and the other classes of stock_entry.py) define each method once (MR !13443
-  re-inserted upstream's class body as a 2nd copy of 64 methods)
-                                                                -> HERE (TestDokosStockEntryHandlerNotShadowed)
-- every self.<method>() call in stock_entry.py / stock_entry_handler/* classes resolves (MR
-  !13600 deleted the @dokos remove_fg_completed_qty and kept its call in validate(); the same
-  check found get_serial_nos_based_on_transferred_batch missing since dokos!9526)
-                                                                -> HERE (TestDokosStockEntryHandlerNotShadowed)
-- Stock Entry rejects a warehouse of another company before reading rates (upstream #67018 port,
-  MR !15415: -Xtheirs on stock_entry.py dropped the stock_entry_handler imports and
-  set_purpose_for_stock_entry / validate_bom); the check lives once on StockEntry, is called from
-  validate() and set_actual_qty(), and the fork-only members survive
-                                                                -> HERE (TestDokosStockEntryWarehouseCompany)
-- a Material to Supplier entry whose material was consumed cannot be cancelled (upstream #68795
-  port, MR !15967): the check lives on SendToSubcontractorStockEntry.on_cancel; -Xtheirs pasted it
-  with upstream's monolith update_subcontract_order_supplied_items / update_transferred_qty /
-  inline batch check into StockEntry (undefined get_bin, get_supplied_items, getdate)
-                                                                -> HERE (TestDokosStockEntryConsumedCancelPort)
-- a Return of Components cannot take back more than the order has at the supplier (upstream
-  #68852 port, MR !16021): the check lives on MaterialTransferStockEntry and StockEntry.validate
-  calls it after set_transfer_qty(); -Xtheirs re-added the monolith to stock_entry.py and a
-  version-16-hotfix merge reverted the Project task manager / cost estimate fields
-                                                                -> HERE (TestDokosStockEntryReturnOfComponentsPort)
-- StockEntry.validate runs upstream's reference company / row parent checks (#67037) and still
-  dispatches to purpose_cls; the MR !15411 port re-added ~280 lines of the upstream monolith and
-  deleted remove_fg_completed_qty                                -> HERE (TestDokosStockEntryReferenceCompanyPort)
-- Gross Profit "Invoice" grouping: header rows take the summed child buying amount without a
-  valuation lookup (upstream #66724 port, MR !15417); the header branch heads the chain and the
-  fork is_debit_note branch survives behind it
-                                                                -> HERE (TestDokosGrossProfitHeaderRows)
-- Serial No and Batch Traceability backward walk keeps its cycle guard (visited set scoped to
-  the recursion path) around upstream's fg_serial_no / fg_batch_no filtering
-                                                                -> HERE (TestDokosTraceabilityCycleGuard)
-
-Returned-record permission checks (upstream PR #59360 port, MR !13036)
-- -Xtheirs on 20 files: party.set_taxes lost the get_default_taxes_and_charges import (NameError
-  when no Tax Rule matches); dokos tests and test helpers were deleted (default company bank
-  account, BRT exchange-rate stub, make_timesheet_without_employee)          -> HERE (TestDokosReturnedRecordsPermissionPort)
-- the get_payment_terms endpoint and the internal _get_payment_terms keep delivery_amounts, so a
-  term counted from the delivery date is still split per delivery date      -> HERE (TestDokosReturnedRecordsPermissionPort)
-- POS Invoice: Sales User keeps only its own invoices (upstream adds read on the select row; the
-  fork grants Sales User an if_owner row, as on develop)                     -> HERE (TestDokosReturnedRecordsPermissionPort)
-
-Payment terms accept date objects (upstream PR #61989 port, MR !13639)
-- -Xtheirs on the get_payment_terms / get_payment_term_details signatures dropped the dokos
-  delivery_amounts and delivery_date params (bodies still use them -> NameError) and replaced
-  the four delivery-date tests of test_payment_terms_template                -> HERE (TestDokosPaymentTermDeliveryDate)
-
-Payment schedule discounts fetched from an order (upstream PR #63011 port, MR !14228)
-- an invoice row merged from the delivery-date rows of one term gets the sum of their amount
-  discounts, shared out over their total amount, not the first row's discount over the first
-  row's amount (50 x 1000 / 400 = 125 instead of 100)     -> HERE (TestDokosPaymentTermsCountedFromDeliveryDate)
-
-Tax template access checks (upstream PR #59787 port, MR !13037)
-- get_default_taxes_and_charges keeps its dokos tax_category through the new select gate
-                                                                             -> HERE (TestDokosItemTaxRateModel)
-- party.set_taxes falls back on the private _get_default_taxes_and_charges: the webshop cart
-  calls it as a website user, who has no select on tax templates          -> HERE (TestDokosTaxTemplateAccessPort)
-- the tax template DocPerms fold upstream's select rows into the fork rows (no duplicate
-  Accounts User row)                                                         -> HERE (TestDokosTaxTemplateAccessPort)
-
-Maintenance Schedule events (upstream PR #60485 port, MR !13126)
-- schedule events link back through the Event `links` table (Dodock), not upstream's
-  add_participant(doctype, name), which raises a TypeError on submit; cancel deletes them
-  through that link (delete_events); the sales person reads them through a share
-                                                                             -> HERE (TestDokosMaintenanceScheduleEvents)
-
-Production Plan whitelisted endpoints (version-16-hotfix ports predate the type-hint sweep that
-v5-dev already carries; -Xtheirs on a nearby conflict drops the annotation)
-- get_so_details keeps `sales_order: str` (MR !13152 / PR #60719 dropped it)
-- production_plan.get_bin_details keeps its type hints (MR !14700 / PR #64645 dropped them)
-                                                                             -> HERE (TestDokosProductionPlanEndpointAnnotations)
-
-Stock Balance report tests (upstream ports conflict on the decorator, -Xtheirs takes upstream's)
-- test_opening_balance runs at float/currency precision 2, not upstream's 3: v5-dev's
-  assertInvariants rounds val_rate to 2 digits (MR !13150 / PR #60700 reverted it)
-                                                                             -> HERE (TestDokosStockBalanceTestPrecision)
-
-Quality Inspection selection dialog (erpnext/public/js/controllers/transaction.js, MR !13204 / PR #60800)
-- primary_action keeps `selected` + the empty-selection guard + `values.items || []`; the
-  -Xtheirs port renamed it to `selected_data` while frappe.call still passed `selected`
-                                      -> inline // @dokos in erpnext/public/js/controllers/transaction.js
-
-Project material cost (upstream PR #60747 port, MR !13344)
-- Stock Entry on_submit / on_cancel call only methods StockEntry has: the port added
-  upstream's self.update_transferred_qty(), which lives on the v5-dev purpose handler
-  (stock_entry_handler.material_transfer), so every submit raised AttributeError
-                                                                             -> HERE (TestDokosProjectMaterialCostPort)
-- repost_gl_entries still adds the Sales Invoices billed after a Delivery Note when the
-  company books "stock delivered but not billed"; the port's get_reposted_vouchers dropped it
-                                                                             -> HERE (TestDokosProjectMaterialCostPort)
-
-Item Prices report (erpnext/stock/report/item_prices/item_prices.py, stock report roll-up PR #61382)
-- "Stock Items Only" filter (stock_items) and the bar chart of last purchase / valuation /
-  buying price list rate (get_chart_data, fed by the per-item "Buying_rate"); upstream has
-  neither, and the port's conflict on get_price_list sat right next to both
-                                                                             -> HERE (TestDokosItemPricesReport)
-
-Itemwise Recommended Reorder Level report (itemwise_recommended_reorder_level.py)
-- item_group is a MultiSelectList (any of several groups, each with its children) and an
-  item_name list filter narrows the items; upstream takes one group string only
-                                                                             -> HERE (TestDokosReorderLevelMultiFilters)
-
-Inventory Dimension ledger fields (upstream PR #61384 port, MR !13388)
-- v5 still puts reqd / mandatory_depends_on on the dimension custom fields (v16 enforces them
-  server-side), so the Stock Ledger Entry / Stock Closing Balance copy clears both, and it is
-  a copy: the document field of a mandatory dimension stays reqd. The port took v16's bare
-  .copy() without the reset, which made the ledger fields mandatory
-                                                                             -> HERE (TestDokosInventoryDimensionLedgerField)
-
-Trends reports (erpnext/controllers/trends.py, upstream PR #61708 port, MR !13520)
-- get_period_date_ranges is whitelisted for logged-in users only, with typed arguments;
-  upstream still has allow_guest=True. The port resolved trends.py with -Xtheirs on the
-  lines around it                                                            -> HERE (TestDokosTrendsPeriodRangesNotGuest)
-- the Sales / Purchase Invoice Trends reports return a chart (4-tuple); ported upstream
-  tests unpack execute() as (columns, data)              -> their test modules (*_ unpack)
-
-Snapshot reports for restricted users (upstream PR #61752 port, MR !13623)
-- the France trial balance snapshot override sends users with GL Entry restrictions to the
-  French execute itself; the standard fallback reached via __wrapped__ re-dispatched to the
-  French execute and the French presentation ran twice                      -> HERE (TestDokosFrenchTrialBalance)
-
-GL Entry naming (erpnext/accounts/doctype/gl_entry, upstream PR #61727 port, MR !13533)
-- GL Entries get their final ACC-GLE-{fiscal_year}-{########} name at insert and
-  rename_gle_sle_docs renames Stock Ledger Entries only, so upstream test_rename_entries
-  stays skipped. The port inserted a test between the skip and the method (-Xtheirs) and
-  dropped the decorator                                                     -> HERE (TestDokosGLEntryRenameTestSkipped)
-
-Asset Depreciation Ledger (erpnext/accounts/report/asset_depreciation_ledger, upstream PR #62174 port, MR !13751)
-- the finance book error names the filter by its fork label "Include Default Book Assets"
-  (asset_depreciation_ledger.js, fr.po); the port moved the check into
-  get_finance_book_filters with upstream's "FB Assets" wording            -> HERE (TestDokosAssetDepreciationLedgerFinanceBookMessage)
-
-Payment Entry party read check (payment_entry.get_outstanding_reference_documents, upstream PR #62239 port, MR !13778)
-- frappe.flags.ignore_permissions skips the party read check (Payment Request
-  create_payment_entry sets it); the port's -Xtheirs condition dropped the flag  -> HERE (TestDokosOutstandingReferencesIgnorePermissions)
-- get_journal_entry_exchange_rate (PR #62983 via #63216, MR !14469) skips its Journal Entry read
-  check under the same flag, like get_reference_details that calls it -> HERE (TestDokosOutstandingReferencesIgnorePermissions)
-- get_reference_details keeps its typed signature (require_type_annotated_api_methods); the
-  !14469 -Xtheirs resolution took upstream's untyped one        -> HERE (TestDokosOutstandingReferencesIgnorePermissions)
-
-Numbered autoname (erpnext/accounts/utils.py get_autoname_with_number, upstream PR #62188 port, MR !13774)
-- title capped at 100 chars and an optional ``suffix`` placed before the company abbr;
-  the port replaced the parts list with upstream's and dropped both               -> HERE (TestDokosAutonameWithNumber)
-
-Cheque print format (cheque_print_template.create_or_update_cheque_print_format, upstream PR #62232 port, MR !13779)
-- the HTML stays a printf-style %(...)s template with the account-payee span pre-rendered;
-  the -Xtheirs port mixed upstream's str.format kwargs into the % dict (SyntaxError)  -> HERE (TestDokosChequePrintFormat)
-  the #62252 port (MR !13888) left str.format {field} positions + {{{{ }}}} in it      -> HERE (TestDokosChequePrintFormat)
-  the #62631 port (MR !14029) pasted a {{{{ }}}} bank_account_no line back into it     -> HERE (TestDokosChequePrintFormat)
-
-Support / telephony port (upstream PR #62208, MR !13843)
-- Contact on_update keeps erpnext.portal.utils.update_contact_user_roles next to upstream's
-  link_existing_conversations; the -Xtheirs hooks conflict replaced the whole key      -> HERE (TestDokosSupportTelephonyPort)
-- get_service_level_agreement_filters / reset_service_level_agreement stay type-annotated
-  (untyped whitelisted methods raise on every request on Dodock)                       -> HERE (TestDokosSupportTelephonyPort)
-- permission_query_conditions / has_permission keep the Call Log hooks next to the Voice
-  Call Settings ones; the -Xtheirs port of #61927 (MR !13941) swapped the Call Log keys out -> HERE (TestDokosSupportTelephonyPort)
-- the #62164 roll-up port (MR !13982) re-added the phone-matching constants block of
-  erpnext/crm/doctype/utils.py as a second copy; each module-level name there is bound
-  once (the inner version-16-hotfix merge of the same port also reverted the Voice Call
-  Settings permission hooks, guarded above)                                           -> HERE (TestDokosSupportTelephonyPort)
-
-Peppol participant identifier schemes (erpnext/edi, upstream PR #62162 port, MR !13841)
-- Code List import names a Peppol file without CanonicalVersionUri after its version, and
-  Common Code import reads <participant-identifier-scheme> rows (attribute or child value);
-  the -Xtheirs port took upstream's genericode-only paths                     -> edi/doctype/code_list/test_code_list_import.py
-                                                                                (test_import_peppol_participant_identifier_schemes)
-
-Plaid scheduled sync (plaid_settings.automatic_synchronization, upstream PR #62162 port, MR !13841)
-- flags read through cint(); the port took upstream's frappe.utils import line and
-  dropped cint (NameError on every scheduled run)                             -> HERE (TestDokosPlaidAutomaticSync)
-
-Bulk transaction result dialog (utilities/bulk_transaction.show_job_status, MR !13841)
-- partial/failed results translate the target doctype and the dialog title    -> bulk_transaction_log_detail/test_bulk_transaction_log_detail.py
-                                                                                (test_job_result_translates_doctype_and_title)
-
-Regional deletion lock (erpnext/regional/__init__.py, MR !13841)
-- no check_deletion_permission: dokos dropped the Nepal on_trash hooks          -> inline # @dokos in erpnext/regional/__init__.py
-
-Bank reconciliation internal transfer backport (MR !15361)
-- fr.po retains the exchange difference deduction message -> HERE (TestDokosInternalTransferTranslations)
-
-Chart of Accounts Importer (erpnext/accounts/doctype/chart_of_accounts_importer)
-- unset_existing_data deletes the company's Suspense VAT Accounts rows before its accounts
-  (Dynamic Links block delete_doc); the PR #62150 port (MR !13925) dropped the @dokos
-  delete                                                       -> HERE (TestDokosCoaImportSuspenseVat)
-
-Roll-up port of upstream PR #60722 (MR !14143)
-- PickList._get_product_bundles keeps one entry per Sales Order row (rows of one bundle item
-  can pin different product_bundle_name); keyed by SO row since PR#65030 (!14751), which
-  also dropped the get_product_bundle_name import aggregate_item_qty uses  -> HERE (TestDokosPort60722)
-- ManufactureStockEntry keeps alternative-item attribution through consumption and
-  returns (upstream fixed get_available_materials, which v5-dev only uses for disassembly)
-  -> work_order/test_work_order.py (test_return_after_consumption_preserves_attribution,
-     test_return_attribution_when_item_doubles_as_alternative)
-
-Supplier Quotation order status (port of upstream PR #63046, MR !14151)
-- set_expired_status expires submitted quotations only, drafts keep their status
-  (f5d25b7ed80); the qb rewrite dropped the docstatus filter    -> HERE (TestDokosSupplierQuotationExpiry)
-- make_purchase_order keeps its typed signature (require_type_annotated_api_methods)
-                                                               -> HERE (TestDokosSupplierQuotationExpiry)
-- fork tests (valid-till validation, draft expiry, RFQ quote status) wiped by -Xtheirs
-                                                               -> HERE (TestDokosSupplierQuotationExpiry)
-
-Quotation expiry at submit (port of upstream PR #65519, MR !14943)
-- the Quotation status map sets Expired at submit when valid_till is already past
-  (015fa6c42ee); upstream waits for the daily job. The ported email digest test assumed
-  upstream; Email Digest pending quotations must exclude it at once
-                                                               -> HERE (TestDokosQuotationExpiredAtSubmit)
-
-UOM constraints (port of upstream PR #65525, MR !14945)
-- transaction_base keeps importing validate_item_exists for the @dokos item-selection check;
-  -Xtheirs on the import line dropped it (NameError on every item selection)
-                                                               -> HERE (TestDokosPort65525)
-- Supplier Quotation fork tests wiped by -Xtheirs                -> HERE (TestDokosSupplierQuotationExpiry)
-
-Company validation review (port of upstream PR #65514, MR !14947)
-- validate_default_accounts keeps checking the fork's stock_delivered_but_not_billed
-  account (upstream's account_filters map has no entry for it)
-                                                               -> HERE (TestDokosCompanyValidationPort)
-- on_update runs install_country_fixtures + tax setup once, after set_default_accounts;
-  -Xtheirs added upstream's earlier copy next to the fork's   -> HERE (TestDokosCompanyValidationPort)
-- on_trash does not delete Transaction Deletion Record (re-added by the same port)
-                                                               -> HERE (TestDokosTransactionDeletionRecordRemoved)
-
-Port of upstream PR #63048, product bundle stock reservation (MR !14152)
-- sales_order.make_delivery_note and PickList.create_stock_reservation_entries keep their
-  type annotations (the -Xtheirs resolution took upstream's untyped signatures)
-  -> HERE (TestDokosPort63048)
-- the @dokos Sales Order tests (order contact details, project cost estimate) survive the
-  new upstream test appended at the same spot                  -> HERE (TestDokosPort63048)
-
-Port of upstream PR #62519, POST-only whitelisted endpoints (MR !14185)
-- company.create_transaction_deletion_request stays a no-op (dokos disables transaction
-  deletion); the port brought back the only_for/has_permission lines -> HERE (TestDokosPort62519)
-- the portal order page "Pay" button keeps calling get_or_make_payment_request, which reuses
-  an open Payment Request instead of making a new one per click   -> HERE (TestDokosPort62519)
-- make_payment_request keeps `**args: Any`; task/project JSON endpoints keep `str`
-  (the bodies json.loads() them)                                  -> HERE (TestDokosPort62519)
-- #63232 port (MR !14455): the POST form still targets get_or_make_payment_request, and the
-  button is gated on has_website_permission, not Payment Request create (portal customers
-  have none)                                                      -> HERE (TestDokosPort62519)
-
-Port of upstream PR #63326, payment term discounts (MR !14438)
-- Payment Entry keeps its subscription_section field: the -Xtheirs resolution put upstream's
-  auto_repeat_section in its place, so field_order named a field that no longer existed,
-  and dropped the payment_request type hint                       -> HERE (TestDokosPort63326)
-
-Port of upstream PR #62216, asset bug fixes (MR !14389)
-- the forktool branch replayed the PR's "merge version-16-hotfix" commits (202 files);
-  rebuilt from the PR net diff
-- asset_capitalization.get_warehouse_details keeps @normalize_ctx_input(ItemDetailsCtx);
-  upstream's internal helper split now wraps the ctx endpoint     -> HERE (TestDokosPort62216)
-  (+ TestDokosPortRegressions.test_ctx_typed_whitelisted_helpers_kept_their_signature)
-- asset_maintenance.get_team_members keeps its type annotations
-  (require_type_annotated_api_methods)                             -> HERE (TestDokosPort62216)
-- StockEntry.on_cancel keeps the purpose_cls dispatch next to the new
-  validate_asset_repair_is_cancelled check                         -> HERE (TestDokosPort62216)
-
-Port of upstream PR #62213, CRM bug fixes (MR !14434)
-- the forktool branch replayed the PR's "merge version-16-hotfix" commits (221 files, 6 that
-  did not parse); rebuilt from the PR net diff
-- open_leads_opportunities_based_on_todays_event reads the Event's Dynamic Link rows
-  (link_doctype/link_name); upstream reads Event.reference_doctype     -> HERE (TestDokosPort62213)
-- the Opportunity status map keeps the ["Open", None] catch-all next to upstream's new
-  ["Open", "eval:self.status=='Quotation'"] rule                        -> HERE (TestDokosPort62213)
-- Campaign.autoname keeps the naming-options fallback (any campaign_naming_by other than
-  Campaign Name / Naming Series)                                       -> HERE (TestDokosPort62213)
-- Lead make_customer / make_opportunity / make_quotation and Prospect make_customer stay
-  type-annotated (require_type_annotated_api_methods)                  -> HERE (TestDokosPort62213)
-- Opportunity get_item_details falls back to the stock UOM for get_conversion_factor (typed
-  uom: str) when the form sends no uom          -> erpnext/crm/doctype/opportunity/test_opportunity.py
-- quotation.set_expired_status is defined once: the PR's hunk had landed as a second copy  -> HERE (TestDokosPort62213)
-
-Port of upstream PR #63212, deduction signs in item valuation (MR !14460)
-- BuyingController.get_item_tax_amount reads item_tax_rate as the dokos list of
-  {account, rate} rows; the port called .get() on it (AttributeError on every
-  purchase with a Valuation tax)                                   -> HERE (TestDokosPort63212)
-
-Serial no series with fieldname parts (upstream PR #63630 port, MR !14475)
-- test_work_order keeps the fork regression test for a serialized item without serial nos
-  (ebfb747310a); the port's -Xtheirs swapped it for the new upstream test  -> HERE (TestDokosPort63630)
-
-Reserve Stock ignored when reservation is disabled (upstream PR #64142 port, MR !14629)
-- test_work_order keeps the @dokos quick-action tests and the fork batch/serial regression
-  tests; the port's modify/delete resolution replaced the file with upstream's
-                                                                   -> HERE (TestDokosPort64142)
-
-Quotation lost reasons (upstream PR #62744 port, MR !14486)
-- the forktool branch merged a whole version-16-hotfix tip (112 files); rebuilt from the PR net diff
-- Quotation.declare_enquiry_lost still refuses a draft quotation (dac411fcb55, also upstream);
-  the conflict resolution dropped the docstatus check            -> HERE (TestDokosPort62744)
-
-Global Defaults rounding / in-words fixes (upstream PR #62737 port, MR !14487)
-- the -Xtheirs port swapped the v5-dev controller for the version-16-hotfix copy: POS Invoice
-  left the rounded-total / in-words lists, the disable_rounded_total default setter and the
-  POS Profile sync were dropped; the PR only guards that sync and adds two in-words doctypes
-                                                                   -> HERE (TestDokosPort62737)
-- in-words print defaults (upstream #63789 follow-up): print_hide is synced only on
-  ROUNDED_TOTAL_DOCTYPES (POS Invoice included), never on Payment Entry / Subcontracting
-  Receipt                                                          -> HERE (TestDokosPort62737)
-
-Party Type validation (upstream PR #62742 port, MR !14489)
-- test_payment_entry keeps the journal exchange-rate tests that v5-dev already carried
-  (1a9a95b9ac4); the port's "resolve Payment Entry backport tests" commit deleted them because
-  the upstream PR base did not have them yet                       -> HERE (TestDokosPort62742)
-- the forced declared-VAT cancellation books a live reversal (is_cancelled=0); it must pass the
-  new Party Type check via from_reversal (upstream's immutable-ledger test, adapted)
-                       -> test_gl_entry.TestGLEntry.test_live_reversal_of_historical_unregistered_party
-
-Semgrep findings port (upstream PR #64151, MR !14625)
-- the -Xtheirs port re-created upstream-only modules Dokos never had: the Process Subscription
-  controller (Dokos runs its own subscription engine, hooks.py keeps the job commented out) and
-  three v12/v14 patches; none is in patches.txt or has a DocType JSON, so they are dead code
-  that a later port would wire back in         -> HERE (TestDokosUpstreamOnlyModulesAbsent)
-
-Supplier Group account validation port (upstream PR #64332, MR !14684)
-- validate_party_account_rows keeps msgctxt "Account Validation" on the Debtor/Creditor
-  labels (fr.po only translates them with that context)  -> HERE (TestDokosPort64332)
-- Supplier Group.update_user_role still imports update_role_for_users
-                                                         -> HERE (TestDokosPort64332)
-
-Master Production Schedule row validation port (upstream PR #64447, MR !14725)
-- get_conversion_factor keeps its typed signature when throw_if_missing is added
-  (require_type_annotated_api_methods; the upstream signature is untyped)
-                                                         -> HERE (TestDokosPort64447)
-
-Disabled Sales Partner backport (MR !14120 -> !14762)
-- sales_partner.json modified stays newer than v5-dev's, so migrate reloads the Disabled field
-- test_sales_partner keeps the v5-dev tests next to the disabled-partner tests
-                                                         -> HERE (TestDokosSalesPartnerDisabledBackport)
-
-Setup wizard French company identifiers (dokos MR !14126, backport MR !14765)
-- install_company passes the SIREN and VAT numbers (tax_id) to the Company
-                                    -> HERE (TestDokosSetupWizardCompanyIdentifiers)
-- the VAT Number field is shown, optional, for France
-                                    -> inline // @dokos in public/js/setup_wizard.js
-
-Linked transaction amounts incl. taxes backport (MR !14165, backport MR !14769)
-- Buying Settings field_order keeps show_pay_button: the -Xtheirs port swapped it for the new
-  show_amount_with_tax_in_linked_transactions field, so the portal pay-button check fell out
-  of the form layout                                     -> HERE (TestDokosPort14165)
-- fr.po keeps v5-dev's hand-maintained tail: the source commit appended at the end of develop's
-  fr.po and -Xtheirs replaced v5-dev's last ~170 msgids (setup wizard, proforma, serial/batch
-  mapping...) with it                                    -> HERE (TestDokosPort14165)
-
-Customize Form precision warning backport (dokos MR !14168, MR !14770)
-- fr.po keeps v5-dev's tail entry "The grand total of a Proforma Invoice cannot be
-  negative." (the backport hunk, anchored on develop's tail, replaced it) and translates
-  the customize_form_precision.js messages  -> HERE (TestDokosCustomizeFormPrecisionTranslations)
-
-Chart of Accounts Importer (erpnext/accounts/doctype/chart_of_accounts_importer)
-- unset_existing_data deletes the company's Suspense VAT Accounts rows before its accounts
-  (Dynamic Links block delete_doc), and only that company's rows       -> HERE (TestDokosCoaImportSuspenseVat)
-Inventory Dimension parent-field permission port (upstream PR #67114, MR !15397)
-- get_parent_fields keeps its typed signature when the read-permission check is added
-  (require_type_annotated_api_methods; the upstream signature is untyped)
-                                                         -> HERE (TestDokosPort67114)
-
-Bank transaction reference mismatch warning backport (dokos MR !15303, backport MR !15402)
-- fr.po keeps one entry per msgid: the -Xtheirs tail conflict pulled ~4800 lines of develop-only
-  strings (intra-EU declaration, PM calendar, supplier overview...) and 1038 duplicate msgids
-  into v5-dev's hand-maintained fr.po; the warning itself is translated  -> HERE (TestDokosPort15303)
-
-Sales Order calendar read-permission port (upstream PR #68474, MR !15772)
-- sales_order.get_events refuses select-only users before building the permission-aware
-  frappe.get_query; the -Xtheirs port pasted the v16 raw SQL over the fork query and left
-  `query.run()` dangling -> NameError on every calendar/Gantt load    -> HERE (TestDokosPort68474)
-
-Regional overrides in hooks.py (regional_overrides, a port-clobber hotspot; dokos!15998)
-- every regional_overrides key and target resolves (a -Xtheirs port pulled develop-only
-  extension points whose modules do not exist on v5-*)                      -> HERE (TestDokosRegionalOverridesIntegrity)
-- the France balance_sheet.execute override stays registered                -> HERE (TestDokosRegionalOverridesIntegrity)
-- the France payment gateway placement (517) override stays registered      -> HERE (TestDokosRegionalOverridesIntegrity)
+  None instead of a tuple -> TypeError on submit)          -> HERE (TestDokosStatusUpdaterRowCondition)
+- Payments Hub desk page (accounts/page/payments_hub, roles Accounts User/Manager + System
+  Manager, a "Frappe UI" page island built by framework from payments_hub.island.js), its
+  top-level "Payments" link right above the Treasury group in accounts/sidebar/accounts/accounts.json
+  (ft-pr-59766 rewrote the sidebar from upstream's copy and dropped it) and its Payments workspace
+  shortcut,
+  accounts/payments_hub/api.py endpoints whitelisted; Payment Order approval (Accounts Settings
+  payment_approval_threshold, "Payment Approver" role, four-eyes, release refused while Pending)
+  -> HERE (TestDokosPaymentsHub); behaviour in accounts/payments_hub/test_api.py
+- Accounts sidebar keeps FEC Import and FEC Import Settings in Setup (ft-pr-66736)
+  -> HERE (TestDokosPaymentsHub)
+- Accounts sidebar keeps the SEPA, Treasury and Tax returns groups (lost in the per-module
+  sidebar conversion; v5 restored them in aabfb5fb8f1, develop later)
+  -> HERE (TestDokosPaymentsHub.test_accounts_sidebar_keeps_the_dokos_groups)
+- Dashboard Chart "Profit and Loss" keeps the fork's filters (Monthly, accumulated values);
+  ft-pr-59766 added one key to the file and pasted upstream's Yearly filters_json over it
+  -> HERE (TestDokosDashboardAndOnboardingJson)
+- Localised Module Onboardings (language "fr", reference_module_onboarding) replace the standard
+  one in frappe.desk.desktop.get_onboarding_doc: every reference must name a shipped onboarding
+  and every listed step must exist, or the French flow silently stops being shown (ft-pr-59766
+  deleted "Subcontracting Onboarding" under its French twin)
+  -> HERE (TestDokosDashboardAndOnboardingJson)
+- Each standard Module Onboarding has a French twin that mirrors it step for step (same action,
+  target and optional flag; a "Complete Onboarding" step leads to the twin of the onboarding the
+  standard step leads to). The twin is shown instead of the standard one, so a twin left behind
+  hides what a port adds (ft-pr-59766: first-transaction flows, Home leading to each module)
+  -> HERE (TestDokosDashboardAndOnboardingJson)
+- Campaign.autoname keeps the fork-only fallback to the DocType's own autoname rule when
+  campaign_naming_by is neither "Campaign Name" nor "Naming Series" (ft-pr-59906 dropped the
+  branch and left its import behind)
+  -> inline # @dokos in crm/doctype/campaign/campaign.py
+- Campaign Efficiency counts the customers converted from the leads and partly ordered quotations
+  (upstream #59916, already on develop); ft-pr-59906 replayed commits that predate upstream's
+  merge with it, which removed get_converted_customers under its caller
+  -> crm/report/campaign_efficiency/test_campaign_efficiency.py
+- hooks.py keeps the Contact on_update handler erpnext.portal.utils.update_contact_user_roles
+  (a portal contact's user takes the role profile of its Customer / Supplier); ft-pr-59949 moved
+  the call-log linking to on_update and wrote it over the fork's handler
+  -> HERE (TestDokosStructuralGuards)
+- update_lead_phone_numbers keeps the primary-number sync (upstream #59891, already on develop);
+  ft-pr-59949 replayed commits that predate upstream's merge with it and restored the old body
+  -> crm/doctype/lead/test_lead.py, telephony/doctype/call_log/test_call_log.py
+- EDI Peppol participant-identifier-schemes import: Code List from a file without
+  CanonicalVersionUri, and its Common Codes (filters on attributes/child elements, from_peppol);
+  ft-pr-60009 rewrote import_genericode's row filter and loop for genericode only and dropped
+  the Peppol branch -> edi/doctype/code_list/test_code_list_import.py
+- update_child_qty_rate refreshes the row's gross profit with the new rate; ft-pr-69227
+  (-Xtheirs) deleted its test to append upstream's foreign-row check to test_update_child
+  -> selling/doctype/sales_order/test_sales_order.py (test_update_child_rate_refreshes_gross_profit)
 """
 
 import ast

@@ -35,6 +35,51 @@ playwright/results
 playwright/report
 .nyc_output
 coverage
+# Compiled cash flow forecast widget (built by yarn run v1.22.22
+$ cd banking && yarn build
+$ vite build --base=/assets/erpnext/banking/ && yarn copy-html-entry
+vite v8.2.1 building client environment for production...
+[2K
+transforming...✓ 3573 modules transformed.
+rendering chunks...
+computing gzip size...
+../erpnext/public/banking/index.html                                                3.36 kB │ gzip:   1.09 kB
+../erpnext/public/banking/assets/index-J_w2RrLs.css                               245.10 kB │ gzip:  24.21 kB
+../erpnext/public/banking/assets/MissingFiltersBanner-xuypI2EX.js                   0.30 kB │ gzip:   0.23 kB
+../erpnext/public/banking/assets/rolldown-runtime-8BhlS34s.js                       0.80 kB │ gzip:   0.47 kB
+../erpnext/public/banking/assets/FileUploadBanner-CRgXj4_W.js                       1.12 kB │ gzip:   0.61 kB
+../erpnext/public/banking/assets/checkbox-CcdSe05F.js                               1.58 kB │ gzip:   0.65 kB
+../erpnext/public/banking/assets/CSVImport-otWXcg-q.js                              1.89 kB │ gzip:   0.94 kB
+../erpnext/public/banking/assets/SelectedTransactionDetails-CKR0018f.js             2.35 kB │ gzip:   0.89 kB
+../erpnext/public/banking/assets/BankTransactionUnreconcileModalBody-CQ6Y6Em6.js    2.97 kB │ gzip:   1.22 kB
+../erpnext/public/banking/assets/dialog-D_6ljQ2x.js                                 3.19 kB │ gzip:   1.19 kB
+../erpnext/public/banking/assets/ViewBankStatementImportLog-BOaC4aRB.js             3.30 kB │ gzip:   1.40 kB
+../erpnext/public/banking/assets/IncorrectlyClearedEntries-CLLZBP5X.js              4.42 kB │ gzip:   1.89 kB
+../erpnext/public/banking/assets/BankReconciliationStatement--RtcHdkC.js            6.04 kB │ gzip:   2.14 kB
+../erpnext/public/banking/assets/list-view-CL5o_uKa.js                              7.19 kB │ gzip:   2.95 kB
+../erpnext/public/banking/assets/button-DOcW7Qt9.js                                 7.40 kB │ gzip:   1.50 kB
+../erpnext/public/banking/assets/BankClearanceSummary-1aZ0_zFF.js                   7.53 kB │ gzip:   2.74 kB
+../erpnext/public/banking/assets/amountFormula-CFGgnAXE.js                          8.06 kB │ gzip:   2.29 kB
+../erpnext/public/banking/assets/BankStatementImporter-BvugeXDL.js                  8.20 kB │ gzip:   2.84 kB
+../erpnext/public/banking/assets/BankTransactionList-D1N9gCth.js                    8.89 kB │ gzip:   2.87 kB
+../erpnext/public/banking/assets/PDFImport-BzflWjn_.js                              9.77 kB │ gzip:   3.48 kB
+../erpnext/public/banking/assets/vendor-jotai-BkrKvjbq.js                          10.37 kB │ gzip:   4.36 kB
+../erpnext/public/banking/assets/ActionLogDialogBody-3AnJpaFU.js                   12.39 kB │ gzip:   3.41 kB
+../erpnext/public/banking/assets/TransferModalContent-DR3looBe.js                  12.56 kB │ gzip:   3.91 kB
+../erpnext/public/banking/assets/BankEntryModalContent-D-31P0Ee.js                 14.58 kB │ gzip:   4.61 kB
+../erpnext/public/banking/assets/StatementDetails-Duxc6dQo.js                      14.90 kB │ gzip:   4.16 kB
+../erpnext/public/banking/assets/vendor-lucide-BkXXslVd.js                         15.38 kB │ gzip:   5.35 kB
+../erpnext/public/banking/assets/vendor-fuse--ddGMqbN.js                           26.73 kB │ gzip:   9.70 kB
+../erpnext/public/banking/assets/RecordPaymentModalContent-DUHr-cA-.js             28.47 kB │ gzip:   7.62 kB
+../erpnext/public/banking/assets/typography-CAu2sKVS.js                            62.32 kB │ gzip:  19.64 kB
+../erpnext/public/banking/assets/file-dropzone-CdHiXGt7.js                         71.98 kB │ gzip:  20.60 kB
+../erpnext/public/banking/assets/vendor-tanstack-D_Y0JpoQ.js                       73.99 kB │ gzip:  19.64 kB
+../erpnext/public/banking/assets/SettingsPanelsContent-DMWIXmKA.js                 84.20 kB │ gzip:  24.39 kB
+../erpnext/public/banking/assets/vendor-frappe-Do1ZmVzw.js                        134.32 kB │ gzip:  43.93 kB
+../erpnext/public/banking/assets/vendor-radix-PBxB5fcH.js                         148.16 kB │ gzip:  45.14 kB
+../erpnext/public/banking/assets/vendor-react-Bu7gr542.js                         178.51 kB │ gzip:  56.33 kB
+../erpnext/public/banking/assets/error-banner-CvMol9Ww.js                         357.94 kB │ gzip: 107.83 kB
+../erpnext/public/banking/assets/index-B9ZB6bft.js                                359.34 kB │ gzip: 104.19 kB
 
 # Compiled cash flow forecast widget (built by `yarn build` in cashflow/)
 erpnext/public/cashflow
