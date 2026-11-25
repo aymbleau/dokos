@@ -1202,6 +1202,19 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 
 		frappe.set_user(self.test_user.name)
 
+	def test_item_query_checks_pos_profile(self):
+		from erpnext.accounts.doctype.pos_invoice.pos_invoice import item_query
+
+		def query(pos_profile):
+			return item_query("Item", "", "name", 0, 5, {"pos_profile": ["=", pos_profile]})
+
+		self.assertTrue(query(self.pos_profile.name))
+		assert_refused(self, query, {"warehouse": ["like", "%"]})
+		# @dokos: Sales User reads POS Profile in dokos (54c7b1b9d2f), so fence a role that does not
+		with as_user(make_fenced_user("pos-items@example.com", ["Stock User"])):
+			assert_refused(self, query, self.pos_profile.name)
+			assert_refused(self, query, "_Test Missing POS Profile")
+
 	def test_make_merge_log_refuses_empty_and_malformed_names(self):
 		from erpnext.accounts.doctype.pos_invoice.pos_invoice import make_merge_log
 
