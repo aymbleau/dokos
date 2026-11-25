@@ -9,6 +9,7 @@ import frappe
 from frappe import _
 from frappe.core.doctype.report.report import get_report_module_dotted_path
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+from frappe.testing.impact_map import ImpactMapRecorder
 from frappe.tests.utils import load_test_records_for
 from frappe.utils import now_datetime, today
 
@@ -3374,7 +3375,10 @@ class BootStrapTestData:
 		self.make_records(["store_name"], records)
 
 
-BootStrapTestData()
+# @dokos: the records are kept for every later test file, so the test impact map labels the
+# code that creates them as shared setup, not as the test file that first imported this module.
+with ImpactMapRecorder.shared_setup():
+	BootStrapTestData()
 
 
 class ERPNextTestSuite(unittest.TestCase):
