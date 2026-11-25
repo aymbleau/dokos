@@ -3,10 +3,41 @@
 		<PageHead
 			ref="head"
 			:title="__('To collect')"
-			:subtitle="__('Unpaid sales invoices, with the best next action for each customer')"
+			:subtitle="__('Customer payments that failed or are stuck, and every unpaid sales invoice')"
+		/>
+
+		<TabButtons
+			:model-value="view"
+			:options="viewOptions"
+			:aria-label="__('Which customer payments to show')"
+			class="self-start"
+			@update:model-value="(value) => hub.go({ screen: 'inbox', id: String(value) })"
 		/>
 
 		<AsyncState
+			v-if="view !== 'open'"
+			:loading="issuesLoading"
+			:error="issuesError"
+			:has-data="Boolean(issues)"
+			:empty="Boolean(issues) && !viewIssues.length"
+			:empty-title="emptyTitle"
+			:empty-text="
+				__('Failed and stuck payments show up here as soon as the gateway or the bank reports them.')
+			"
+			@retry="reloadIssues"
+		>
+			<CustomerIssueTable
+				:items="viewIssues"
+				:currency="hub.currency.value"
+				:caption="__('Customer payments to follow up')"
+				:busy-key="busy.busy.value"
+				@open="openPanel"
+				@act="act"
+			/>
+		</AsyncState>
+
+		<AsyncState
+			v-else
 			:loading="loading"
 			:error="error"
 			:has-data="Boolean(data)"
@@ -61,8 +92,30 @@
 									/>
 								</td>
 								<td>
-									<p class="font-medium text-ink-gray-9">
-										{{ row.customer_name || row.customer }}
+									<p class="flex flex-wrap items-center gap-1.5">
+										<button
+											type="button"
+											class="ph-focus rounded-4 text-left font-medium text-ink-gray-9 underline-offset-2 hover:underline"
+											:aria-label="__('Open the details of {0}', [row.name])"
+											@click="
+												openPanel({
+													reference_doctype: 'Sales Invoice',
+													reference_name: row.name,
+												})
+											"
+										>
+											{{ row.customer_name || row.customer }}
+										</button>
+										<StatusPill
+											v-if="issueOf(row.name)"
+											:status="
+												issueOf(row.name)?.kind === 'returned'
+													? 'Returned'
+													: issueOf(row.name)?.kind === 'failed'
+													? 'Failed'
+													: 'Pending'
+											"
+										/>
 									</p>
 									<button
 										type="button"
@@ -102,8 +155,21 @@
 								</td>
 								<td>
 									<div class="flex flex-wrap items-center gap-1.5">
+										<Button
+											v-if="issueOf(row.name)"
+											size="sm"
+											variant="outline"
+											@click="
+												openPanel({
+													reference_doctype: 'Sales Invoice',
+													reference_name: row.name,
+												})
+											"
+										>
+											{{ __("What to do…") }}
+										</Button>
 										<button
-											v-if="row.in_direct_debit"
+											v-else-if="row.in_direct_debit"
 											type="button"
 											class="ph-focus rounded-4"
 											@click="
@@ -226,23 +292,35 @@
 				</div>
 			</template>
 		</Dialog>
+
+		<CustomerPanel
+			:open="panel.open"
+			:reference="panel.reference"
+			@close="panel.open = false"
+			@changed="reloadAll"
+		/>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from "vue";
-import { Badge, Button, Dialog, TextInput } from "frappe-ui";
+import { Badge, Button, Dialog, TabButtons, TextInput } from "frappe-ui";
 import PageHead from "../../components/PageHead.vue";
 import AsyncState from "../../components/AsyncState.vue";
 import Panel from "../../components/Panel.vue";
 import DueChip from "../../components/DueChip.vue";
 import BulkBar from "../../components/BulkBar.vue";
+import CustomerIssueTable from "../../components/CustomerIssueTable.vue";
+import CustomerPanel from "../../components/CustomerPanel.vue";
+import StatusPill from "../../components/StatusPill.vue";
 import { api } from "../../api";
 import { __ } from "../../translation";
 import { daysFrom, formatMoney, sum, todayISO } from "../../lib/format";
 import { openForm, setRoute, toast } from "../../lib/desk";
 import { useBusy, useHub, useLoader } from "../../lib/hub";
-import type { Receivable } from "../../types";
+import { issuesForView } from "../../lib/issues";
+import { collectView } from "../../lib/route";
+import type { CustomerIssue, Receivable } from "../../types";
 
 const hub = useHub();
 const head = ref<InstanceType<typeof PageHead> | null>(null);
@@ -250,6 +328,86 @@ const busy = useBusy();
 
 const { data, loading, error, reload } = useLoader(() => api.getReceivables(hub.company.value));
 const rows = computed(() => data.value || []);
+
+// ---- views: what needs a person, failed, pending, every open invoice
+const view = computed(() => collectView(hub.route.value));
+const {
+	data: issues,
+	loading: issuesLoading,
+	error: issuesError,
+	reload: reloadIssues,
+} = useLoader(() => api.getCustomerIssues(hub.company.value));
+const issueItems = computed(() => issues.value?.items || []);
+const viewIssues = computed(() => issuesForView(issueItems.value, view.value));
+const issueByInvoice = computed(
+	() =>
+		new Map(
+			issueItems.value
+				.filter((item) => item.reference_doctype === "Sales Invoice" && item.kind !== "waiting")
+				.map((item) => [item.reference_name, item])
+		)
+);
+const issueOf = (invoice: string) => issueByInvoice.value.get(invoice);
+
+const viewOptions = computed(() => {
+	const count = (n: number | undefined) => (issues.value ? ` (${n ?? 0})` : "");
+	return [
+		{
+			value: "action",
+			label: __("Needs action") + count(issuesForView(issueItems.value, "action").length),
+		},
+		{ value: "failed", label: __("Failed") + count(issues.value?.counts.failed) },
+		{ value: "pending", label: __("Pending") + count(issues.value?.counts.pending) },
+		{ value: "open", label: __("All open") + (data.value ? ` (${rows.value.length})` : "") },
+	];
+});
+const emptyTitle = computed(
+	() =>
+		({
+			action: __("No customer payment needs you"),
+			failed: __("No failed payment"),
+			pending: __("No payment waiting for a result"),
+			open: "",
+		}[view.value])
+);
+
+function reloadAll() {
+	reload();
+	reloadIssues();
+}
+
+// ---- detail panel and the quick actions of the list
+const panel = reactive({
+	open: false,
+	reference: null as { doctype: string; name: string } | null,
+});
+
+function openPanel(item: Pick<CustomerIssue, "reference_doctype" | "reference_name">) {
+	panel.reference = { doctype: item.reference_doctype, name: item.reference_name };
+	panel.open = true;
+}
+
+async function act(item: CustomerIssue) {
+	const action = item.next_step.action;
+	const key = `${action}:${item.key}`;
+	if (action === "check_status" && item.payment_request) {
+		const request = item.payment_request;
+		const result = await busy.run(key, () => api.refreshPaymentStatus(request));
+		if (!result) return;
+		toast(__("The payment is {0}", [__(result.status)]), "info");
+		reloadIssues();
+	} else if (action === "remind") {
+		const result = await busy.run(key, () => api.createReminder(item.reference_name));
+		if (!result) return;
+		setRoute("Form", "Dunning", result.dunning);
+	} else if (action === "open") {
+		openForm(item.reference_doctype, item.reference_name);
+	} else {
+		// retry, re-present and a new link are decided in the panel: a new link emails the customer,
+		// a retry charges their card, a re-presented debit needs a date
+		openPanel(item);
+	}
+}
 
 const mandateActive = (row: Receivable) => /^active$/i.test(row.mandate?.status || "");
 const canDebit = (row: Receivable) => mandateActive(row) && !row.in_direct_debit;
@@ -318,6 +476,9 @@ async function createRun() {
 
 defineExpose({
 	focusHeading: () => head.value?.focus(),
-	closeOverlays: () => (creating.open = false),
+	closeOverlays: () => {
+		creating.open = false;
+		panel.open = false;
+	},
 });
 </script>

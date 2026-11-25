@@ -69,7 +69,8 @@
 	border-bottom: 0;
 }
 
-.ph-table .ph-group td {
+.ph-table .ph-group td,
+.ph-table .ph-group th {
 	background: var(--surface-gray-1);
 	font-size: 12px;
 	font-weight: 600;
