@@ -1210,7 +1210,8 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 
 		self.assertTrue(query(self.pos_profile.name))
 		assert_refused(self, query, {"warehouse": ["like", "%"]})
-		with as_user(make_fenced_user("pos-items@example.com", ["Sales User"])):
+		# @dokos: Sales User reads POS Profile in dokos (54c7b1b9d2f), so fence a role that does not
+		with as_user(make_fenced_user("pos-items@example.com", ["Stock User"])):
 			assert_refused(self, query, self.pos_profile.name)
 			assert_refused(self, query, "_Test Missing POS Profile")
 
