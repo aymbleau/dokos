@@ -14,8 +14,9 @@ import frappe
 from frappe import _
 from frappe.utils import now_datetime
 
+from erpnext.regional.doctype.accounting_integration_log.accounting_integration_log import record_run
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
-from erpnext.regional.france.integrations.myunisoft.connection import get_client, get_connection
+from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER, get_client, get_connection
 
 #: MyUnisoft accepts nothing outside this list, and no archives.
 ALLOWED_EXTENSIONS = {
@@ -122,6 +123,7 @@ def push_attachments(company: str, limit: int = 200) -> dict:
 	if not connection.push_attachments:
 		return {"enabled": False, "entries": 0}
 
+	started_at = now_datetime()
 	client = get_client(company)
 	rows = frappe.get_all(
 		"MyUnisoft Entry Sync",
@@ -147,7 +149,7 @@ def push_attachments(company: str, limit: int = 200) -> dict:
 		result["errors"].extend(outcome["failed"][:3])
 		frappe.db.commit()  # nosemgrep
 
-	record_run(connection, result)
+	log_upload(company, result, started_at)
 	frappe.db.commit()
 	return result
 
@@ -164,17 +166,20 @@ def enqueue_attachments(company: str) -> str:
 	return _("Attachment upload queued for {0}.").format(company)
 
 
-def record_run(connection, result: dict) -> None:
-	"""Store the outcome next to the push summary, without overwriting it."""
-	connection.db_set(
-		{
-			"last_attachments_at": now_datetime(),
-			"last_attachments_summary": _("Entries {0}: sent {1}, skipped {2}, failed {3}").format(
-				result.get("entries", 0),
-				result.get("sent", 0),
-				result.get("skipped", 0),
-				result.get("failed", 0),
-			),
-		},
-		update_modified=False,
+def log_upload(company: str, result: dict, started_at) -> None:
+	if result["failed"]:
+		status = "Partial" if result["sent"] else "Failed"
+	else:
+		status = "Success"
+	record_run(
+		company,
+		PROVIDER,
+		"Attachments",
+		status,
+		_("Entries {0}: sent {1}, skipped {2}, failed {3}").format(
+			result["entries"], result["sent"], result["skipped"], result["failed"]
+		),
+		counts={key: value for key, value in result.items() if key != "errors"},
+		error="\n".join(f"{e['file']}: {e['reason']}" for e in result["errors"]) or None,
+		started_at=started_at,
 	)

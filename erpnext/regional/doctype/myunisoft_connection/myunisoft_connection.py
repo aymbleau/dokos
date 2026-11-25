@@ -7,6 +7,13 @@ from frappe.model.document import Document
 
 
 class MyUnisoftConnection(Document):
+	def onload(self):
+		"""The last health check, for the form's headline."""
+		from erpnext.regional.doctype.accounting_integration_log.accounting_integration_log import last_run
+		from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER
+
+		self.set_onload("health", last_run(self.company, PROVIDER, "Connection"))
+
 	def validate(self):
 		self.validate_country()
 		self.validate_journal_mappings()

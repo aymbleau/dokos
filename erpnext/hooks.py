@@ -939,10 +939,17 @@ extend_bootinfo = [
 ]
 
 
+# @dokos: the providers shown on the Accounting integrations page, in tab order.
+accounting_integration_providers = [
+	"erpnext.regional.france.integrations.myunisoft.provider.MyUnisoftProvider",
+	"erpnext.regional.france.integrations.pennylane.provider.PennylaneProvider",
+]
+
 default_log_clearing_doctypes = {
 	"Repost Item Valuation": 60,
 	"MyUnisoft Entry Sync": 120,  # @dokos
 	"MyUnisoft Import Log": 120,  # @dokos
+	"Accounting Integration Log": 180,  # @dokos
 }
 
 export_python_type_annotations = True

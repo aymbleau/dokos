@@ -64,13 +64,13 @@ frappe.ui.form.on("MyUnisoft Connection", {
 	},
 
 	show_health_indicator(frm) {
-		const status = frm.doc.last_health_status;
-		if (!status || status === "unknown") return;
+		const health = frm.doc.__onload?.health;
+		if (!health) return;
 
 		frm.dashboard.set_headline_safe(
-			`<span class="indicator ${status === "ok" ? "green" : "red"}">${frappe.utils.escape_html(
-				frm.doc.last_health_message || status
-			)}</span>`
+			`<span class="indicator ${
+				health.status === "Success" ? "green" : "red"
+			}">${frappe.utils.escape_html(health.summary || health.status)}</span>`
 		);
 	},
 });
