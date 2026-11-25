@@ -5,9 +5,14 @@
 
 import unittest
 from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 
+import frappe
+
+from erpnext.regional.france.integrations.myunisoft import attachments
 from erpnext.regional.france.integrations.myunisoft.attachments import (
 	MAX_FILE_BYTES,
+	collect_files,
 	is_supported,
 )
 from erpnext.regional.france.integrations.myunisoft.tasks import FREQUENCY_DAYS, is_due
@@ -31,6 +36,44 @@ class TestSupportedFiles(unittest.TestCase):
 
 	def test_size_limit_matches_the_documented_fifty_megabytes(self):
 		self.assertEqual(MAX_FILE_BYTES, 50 * 1024 * 1024)
+
+
+class TestFilesToSend(unittest.TestCase):
+	def collect(self, voucher_type, attached=()):
+		rows = [frappe._dict(file) for file in attached]
+		with patch("frappe.get_all", return_value=rows):
+			return collect_files(voucher_type, "DOC-0001")
+
+	def test_documents_issued_by_dokos_fall_back_to_their_print(self):
+		for voucher_type in ["Sales Invoice", "Expense Claim"]:
+			with self.subTest(voucher_type=voucher_type):
+				self.assertEqual(
+					self.collect(voucher_type), [{"source": "print", "file_name": "DOC-0001.pdf"}]
+				)
+
+	def test_purchase_invoice_is_never_printed(self):
+		"""The supplier's own invoice is the evidence, not our rendering of it."""
+		self.assertEqual(self.collect("Purchase Invoice"), [])
+
+	def test_attached_files_replace_the_print(self):
+		files = self.collect("Expense Claim", [{"name": "f1", "file_name": "receipt.jpg"}])
+		self.assertEqual(files, [{"source": "file", "name": "f1", "file_name": "receipt.jpg"}])
+
+
+class TestAttachmentRunIsRecorded(unittest.TestCase):
+	def test_run_summary_does_not_overwrite_the_push_summary(self):
+		connection = MagicMock(push_attachments=1)
+		with (
+			patch.object(attachments, "get_connection", return_value=connection),
+			patch.object(attachments, "get_client"),
+			patch("frappe.get_all", return_value=[]),
+			patch("frappe.db.commit"),
+		):
+			result = attachments.push_attachments("_Test")
+
+		self.assertEqual(result["entries"], 0)
+		values = connection.db_set.call_args.args[0]
+		self.assertEqual(set(values), {"last_attachments_at", "last_attachments_summary"})
 
 
 class TestReconciliationSchedule(unittest.TestCase):
