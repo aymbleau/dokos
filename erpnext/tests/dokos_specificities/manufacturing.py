@@ -601,14 +601,15 @@ class TestDokosBomSecondaryItemLegacyFields(ERPNextTestSuite):
 
 	The names are matched as whole identifiers: upstream #59885 added the gross profit
 	test ``test_undelivered_invoices_use_valuation_rate_of_their_date``, which only
-	contains one of them (MR !12555).
+	contains one of them (MR !12555). A name followed by ``(`` is a function, not a
+	column: upstream #66536 added ``is_legacy(row)`` for legacy serial and batch rows.
 	"""
 
 	LEGACY_FIELDS = ("is_legacy", "is_legacy_scrap_item", "use_valuation_rate")
 	ALLOWED = ("erpnext/patches/v16_0/set_secondary_item_valuation_type.py",)
 	# the guard suite itself names the dropped columns, in this class and in the catalog.
 	SKIPPED_DIRS = ("erpnext/tests/",)
-	LEGACY_FIELD_PATTERN = re.compile(r"(?<![A-Za-z0-9_])(%s)(?![A-Za-z0-9_])" % "|".join(LEGACY_FIELDS))
+	LEGACY_FIELD_PATTERN = re.compile(r"(?<![A-Za-z0-9_])(%s)(?![A-Za-z0-9_(])" % "|".join(LEGACY_FIELDS))
 
 	def test_no_live_reference_to_the_removed_columns(self):
 		app_root = Path(frappe.get_app_path("erpnext"))
