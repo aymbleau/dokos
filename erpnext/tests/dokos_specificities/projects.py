@@ -73,6 +73,35 @@ class TestDokosProjectTasksFromSalesOrder(ERPNextTestSuite):
 			get_doc.assert_not_called()
 
 
+class TestDokosTaskFromTemplateKeepsDuration(ERPNextTestSuite):
+	"""PR #69182 took create_task_from_template with -Xtheirs and dropped the fork's duration= kwarg."""
+
+	def test_task_from_template_copies_duration(self):
+		from erpnext.projects.doctype.project.project import Project
+
+		project = frappe.new_doc("Project")
+		project.name = "_Test Dokos Template Project"
+		template_task = frappe._dict(
+			name="TASK-TPL", subject="Template", duration=4, expected_time=8, is_milestone=1
+		)
+		captured = {}
+
+		def fake_get_doc(*args, **kwargs):
+			captured.update(kwargs)
+			return types.SimpleNamespace(insert=lambda: None)
+
+		with (
+			patch.object(Project, "calculate_start_date", return_value=None),
+			patch.object(Project, "calculate_end_date", return_value=None),
+			patch("frappe.get_doc", side_effect=fake_get_doc),
+		):
+			project.create_task_from_template(template_task)
+
+		self.assertEqual(captured.get("duration"), 4)
+		self.assertEqual(captured.get("expected_time"), 8)
+		self.assertEqual(captured.get("is_milestone"), 1)
+
+
 class TestDokosProjectTypeFromSalesOrder(ERPNextTestSuite):
 	"""@dokos: a Project made from a Sales Order takes the default Project Type, where upstream
 	hard-codes "External". Upstream PR #61087 dropped the runtime test as redundant; the

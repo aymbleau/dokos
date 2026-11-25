@@ -916,6 +916,8 @@ Manufacturing
 
 Projects
 - Project.create_tasks_from_sales_order (SO items -> Tasks)  -> HERE (TestDokosProjectTasksFromSalesOrder)
+- Project.create_task_from_template copies the template task's duration (PR #69182 took the
+  kwargs with -Xtheirs and dropped it)                       -> HERE (TestDokosTaskFromTemplateKeepsDuration)
 - Project form keeps the dokos task manager in tasks_html, the show_dashboard /
   setup_project_ui / render_financial_cards triggers, opens a duplicate by the name the
   server returns (project_name not unique) and keeps in_preview on customer /
@@ -1704,6 +1706,7 @@ from erpnext.tests.dokos_specificities.projects import (
 	TestDokosProjectFormUXPort,
 	TestDokosProjectPortalTemplates,
 	TestDokosProjectTasksFromSalesOrder,
+	TestDokosTaskFromTemplateKeepsDuration,
 	TestDokosTaskProgressMessageNotPythonFormat,
 	TestDokosTimesheetTimeLogs,
 	TestDokosWeeklyTimesheetBucketing,
@@ -1979,6 +1982,7 @@ __all__ = [
 	"TestDokosSupplierScorecardRefresh",
 	"TestDokosIssuePortClobbers",
 	"TestDokosSupportFavoriteArticles",
+	"TestDokosTaskFromTemplateKeepsDuration",
 	"TestDokosTaskProgressMessageNotPythonFormat",
 	"TestDokosTaxModel",
 	"TestDokosInclusiveRoundingTaxGroups",
