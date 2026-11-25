@@ -911,10 +911,16 @@ erpnext.sales_common = {
 						? flt(item.unit_cost_price)
 						: flt(item.unit_cost_price) || flt(item.valuation_rate);
 				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
-				item.gross_profit = flt((rate - cost) * flt(item.stock_qty), precision("amount", item));
+				// @dokos: the cost is per stock UOM, so compare it with the rate per stock UOM, like
+				// selling_controller.set_item_gross_profit (frappe/erpnext#67427)
+				const stock_uom_rate = rate / (flt(item.conversion_factor) || 1);
+				item.gross_profit = flt(
+					(stock_uom_rate - cost) * flt(item.stock_qty),
+					precision("amount", item)
+				);
 				// @dokos: keep line percentages in sync with the PRU so a 0 supplier cost resets GP% (#666)
 				item.gross_profit_percentage = item.unit_cost_price
-					? (rate / item.unit_cost_price - 1) * 100.0
+					? (stock_uom_rate / item.unit_cost_price - 1) * 100.0
 					: 0.0;
 				item.markup_percentage = rate ? ((rate - item.unit_cost_price) / rate) * 100.0 : 0.0;
 				if (frappe.meta.has_field(item.doctype, "overhead_amount")) {
