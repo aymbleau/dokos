@@ -608,6 +608,9 @@ Item Price selection (diverges from upstream ERPNext, dokos!11264)
   generic one                                                                -> HERE (TestDokosItemPriceSelectionPriority)
 - get_price_list_rate_for defaults transaction_date to nowdate() so valid_from/valid_upto
   is always enforced (an expired party price must not win on specificity)    -> HERE (TestDokosItemPriceSelectionPriority)
+- PR #67430 party price in the stock UOM runs without a ctx stock_uom/doctype (subscription plans
+  called frappe.get_meta(None)); the port (MR !16033) prepended upstream's develop-only
+  _get_item_price_query/_order_item_prices calls (NameError on every price) -> HERE (TestDokosItemPriceSelectionPriority)
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query;
   price_lists/price_list_row_limit additively scope/cap the dashboard's paginated fetch
   (gitlab#699)                                                              -> HERE (TestDokosItemPricingDashboard)
@@ -6446,6 +6449,40 @@ class TestDokosItemPriceSelectionPriority(ERPNextTestSuite):
 			50,
 			"an expired party price must not be returned when no transaction date is given",
 		)
+
+
+	def test_party_price_in_stock_uom_without_a_doctype(self):
+		# PR #67430 reads the stock qty precision from ctx.doctype; subscription plans call
+		# get_price_list_rate_for without one, and frappe.get_meta(None) raised
+		item = self._prices(
+			[
+				{"price_list_rate": 100, "uom": "_Test UOM 1"},
+				{"price_list_rate": 8, "customer": self.customer},
+			]
+		)
+		self.addCleanup(frappe.db.rollback)
+
+		rate = self._rate(
+			item,
+			uom="_Test UOM 1",
+			stock_uom="_Test UOM",
+			conversion_factor=10,
+			customer=self.customer,
+			transaction_date=nowdate(),
+		)
+		# the customer's stock UOM price, times the row's conversion factor
+		self.assertEqual(rate, 80)
+
+	def test_item_price_keeps_the_additional_costs_columns(self):
+		# PR #67430 changes upstream's select; get_supplier_cost reads these dokos columns
+		item = self._prices([{"price_list_rate": 10}])
+		self.addCleanup(frappe.db.rollback)
+
+		from erpnext.stock.get_item_details import get_item_price
+
+		row = get_item_price({"price_list": self.price_list, "uom": "_Test UOM"}, item)[0]
+		self.assertIn("additional_costs_percentage", row)
+		self.assertIn("additional_costs_amount", row)
 
 
 class TestDokosItemPriceCompanyScope(ERPNextTestSuite):

@@ -1618,16 +1618,11 @@ def get_item_price(
 	:param item_code: str, Item Doctype field item_code
 	"""
 	pctx: ItemPriceCtx = frappe._dict(pctx)
-	query, ip = _get_item_price_query(pctx, [item_code], ignore_party, force_batch_no)
-	query = query.select(ip.name, ip.price_list_rate, ip.uom, ip.packing_unit, ip.customer, ip.supplier)
-	query = _order_item_prices(query, ip, pctx)
-	if limit:
-		query = query.limit(limit)
 
 	ip = frappe.qb.DocType("Item Price")
 	query = (
 		frappe.qb.from_(ip)
-		.select(ip.name, ip.price_list_rate, ip.uom, ip.packing_unit)
+		.select(ip.name, ip.price_list_rate, ip.uom, ip.packing_unit, ip.customer, ip.supplier)
 		.select(ip.additional_costs_percentage, ip.additional_costs_amount)
 		.where(
 			(ip.item_code == item_code)
@@ -1794,16 +1789,22 @@ def get_price_list_rate_for(ctx: ItemDetailsCtx, item_code: str):
 
 def get_party_price_in_stock_uom(ctx, pctx, item_code):
 	"""A party's own price in the stock UOM comes before a general price in the row UOM."""
-	if not (pctx.customer or pctx.supplier) or ctx.get("uom") == ctx.get("stock_uom"):
+	# @dokos: subscription plans (subscription_plans_manager) call get_price_list_rate_for
+	# without a stock_uom or a doctype; they keep the row UOM price instead of raising
+	if (
+		not (pctx.customer or pctx.supplier)
+		or not ctx.get("stock_uom")  # @dokos
+		or ctx.get("uom") == ctx.get("stock_uom")
+	):
 		return None
 
 	prices = get_item_price(frappe._dict(pctx, uom=ctx.get("stock_uom")), item_code, limit=None)
 	# apply_price_list passes the row doctype, get_item_details the parent
-	row_doctype = ctx.doctype if frappe.get_meta(ctx.doctype).istable else f"{ctx.doctype} Item"
-	stock_qty = flt(
-		flt(ctx.get("qty")) * flt(ctx.get("conversion_factor", 1)),
-		frappe.get_precision(row_doctype, "stock_qty"),
-	)
+	precision = None  # @dokos
+	if ctx.get("doctype"):  # @dokos
+		row_doctype = ctx.doctype if frappe.get_meta(ctx.doctype).istable else f"{ctx.doctype} Item"
+		precision = frappe.get_precision(row_doctype, "stock_qty")  # @dokos
+	stock_qty = flt(flt(ctx.get("qty")) * flt(ctx.get("conversion_factor", 1)), precision)  # @dokos
 	prices = get_prices_fitting_packing_unit(prices, stock_qty)
 	return prices if is_party_price(prices) else None
 
