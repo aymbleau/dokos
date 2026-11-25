@@ -3787,24 +3787,95 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 1)
 
 
-@patch(
-	"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.send_email",
-	new=SEND_EMAIL_MOCK,
-)
-@patch(
-	"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.get_payment_request_base_url",
-	new=GET_PAYMENT_REQUEST_BASE_URL_MOCK,
-)
-@patch(
-	"erpnext.accounts.doctype.payment_request.payment_request._get_payment_gateway_controller",
-	new=GET_PAYMENT_GATEWAY_CONTROLLER_MOCK,
-)
+def get_payment_schedules_json(doc, rows=None):
+	return json.dumps(
+		[
+			{
+				"name": row.name,
+				"payment_term": row.payment_term,
+				"due_date": str(row.due_date),
+				"payment_amount": row.payment_amount,
+				"description": row.description,
+			}
+			for row in rows or doc.payment_schedule
+		]
+	)
+
+
+def get_accounts_user():
+	accounts_user = "accounts-user@example.com"
+	if not frappe.db.exists("User", accounts_user):
+		user = frappe.new_doc("User")
+		user.email = accounts_user
+		user.first_name = "Accounts"
+		user.send_welcome_email = 0
+		user.add_roles("Accounts User")
+
+	return accounts_user
+
+
+def make_shopping_cart_order(customer, rate=1000):
+	so = make_sales_order(customer=customer, qty=1, rate=rate, do_not_save=True)
+	so.order_type = "Shopping Cart"
+	so.save()
+	so.submit()
+	return so
+
+
+def link_portal_user_to_customer(user: str, customer: str):
+	"""@dokos: make `user` a portal user of `customer`, as a webshop signup does."""
+	frappe.get_doc("User", user).add_roles("Customer")
+	customer_doc = frappe.get_doc("Customer", customer)
+	if not any(row.user == user for row in customer_doc.get("portal_users", [])):
+		customer_doc.append("portal_users", {"user": user})
+		customer_doc.save(ignore_permissions=True)
+
+
+def submit_with_payment_terms(doc, portions):
+	doc.payment_terms_template = create_split_payment_terms_template(portions)
+	doc.disable_rounded_total = 1
+	doc.payment_schedule = []
+	doc.save()
+	doc.submit()
+	return doc
+
+
+def create_split_payment_terms_template(portions):
+	template_name = "_Test Split Terms " + " ".join(str(portion) for portion in portions)
+	if not frappe.db.exists("Payment Terms Template", template_name):
+		frappe.get_doc(
+			{
+				"doctype": "Payment Terms Template",
+				"template_name": template_name,
+				"terms": [
+					{
+						"invoice_portion": portion,
+						"due_date_based_on": "Day(s) after invoice date",
+						"credit_days": index,
+					}
+					for index, portion in enumerate(portions)
+				],
+			}
+		).insert()
+	return template_name
+
+
 class TestPaymentRequestFailedNotification(ERPNextTestSuite):  # @dokos
 	"""The standard "Payment Request Failed" notification tells the Accounts Managers once."""
 
 	ACCOUNTS_MANAGER = "pr-failed-accounts-manager@example.com"
 
 	def setUp(self):
+		# @dokos: v5-dev has no module-level *_MOCK constants (develop #58507), patch as TestPaymentRequest does
+		for target, kwargs in (
+			("PaymentRequest.send_email", {"return_value": None}),
+			("PaymentRequest.get_payment_request_base_url", {"return_value": PAYMENT_URL}),
+			("_get_payment_gateway_controller", {}),
+		):
+			patcher = patch(f"erpnext.accounts.doctype.payment_request.payment_request.{target}", **kwargs)
+			patcher.start()
+			self.addCleanup(patcher.stop)
+
 		frappe.reload_doc("accounts", "notification", "payment_request_failed")
 		create_user(self.ACCOUNTS_MANAGER, "Accounts Manager")
 		# a bench can mute notifications for all its sites; this test is about sending one

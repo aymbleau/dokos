@@ -107339,6 +107339,348 @@ msgstr "Éditeur"
 msgid "État Récapitulatif TVA Enabled"
 msgstr "État récapitulatif TVA actif"
 
+#: erpnext/regional/france/fec_descriptif.py:189
+msgid "— les comptes collectifs de tiers (classes 40 et 41) sont détaillés par tiers dans les zones CompAuxNum et CompAuxLib ;"
+msgstr "— les comptes collectifs de tiers (classes 40 et 41) sont détaillés par tiers dans les zones CompAuxNum et CompAuxLib ;"
+
+#: erpnext/regional/france/fec_descriptif.py:185
+msgid "— les comptes de charges et de produits ne sont pas repris : leur solde est porté au compte de résultat de l'exercice précédent (120 bénéfice / 129 perte) ;"
+msgstr "— les comptes de charges et de produits ne sont pas repris : leur solde est porté au compte de résultat de l'exercice précédent (120 bénéfice / 129 perte) ;"
+
+#: erpnext/regional/france/fec_descriptif.py:192
+msgid "— les soldes nuls ne donnent pas lieu à écriture."
+msgstr "— les soldes nuls ne donnent pas lieu à écriture."
+
+#: erpnext/regional/france/fec_descriptif.py:181
+msgid "— solde de l'ensemble des mouvements comptabilisés antérieurement au premier jour de l'exercice, compte par compte ;"
+msgstr "— solde de l'ensemble des mouvements comptabilisés antérieurement au premier jour de l'exercice, compte par compte ;"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py
+msgid "The reference {0} of Payment Entry {1} does not match this bank transaction. Check that it is the right payment."
+msgstr "La référence {0} de l'écriture de paiement {1} ne correspond pas à cette transaction bancaire. Vérifiez qu'il s'agit du bon paiement."
+
+#: erpnext/accounts/dashboard_chart/budget_variance/budget_variance.json
+msgid "Your budgets against what you actually spent."
+msgstr "Vos budgets comparés à vos dépenses réelles."
+
+#: erpnext/accounts/dashboard_chart/incoming_bills_(purchase_invoice)/incoming_bills_(purchase_invoice).json
+msgid "What your suppliers bill you each month."
+msgstr "Les factures de vos fournisseurs chaque mois."
+
+#: erpnext/accounts/dashboard_chart/outgoing_bills_(sales_invoice)/outgoing_bills_(sales_invoice).json
+msgid "What you bill your customers each month."
+msgstr "Les factures de vos clients chaque mois."
+
+#: erpnext/accounts/dashboard_chart/bank_balance/bank_balance.json
+msgid "How much money sits in your bank accounts, month by month."
+msgstr "Le solde de vos comptes bancaires, mois par mois."
+
+msgid "Your income and expenses over the year, and what's left as profit."
+msgstr "Vos produits et vos charges sur l'année, ainsi que votre bénéfice."
+
+msgid "How long your customers' unpaid invoices have been due."
+msgstr "L'ancienneté des factures clients impayées."
+
+msgid "How long your unpaid supplier bills have been due."
+msgstr "L'ancienneté des factures fournisseurs impayées."
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "+ Activity Type"
+msgstr "+ Type d'activité"
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "Change the activity type"
+msgstr "Changer le type d'activité"
+
+#: erpnext/projects/project_management.py
+msgid "Activity Type {0} not found"
+msgstr "Type d'activité {0} introuvable"
+
+#: erpnext/projects/project_health.py
+msgid "{0} overdue tasks"
+msgstr "{0} tâches en retard"
+
+#: erpnext/projects/project_health.py
+msgid "Expected end date passed on {0}"
+msgstr "Date de fin prévue dépassée le {0}"
+
+#: erpnext/projects/project_health.py
+msgid "{0} past assignments without time logged"
+msgstr "{0} affectations passées sans temps saisi"
+
+#: erpnext/projects/project_health.py
+msgid "{0} is over capacity on {1}"
+msgstr "{0} est en surcharge le {1}"
+
+#: erpnext/projects/doctype/project_type/project_type.py
+msgid "The idle delay must be longer than the active delay"
+msgstr "Le délai d'inactivité doit être plus long que le délai d'activité"
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "Project Health"
+msgstr "Santé du projet"
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "Active If Time Logged Within (Days)"
+msgstr "Actif si du temps est saisi depuis moins de (jours)"
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "Idle After (Days)"
+msgstr "Sans activité après (jours)"
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "Delays used to derive the health of the projects of this type from their logged time. Leave empty to use 14 and 30 days."
+msgstr "Délais utilisés pour déduire la santé des projets de ce type à partir du temps saisi. Laisser vide pour utiliser 14 et 30 jours."
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "A project with time logged within this delay is Active."
+msgstr "Un projet avec du temps saisi pendant ce délai est Actif."
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "A project with no time logged for longer than this delay is Idle. Between the two delays it is Slowing."
+msgstr "Un projet sans temps saisi depuis plus longtemps que ce délai est Sans activité. Entre les deux délais, il est Ralenti."
+
+#: erpnext/projects/project_health.py
+msgid "At Risk"
+msgstr "À risque"
+
+#: erpnext/projects/project_health.py
+msgid "Slowing"
+msgstr "Ralenti"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Project Status Update"
+msgstr "Point d'avancement du projet"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Weekly health of a project: computed every Monday from its activity, and overridable by its manager."
+msgstr "Santé hebdomadaire d'un projet : calculée chaque lundi à partir de son activité, et modifiable par son responsable."
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Week Start"
+msgstr "Début de semaine"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Overridden"
+msgstr "Modifiée"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Computed Health"
+msgstr "Santé calculée"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Last Time Logged"
+msgstr "Dernier temps saisi"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Reasons"
+msgstr "Raisons"
+
+#: erpnext/projects/doctype/project_status_update/project_status_update.json
+msgid "Overridden By"
+msgstr "Modifiée par"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "Portfolio"
+msgstr "Portefeuille"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "By health"
+msgstr "Par santé"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "By type"
+msgstr "Par type"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "Hide idle projects"
+msgstr "Masquer les projets sans activité"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "Logged"
+msgstr "Saisi"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "Why"
+msgstr "Pourquoi"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "No tasks"
+msgstr "Aucune tâche"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "The projects could not be loaded"
+msgstr "Les projets n'ont pas pu être chargés"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "No project matches the filters"
+msgstr "Aucun projet ne correspond aux filtres"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "PM View"
+msgid "{0} completed, {1} in progress, {2} tasks"
+msgstr "{0} terminées, {1} en cours, {2} tâches"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "At Risk"
+msgstr "À risque"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Active"
+msgstr "Actif"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Slowing"
+msgstr "Ralenti"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Idle"
+msgstr "Sans activité"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Not Started"
+msgstr "À démarrer"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "edited"
+msgstr "modifié"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Computed: {0}"
+msgstr "Calculé : {0}"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Change the health of {0}"
+msgstr "Changer la santé de {0}"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Health of the week"
+msgstr "Santé de la semaine"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Computed on Monday {0}: {1}"
+msgstr "Calculé le lundi {0} : {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} completed tasks"
+msgstr "{0} tâches terminées"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Logged {0}"
+msgstr "Saisi {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Planned {0}"
+msgstr "Planifié {0}"
+
+#: erpnext/projects/project_health.py
+msgid "1 overdue task"
+msgstr "1 tâche en retard"
+
+#: erpnext/projects/project_health.py
+msgid "1 past assignment without time logged"
+msgstr "1 affectation passée sans temps saisi"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "no estimate"
+msgstr "sans estimation"
+
+msgid "Daily activity digest"
+msgstr "Compte rendu d'activité quotidien"
+
+msgid "Weekly activity digest"
+msgstr "Compte rendu d'activité hebdomadaire"
+
+msgid "Monthly activity digest"
+msgstr "Compte rendu d'activité mensuel"
+
+msgid "Net total of the period"
+msgstr "Total HT de la période"
+
+msgid "Net total since January 1"
+msgstr "Total HT depuis le 1er janvier"
+
+#, python-brace-format
+msgid "{0}–{1} days"
+msgstr "{0}–{1} j"
+
+#, python-brace-format
+msgid "{0}+ days"
+msgstr "{0} j et +"
+
+msgid "To chase"
+msgstr "À relancer"
+
+#, python-brace-format
+msgid "{0} customers · {1} overdue"
+msgstr "{0} clients · {1} en retard"
+
+msgid "No overdue customer invoice."
+msgstr "Aucune facture client en retard."
+
+#, python-brace-format
+msgid "{0} not due yet."
+msgstr "{0} pas encore échus."
+
+msgid "Open the receivables"
+msgstr "Ouvrir les comptes clients"
+
+#, python-brace-format
+msgid "{0} overdue · {1} in total"
+msgstr "{0} échus · {1} au total"
+
+msgid "Open the payables"
+msgstr "Ouvrir les comptes fournisseurs"
+
+#, python-brace-format
+msgid "Bank accounts at zero: {0}"
+msgstr "Comptes bancaires à zéro : {0}"
+
+#, python-brace-format
+msgid "And {0} more in the report"
+msgstr "Et {0} de plus dans le rapport"
+
+msgid "The amounts come directly from your reports. Only the summary at the top is written by AI."
+msgstr "Les montants viennent directement de vos rapports. Seul le résumé en tête est rédigé par l'IA."
+
+msgid "The amounts come directly from your reports."
+msgstr "Les montants viennent directement de vos rapports."
+
+msgid "Open Dokos"
+msgstr "Ouvrir Dokos"
+
+msgid "Data blocks, by step key:"
+msgstr "Blocs de données, par clé d'étape :"
+
+#, python-brace-format
+msgid "Summarise the {0} activity digest of the company {1} for its managers. headline: one or two sentences with the most important fact and what to do first. priorities: at most three short actions (customers to chase, suppliers to pay, orders to bill), each naming the customer, supplier or document and its amount. Use only the figures of the data. Write in the language of these instructions."
+msgstr "Résume le compte rendu d'activité {0} de la société {1} pour ses responsables. headline : une ou deux phrases avec le fait le plus important et ce qu'il faut faire en premier. priorities : trois actions courtes au plus (clients à relancer, fournisseurs à payer, commandes à facturer), chacune nommant le client, le fournisseur ou le document et son montant. Utilise uniquement les chiffres des données. Écris dans la langue de ces instructions."
+
 #: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
 #, python-format
 msgid "Payment failed: {0}"
