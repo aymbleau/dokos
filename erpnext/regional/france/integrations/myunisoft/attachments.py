@@ -43,8 +43,9 @@ MAX_FILE_BYTES = 50 * 1024 * 1024
 #: A validated entry, as opposed to ENTRIES_TEMP for a pending invoice.
 LOCATION_ENTRIES = "ENTRIES"
 
-#: Voucher types whose printed form is worth generating when nothing is attached.
-PRINTABLE_VOUCHER_TYPES = ("Sales Invoice",)
+#: Voucher types whose printed form is worth generating when nothing is attached: documents
+#: Dokos itself issues. A purchase invoice is the supplier's document, so it is not printed.
+PRINTABLE_VOUCHER_TYPES = ("Sales Invoice", "Expense Claim")
 
 
 def is_supported(filename: str) -> bool:
@@ -54,9 +55,9 @@ def is_supported(filename: str) -> bool:
 def collect_files(voucher_type: str, voucher_no: str) -> list[dict]:
 	"""Files to send for a voucher: what is attached, else the printed document.
 
-	A sales invoice we issued has no scan to attach, so its print format stands in. A
-	purchase invoice normally carries the supplier's own document, so nothing is generated
-	for it.
+	A sales invoice we issued, or an expense claim without its receipts, has no scan to
+	attach, so its print format stands in. A purchase invoice normally carries the
+	supplier's own document, so nothing is generated for it.
 	"""
 	files = []
 	for attachment in frappe.get_all(
@@ -146,6 +147,8 @@ def push_attachments(company: str, limit: int = 200) -> dict:
 		result["errors"].extend(outcome["failed"][:3])
 		frappe.db.commit()  # nosemgrep
 
+	record_run(connection, result)
+	frappe.db.commit()
 	return result
 
 
@@ -162,11 +165,15 @@ def enqueue_attachments(company: str) -> str:
 
 
 def record_run(connection, result: dict) -> None:
+	"""Store the outcome next to the push summary, without overwriting it."""
 	connection.db_set(
 		{
-			"last_sync_at": now_datetime(),
-			"last_sync_summary": _("Attachments — sent {0}, skipped {1}, failed {2}").format(
-				result.get("sent", 0), result.get("skipped", 0), result.get("failed", 0)
+			"last_attachments_at": now_datetime(),
+			"last_attachments_summary": _("Entries {0}: sent {1}, skipped {2}, failed {3}").format(
+				result.get("entries", 0),
+				result.get("sent", 0),
+				result.get("skipped", 0),
+				result.get("failed", 0),
 			),
 		},
 		update_modified=False,

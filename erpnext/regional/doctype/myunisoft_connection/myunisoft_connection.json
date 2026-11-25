@@ -35,6 +35,8 @@
   "last_sync_section",
   "last_sync_at",
   "last_sync_summary",
+  "last_attachments_at",
+  "last_attachments_summary",
   "import_tab",
   "enable_import",
   "column_break_import",
@@ -226,6 +228,20 @@
    "read_only": 1
   },
   {
+   "depends_on": "push_attachments",
+   "fieldname": "last_attachments_at",
+   "fieldtype": "Datetime",
+   "label": "Last Attachment Upload At",
+   "read_only": 1
+  },
+  {
+   "depends_on": "push_attachments",
+   "fieldname": "last_attachments_summary",
+   "fieldtype": "Small Text",
+   "label": "Last Attachment Upload Summary",
+   "read_only": 1
+  },
+  {
    "fieldname": "import_tab",
    "fieldtype": "Tab Break",
    "label": "Import"
@@ -351,7 +367,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-20 12:00:00.000000",
+ "modified": "2026-11-25 21:10:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "MyUnisoft Connection",
