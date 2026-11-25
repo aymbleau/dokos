@@ -21,10 +21,6 @@
   "column_break_cred",
   "myunisoft_society_id",
   "etablissement_id",
-  "health_section",
-  "last_health_status",
-  "last_health_check",
-  "last_health_message",
   "push_tab",
   "enable_sync",
   "sync_from_date",
@@ -32,26 +28,16 @@
   "column_break_push",
   "push_opening_entries",
   "use_auxiliary_accounts_for_parties",
-  "last_sync_section",
-  "last_sync_at",
-  "last_sync_summary",
   "import_tab",
   "enable_import",
   "column_break_import",
   "import_from_date",
-  "last_import_section",
-  "last_import_at",
-  "last_import_summary",
   "reconciliation_tab",
   "enable_reconciliation",
   "reconciliation_frequency",
   "reconciliation_tolerance",
   "column_break_reco",
   "notify_on_discrepancy",
-  "last_reconciliation_section",
-  "last_reconciliation_at",
-  "last_reconciliation_status",
-  "last_reconciliation_difference",
   "mappings_tab",
   "journal_mappings",
   "account_mapping_section",
@@ -139,31 +125,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "health_section",
-   "fieldtype": "Section Break",
-   "label": "Health"
-  },
-  {
-   "default": "unknown",
-   "fieldname": "last_health_status",
-   "fieldtype": "Select",
-   "label": "Last Health Status",
-   "options": "unknown\nok\nerror",
-   "read_only": 1
-  },
-  {
-   "fieldname": "last_health_check",
-   "fieldtype": "Datetime",
-   "label": "Last Health Check",
-   "read_only": 1
-  },
-  {
-   "fieldname": "last_health_message",
-   "fieldtype": "Small Text",
-   "label": "Last Health Message",
-   "read_only": 1
-  },
-  {
    "fieldname": "push_tab",
    "fieldtype": "Tab Break",
    "label": "Push"
@@ -209,23 +170,6 @@
    "label": "Use Auxiliary Accounts For Parties"
   },
   {
-   "fieldname": "last_sync_section",
-   "fieldtype": "Section Break",
-   "label": "Last Push"
-  },
-  {
-   "fieldname": "last_sync_at",
-   "fieldtype": "Datetime",
-   "label": "Last Push At",
-   "read_only": 1
-  },
-  {
-   "fieldname": "last_sync_summary",
-   "fieldtype": "Small Text",
-   "label": "Last Push Summary",
-   "read_only": 1
-  },
-  {
    "fieldname": "import_tab",
    "fieldtype": "Tab Break",
    "label": "Import"
@@ -247,23 +191,6 @@
    "fieldtype": "Date",
    "label": "Import From Date",
    "mandatory_depends_on": "eval:doc.enable_import"
-  },
-  {
-   "fieldname": "last_import_section",
-   "fieldtype": "Section Break",
-   "label": "Last Import"
-  },
-  {
-   "fieldname": "last_import_at",
-   "fieldtype": "Datetime",
-   "label": "Last Import At",
-   "read_only": 1
-  },
-  {
-   "fieldname": "last_import_summary",
-   "fieldtype": "Small Text",
-   "label": "Last Import Summary",
-   "read_only": 1
   },
   {
    "fieldname": "reconciliation_tab",
@@ -301,30 +228,6 @@
    "label": "Notify On Discrepancy"
   },
   {
-   "fieldname": "last_reconciliation_section",
-   "fieldtype": "Section Break",
-   "label": "Last Reconciliation"
-  },
-  {
-   "fieldname": "last_reconciliation_at",
-   "fieldtype": "Datetime",
-   "label": "Last Reconciliation At",
-   "read_only": 1
-  },
-  {
-   "fieldname": "last_reconciliation_status",
-   "fieldtype": "Select",
-   "label": "Last Reconciliation Status",
-   "options": "\nBalanced\nDiscrepancies\nError",
-   "read_only": 1
-  },
-  {
-   "fieldname": "last_reconciliation_difference",
-   "fieldtype": "Currency",
-   "label": "Last Total Difference",
-   "read_only": 1
-  },
-  {
    "fieldname": "mappings_tab",
    "fieldtype": "Tab Break",
    "label": "Mappings"
@@ -351,7 +254,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-20 12:00:00.000000",
+ "modified": "2026-11-25 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "MyUnisoft Connection",
@@ -376,6 +279,10 @@
    "role": "Accounts Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Accounts User"
   }
  ],
  "sort_field": "modified",
