@@ -581,7 +581,8 @@ Expired quotation guidance (#656)
 - get_item_details keeps the row-selected bundle version (get_product_bundle_name) and the
   configurable gross_profit_calculation_rule (#666; clobbered by PR #56702)   -> HERE (TestDokosStructuralGuards)
 - per-row set_item_gross_profit of PR #67427 (MR !16032) keeps the rule-derived unit_cost_price,
-  the Sales Invoice and the cost fields of get_item_details (set_unit_cost_price)
+  the Sales Invoice and the cost fields of get_item_details (set_unit_cost_price); markups and
+  the margin -> rate handlers compare the cost with the rate per stock UOM
   -> HERE (TestDokosItemGrossProfitKeepsCostRules)
 - sales_common.js profitability handlers include "Sales Invoice" (#666)       -> HERE (TestDokosStructuralGuards)
 - get_item_details passes the transaction company to get_supplier_cost (internal
@@ -17552,6 +17553,44 @@ class TestDokosItemGrossProfitKeepsCostRules(ERPNextTestSuite):
 		self.assertEqual(out.unit_cost_price, 65)
 		# the gross profit is not computed here: the row has no rate yet (PR #67427)
 		self.assertNotIn("gross_profit", out)
+
+	def test_markup_of_a_row_in_another_uom_uses_the_stock_uom_rate(self):
+		"""unit_cost_price is per stock UOM: the row markup compares it with the rate per stock
+		UOM, not with the price of a box of 12."""
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(item_code="_Test Item", qty=1, rate=1200, do_not_save=True)
+		row = so.items[0]
+		row.update(
+			{
+				"conversion_factor": 12,
+				"stock_qty": 12,
+				"base_rate": 1200,
+				"base_amount": 1200,
+				"gross_profit_calculation_rule": "Manual",
+				"base_unit_cost_price": 70,
+			}
+		)
+
+		so.set_gross_profit()
+		so.set_profit_margins()
+
+		# (1200 / 12 - 70) / (1200 / 12): 30 %, not (1200 - 70) / 1200 = 94.17 %
+		self.assertEqual(row.markup_percentage, 30)
+		# the document markup is built from amounts and agrees with the row
+		self.assertEqual(so.markup_percentage, 30)
+
+	def test_margin_handlers_compare_the_cost_with_the_stock_uom_rate(self):
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), "public/js/utils/sales_common.js")
+		with open(path) as f:
+			source = f.read()
+
+		# the rate set from a margin goes back to the row UOM and the document currency
+		self.assertEqual(source.count("this.row_rate_from_stock_uom_cost_rate("), 2)
+		self.assertIn("((stock_uom_rate - item.unit_cost_price) / stock_uom_rate) * 100.0", source)
+		self.assertNotIn("((rate - item.unit_cost_price) / rate) * 100.0", source)
 
 	def test_item_details_keep_the_dokos_cost_lookups(self):
 		import inspect

@@ -1102,9 +1102,12 @@ class SellingController(StockController):
 				else:
 					item.gross_profit_percentage = 0.0  # @dokos: reset when no cost basis (supplier price 0)
 
-				if item.base_rate:
+				# @dokos: unit_cost_price is per stock UOM, so compare it with the rate per stock UOM
+				# (a row in Box of 12 otherwise compares a box price with a unit cost, PR #67427)
+				stock_uom_base_rate = flt(item.base_rate) / (flt(item.conversion_factor) or 1)
+				if stock_uom_base_rate:
 					item.markup_percentage = flt(
-						(item.base_rate - (item.unit_cost_price or 0.0)) / item.base_rate * 100.0,
+						(stock_uom_base_rate - (item.unit_cost_price or 0.0)) / stock_uom_base_rate * 100.0,
 						self.precision("amount", item),
 					)
 				else:
