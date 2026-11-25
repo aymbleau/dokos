@@ -107680,3 +107680,26 @@ msgstr "Blocs de données, par clé d'étape :"
 #, python-brace-format
 msgid "Summarise the {0} activity digest of the company {1} for its managers. headline: one or two sentences with the most important fact and what to do first. priorities: at most three short actions (customers to chase, suppliers to pay, orders to bill), each naming the customer, supplier or document and its amount. Use only the figures of the data. Write in the language of these instructions."
 msgstr "Résume le compte rendu d'activité {0} de la société {1} pour ses responsables. headline : une ou deux phrases avec le fait le plus important et ce qu'il faut faire en premier. priorities : trois actions courtes au plus (clients à relancer, fournisseurs à payer, commandes à facturer), chacune nommant le client, le fournisseur ou le document et son montant. Utilise uniquement les chiffres des données. Écris dans la langue de ces instructions."
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+#, python-format
+msgid "Payment failed: {0}"
+msgstr "Échec du paiement : {0}"
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+#, python-format
+msgid "Payment failed: {0} - {1}"
+msgstr "Échec du paiement : {0} - {1}"
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+#, python-format
+msgid "The payment gateway reported that the payment of {0} by {1} failed."
+msgstr "La passerelle de paiement indique que le paiement de {0} par {1} a échoué."
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+msgid "Not provided by the payment gateway"
+msgstr "Non communiquée par la passerelle de paiement"
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+msgid "Check the payment in the gateway dashboard. Then ask the customer to update their payment method, or create a new payment request."
+msgstr "Vérifiez le paiement dans le tableau de bord de la passerelle. Demandez ensuite au client de mettre à jour son moyen de paiement, ou créez une nouvelle demande de paiement."

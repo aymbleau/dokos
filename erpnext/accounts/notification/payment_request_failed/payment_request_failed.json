@@ -1,0 +1,35 @@
+{
+ "attach_print": 0,
+ "channel": "Email",
+ "condition": "doc.status == \"Failed\" and doc.payment_request_type == \"Inward\"",
+ "condition_type": "Python",
+ "creation": "2026-11-24 10:00:00.000000",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Payment Request",
+ "enabled": 1,
+ "event": "Value Change",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "<h4>{{ _(\"Payment failed: {0}\").format(doc.name) }}</h4>\n\n<p>{{ _(\"The payment gateway reported that the payment of {0} by {1} failed.\").format(frappe.bold(frappe.utils.fmt_money(doc.grand_total, currency=doc.currency)), frappe.bold(doc.party_name or doc.party)) }}</p>\n\n<table style=\"margin-bottom: 1rem; width: 70%\">\n\t<tr>\n\t\t<td style=\"font-weight: bold; width: 40%\">{{ _(\"Payment Request\") }}</td>\n\t\t<td>{{ frappe.utils.get_link_to_form(\"Payment Request\", doc.name) }}</td>\n\t</tr>\n\t{% if doc.reference_doctype and doc.reference_name %}\n\t<tr>\n\t\t<td style=\"font-weight: bold; width: 40%\">{{ _(doc.reference_doctype) }}</td>\n\t\t<td>{{ frappe.utils.get_link_to_form(doc.reference_doctype, doc.reference_name) }}</td>\n\t</tr>\n\t{% endif %}\n\t{% if doc.payment_gateway %}\n\t<tr>\n\t\t<td style=\"font-weight: bold; width: 40%\">{{ _(\"Payment Gateway\") }}</td>\n\t\t<td>{{ doc.payment_gateway }}</td>\n\t</tr>\n\t{% endif %}\n\t{% if doc.transaction_reference %}\n\t<tr>\n\t\t<td style=\"font-weight: bold; width: 40%\">{{ _(\"Transaction Reference\") }}</td>\n\t\t<td>{{ doc.transaction_reference }}</td>\n\t</tr>\n\t{% endif %}\n\t<tr>\n\t\t<td style=\"font-weight: bold; width: 40%\">{{ _(\"Reason for Failure\") }}</td>\n\t\t<td>{{ doc.failed_reason or _(\"Not provided by the payment gateway\") }}</td>\n\t</tr>\n</table>\n\n<p>{{ _(\"Check the payment in the gateway dashboard. Then ask the customer to update their payment method, or create a new payment request.\") }}</p>\n",
+ "message_type": "HTML",
+ "minutes_offset": 0,
+ "modified": "2026-11-25 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Accounts",
+ "name": "Payment Request Failed",
+ "owner": "Administrator",
+ "recipients": [
+  {
+   "receiver_by_role": "Accounts Manager"
+  },
+  {
+   "receiver_by_document_field": "owner"
+  }
+ ],
+ "send_system_notification": 1,
+ "send_to_all_assignees": 0,
+ "subject": "{{ _(\"Payment failed: {0} - {1}\").format(doc.name, doc.party_name or doc.party) }}",
+ "value_changed": "status"
+}
