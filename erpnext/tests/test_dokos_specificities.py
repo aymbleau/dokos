@@ -16756,8 +16756,16 @@ class TestDokosVersion1660Port(ERPNextTestSuite):
 
 		root = Path(__file__).resolve().parents[2]
 		project = json.loads((root / "erpnext/projects/doctype/project/project.json").read_text())
+		# @dokos: check the field definitions too, a port can drop them and keep field_order (!15987)
+		fieldnames = {field["fieldname"] for field in project["fields"]}
 		for field in ("cost_estimate_section", "cost_estimate", "cost_by_type_html", "costing_dashboard"):
 			self.assertIn(field, project["field_order"])
+			self.assertIn(field, fieldnames)
+		# @dokos: the project task manager owns tasks_html; refresh must not build the upstream Tasks list
+		project_js = (root / "erpnext/projects/doctype/project/project.js").read_text()
+		refresh = project_js.split("\trefresh: function (frm) {", 1)[1].split("\n\t},\n", 1)[0]
+		self.assertIn('frm.trigger("setup_project_ui")', refresh)
+		self.assertNotIn('frm.trigger("load_tasks_tab")', refresh)
 		payment = json.loads((root / "erpnext/accounts/doctype/payment_entry/payment_entry.json").read_text())
 		self.assertEqual(payment.get("is_sealed"), 1)
 		package = json.loads((root / "package.json").read_text())

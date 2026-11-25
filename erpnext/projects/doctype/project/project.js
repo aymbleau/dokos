@@ -123,10 +123,9 @@ frappe.ui.form.on("Project", {
 		frm.toggle_display("budgets_html", frappe.model.can_read("Budget"));
 		frm.trigger("render_budgets");
 
-		// the Tasks list is (re)built only once its tab is shown for this document
-		frm.tasks_list = null;
-		frm.trigger("load_tasks_tab");
+		// @dokos: the project task manager owns tasks_html; do not render the upstream list.
 	},
+
 
 	load_tasks_tab: function (frm) {
 		const active_tab = frm.get_active_tab && frm.get_active_tab();
