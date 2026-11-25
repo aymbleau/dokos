@@ -1333,6 +1333,8 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
   (PR #60413 rewrote the table maps from upstream) -> HERE (TestDokosMapperSpecificities)
 - Stock Entry over-transfer guard clamps the pending qty at 0 -> HERE
   (TestDokosStockEntryOverTransferGuard)
+- the over-transfer check reads the BOM backflush setting, not only Manufacturing Settings
+  (MR !16013 / PR #68916 -Xtheirs reverted 716a83e0942) -> HERE (TestDokosStockEntryOverTransferGuard)
 - every global a mapper.py function reads resolves: the Sales Invoice mapper imports
   get_party_details, which update_taxes calls (f15ad5dcb49, then PR #65671 took upstream's
   _get_party_details import again)                         -> HERE (TestDokosMapperGlobalsResolve)
