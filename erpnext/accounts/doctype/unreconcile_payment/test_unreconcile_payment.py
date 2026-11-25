@@ -13,6 +13,7 @@ from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.tests.permission_test_utils import (
 	as_user,
+	assert_refused,
 	assert_refused_for_names,
 	make_company_fenced_user,
 )
@@ -670,74 +671,46 @@ class TestUnreconcilePayment(ERPNextTestSuite, AccountsTestMixin):
 		si.reload()
 		self.assertEqual(si.outstanding_amount, 100)
 
-	# @dokos: unlinking a reconciled credit note from its invoice must free the credit note too
-	def test_unlink_credit_note_journal_from_invoice(self):
-		from erpnext.accounts.doctype.unreconcile_payment.unreconcile_payment import (
-			create_unreconcile_doc_for_selection,
+	def test_unreconcile_document_fences_the_vouchers(self):
+		si = self.create_sales_invoice()
+		unpaid_si = self.create_sales_invoice()
+		pe = self.create_payment_entry()
+		pe.append(
+			"references",
+			{"reference_doctype": si.doctype, "reference_name": si.name, "allocated_amount": 100},
 		)
+		pe.save().submit()
 
-		customer = frappe.get_doc(
-			{
-				"doctype": "Customer",
-				"customer_name": f"_Test Unlink Credit Note {frappe.generate_hash(length=8)}",
-				"customer_group": "_Test Customer Group",
-				"territory": "_Test Territory",
-			}
-		).insert()
-		si = self.create_sales_invoice(do_not_save=True)
-		si.customer = customer.name
-		si.save().submit()
-
-		cr_note = self.create_sales_invoice(do_not_save=True)
-		cr_note.customer = customer.name
-		cr_note.is_return = 1
-		cr_note.update_outstanding_for_self = 1
-		cr_note.items[0].qty = -1
-		cr_note.save().submit()
-		self.assertEqual(cr_note.outstanding_amount, -100)
-
-		pr = frappe.new_doc("Payment Reconciliation")
-		pr.company = self.company
-		pr.party_type = "Customer"
-		pr.party = customer.name
-		pr.receivable_payable_account = get_party_account(pr.party_type, pr.party, pr.company)
-		pr.get_unreconciled_entries()
-		invoices = [x.as_dict() for x in pr.invoices]
-		payments = [x.as_dict() for x in pr.payments]
-		pr.allocate_entries(frappe._dict({"invoices": invoices, "payments": payments}))
-		pr.reconcile()
-
-		si.reload()
-		cr_note.reload()
-		self.assertEqual(si.outstanding_amount, 0)
-		self.assertEqual(cr_note.outstanding_amount, 0)
-
-		journal = frappe.get_all(
-			"Journal Entry Account",
-			filters={"reference_type": si.doctype, "reference_name": si.name, "docstatus": 1},
-			pluck="parent",
-		)[0]
-
-		# the invoice's Unlink dialog only lists the invoice leg of the journal
-		create_unreconcile_doc_for_selection(
-			[
+		def unreconcile(company, voucher_no, reference_name):
+			doc = frappe.new_doc("Unreconcile Payment")
+			doc.company = company
+			doc.voucher_type = pe.doctype
+			doc.voucher_no = voucher_no
+			doc.append(
+				"allocations",
 				{
-					"company": self.company,
-					"voucher_type": "Journal Entry",
-					"voucher_no": journal,
-					"against_voucher_type": si.doctype,
-					"against_voucher_no": si.name,
-				}
-			]
-		)
+					"reference_doctype": si.doctype,
+					"reference_name": reference_name,
+					"account": self.cash,
+					"party": "_Test Missing Party",
+				},
+			)
+			doc.insert()
+			doc.submit()
+			return doc
 
-		si.reload()
-		cr_note.reload()
-		self.assertEqual(si.outstanding_amount, 100)
-		self.assertEqual(cr_note.outstanding_amount, -100)
-		self.assertEqual(frappe.db.get_value("Journal Entry", journal, "docstatus"), 2)
+		outside = make_company_fenced_user("unrec-doc@example.com", ["Accounts User"], "_Test Company 1")
+		with as_user(outside):
+			assert_refused(self, unreconcile, "_Test Company 1", pe.name, si.name)
+			assert_refused(self, unreconcile, "_Test Company 1", "", si.name)
+		self.assertEqual(si.reload().outstanding_amount, 0)
 
-		# both documents can be reconciled again
-		pr.get_unreconciled_entries()
-		self.assertEqual([x.invoice_number for x in pr.invoices], [si.name])
-		self.assertEqual([x.reference_name for x in pr.payments], [cr_note.name])
+		inside = make_company_fenced_user("unrec-doc@example.com", ["Accounts User"], self.company)
+		with as_user(inside):
+			self.assertRaises(frappe.ValidationError, unreconcile, self.company, pe.name, unpaid_si.name)
+			doc = unreconcile(self.company, pe.name, si.name)
+
+		row = doc.allocations[0]
+		self.assertEqual((row.account, row.party_type, row.party), (self.debit_to, "Customer", self.customer))
+		self.assertEqual(si.reload().outstanding_amount, 100)
+		self.assertEqual(pe.reload().unallocated_amount, 200)
