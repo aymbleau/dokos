@@ -119,6 +119,17 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"@dokos cash-flow snapshot weekly job dropped from scheduler_events['weekly']",
 		)
 
+	def test_cron_scheduler_keeps_weekly_project_health_job(self):
+		# @dokos: the weekly project health runs on a Monday cron (origin 25b387c81d9). MR !16011
+		# (PR #63403) resolved its hooks.py conflict to the upstream side and dropped it.
+		from erpnext import hooks
+
+		self.assertIn(
+			"erpnext.projects.doctype.project_status_update.project_status_update.record_week",
+			hooks.scheduler_events.get("cron", {}).get("0 6 * * 1", []),
+			"@dokos weekly project health job dropped from scheduler_events['cron']['0 6 * * 1']",
+		)
+
 	def test_every_scheduler_event_resolves(self):
 		# @dokos: a port of upstream's "send each campaign step only once a day" deleted
 		# send_email_to_leads_or_contacts_hourly but left its hooks.py entry, so the

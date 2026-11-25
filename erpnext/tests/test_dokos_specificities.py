@@ -721,6 +721,10 @@ Postgres savepoint series (PR #56630) — drift in the per-row savepoint commits
 Accounts query-builder port (PR #56111)
 - QueryPaymentLedger projects is_advance onto outstanding rows -> HERE (TestDokosQueryPaymentLedgerIsAdvance)
 
+hooks.py scheduler / DocType JSON (MR !16011, PR #63403 -Xtheirs clobber)
+- weekly project health Monday cron stays in scheduler_events['cron'] -> HERE (TestDokosStructuralGuards)
+- Repost Item Valuation keeps skip_unchanged_entries                  -> HERE (TestDokosDoctypeJsonIntegrity)
+
 patches.txt integrity (port clobber hotspot, PR #56032)
 - every patches.txt entry resolves to an importable module     -> HERE (TestDokosPatchesTxtIntegrity)
 - auto reconciliation scheduler restoration patch stays listed -> HERE (TestDokosPatchesTxtIntegrity.test_every_v16_patch_module_stays_listed)
