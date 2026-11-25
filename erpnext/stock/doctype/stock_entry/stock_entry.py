@@ -379,6 +379,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 		if self.purpose == "Disassemble" and self.purpose_cls:
 			self.purpose_cls(self).validate_disassembly_quantities()
 
+		# A Return of Components is counted in stock UOM, so it also runs after set_transfer_qty().
+		if self.purpose == "Material Transfer":
+			MaterialTransferStockEntry(self).validate_returned_qty_within_subcontracting_order()
+
 		self.validate_batch()
 		self.validate_against_pick_list()
 		self.validate_inspection()
