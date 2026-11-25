@@ -1847,149 +1847,36 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 		return result[0]
 
-	def add_transfered_raw_materials_in_items(self) -> None:
-		available_materials = get_available_materials(self.work_order)
-		wo_data = frappe.db.get_value(
-			"Work Order",
-			self.work_order,
-			[
-				"qty",
-				"produced_qty",
-				"process_loss_qty",
-				"material_transferred_for_manufacturing as trans_qty",
-				"transfer_material_against",
-			],
-			as_dict=1,
+	def _build_item_ret(self, args, item, item_group_defaults, brand_defaults, for_update):
+		ret = frappe._dict(
+			{
+				"uom": item.stock_uom,
+				"stock_uom": item.stock_uom,
+				"description": item.description,
+				"image": item.image,
+				"item_name": item.item_name,
+				"cost_center": get_default_cost_center(
+					args, item, item_group_defaults, brand_defaults, self.company
+				),
+				"qty": args.get("qty"),
+				"transfer_qty": args.get("qty"),
+				"conversion_factor": 1,
+				"actual_qty": 0,
+				"basic_rate": 0,
+				"has_serial_no": item.has_serial_no,
+				"has_batch_no": item.has_batch_no,
+				"sample_quantity": item.sample_quantity,
+				"expense_account": item.expense_account or item_group_defaults.get("expense_account"),
+				"is_stock_item": item.is_stock_item,
+			}
 		)
 
-		transferred_qty = flt(wo_data.trans_qty)
-		pending_qty_to_mfg = transferred_qty - flt(wo_data.produced_qty) - flt(wo_data.process_loss_qty)
-		fg_completed_qty = flt(self.fg_completed_qty)
-		fg_precision = self.precision("fg_completed_qty")
-		if not self.is_return and (flt(pending_qty_to_mfg, fg_precision) <= 0 or not fg_completed_qty):
-			return
-
-		precision = frappe.get_precision("Stock Entry Detail", "qty")
-		for key, row in available_materials.items():
-			pending_qty, covered_qty = self.get_material_pending_qty(
-				key, available_materials, wo_data, pending_qty_to_mfg
-			)
-			if flt(covered_qty - fg_completed_qty, fg_precision) <= 0:
-				# an entry for all that is pending consumes what is left
-				pending_qty = fg_completed_qty
-
-			qty = flt(row.qty)
-			if not self.is_return:
-				# drop float noise only, so 7.000000000000001 is not ceiled to 8 and 0.004 still is to 1
-				qty = flt(flt(row.qty) * fg_completed_qty / pending_qty, 9)
-
-			item = row.item_details
-			if cint(frappe.get_cached_value("UOM", item.stock_uom, "must_be_whole_number")):
-				qty = frappe.utils.ceil(qty)
-
-			if row.batch_details:
-				row.batches_to_be_consume = defaultdict(float)
-				batches = self.get_batches_to_consume(row, qty)
-				self.update_batches_to_be_consume(batches, row, qty)
-
-			elif row.serial_nos:
-				serial_nos = row.serial_nos[0 : cint(qty)]
-				row.serial_nos = serial_nos
-
-			if flt(qty, precision) != 0.0:
-				self.update_item_in_stock_entry_detail(row, item, qty)
-
-	def get_material_pending_qty(self, key, available_materials, wo_data, pending_qty_to_mfg):
-		"""Qty the material left in WIP is for, and the part of it that is ready to manufacture."""
-		transferred_qty = flt(wo_data.trans_qty)
-		if wo_data.transfer_material_against == "Job Card":
-			pending_qty = self.get_job_card_material_pending_qty(key, available_materials, transferred_qty)
-			return pending_qty, pending_qty
-
-		# a material is only covered by the entries that consumed it
-		pending_qty = transferred_qty - sum(available_materials[key].consumed_for.values())
-		return pending_qty, min(pending_qty_to_mfg, pending_qty)
-
-	def get_job_card_material_pending_qty(self, key, available_materials, transferred_qty):
-		"""The Work Order's transferred qty follows the completed operations, not the moved material,
-		so use the item's moved share of its required qty, over its alternatives and warehouses."""
-		item_code = key[2] or key[0]
-		consumed_for = {}
-		for material_key, row in available_materials.items():
-			if (material_key[2] or material_key[0]) == item_code:
-				consumed_for.update(row.consumed_for)
-
-		# material moved in excess is spread over the order qty
-		transferred_for_qty = min(
-			self.get_material_transferred_for_qty(item_code), max(flt(self.pro_doc.qty), transferred_qty)
-		)
-		return transferred_for_qty - sum(consumed_for.values())
-
-	def get_material_transferred_for_qty(self, item_code):
-		"""Finished goods qty the item moved to WIP is for, as its share of the required qty."""
-		required_qty = sum(
-			flt(d.required_qty) for d in self.pro_doc.required_items if d.item_code == item_code
-		)
-		if not required_qty:
-			return flt(self.pro_doc.qty)
-
-		return self.transferred_qty_by_item[item_code] * flt(self.pro_doc.qty) / required_qty
-
-	@cached_property
-	def transferred_qty_by_item(self):
-		stock_entry = frappe.qb.DocType("Stock Entry")
-		stock_entry_detail = frappe.qb.DocType("Stock Entry Detail")
-		rows = (
-			frappe.qb.from_(stock_entry)
-			.inner_join(stock_entry_detail)
-			.on(stock_entry.name == stock_entry_detail.parent)
-			.select(
-				stock_entry_detail.item_code,
-				stock_entry_detail.original_item,
-				stock_entry_detail.transfer_qty,
-			)
-			.where(
-				(stock_entry.work_order == self.work_order)
-				& (stock_entry.purpose == "Material Transfer for Manufacture")
-				& (stock_entry.is_return == 0)
-				& (stock_entry.docstatus == 1)
-			)
-		).run(as_dict=True)
-
-		qty = defaultdict(float)
-		for row in rows:
-			qty[row.original_item or row.item_code] += flt(row.transfer_qty)
-
-		return qty
-
-	def get_batches_to_consume(self, row, qty):
-		"""Batch qty not reserved by other vouchers when it covers the qty, else the transferred batches."""
-		if not frappe.get_single_value("Stock Settings", "enable_stock_reservation"):
-			return row.batch_details
-
-		unreserved_qty = self.get_unreserved_batch_qty(row)
-		batches = {
-			batch_no: min(batch_qty, unreserved_qty[batch_no])
-			for batch_no, batch_qty in row.batch_details.items()
-			if batch_qty > 0 and batch_no in unreserved_qty
-		}
-		precision = frappe.get_precision("Stock Entry Detail", "qty")
-		if flt(sum(batches.values()), precision) >= flt(qty, precision):
-			return batches
-
-		return row.batch_details
-
-	def get_unreserved_batch_qty(self, row):
-		from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import get_auto_batch_nos
-
-		batches = get_auto_batch_nos(
-			frappe._dict(
-				item_code=row.item_details.item_code,
-				warehouse=row.item_details.warehouse,
-				batch_no=list(row.batch_details),
-				posting_date=self.posting_date,
-				posting_time=self.posting_time,
-				ignore_voucher_nos=self.work_order_reservations,
+		if self.purpose == "Send to Subcontractor":
+			ret["allow_alternative_item"] = item.allow_alternative_item
+		elif self.work_order and self.purpose in WORK_ORDER_ALTERNATIVE_ITEM_PURPOSES:
+			ret["allow_alternative_item"] = cint(
+				item.allow_alternative_item
+				and frappe.db.get_value("Work Order", self.work_order, "allow_alternative_item")
 			)
 
 		if args.get("uom") and for_update:

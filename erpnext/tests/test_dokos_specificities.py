@@ -219,6 +219,12 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   still gets its finished good row: the fix (upstream #62461) lives in
   stock_entry_handler.manufacturing, not on a re-added StockEntry monolith -> HERE
   (TestDokosStockEntryBatchwiseFinishedGood)
+- a transfer-based Manufacture of a Job Card work order consumes the item's moved share of its
+  required qty, not the work order's transferred qty (upstream #67460); the share lives in
+  stock_entry_handler.manufacturing. The port pasted it as a monolith copy over
+  StockEntry._build_item_ret (MR !16048)                               -> HERE
+  (TestDokosStockEntryJobCardTransferShare) + test_job_card / test_work_order
+  (test_transfer_based_manufacture_keeps_whole_number_share_below_precision)
 - manual secondary-item rates on Manufacture / job-card semi-FG entries read
   BOM Secondary Item.base_cost (company currency) in stock_entry_handler.manufacturing;
   upstream #64096 was pasted into the StockEntry monolith and broke compilation (MR !14699)
@@ -17642,3 +17648,49 @@ class TestDokosItemGrossProfitKeepsCostRules(ERPNextTestSuite):
 			"set_unit_cost_price",
 		):
 			self.assertIn(call, source, f"@dokos: _get_item_details must still call {call} (#666).")
+
+
+class TestDokosStockEntryJobCardTransferShare(unittest.TestCase):
+	"""@dokos: upstream #67460 spreads a Job Card transfer over the qty it was moved for, in
+	``StockEntry.add_transfered_raw_materials_in_items``. On the fork that loop lives in
+	``ManufactureStockEntry.add_raw_materials_based_on_transfer`` (dokos!9526). The forktool port
+	pasted the upstream method over ``StockEntry._build_item_ret`` (MR !16048): the fix landed in
+	dead code and every Stock Entry item lookup raised AttributeError."""
+
+	def make_handler(self, consumed_for):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ManufactureStockEntry,
+		)
+
+		handler = ManufactureStockEntry(frappe._dict(work_order="WO-TEST", fg_completed_qty=1))
+		handler._wo_doc = frappe._dict(
+			transfer_material_against="Job Card",
+			qty=10,
+			required_items=[frappe._dict(item_code="RM", required_qty=20)],
+		)
+		# 10 of the 20 required units were moved: they are for 5 finished goods
+		handler._transfer_entries = [frappe._dict(item_code="RM", original_item=None, transfer_qty=10)]
+		handler.available_materials = frappe._dict(
+			{("RM", "WIP", None): frappe._dict(consumed_for=consumed_for)}
+		)
+		return handler
+
+	def test_job_card_material_pending_qty_is_its_moved_share(self):
+		handler = self.make_handler({"SE-1": 2})
+		# the work order counts 10 transferred (all operations), the material is for 5, 2 consumed
+		self.assertEqual(handler.get_material_pending_qty(("RM", "WIP", None), 10, 8), (3, 3))
+
+	def test_share_is_not_on_a_monolith_copy(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		for name in (
+			"add_transfered_raw_materials_in_items",
+			"get_material_pending_qty",
+			"get_job_card_material_pending_qty",
+			"transferred_qty_by_item",
+			"get_batches_to_consume",
+		):
+			with self.subTest(name=name):
+				self.assertNotIn(name, vars(StockEntry), f"{name} belongs on ManufactureStockEntry")
+
+		self.assertIn("_build_item_ret", vars(StockEntry))
