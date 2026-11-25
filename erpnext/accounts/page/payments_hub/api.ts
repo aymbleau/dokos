@@ -1,5 +1,7 @@
 import type {
   CollectOverview,
+  CustomerIssues,
+  CustomerItem,
   DirectDebitRun,
   HubContext,
   HubException,
@@ -149,6 +151,23 @@ export const api = {
       bank_transaction: values.bankTransaction,
       fee_amount: values.feeAmount,
     }),
+  getCustomerIssues: (company: string) => call<CustomerIssues>("get_customer_issues", { company }),
+  getCustomerItem: (doctype: string, name: string) =>
+    call<CustomerItem>("get_customer_item", { reference_doctype: doctype, reference_name: name }),
+  sendNewPaymentLink: (doctype: string, name: string) =>
+    call<{ payment_request: string }>("send_new_payment_link", {
+      reference_doctype: doctype,
+      reference_name: name,
+    }),
+  retryPayment: (paymentRequest: string) =>
+    call<{ payment_request: string; status: string }>("retry_payment", { payment_request: paymentRequest }),
+  rePresentDebit: (salesInvoice: string, collectionDate: string) =>
+    call<{ name: string }>("re_present_debit", {
+      sales_invoice: salesInvoice,
+      collection_date: collectionDate,
+    }),
+  refreshPaymentStatus: (paymentRequest: string) =>
+    call<{ status: string }>("refresh_payment_status", { payment_request: paymentRequest }),
   sendPaymentLink: (salesInvoice: string) =>
     call<{ payment_request: string }>("send_payment_link", { sales_invoice: salesInvoice }),
   createReminder: (salesInvoice: string) =>

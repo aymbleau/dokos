@@ -155,7 +155,12 @@ def _get_public_customers(customers: list[str]) -> set[str]:
 
 
 def get_collect_overview(company: str) -> dict:
+	from erpnext.accounts.payments_hub.collections import get_customer_issues
+
 	receivables = get_receivables(company)
+	failed = [
+		item for item in get_customer_issues(company)["items"] if item["kind"] in ("failed", "returned")
+	]
 	current = today()
 	overdue = [r for r in receivables if r["due_date"] and getdate(r["due_date"]) < current]
 	collectable = [r for r in receivables if r["mandate"] and not r["in_direct_debit"]]
@@ -164,6 +169,7 @@ def get_collect_overview(company: str) -> dict:
 
 	return {
 		"kpis": {
+			"failed": _kpi(failed),
 			"overdue": _kpi(overdue),
 			"collectable_dd": _kpi(collectable),
 			"links_out": {"count": len(links_out)},
