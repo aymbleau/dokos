@@ -1153,6 +1153,11 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
   with upstream's monolith update_subcontract_order_supplied_items / update_transferred_qty /
   inline batch check into StockEntry (undefined get_bin, get_supplied_items, getdate)
                                                                 -> HERE (TestDokosStockEntryConsumedCancelPort)
+- a Return of Components cannot take back more than the order has at the supplier (upstream
+  #68852 port, MR !16021): the check lives on MaterialTransferStockEntry and StockEntry.validate
+  calls it after set_transfer_qty(); -Xtheirs re-added the monolith to stock_entry.py and a
+  version-16-hotfix merge reverted the Project task manager / cost estimate fields
+                                                                -> HERE (TestDokosStockEntryReturnOfComponentsPort)
 - StockEntry.validate runs upstream's reference company / row parent checks (#67037) and still
   dispatches to purpose_cls; the MR !15411 port re-added ~280 lines of the upstream monolith and
   deleted remove_fg_completed_qty                                -> HERE (TestDokosStockEntryReferenceCompanyPort)
@@ -17063,6 +17068,84 @@ class TestDokosStockEntryConsumedCancelPort(ERPNextTestSuite):
 				f"StockEntry.{name} is an upstream monolith copy: v5-dev runs it in stock_entry_handler",
 			)
 		self.assertIn("item.validate_batch()", inspect.getsource(StockEntry.validate_batch))
+
+
+class TestDokosStockEntryReturnOfComponentsPort(ERPNextTestSuite):
+	"""@dokos: upstream #68852 refuses a Return of Components above what the Subcontracting Order
+	still has at the supplier, counted in stock UOM (row.transfer_qty). Upstream adds it to the
+	``StockEntry`` monolith; on v5-dev Material Transfer runs in ``MaterialTransferStockEntry``,
+	whose ``validate()`` runs *before* ``set_transfer_qty()``. The -Xtheirs port (MR !16021)
+	re-added ~1100 lines of the monolith to stock_entry.py and, through a version-16-hotfix merge
+	commit, reverted the fork Project task manager / cost estimate fields."""
+
+	def _check(self, returned_qty, qty_at_supplier):
+		from collections import defaultdict
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer import (
+			MaterialTransferStockEntry,
+		)
+
+		class FakeRow(frappe._dict):
+			def precision(self, fieldname):
+				return 6
+
+		class FakeEntry:  # frappe._dict(items=...) would shadow dict.items
+			purpose = "Material Transfer"
+			is_return = 1
+			subcontracting_order = "SCO-TEST"
+			items = [FakeRow(idx=1, item_code="RM", transfer_qty=returned_qty)]
+
+			def get(self, key, default=None):
+				return getattr(self, key, default)
+
+		handler = MaterialTransferStockEntry.__new__(MaterialTransferStockEntry)
+		handler.doc = FakeEntry()
+		at_supplier = defaultdict(float, RM=qty_at_supplier)
+		order = frappe._dict(name="SCO-TEST", get_raw_material_qty_at_supplier=lambda: at_supplier)
+		real_get_doc = frappe.get_doc
+
+		def get_doc(doctype, *args, **kwargs):
+			# only the order: flt(..., precision) reads System Settings through get_doc too
+			return order if doctype == "Subcontracting Order" else real_get_doc(doctype, *args, **kwargs)
+
+		with patch("frappe.get_doc", side_effect=get_doc):
+			handler.validate_returned_qty_within_subcontracting_order()
+
+	def test_handler_refuses_return_above_qty_at_supplier(self):
+		self.assertRaisesRegex(frappe.ValidationError, "can be returned against", self._check, 11, 10)
+		self._check(10, 10)
+
+	def test_return_check_runs_after_set_transfer_qty(self):
+		# discriminator: called from MaterialTransferStockEntry.validate() it reads the stale
+		# transfer_qty (the user raised qty after the mapper filled it) and lets the excess through.
+		import ast
+		import textwrap
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer import (
+			MaterialTransferStockEntry,
+		)
+
+		self.assertNotIn(
+			"validate_returned_qty_within_subcontracting_order",
+			vars(StockEntry),
+			"StockEntry carries an upstream monolith copy: v5-dev runs it in stock_entry_handler",
+		)
+		self.assertNotIn(
+			"validate_returned_qty_within_subcontracting_order",
+			inspect.getsource(MaterialTransferStockEntry.validate),
+			"MaterialTransferStockEntry.validate() runs before set_transfer_qty()",
+		)
+		calls = [
+			node.func.attr
+			for node in ast.walk(ast.parse(textwrap.dedent(inspect.getsource(StockEntry.validate))))
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+		]
+		self.assertIn("validate_returned_qty_within_subcontracting_order", calls)
+		self.assertLess(
+			calls.index("set_transfer_qty"),
+			calls.index("validate_returned_qty_within_subcontracting_order"),
+		)
 
 
 class TestDokosStockEntryReferenceCompanyPort(ERPNextTestSuite):
