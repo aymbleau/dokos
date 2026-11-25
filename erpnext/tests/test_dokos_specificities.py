@@ -10064,7 +10064,7 @@ class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
 			read = []
 			card = SimpleNamespace(
 				flags=frappe._dict(ignore_scheduled_time_overlap=ignore),
-				get_time_logs=lambda args, doctype, open_job_cards=None: read.append(doctype) or [],
+				get_time_logs=lambda args, doctype, **kwargs: read.append(doctype) or [],
 			)
 			JobCard.get_overlapping_time_logs(card, frappe._dict(), open_job_cards=[])
 			return read
