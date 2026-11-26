@@ -68,6 +68,13 @@ def record_run(
 		}
 	)
 	log.insert(ignore_permissions=True)
+	# An open integrations page reloads when a run it queued ends.
+	frappe.publish_realtime(
+		"accounting_integration_run",
+		{"company": company, "provider": provider, "exchange": exchange, "status": status},
+		user=frappe.session.user,
+		after_commit=True,
+	)
 	return log.name
 
 

@@ -1,0 +1,31 @@
+{
+ "content": null,
+ "creation": "2026-11-26 10:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-11-26 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "accounting-integrations",
+ "owner": "Administrator",
+ "page_name": "accounting-integrations",
+ "roles": [
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "script": null,
+ "shared_page": 0,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Accounting Integrations",
+ "type": "Frappe UI"
+}
