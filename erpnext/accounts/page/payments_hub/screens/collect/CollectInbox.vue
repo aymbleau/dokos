@@ -21,9 +21,7 @@
 			:has-data="Boolean(issues)"
 			:empty="Boolean(issues) && !viewIssues.length"
 			:empty-title="emptyTitle"
-			:empty-text="
-				__('Failed and stuck payments show up here as soon as the gateway or the bank reports them.')
-			"
+			:empty-text="emptyText"
 			@retry="reloadIssues"
 		>
 			<CustomerIssueTable
@@ -69,6 +67,7 @@
 								</th>
 								<th scope="col">{{ __("Customer · invoice") }}</th>
 								<th scope="col">{{ __("Due") }}</th>
+								<th scope="col">{{ __("Risk") }}</th>
 								<th scope="col">{{ __("Payment method") }}</th>
 								<th scope="col" class="ph-r">{{ __("Outstanding") }}</th>
 								<th scope="col">{{ __("Next action") }}</th>
@@ -113,6 +112,8 @@
 													? 'Returned'
 													: issueOf(row.name)?.kind === 'failed'
 													? 'Failed'
+													: issueOf(row.name)?.kind === 'at_risk'
+													? 'At risk'
 													: 'Pending'
 											"
 										/>
@@ -129,6 +130,7 @@
 									</span>
 								</td>
 								<td><DueChip :date="row.due_date" /></td>
+								<td><RiskBadge :risk="row.risk" /></td>
 								<td>
 									<Badge
 										v-if="mandateActive(row)"
@@ -312,6 +314,7 @@ import DueChip from "../../components/DueChip.vue";
 import BulkBar from "../../components/BulkBar.vue";
 import CustomerIssueTable from "../../components/CustomerIssueTable.vue";
 import CustomerPanel from "../../components/CustomerPanel.vue";
+import RiskBadge from "../../components/RiskBadge.vue";
 import StatusPill from "../../components/StatusPill.vue";
 import { api } from "../../api";
 import { __ } from "../../translation";
@@ -357,6 +360,7 @@ const viewOptions = computed(() => {
 			label: __("Needs action") + count(issuesForView(issueItems.value, "action").length),
 		},
 		{ value: "failed", label: __("Failed") + count(issues.value?.counts.failed) },
+		{ value: "risk", label: __("At risk") + count(issuesForView(issueItems.value, "risk").length) },
 		{ value: "pending", label: __("Pending") + count(issues.value?.counts.pending) },
 		{ value: "open", label: __("All open") + (data.value ? ` (${rows.value.length})` : "") },
 	];
@@ -366,9 +370,16 @@ const emptyTitle = computed(
 		({
 			action: __("No customer payment needs you"),
 			failed: __("No failed payment"),
+			risk: __("No invoice at high risk"),
 			pending: __("No payment waiting for a result"),
 			open: "",
 		}[view.value])
+);
+
+const emptyText = computed(() =>
+	view.value === "risk"
+		? __("Invoices with a risk score of 70 or more show up here, with what makes the score.")
+		: __("Failed and stuck payments show up here as soon as the gateway or the bank reports them.")
 );
 
 function reloadAll() {

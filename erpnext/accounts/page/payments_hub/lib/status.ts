@@ -25,6 +25,7 @@ const TONES: Record<string, Tone> = {
   returned: "red",
   rejected: "red",
   failed: "red",
+  "at risk": "red",
 };
 
 export function statusTone(status: string | null | undefined): Tone {

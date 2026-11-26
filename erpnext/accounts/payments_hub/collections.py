@@ -8,40 +8,49 @@ An item is a Sales Invoice or Sales Order whose money did not arrive as planned:
 - ``returned``: its SEPA direct debit came back from the bank (R-transaction);
 - ``stale``: its latest Payment Request has been Initiated or Pending for more than
   ``STALE_DAYS`` days, so the gateway result never arrived;
+- ``at_risk``: an overdue Sales Invoice with a high risk score (see ``risk.py``) and none of the
+  above: act before a payment fails;
 - ``waiting``: a payment link was sent more than ``STALE_DAYS`` days ago and nothing was paid
   (information: the customer is chased with a reminder, not a new attempt).
 
 Only references with money still due are listed, and only their latest request counts: a request
-paid after an earlier failure clears the item."""
+paid after an earlier failure clears the item. Every Sales Invoice item carries its risk score."""
 
 import frappe
 from frappe import _
 from frappe.utils import add_days, flt, get_datetime, getdate, now_datetime
 
 from erpnext.accounts.payments_hub import reasons as _reasons
+from erpnext.accounts.payments_hub import risk as _risk
 from erpnext.accounts.payments_hub.common import date_str, today
-from erpnext.accounts.payments_hub.receivables import get_customer_mandates, get_direct_debit_files
+from erpnext.accounts.payments_hub.receivables import (
+	get_customer_mandates,
+	get_direct_debit_files,
+	get_open_receivables,
+)
 
 STALE_DAYS = 5
 REFERENCE_DOCTYPES = ("Sales Invoice", "Sales Order")
 PENDING_STATUSES = ("Initiated", "Pending")
 WATCHED_STATUSES = ("Failed", "Requested", *PENDING_STATUSES)
 
-FAILED, RETURNED, STALE, WAITING = "failed", "returned", "stale", "waiting"
-SEVERITY = {FAILED: "critical", RETURNED: "critical", STALE: "watch", WAITING: "info"}
+FAILED, RETURNED, AT_RISK, STALE, WAITING = "failed", "returned", "at_risk", "stale", "waiting"
+SEVERITY = {FAILED: "critical", RETURNED: "critical", AT_RISK: "high", STALE: "watch", WAITING: "info"}
 # the kinds a person must act on; ``waiting`` is shown but not counted
-ACTION_KINDS = (FAILED, RETURNED, STALE)
+ACTION_KINDS = (FAILED, RETURNED, AT_RISK, STALE)
 
 
 def get_customer_issues(company: str) -> dict:
 	"""``{"items": [...], "counts": {"failed": n, "pending": n}}``, most urgent first."""
 	items = _request_items(company) + _returned_debit_items(company)
 	items = _latest_per_reference(items)
+	items += _add_risk(company, items)
 	items.sort(key=lambda item: (_rank(item), -flt(item["outstanding_amount"])))
 	return {
 		"items": items,
 		"counts": {
 			"failed": sum(1 for item in items if item["kind"] in (FAILED, RETURNED)),
+			"at_risk": sum(1 for item in items if item["kind"] == AT_RISK),
 			"pending": sum(1 for item in items if item["kind"] in (STALE, WAITING)),
 		},
 	}
@@ -55,6 +64,45 @@ def get_customer_issue(reference_doctype: str, reference_name: str) -> dict | No
 		items += _returned_debit_items(company, reference_name)
 	items = _latest_per_reference(items)
 	return items[0] if items else None
+
+
+def _add_risk(company: str, items: list[dict]) -> list[dict]:
+	"""Set the risk of the Sales Invoice items, and return the ``at_risk`` items: overdue invoices
+	with a high score that are not already listed."""
+	invoices = get_open_receivables(company)
+	risks = _risk.score_invoices(company, invoices)
+	listed = set()
+	for item in items:
+		item["risk"] = (
+			risks.get(item["reference_name"]) if item["reference_doctype"] == "Sales Invoice" else None
+		)
+		listed.add(item["key"])
+
+	at_risk = []
+	for invoice in invoices:
+		risk = risks[invoice.name]
+		overdue = invoice.due_date and getdate(invoice.due_date) < today()
+		if not overdue or risk["score"] < _risk.HIGH or f"Sales Invoice:{invoice.name}" in listed:
+			continue
+		invoice.update(doctype="Sales Invoice", currency=invoice.party_account_currency or invoice.currency)
+		item = _item(AT_RISK, invoice, invoice.due_date)
+		item.update(
+			payment_request=None,
+			payment_request_status=None,
+			channel={"kind": "invoice", "label": _("Invoice")},
+			reason=None,
+			attempts=0,
+			risk=risk,
+			next_step={"action": _at_risk_next_step(risk)},
+		)
+		at_risk.append(item)
+	return at_risk
+
+
+def _at_risk_next_step(risk: dict) -> str:
+	"""A reminder first; once reminders did not work, a new payment link."""
+	reminded = any(factor["key"] == "reminders" for factor in risk["factors"])
+	return "new_link" if reminded else "remind"
 
 
 def _rank(item: dict) -> int:
@@ -456,6 +504,12 @@ def get_customer_item(reference_doctype: str, reference_name: str) -> dict:
 		else flt(doc.rounded_total or doc.grand_total) - flt(doc.advance_paid)
 	)
 	issue = get_customer_issue(reference_doctype, reference_name)
+	risk = _invoice_risk(doc)
+	if issue and reference_doctype == "Sales Invoice":
+		issue["risk"] = risk
+	recommended = (issue or {}).get("next_step", {}).get("action")
+	if not recommended and risk and risk["score"] >= _risk.HIGH and getdate(doc.due_date) < today():
+		recommended = _at_risk_next_step(risk)
 	return {
 		"reference_doctype": reference_doctype,
 		"reference_name": reference_name,
@@ -465,17 +519,26 @@ def get_customer_item(reference_doctype: str, reference_name: str) -> dict:
 		"outstanding_amount": outstanding,
 		"currency": doc.get("party_account_currency") or doc.currency,
 		"issue": issue,
-		"options": _options(doc, outstanding, issue),
+		"risk": risk,
+		"options": _options(doc, outstanding, issue, recommended),
 		"timeline": _timeline(doc),
 	}
 
 
-def _options(doc, outstanding: float, issue: dict | None) -> list[dict]:
+def _invoice_risk(doc) -> dict | None:
+	"""The risk of an open Sales Invoice, scored with the customer's other open invoices (they
+	count for the credit limit)."""
+	if doc.doctype != "Sales Invoice" or flt(doc.outstanding_amount) <= 0 or doc.is_return:
+		return None
+	invoices = get_open_receivables(doc.company, doc.customer)
+	return _risk.score_invoices(doc.company, invoices).get(doc.name)
+
+
+def _options(doc, outstanding: float, issue: dict | None, recommended: str | None) -> list[dict]:
 	"""What can be done now, the recommended action first. An option the user cannot use carries
 	the reason in ``disabled``."""
 	if outstanding <= 0:
 		return []
-	recommended = (issue or {}).get("next_step", {}).get("action")
 	options = []
 
 	if issue and issue["kind"] == FAILED:

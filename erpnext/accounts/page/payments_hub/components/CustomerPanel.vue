@@ -47,6 +47,32 @@
 						</div>
 					</div>
 
+					<!-- risk: the score is never shown without what makes it -->
+					<section v-if="item.risk" :aria-labelledby="`${uid}-risk`">
+						<h3
+							:id="`${uid}-risk`"
+							class="mb-2 flex items-center gap-2 text-sm font-semibold text-ink-gray-9"
+						>
+							{{ __("Risk") }}
+							<RiskBadge :risk="item.risk" />
+						</h3>
+						<p v-if="!item.risk.factors.length" class="text-sm text-ink-gray-5">
+							{{ __("Nothing in this customer's history points to a late payment.") }}
+						</p>
+						<ul v-else class="flex flex-col gap-1 text-sm">
+							<li
+								v-for="factor in item.risk.factors"
+								:key="factor.key"
+								class="flex items-baseline justify-between gap-3"
+							>
+								<span class="text-ink-gray-8">{{ factor.label }}</span>
+								<span class="ph-num shrink-0 text-ink-gray-6">{{
+									factor.points > 0 ? `+${factor.points}` : String(factor.points)
+								}}</span>
+							</li>
+						</ul>
+					</section>
+
 					<!-- what to do -->
 					<section v-if="item.options.length" :aria-labelledby="`${uid}-todo`">
 						<h3 :id="`${uid}-todo`" class="mb-2 text-sm font-semibold text-ink-gray-9">
@@ -151,6 +177,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from "vue";
 import { Badge, Button, Dialog, LoadingIndicator, TextInput } from "frappe-ui";
+import RiskBadge from "./RiskBadge.vue";
 import StatusPill from "./StatusPill.vue";
 import { api } from "../api";
 import { __ } from "../translation";

@@ -12,6 +12,7 @@
 						<th scope="col">{{ __("Customer · reference") }}</th>
 						<th scope="col">{{ __("Channel") }}</th>
 						<th scope="col">{{ __("What happened") }}</th>
+						<th scope="col">{{ __("Risk") }}</th>
 						<th scope="col" class="ph-r">{{ __("Late") }}</th>
 						<th scope="col" class="ph-r">{{ __("Outstanding") }}</th>
 						<th scope="col">{{ __("Next step") }}</th>
@@ -19,7 +20,7 @@
 				</thead>
 				<tbody v-for="group in groups" :key="group.key">
 					<tr class="ph-group">
-						<th scope="rowgroup" colspan="6" class="text-left">
+						<th scope="rowgroup" colspan="7" class="text-left">
 							<span class="font-semibold text-ink-gray-8">{{ groupTitle[group.key] }}</span>
 							<span class="ms-2 font-normal text-ink-gray-5">
 								{{ group.items.length }} · {{ formatMoney(group.total, currency) }}
@@ -50,6 +51,7 @@
 							</p>
 							<p class="mt-0.5 text-xs text-ink-gray-5">{{ happenedDetail(item) }}</p>
 						</td>
+						<td><RiskBadge :risk="item.risk" /></td>
 						<td
 							class="ph-r ph-num text-sm"
 							:class="late(item) ? 'text-ink-red-7' : 'text-ink-gray-5'"
@@ -78,6 +80,7 @@
 import { computed } from "vue";
 import { Button } from "frappe-ui";
 import Panel from "./Panel.vue";
+import RiskBadge from "./RiskBadge.vue";
 import StatusPill from "./StatusPill.vue";
 import { __ } from "../translation";
 import { daysFrom, formatDate, formatDateTime, formatMoney } from "../lib/format";
@@ -95,6 +98,7 @@ const emit = defineEmits<{ open: [item: CustomerIssue]; act: [item: CustomerIssu
 const groups = computed(() => groupIssues(props.items));
 const groupTitle = {
 	failed: __("Failed · retry or change method"),
+	at_risk: __("At risk · act before it fails"),
 	stale: __("Pending · check before the customer is chased"),
 	waiting: __("Requested, not paid yet"),
 };
@@ -107,17 +111,31 @@ function late(item: CustomerIssue): number {
 }
 
 function pillStatus(item: CustomerIssue): string {
-	return { failed: "Failed", returned: "Returned", stale: "Pending", waiting: "Requested" }[item.kind];
+	return {
+		failed: "Failed",
+		returned: "Returned",
+		at_risk: "At risk",
+		stale: "Pending",
+		waiting: "Requested",
+	}[item.kind];
 }
 
 function happenedLabel(item: CustomerIssue): string {
 	if (item.kind === "failed") return __("Failed");
 	if (item.kind === "returned") return __("Returned");
+	if (item.kind === "at_risk") return __("At risk");
 	if (item.kind === "stale") return __("No result for {0} days", [daysSince(item.occurred_on)]);
 	return __("Requested {0} days ago", [daysSince(item.occurred_on)]);
 }
 
 function happenedDetail(item: CustomerIssue): string {
+	// the two factors that weigh most say why
+	if (item.kind === "at_risk")
+		return [...(item.risk?.factors || [])]
+			.sort((a, b) => b.points - a.points)
+			.slice(0, 2)
+			.map((factor) => factor.label)
+			.join(" · ");
 	const parts: string[] = [];
 	if (item.kind === "returned" && item.sepa) parts.push(item.sepa.run);
 	else if (item.payment_request) parts.push(item.payment_request);

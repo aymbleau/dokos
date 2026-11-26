@@ -572,6 +572,18 @@ doc_events = {
 	},
 	"Payment Entry": {
 		# "on_trash": "erpnext.regional.check_deletion_permission", @dokos: not needed
+		# @dokos: a payment changes the customer figures of the Payments Hub risk score
+		"on_submit": "erpnext.accounts.payments_hub.risk.clear_cache",
+		"on_cancel": "erpnext.accounts.payments_hub.risk.clear_cache",
+	},
+	# @dokos: payment requests and reminders change the Payments Hub risk score
+	"Payment Request": {
+		"on_submit": "erpnext.accounts.payments_hub.risk.clear_cache",
+		"on_cancel": "erpnext.accounts.payments_hub.risk.clear_cache",
+	},
+	"Dunning": {
+		"on_submit": "erpnext.accounts.payments_hub.risk.clear_cache",
+		"on_cancel": "erpnext.accounts.payments_hub.risk.clear_cache",
 	},
 	"Journal Entry": {  # @dokos
 		# The VAT return / VAT payment entries a declaration generates post on the control

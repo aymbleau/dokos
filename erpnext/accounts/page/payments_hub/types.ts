@@ -81,11 +81,37 @@ export interface Receivable {
   payment_request: string | null;
   dunning_count: number;
   is_public: boolean | 0 | 1;
+  risk: Risk | null;
+}
+
+// ---- risk score of an open invoice (risk.py)
+
+export type RiskBand = "high" | "medium" | "low";
+
+export interface RiskFactor {
+  key:
+    | "days_late"
+    | "failed_payments"
+    | "usual_delay"
+    | "unusual_amount"
+    | "credit_limit"
+    | "reminders"
+    | "no_automatic_method"
+    | "public";
+  points: number;
+  label: string;
+}
+
+export interface Risk {
+  score: number;
+  band: RiskBand;
+  factors: RiskFactor[];
 }
 
 export interface CollectOverview {
   kpis: {
     failed: AmountCount;
+    at_risk: AmountCount;
     overdue: AmountCount;
     collectable_dd: AmountCount;
     links_out: { count: number };
@@ -225,7 +251,7 @@ export interface ReturnValues {
 
 // ---- customer payments that went wrong (collections.py)
 
-export type IssueKind = "failed" | "returned" | "stale" | "waiting";
+export type IssueKind = "failed" | "returned" | "at_risk" | "stale" | "waiting";
 export type ReasonKind = "soft" | "auth" | "hard" | "dispute" | null;
 export type IssueAction = "retry" | "new_link" | "re_present" | "check_status" | "remind" | "open";
 
@@ -250,16 +276,18 @@ export interface CustomerIssue {
   occurred_on: string;
   payment_request: string | null;
   payment_request_status: string | null;
-  channel: { kind: "card" | "link" | "sepa"; label: string };
+  channel: { kind: "card" | "link" | "sepa" | "invoice"; label: string };
   reason: IssueReason | null;
   attempts: number;
   sepa: { run: string; row: string; mandate: string | null } | null;
   next_step: { action: IssueAction; date?: string | null };
+  /** Sales Invoices only */
+  risk: Risk | null;
 }
 
 export interface CustomerIssues {
   items: CustomerIssue[];
-  counts: { failed: number; pending: number };
+  counts: { failed: number; at_risk: number; pending: number };
 }
 
 export interface IssueOption {
@@ -288,6 +316,8 @@ export interface CustomerItem {
   outstanding_amount: number;
   currency: string;
   issue: CustomerIssue | null;
+  /** open Sales Invoices only */
+  risk: Risk | null;
   options: IssueOption[];
   timeline: TimelineEvent[];
 }
