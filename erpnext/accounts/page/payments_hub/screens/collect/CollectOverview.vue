@@ -76,6 +76,19 @@
 								>{{ __("See failed payments") }}</Button
 							>
 						</li>
+						<li v-if="data.kpis.at_risk.count" class="flex flex-wrap items-center gap-3">
+							<span class="flex-1">
+								{{
+									__(
+										"{0} overdue invoices are at high risk ({1}): remind the customer or send a new link before a payment fails.",
+										[data.kpis.at_risk.count, money(data.kpis.at_risk.amount)]
+									)
+								}}
+							</span>
+							<Button size="sm" @click="hub.go({ screen: 'inbox', id: 'risk' })">{{
+								__("See invoices at risk")
+							}}</Button>
+						</li>
 						<li v-if="data.kpis.collectable_dd.count" class="flex flex-wrap items-center gap-3">
 							<span class="flex-1">
 								{{
@@ -108,6 +121,7 @@
 						<li
 							v-if="
 								!data.kpis.failed.count &&
+								!data.kpis.at_risk.count &&
 								!data.kpis.collectable_dd.count &&
 								!data.kpis.overdue.count
 							"

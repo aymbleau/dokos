@@ -11,8 +11,8 @@ export interface HubRoute {
 }
 
 /** The views of the collect inbox: what needs a person, failed, pending, every open invoice. */
-export type CollectView = "action" | "failed" | "pending" | "open";
-export const COLLECT_VIEWS: CollectView[] = ["action", "failed", "pending", "open"];
+export type CollectView = "action" | "failed" | "risk" | "pending" | "open";
+export const COLLECT_VIEWS: CollectView[] = ["action", "failed", "risk", "pending", "open"];
 
 export const LANES: Lane[] = ["pay", "collect"];
 export const SCREENS: Screen[] = ["overview", "inbox", "runs", "track"];

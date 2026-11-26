@@ -122,6 +122,13 @@ class TestDokosPaymentsHub(ERPNextTestSuite):
 			self.assertTrue(callable(fn), f"payments_hub.api.{name} dropped (the hub widget calls it)")
 			self.assertIn(fn, frappe.whitelisted, f"payments_hub.api.{name} must stay whitelisted")
 
+	def test_risk_score_cache_is_cleared_by_payments(self):
+		hook = "erpnext.accounts.payments_hub.risk.clear_cache"
+		doc_events = frappe.get_hooks("doc_events")
+		for doctype in ("Payment Entry", "Payment Request", "Dunning"):
+			for event in ("on_submit", "on_cancel"):
+				self.assertIn(hook, doc_events.get(doctype, {}).get(event, []), f"{doctype} {event}")
+
 	def test_payment_order_approval(self):
 		from erpnext.accounts.doctype.payment_order import payment_order
 		from erpnext.accounts.doctype.payment_order.services import preflight, release
