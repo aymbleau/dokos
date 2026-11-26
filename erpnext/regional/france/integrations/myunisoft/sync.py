@@ -15,8 +15,12 @@ from frappe import _
 from frappe.query_builder.functions import Max, Min
 from frappe.utils import add_days, getdate, now_datetime, today
 
+from erpnext.regional.doctype.accounting_integration_log.accounting_integration_log import (
+	last_run,
+	record_run,
+)
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
-from erpnext.regional.france.integrations.myunisoft.connection import get_client, get_connection
+from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER, get_client, get_connection
 from erpnext.regional.france.integrations.myunisoft.exporter import build_export
 from erpnext.regional.france.integrations.myunisoft.mapping import validate_account_number
 
@@ -35,6 +39,7 @@ def push_entries(company: str, from_date, to_date, only_pending: bool = False) -
 	``only_pending`` restricts the run to entries already recorded as Pending or Failed,
 	which is what the Retry action wants.
 	"""
+	started_at = now_datetime()
 	connection = get_connection(company)
 	client = get_client(company)
 	export = build_export(company, from_date, to_date, connection=connection)
@@ -64,8 +69,11 @@ def push_entries(company: str, from_date, to_date, only_pending: bool = False) -
 		if index % COMMIT_EVERY == 0:
 			frappe.db.commit()  # nosemgrep
 
+	# Entries already sent to MyUnisoft must stay recorded.
 	frappe.db.commit()  # nosemgrep
-	record_run(connection, result)
+	log_push(company, from_date, to_date, result, started_at)
+	# Keep the run log.
+	frappe.db.commit()  # nosemgrep
 	return result
 
 
@@ -269,11 +277,31 @@ def mark_blocked(row, entry: dict) -> None:
 	)
 
 
-def record_run(connection, result: dict) -> None:
-	summary = _("Sent {0}, already present {1}, failed {2}, skipped {3}, blocked {4}").format(
-		result["sent"], result["already_sent"], result["failed"], result["skipped"], result["blocked"]
+def log_push(company: str, from_date, to_date, result: dict, started_at) -> None:
+	summary = _("{0} to {1}: sent {2}, already there {3}, failed {4}, skipped {5}, blocked {6}").format(
+		from_date,
+		to_date,
+		result["sent"],
+		result["already_sent"],
+		result["failed"],
+		result["skipped"],
+		result["blocked"],
 	)
-	connection.db_set({"last_sync_at": now_datetime(), "last_sync_summary": summary}, update_modified=False)
+	problems = result["failed"] + result["blocked"]
+	if problems and not result["sent"] and not result["already_sent"]:
+		status = "Failed"
+	else:
+		status = "Partial" if problems else "Success"
+	record_run(
+		company,
+		PROVIDER,
+		"Send",
+		status,
+		summary,
+		counts={key: value for key, value in result.items() if key != "errors"},
+		error="\n".join(result["errors"][:20]) or None,
+		started_at=started_at,
+	)
 
 
 @frappe.whitelist()
@@ -324,8 +352,8 @@ def scheduled_push(company: str) -> dict:
 	that run is still caught, and never reaches behind the connection's own floor.
 	"""
 	connection = get_connection(company)
-	last = connection.last_sync_at
+	last = last_run(company, PROVIDER, "Send", whole_runs_only=True)
 	from_date = getdate(connection.sync_from_date)
 	if last:
-		from_date = max(from_date, getdate(add_days(last, -SCHEDULED_LOOKBACK_DAYS)))
+		from_date = max(from_date, getdate(add_days(last.started_at, -SCHEDULED_LOOKBACK_DAYS)))
 	return push_entries(company, from_date, today())
