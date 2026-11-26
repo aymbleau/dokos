@@ -95,6 +95,7 @@ def get_company_bank_accounts(company: str) -> list[frappe._dict]:
 				balance=balance,
 				balance_date=date_str(balance_date),
 				is_default=account.is_default,
+				has_iban=bool(account.iban),
 			)
 		)
 	return result
@@ -135,7 +136,15 @@ def get_default_bank_account(company: str, bank_accounts: list) -> str | None:
 	if settings_account:
 		return settings_account[0]
 	default = next((account.name for account in bank_accounts if account.is_default), None)
-	return default or (names[0] if names else None)
+	if default:
+		return default
+	# no default: the account transfers leave from has an IBAN (not a payment platform's ledger),
+	# and the one holding the most money is the likeliest
+	ranked = sorted(
+		bank_accounts,
+		key=lambda account: (not account.get("has_iban"), -flt(account.get("balance"))),
+	)
+	return ranked[0].name if ranked else None
 
 
 def has_transit_account(company: str) -> bool:
