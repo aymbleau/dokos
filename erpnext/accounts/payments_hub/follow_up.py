@@ -54,6 +54,7 @@ WOKEN = "woken"
 ASSIGNED = "assigned"
 NOTE = "note"
 IBAN_CONFIRMED = "iban_confirmed"
+SALARIES_RECORDED = "salaries_recorded"
 
 HISTORY_LIMIT = 50
 NOTE_MAX_LENGTH = 2000

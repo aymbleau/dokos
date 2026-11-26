@@ -444,7 +444,8 @@ export type HubActionKey =
   | "woken"
   | "assigned"
   | "note"
-  | "iban_confirmed";
+  | "iban_confirmed"
+  | "salaries_recorded";
 
 export interface HubAction {
   action: HubActionKey;
@@ -486,7 +487,8 @@ export type SupplierActionKind =
   | "due_soon"
   | "needs_approval"
   | "not_on_statement"
-  | "iban_changed";
+  | "iban_changed"
+  | "payroll_unpaid";
 
 export type Severity = "critical" | "high" | "watch";
 
@@ -495,7 +497,7 @@ interface ActionItemBase {
   severity: Severity;
   reference_doctype: string;
   reference_name: string;
-  party_type: "Customer" | "Supplier" | null;
+  party_type: "Customer" | "Supplier" | "Employee" | null;
   party: string | null;
   party_name: string | null;
   amount: number;
@@ -503,6 +505,8 @@ interface ActionItemBase {
   due_date: string | null;
   days_late: number;
   follow_up: FollowUpState;
+  /** `payroll_unpaid` items (the reference is the payroll Journal Entry) */
+  payroll: { employees: number; title: string | null } | null;
 }
 
 export interface CustomerActionItem extends ActionItemBase {
@@ -548,6 +552,44 @@ export interface SupplierActionItem extends ActionItemBase {
 }
 
 export type ActionItem = CustomerActionItem | SupplierActionItem;
+
+// ---- salaries paid outside Dokos (payroll.py)
+
+export interface PayrollLine {
+  employee: string;
+  employee_name: string;
+  /** net pay still open on the payroll entry */
+  net_pay: number;
+  /** employee advances deducted from it, per advance account */
+  deductions: { account: string; amount: number; vouchers: string[] }[];
+  deduction: number;
+  to_transfer: number;
+  /** the bank line of that amount, when one was found */
+  bank_transaction: { name: string; date: string } | null;
+}
+
+export interface PayrollPayment {
+  journal_entry: string;
+  company: string;
+  posting_date: string;
+  title: string | null;
+  currency: string;
+  employees: PayrollLine[];
+  total: number;
+  /** rows with an employee as party on other accounts: owed to an organisation, not paid here */
+  excluded: { account: string; count: number; amount: number }[];
+}
+
+export interface RecordedPayroll {
+  payment_entries: {
+    name: string;
+    employee: string;
+    employee_name: string;
+    amount: number;
+    bank_transaction: string | null;
+  }[];
+  offset_entry: string | null;
+}
 
 export interface ParkedItem {
   key: string;

@@ -24,6 +24,7 @@ export function hubActionLabel(action: HubActionKey): string {
     assigned: __("Owner assigned"),
     note: __("Note added"),
     iban_confirmed: __("New IBAN confirmed with the supplier"),
+    salaries_recorded: __("Salaries recorded as paid"),
   };
   return labels[action] || action;
 }

@@ -55,6 +55,7 @@ describe("itemAction", () => {
     assert.equal(itemAction(supplier("needs_approval")), "open_file");
     assert.equal(itemAction(supplier("not_on_statement")), "match_bank");
     assert.equal(itemAction(supplier("iban_changed")), "confirm_iban");
+    assert.equal(itemAction(supplier("payroll_unpaid")), "pay_salaries");
   });
 
   it("offers the next step of a customer item", () => {
