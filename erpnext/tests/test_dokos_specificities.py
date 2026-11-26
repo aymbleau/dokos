@@ -1163,7 +1163,10 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
   filter landed on a re-added stock_entry.py copy in MR !14827)
                                                                 -> HERE (TestDokosStockEntryHandlerNotShadowed)
 - StockEntry (and the other classes of stock_entry.py) define each method once (MR !13443
-  re-inserted upstream's class body as a 2nd copy of 64 methods)
+  re-inserted upstream's class body as a 2nd copy of 64 methods; MR !16127, upstream #69060
+  Return of Components reservation, did it again with ~1770 lines and an unterminated string:
+  the fix belongs in the fork's single reserve_stock_for_subcontracting /
+  cancel_stock_reservation_entries_for_subcontracting)
                                                                 -> HERE (TestDokosStockEntryHandlerNotShadowed)
 - every self.<method>() call in stock_entry.py / stock_entry_handler/* classes resolves (MR
   !13600 deleted the @dokos remove_fg_completed_qty and kept its call in validate(); the same
