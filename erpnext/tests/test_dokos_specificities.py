@@ -78,6 +78,9 @@ Sales Invoice: warn before cancelling a sent (non-return) invoice; the #14123 po
   fr.po keeps the "Go back" (Cancel warning) translation: it sits at the file tail, which
   ports appending new msgids overwrite (!14795)       -> HERE (TestDokosSalesInvoiceCancelWarning)
 Customer naming and Sales Order collection imports -> HERE (TestDokosCustomerAndOrderImports)
+Sales Order: update_status refreshes the payment collection (a closed order owes only what was
+  billed); the #69000 port (-Xtheirs) replaced the call with upstream's close_inward_orders guard
+  -> HERE (TestDokosSalesOrderStatusRefreshesCollection)
 update_child_qty_rate keeps the get_product_bundle_name import (row-selected bundle of a new
   Sales Order row); the #65103 port rewrote the import block without it -> HERE (TestDokosPort65103)
 Selling documents: a named contact_person is completed from that contact, not the customer default; the #64335 port (-Xtheirs) dropped the call -> HERE (TestDokosPort64335)
@@ -17698,3 +17701,25 @@ class TestDokosStockEntryJobCardTransferShare(unittest.TestCase):
 				self.assertNotIn(name, vars(StockEntry), f"{name} belongs on ManufactureStockEntry")
 
 		self.assertIn("_build_item_ret", vars(StockEntry))
+
+
+class TestDokosSalesOrderStatusRefreshesCollection(ERPNextTestSuite):
+	"""@dokos: every Sales Order status change refreshes its payment collection figures."""
+
+	def test_update_status_refreshes_collection(self):
+		from unittest.mock import MagicMock, patch
+
+		from erpnext.selling.doctype.sales_order import sales_order
+
+		for status in ("Closed", "On Hold", "Draft"):
+			doc = MagicMock(name="SalesOrder", status="To Bill", docstatus=1, is_subcontracted=0)
+			doc.name = "SO-GUARD-0001"
+			with (
+				patch.object(sales_order, "update_sales_order_collection") as refresh,
+				patch.object(sales_order, "clear_doctype_notifications"),
+				patch(
+					"erpnext.manufacturing.doctype.blanket_order.blanket_order.validate_reopen_against_blanket_order"
+				),
+			):
+				sales_order.SalesOrder.update_status(doc, status)
+			refresh.assert_called_once_with(["SO-GUARD-0001"])
