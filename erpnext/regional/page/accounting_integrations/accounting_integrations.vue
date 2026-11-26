@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-import { Badge, LoadingIndicator, Select, TabButtons } from "frappe-ui";
+import { Badge, LoadingIndicator, Select } from "frappe-ui";
 import ProviderView from "./components/ProviderView.vue";
 import { STATES, call } from "./utils.js";
 
@@ -107,48 +107,59 @@ const company_options = computed(() => companies.value.map((c) => ({ label: c.na
 </script>
 
 <template>
-	<div class="h-full overflow-y-auto">
-		<div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-gray-1 px-5">
-			<TabButtons
+	<div class="flex flex-col gap-4 text-base text-ink-gray-8">
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-outline-gray-2 pb-2">
+			<!-- one segment per provider, as Payments Hub switches lanes -->
+			<ul
 				v-if="tabs.length"
-				v-model="active"
-				:options="tabs"
-				variant="underline"
+				class="flex rounded-5 bg-surface-gray-2 p-0.5"
 				:aria-label="__('Accounting tools')"
 			>
-				<template #suffix="{ button }">
-					<Badge
-						v-if="tab_badge(button.value)"
-						:label="tab_badge(button.value).label"
-						:theme="tab_badge(button.value).theme"
-						size="sm"
-					/>
-				</template>
-			</TabButtons>
-			<div v-else class="h-10" />
-			<div class="flex items-center gap-2 py-2">
-				<span id="company-label" class="text-sm text-ink-gray-5">{{ __("Company") }}</span>
-				<Select
-					v-model="company"
-					class="w-56"
-					:options="company_options"
-					aria-labelledby="company-label"
-				/>
-			</div>
-		</div>
-
-		<div class="mx-auto w-full max-w-[1240px] px-5 pb-10 pt-5">
-			<p v-if="error" role="alert" class="text-base text-ink-red-7">{{ error }}</p>
-			<div v-else-if="!overview" class="flex justify-center py-16">
-				<LoadingIndicator class="size-6 text-ink-gray-5" />
-			</div>
-			<ProviderView
-				v-else-if="provider"
-				:key="`${company}-${provider.name}`"
-				:company="company"
-				:provider="provider"
-				@reload="load"
+				<li v-for="tab in tabs" :key="tab.value">
+					<button
+						type="button"
+						class="flex items-center gap-1.5 rounded-4 px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
+						:class="
+							active === tab.value
+								? 'bg-surface-base text-ink-gray-9 shadow-sm'
+								: tab.disabled
+								? 'cursor-default text-ink-gray-4'
+								: 'text-ink-gray-6 hover:text-ink-gray-8'
+						"
+						:disabled="tab.disabled"
+						:aria-current="active === tab.value ? 'true' : undefined"
+						@click="active = tab.value"
+					>
+						{{ tab.label }}
+						<Badge
+							v-if="tab_badge(tab.value)"
+							:label="tab_badge(tab.value).label"
+							:theme="tab_badge(tab.value).theme"
+							size="sm"
+						/>
+					</button>
+				</li>
+			</ul>
+			<span class="flex-1" />
+			<Select
+				v-if="company_options.length > 1"
+				v-model="company"
+				class="w-56"
+				:options="company_options"
+				:aria-label="__('Company')"
 			/>
 		</div>
+
+		<p v-if="error" role="alert" class="text-base text-ink-red-7">{{ error }}</p>
+		<div v-else-if="!overview" class="flex justify-center py-16">
+			<LoadingIndicator class="size-6 text-ink-gray-5" />
+		</div>
+		<ProviderView
+			v-else-if="provider"
+			:key="`${company}-${provider.name}`"
+			:company="company"
+			:provider="provider"
+			@reload="load"
+		/>
 	</div>
 </template>

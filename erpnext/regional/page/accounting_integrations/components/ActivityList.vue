@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue";
-import { Badge, TabButtons } from "frappe-ui";
+import { Badge, Button, TabButtons } from "frappe-ui";
+import Panel from "./Panel.vue";
 import { RUN_TONES, call, doc_url, when } from "../utils.js";
 
 // The provider's latest runs, from the Accounting Integration Log.
@@ -50,36 +51,29 @@ function open_full_log() {
 </script>
 
 <template>
-	<section aria-labelledby="activity-title" class="flex flex-col gap-2.5">
-		<div class="flex flex-wrap items-center justify-between gap-2">
-			<h2 id="activity-title" class="text-lg font-semibold text-ink-gray-9">
-				{{ __("Recent activity") }}
-			</h2>
-			<button
-				type="button"
-				class="inline-flex items-center gap-1 rounded text-base font-medium text-ink-gray-8 hover:text-ink-gray-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
-				@click="open_full_log"
-			>
-				{{ __("View full log") }}
-				<span class="lucide-arrow-right size-3.5" aria-hidden="true" />
-			</button>
+	<Panel :title="__('Recent activity')" flush>
+		<template #actions>
+			<Button :label="__('View full log')" variant="ghost" @click="open_full_log">
+				<template #suffix><span class="lucide-arrow-right size-3.5" aria-hidden="true" /></template>
+			</Button>
+		</template>
+		<div class="border-b border-outline-gray-1 px-4 py-2">
+			<TabButtons v-model="filter" :options="filters" :aria-label="__('Filter activity')" />
 		</div>
-		<TabButtons v-model="filter" :options="filters" :aria-label="__('Filter activity')" />
-
-		<div class="overflow-x-auto rounded-xl border border-outline-gray-1">
-			<table class="w-full min-w-[560px] border-collapse text-base">
+		<div class="overflow-x-auto">
+			<table class="w-full min-w-[560px] border-collapse text-sm">
 				<thead>
 					<tr class="text-left text-sm text-ink-gray-5">
-						<th scope="col" class="w-32 border-b border-outline-gray-1 px-3.5 py-2.5 font-medium">
+						<th scope="col" class="w-32 border-b border-outline-gray-1 px-4 py-2.5 font-medium">
 							{{ __("When") }}
 						</th>
-						<th scope="col" class="w-28 border-b border-outline-gray-1 px-3.5 py-2.5 font-medium">
+						<th scope="col" class="w-28 border-b border-outline-gray-1 px-4 py-2.5 font-medium">
 							{{ __("Exchange") }}
 						</th>
-						<th scope="col" class="border-b border-outline-gray-1 px-3.5 py-2.5 font-medium">
+						<th scope="col" class="border-b border-outline-gray-1 px-4 py-2.5 font-medium">
 							{{ __("What happened") }}
 						</th>
-						<th scope="col" class="w-28 border-b border-outline-gray-1 px-3.5 py-2.5 font-medium">
+						<th scope="col" class="w-28 border-b border-outline-gray-1 px-4 py-2.5 font-medium">
 							{{ __("Result") }}
 						</th>
 					</tr>
@@ -87,25 +81,25 @@ function open_full_log() {
 				<tbody>
 					<tr v-for="row in rows || []" :key="row.name" class="hover:bg-surface-gray-1">
 						<td
-							class="whitespace-nowrap border-b border-outline-gray-1 px-3.5 py-2.5 text-ink-gray-6"
+							class="whitespace-nowrap border-b border-outline-gray-1 px-4 py-2.5 text-ink-gray-6"
 						>
 							{{ when(row.started_at) }}
 						</td>
-						<td class="border-b border-outline-gray-1 px-3.5 py-2.5 text-ink-gray-7">
+						<td class="border-b border-outline-gray-1 px-4 py-2.5 text-ink-gray-7">
 							{{ __(row.exchange) }}
 						</td>
-						<td class="border-b border-outline-gray-1 px-3.5 py-2.5">
+						<td class="border-b border-outline-gray-1 px-4 py-2.5">
 							<a :href="link(row)" class="text-ink-gray-9 hover:underline">{{ row.summary }}</a>
 						</td>
-						<td class="border-b border-outline-gray-1 px-3.5 py-2.5">
+						<td class="border-b border-outline-gray-1 px-4 py-2.5">
 							<Badge :label="__(row.status)" :theme="RUN_TONES[row.status] || 'gray'" />
 						</td>
 					</tr>
 				</tbody>
 			</table>
-			<p v-if="rows && !rows.length" class="px-3.5 py-5 text-base text-ink-gray-5">
+			<p v-if="rows && !rows.length" class="px-4 py-5 text-sm text-ink-gray-5">
 				{{ __("Nothing of this kind recently.") }}
 			</p>
 		</div>
-	</section>
+	</Panel>
 </template>
