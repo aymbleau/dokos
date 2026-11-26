@@ -795,18 +795,29 @@ def make_reverse_gl_entries(
 		).run(as_dict=1)
 
 	if gl_entries:
+		# @dokos: entries read from the ledger mirror a voucher already validated on submission,
+		# but a map the caller built has never been checked -- this path skips
+		# process_gl_map/save_entries entirely. Without this guard an unbalanced map is written
+		# straight to the ledger, one line at a time, and only surfaces much later in the FEC.
+		# Deliberately not applied to stored rows: a legacy voucher that is already unbalanced
+		# must still be cancellable, and appending a round-off line to stored rows would strip
+		# the names the is_cancelled update below relies on.
+		if caller_built_map:
+			process_debit_credit_difference(gl_entries)
+
 		if immutable_ledger_enabled:
 			# reversals are booked on the day of cancellation
 			posting_date = posting_date or getdate()
 
-		create_payment_ledger_entry(
-			gl_entries,
-			cancel=1,
-			adv_adj=adv_adj,
-			update_outstanding=update_outstanding,
-			partial_cancel=partial_cancel,
-			posting_date=posting_date,
-		)
+		if cancel_payment_ledger_entries:  # @dokos
+			create_payment_ledger_entry(
+				gl_entries,
+				cancel=1,
+				adv_adj=adv_adj,
+				update_outstanding=update_outstanding,
+				partial_cancel=partial_cancel,
+				posting_date=posting_date,
+			)
 		validate_accounting_period(gl_entries)
 
 		is_opening = any(d.get("is_opening") == "Yes" for d in gl_entries)

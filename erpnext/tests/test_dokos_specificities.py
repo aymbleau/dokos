@@ -962,6 +962,8 @@ Structural guards (cheap signals that would have caught the original drops)
 - make_reverse_gl_entries binds accounting_number before use  -> HERE (TestDokosStructuralGuards)
 - Bank Transaction Rule auto-reconcile tests stay (PR #69690 port deleted all four)
                                                              -> HERE (TestDokosStructuralGuards)
+- make_reverse_gl_entries balance-checks a caller-built gl_map and honours
+  cancel_payment_ledger_entries (PR #69694 port dropped both) -> HERE (TestDokosStructuralGuards)
 - make_reverse_gl_entries balance-checks a supplied gl_map    -> HERE (TestDokosStructuralGuards)
 - weekly scheduler keeps cash-flow snapshot job (PR #56637)   -> HERE (TestDokosStructuralGuards)
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields         -> HERE (TestDokosStructuralGuards)

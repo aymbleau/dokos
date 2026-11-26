@@ -372,6 +372,55 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 				self.assertIsNotNone(df, f"{doctype}.{fieldname} missing")
 				self.assertEqual(df.fieldtype, fieldtype, f"{doctype}.{fieldname} should be {fieldtype}")
 
+	def test_make_reverse_gl_entries_keeps_the_dokos_cancel_guards(self):
+		# @dokos: make_reverse_gl_entries balance-checks a gl_map the caller built (stored rows
+		# carry a name, a built map does not; 57512974f06) and skips the Payment Ledger reversal
+		# when cancel_payment_ledger_entries is False. The -Xtheirs port of PR #69694
+		# (MR !16140) dropped both blocks.
+		from erpnext.accounts import general_ledger
+		from erpnext.regional.doctype.france_tax_declaration_preparation import (
+			france_tax_declaration_preparation as declaration_module,
+		)
+
+		def reverse(name, cancel_payment_ledger_entries):
+			row = frappe._dict(
+				voucher_type="Journal Entry",
+				voucher_no="JV-DOKOS-GUARD",
+				company="_Test Company",
+				posting_date="2025-03-10",
+				debit=100,
+				credit=0,
+				debit_in_account_currency=100,
+				credit_in_account_currency=0,
+				remarks="guard",
+				accounting_journal="VT",
+			)
+			if name:
+				row.name = name
+			with (
+				mock.patch.object(declaration_module, "check_vat_declaration_before_cancel"),
+				mock.patch.object(general_ledger, "process_debit_credit_difference") as balance,
+				mock.patch.object(general_ledger, "create_payment_ledger_entry") as ple,
+				mock.patch.object(general_ledger, "validate_accounting_period"),
+				mock.patch.object(general_ledger, "check_freezing_date"),
+				mock.patch.object(general_ledger, "validate_against_pcv"),
+				mock.patch.object(general_ledger, "set_as_cancel"),
+				mock.patch.object(general_ledger, "get_accounting_number", return_value="AEN-GUARD"),
+				mock.patch.object(general_ledger, "make_entry"),
+			):
+				general_ledger.make_reverse_gl_entries(
+					gl_entries=[row], cancel_payment_ledger_entries=cancel_payment_ledger_entries
+				)
+			return balance.called, ple.called
+
+		self.assertEqual(reverse(None, True), (True, True), "a caller-built gl_map is not balance-checked")
+		self.assertEqual(reverse("GLE-DOKOS-GUARD", True), (False, True), "stored rows are balance-checked")
+		self.assertEqual(
+			reverse("GLE-DOKOS-GUARD", False)[1],
+			False,
+			"cancel_payment_ledger_entries=False still reverses the Payment Ledger",
+		)
+
 	def test_make_reverse_gl_entries_binds_accounting_number(self):
 		# @dokos: reverse entries reuse the source voucher's accounting-entry number.
 		# The PR #56110 merge dropped the `accounting_number = get_accounting_number(...)`
