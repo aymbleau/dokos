@@ -5624,7 +5624,7 @@ class TestWorkOrder(ERPNextTestSuite):
 			frappe.ValidationError,
 			"Cannot reserve more than Allowed Qty",
 			make_stock_reservation_entries,
-			wo.as_dict(),
+			wo,
 			items=items,
 			is_transfer=0,
 		)
