@@ -36,6 +36,22 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			with self.subTest(test=name):
 				self.assertTrue(callable(getattr(TestSalesOrder, name, None)), f"{name} missing")
 
+	# @dokos: the auto-reconcile tests of Bank Transaction Rule must survive upstream ports;
+	# the -Xtheirs port of PR #69690 (MR !16141) replaced all four with upstream's new test.
+	def test_bank_transaction_rule_auto_reconcile_tests_remain(self):
+		from erpnext.accounts.doctype.bank_transaction_rule.test_bank_transaction_rule import (
+			TestBankTransactionRule,
+		)
+
+		for name in (
+			"test_validate_auto_reconcile_needs_a_single_account_bank_entry",
+			"test_create_bank_entry_and_reconcile_is_off_by_default",
+			"test_create_bank_entry_and_reconcile_books_and_reconciles",
+			"test_create_bank_entry_and_reconcile_failure_leaves_the_transaction_alone",
+		):
+			with self.subTest(test=name):
+				self.assertTrue(callable(getattr(TestBankTransactionRule, name, None)), f"{name} missing")
+
 	def test_general_ledger_exports_accounting_journal_helpers(self):
 		# adjustment_entry imports these from general_ledger; the refactor moved the
 		# definitions out without re-exporting, so the app failed to install.
