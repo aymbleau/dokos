@@ -291,9 +291,13 @@ def sync_journals(company: str) -> dict:
 	choice overwritten by the automatic match. A mapping onto a blocked diary is written
 	and also listed in ``blocked``, so the operator can confirm it with the accountant.
 	"""
-	from erpnext.regional.france.integrations.myunisoft.connection import get_client, get_connection
+	from erpnext.regional.france.integrations.myunisoft.connection import (
+		check_access,
+		get_client,
+		get_connection,
+	)
 
-	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
+	check_access(company, "write")
 	connection = get_connection(company, enabled_only=False)
 	diaries = get_client(company, enabled_only=False).diaries()
 
@@ -363,9 +367,9 @@ def create_missing_exercices(company: str) -> dict:
 	folder has none, so this is a normal part of setting a connection up. Only fiscal years
 	that already carry postings are created, to avoid littering the folder.
 	"""
-	from erpnext.regional.france.integrations.myunisoft.connection import get_client
+	from erpnext.regional.france.integrations.myunisoft.connection import check_access, get_client
 
-	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
+	check_access(company, "write")
 	client = get_client(company, enabled_only=False)
 	matched = match_exercices(company, client.exercices())
 

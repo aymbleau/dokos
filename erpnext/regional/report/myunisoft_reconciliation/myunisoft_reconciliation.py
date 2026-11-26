@@ -4,6 +4,7 @@
 import frappe
 from frappe import _
 
+from erpnext.regional.france.integrations.myunisoft.connection import check_access
 from erpnext.regional.france.integrations.myunisoft.reconciliation import (
 	MODE_CUMULATIVE,
 	reconcile,
@@ -34,6 +35,7 @@ def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	if not filters.company:
 		frappe.throw(_("{0} is mandatory").format(_("Company")))
+	check_access(filters.company)
 
 	result = reconcile(
 		filters.company,

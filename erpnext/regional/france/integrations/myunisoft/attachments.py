@@ -16,7 +16,12 @@ from frappe.utils import now_datetime
 
 from erpnext.regional.doctype.accounting_integration_log.accounting_integration_log import record_run
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
-from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER, get_client, get_connection
+from erpnext.regional.france.integrations.myunisoft.connection import (
+	PROVIDER,
+	check_access,
+	get_client,
+	get_connection,
+)
 
 #: MyUnisoft accepts nothing outside this list, and no archives.
 ALLOWED_EXTENSIONS = {
@@ -157,7 +162,7 @@ def push_attachments(company: str, limit: int = 200) -> dict:
 
 @frappe.whitelist()
 def enqueue_attachments(company: str) -> str:
-	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
+	check_access(company, "write")
 	frappe.enqueue(
 		"erpnext.regional.france.integrations.myunisoft.attachments.push_attachments",
 		queue="long",
