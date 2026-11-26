@@ -7653,6 +7653,10 @@ class TestDokosSplitCoProductCost(ERPNextTestSuite):
 			get=lambda key: rows,
 			get_costed_out_items_cost=lambda: 0,
 		)
+		doc.get_finished_items_qty = types.MethodType(StockEntry.get_finished_items_qty, doc)
+		doc.get_manually_rated_finished_items = types.MethodType(
+			StockEntry.get_manually_rated_finished_items, doc
+		)
 		with patch("frappe.get_value", return_value=20):
 			for item in rows:
 				StockEntry._set_incoming_item_rate(doc, item, 1000, 1000, True, False, [])
