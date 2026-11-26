@@ -10,6 +10,8 @@ import type {
   HubContext,
   HubException,
   IbanChange,
+  PayrollPayment,
+  RecordedPayroll,
   OpenInvoice,
   Payable,
   PaymentType,
@@ -243,6 +245,27 @@ export const api = {
     }),
   submitRun: (name: string) => call<Run>("submit_run", { name }),
   approveRun: (name: string) => call<Run>("approve_run", { name }),
+  getPayrollPayment: (journalEntry: string, bankAccount: string | null) =>
+    call<PayrollPayment>("get_payroll_payment", {
+      journal_entry: journalEntry,
+      bank_account: bankAccount,
+    }),
+  recordPayrollPayments: (values: {
+    journalEntry: string;
+    bankAccount: string;
+    postingDate: string;
+    employees: string[];
+    modeOfPayment: string | null;
+    reconcile: boolean;
+  }) =>
+    call<RecordedPayroll>("record_payroll_payments", {
+      journal_entry: values.journalEntry,
+      bank_account: values.bankAccount,
+      posting_date: values.postingDate,
+      employees: JSON.stringify(values.employees),
+      mode_of_payment: values.modeOfPayment,
+      reconcile: values.reconcile ? 1 : 0,
+    }),
   getIbanChange: (bankAccount: string) =>
     call<IbanChange | null>("get_iban_change", { bank_account: bankAccount }),
   confirmIban: (bankAccount: string, iban: string) =>

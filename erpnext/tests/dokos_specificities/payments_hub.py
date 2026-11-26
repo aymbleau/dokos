@@ -57,6 +57,8 @@ HUB_ENDPOINTS = (
 	"cancel_retry",
 	"get_iban_change",
 	"confirm_iban",
+	"get_payroll_payment",
+	"record_payroll_payments",
 )
 
 

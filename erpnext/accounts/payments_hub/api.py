@@ -311,6 +311,47 @@ def approve_run(name: str) -> dict:
 
 
 @frappe.whitelist()
+def get_payroll_payment(journal_entry: str, bank_account: str | None = None) -> dict:
+	"""What the "Pay the salaries" dialog shows for a payroll journal entry."""
+	from erpnext.accounts.payments_hub import payroll as _payroll
+
+	validate_company(frappe.db.get_value("Journal Entry", journal_entry, "company"))
+	return _payroll.get_payroll_payment(journal_entry, bank_account)
+
+
+@frappe.whitelist(methods=["POST"])
+def record_payroll_payments(
+	journal_entry: str,
+	bank_account: str,
+	posting_date: str,
+	employees: list | str | None = None,
+	mode_of_payment: str | None = None,
+	reconcile: bool | int | str = 1,
+) -> dict:
+	"""Salaries transferred outside Dokos: one Payment Entry per employee (``Payment Entry`` create
+	and submit permissions are checked by the documents), logged on the payroll entry."""
+	from erpnext.accounts.payments_hub import payroll as _payroll
+
+	validate_company(frappe.db.get_value("Journal Entry", journal_entry, "company"))
+	result = _payroll.record_payroll_payments(
+		journal_entry,
+		bank_account,
+		posting_date,
+		employees,
+		mode_of_payment=mode_of_payment,
+		reconcile=frappe.utils.cint(reconcile),
+	)
+	log(
+		"Journal Entry",
+		journal_entry,
+		_follow_up.SALARIES_RECORDED,
+		_("{0} payments").format(len(result["payment_entries"])),
+		("Journal Entry", result["offset_entry"]) if result["offset_entry"] else None,
+	)
+	return result
+
+
+@frappe.whitelist()
 def get_iban_change(bank_account: str) -> dict | None:
 	"""The unconfirmed IBAN change of a supplier bank account, for the confirmation dialog."""
 	from erpnext.accounts.doctype.payment_order.services.safeguards import get_iban_changes
