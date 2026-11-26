@@ -960,6 +960,8 @@ Structural guards (cheap signals that would have caught the original drops)
   replaced it with upstream's onload)                       -> HERE (TestDokosStructuralGuards)
                                                              + inline // @dokos in accounts/report/general_ledger/general_ledger.js
 - make_reverse_gl_entries binds accounting_number before use  -> HERE (TestDokosStructuralGuards)
+- Bank Transaction Rule auto-reconcile tests stay (PR #69690 port deleted all four)
+                                                             -> HERE (TestDokosStructuralGuards)
 - make_reverse_gl_entries balance-checks a supplied gl_map    -> HERE (TestDokosStructuralGuards)
 - weekly scheduler keeps cash-flow snapshot job (PR #56637)   -> HERE (TestDokosStructuralGuards)
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields         -> HERE (TestDokosStructuralGuards)
