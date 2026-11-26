@@ -51,7 +51,7 @@ def build_diary_reverse_map(connection) -> dict[int, str]:
 	return mapping
 
 
-def invert_account_map(built: dict) -> dict:
+def invert_account_map(built: dict, links: dict | None = None) -> dict:
 	"""MyUnisoft account number -> Dokos account, the reverse of ``build_account_number_map``'s
 	``{"mapping", "consolidations"}`` result. Pure: takes that result as input rather than
 	deriving it, so it can be tested without a database.
@@ -62,15 +62,34 @@ def invert_account_map(built: dict) -> dict:
 	by adding an explicit override row to ``account_mappings``, which (being one row per
 	number) always resolves unambiguously and therefore always wins here.
 	"""
-	consolidated = {c["myunisoft_account_number"] for c in built["consolidations"]}
+	links = links or {}
+	consolidated = {c["myunisoft_account_number"] for c in built["consolidations"]} - set(links)
 	mapping = {number: account for account, number in built["mapping"].items() if number not in consolidated}
-	return {"mapping": mapping, "ambiguous": sorted(consolidated)}
+	return {"mapping": mapping | links, "ambiguous": sorted(consolidated)}
 
 
 def build_account_reverse_map(company: str, connection=None) -> dict:
 	"""Live wrapper around :func:`invert_account_map`, resolving the forward map from the DB."""
 	connection = connection or get_connection(company, enabled_only=False)
-	return invert_account_map(build_account_number_map(company, connection=connection))
+	# A number someone linked by hand means that account, even when other accounts
+	# carry the same number in Dokos.
+	links = {
+		row.myunisoft_account_number: row.account
+		for row in connection.account_mappings
+		if row.account and row.myunisoft_account_number
+	}
+	return invert_account_map(build_account_number_map(company, connection=connection), links)
+
+
+def make_resolver(company: str, connection) -> "ImportEntryResolver":
+	"""A resolver loaded with the connection's current mappings."""
+	return ImportEntryResolver(
+		company,
+		connection,
+		diary_reverse_map=build_diary_reverse_map(connection),
+		account_reverse_map=build_account_reverse_map(company, connection=connection),
+		fiscal_years=get_fiscal_years(),
+	)
 
 
 def auxiliary_party(connection, myunisoft_account_number: str) -> tuple[str | None, str | None]:
@@ -362,14 +381,7 @@ def build_import(company: str, from_date, to_date, connection=None) -> dict:
 	"""Fetch, resolve and validate every import candidate of a period. Writes nothing."""
 	connection = connection or get_connection(company, enabled_only=False)
 	client = get_client(company, enabled_only=False)
-
-	resolver = ImportEntryResolver(
-		company,
-		connection,
-		diary_reverse_map=build_diary_reverse_map(connection),
-		account_reverse_map=build_account_reverse_map(company, connection=connection),
-		fiscal_years=get_fiscal_years(),
-	)
+	resolver = make_resolver(company, connection)
 
 	rows = []
 	for entry in fetch_candidate_entries(company, from_date, to_date, connection=connection, client=client):
@@ -542,14 +554,7 @@ def accept_import_log(name: str) -> dict:
 
 	entry = frappe.parse_json(row.payload)
 	connection = frappe.get_doc("MyUnisoft Connection", row.connection)
-	resolver = ImportEntryResolver(
-		row.company,
-		connection,
-		diary_reverse_map=build_diary_reverse_map(connection),
-		account_reverse_map=build_account_reverse_map(row.company, connection=connection),
-		fiscal_years=get_fiscal_years(),
-	)
-	resolved = resolver.resolve(entry)
+	resolved = make_resolver(row.company, connection).resolve(entry)
 
 	try:
 		journal_entry = build_journal_entry(row.company, resolved, entry)

@@ -137,6 +137,17 @@ class TestReverseMapping(unittest.TestCase):
 		self.assertEqual(reverse["ambiguous"], ["106300"])
 		self.assertEqual(reverse["mapping"], {"706000": "706000 - TC"})
 
+	def test_a_linked_number_wins_over_a_consolidation(self):
+		built = {
+			"mapping": {"1063 - TC": "106300", "10630000 - TC": "106300"},
+			"consolidations": [
+				{"myunisoft_account_number": "106300", "accounts": ["1063 - TC", "10630000 - TC"]}
+			],
+		}
+		reverse = invert_account_map(built, {"106300": "10630000 - TC"})
+		self.assertEqual(reverse["mapping"], {"106300": "10630000 - TC"})
+		self.assertEqual(reverse["ambiguous"], [])
+
 	def test_auxiliary_party_from_explicit_mapping_row(self):
 		connection = SimpleNamespace(
 			account_mappings=[
