@@ -15,11 +15,21 @@ from erpnext.regional.doctype.accounting_integration_log.accounting_integration_
 	record_run,
 )
 from erpnext.regional.france.integrations import api
-from erpnext.regional.france.integrations.myunisoft import sync
+from erpnext.regional.france.integrations.myunisoft import (
+	coa,
+	connection,
+	exporter,
+	importer,
+	mapping,
+	opening,
+	reconciliation,
+	sync,
+)
 from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 
 COMPANY = "_Test Accounting Integrations Company"
 READER = "integrations-reader@example.com"
+MANAGER = "integrations-manager@example.com"
 
 
 class TestAccountingIntegrations(FrenchCompanyTestCase):
@@ -86,16 +96,38 @@ class TestAccountingIntegrations(FrenchCompanyTestCase):
 
 	def test_a_user_restricted_to_another_company_sees_nothing(self):
 		self.make_reader()
-		other = frappe.get_all("Company", filters={"name": ("!=", COMPANY)}, pluck="name", limit=1)[0]
-		frappe.get_doc(
-			{"doctype": "User Permission", "user": READER, "allow": "Company", "for_value": other}
-		).insert(ignore_permissions=True)
+		self.restrict_to_another_company(READER)
 		frappe.set_user(READER)
 
 		with self.assertRaises(frappe.PermissionError):
 			api.get_overview(COMPANY)
 		with self.assertRaises(frappe.PermissionError):
 			api.get_settings(COMPANY, "myunisoft")
+
+	def test_the_myunisoft_endpoints_refuse_another_companys_folder(self):
+		"""The Desk buttons and reports call these directly, not through the page's API."""
+		self.make_user(MANAGER, "Accounts Manager")
+		self.restrict_to_another_company(MANAGER)
+		frappe.set_user(MANAGER)
+
+		period = {"from_date": "2026-01-01", "to_date": "2026-01-31"}
+		calls = [
+			lambda: connection.test_connection(COMPANY),
+			lambda: connection.fetch_society(COMPANY),
+			lambda: exporter.preview_export(COMPANY, **period),
+			lambda: sync.enqueue_push(COMPANY, **period),
+			lambda: sync.enqueue_retry(COMPANY),
+			lambda: importer.preview_import(COMPANY, **period),
+			lambda: importer.enqueue_stage_import(COMPANY, **period),
+			lambda: mapping.sync_journals(COMPANY),
+			lambda: mapping.create_missing_exercices(COMPANY),
+			lambda: opening.push_opening_entry(COMPANY, "2026"),
+			lambda: coa.get_comparison(COMPANY),
+			lambda: reconciliation.run_reconciliation(COMPANY),
+		]
+		for call in calls:
+			with self.subTest(call=call), self.assertRaises(frappe.PermissionError):
+				call()
 
 	def test_settings_never_return_a_password(self):
 		fields = {f["fieldname"]: f for s in api.get_settings(COMPANY, "myunisoft") for f in s["fields"]}
@@ -167,14 +199,23 @@ class TestAccountingIntegrations(FrenchCompanyTestCase):
 		self.assertEqual((run.summary, str(run.started_at)), ("Sent 4", "2026-11-20 10:00:00"))
 
 	def make_reader(self):
-		if frappe.db.exists("User", READER):
+		self.make_user(READER, "Accounts User")
+
+	def make_user(self, email, role):
+		if frappe.db.exists("User", email):
 			return
 		frappe.get_doc(
 			{
 				"doctype": "User",
-				"email": READER,
-				"first_name": "Integrations Reader",
+				"email": email,
+				"first_name": role,
 				"send_welcome_email": 0,
-				"roles": [{"role": "Accounts User"}],
+				"roles": [{"role": role}],
 			}
+		).insert(ignore_permissions=True)
+
+	def restrict_to_another_company(self, user):
+		other = frappe.get_all("Company", filters={"name": ("!=", COMPANY)}, pluck="name", limit=1)[0]
+		frappe.get_doc(
+			{"doctype": "User Permission", "user": user, "allow": "Company", "for_value": other}
 		).insert(ignore_permissions=True)

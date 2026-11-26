@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 
 from erpnext.regional.france.integrations.myunisoft.coa import compare
+from erpnext.regional.france.integrations.myunisoft.connection import check_access
 
 #: Rendered in the row so the operator sees the verdict, not a slug.
 DIAGNOSIS_LABELS = {
@@ -32,6 +33,7 @@ def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	if not filters.company:
 		frappe.throw(_("{0} is mandatory").format(_("Company")))
+	check_access(filters.company)
 
 	comparison = compare(filters.company)
 	rows = comparison["rows"]

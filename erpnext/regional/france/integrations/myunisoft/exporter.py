@@ -464,7 +464,9 @@ def build_export(company: str, from_date, to_date, connection=None) -> dict:
 @frappe.whitelist()
 def preview_export(company: str, from_date: str, to_date: str) -> dict:
 	"""Desk action: what would be pushed, and what stands in the way. Writes nothing."""
-	frappe.has_permission("MyUnisoft Connection", "read", throw=True)
+	from erpnext.regional.france.integrations.myunisoft.connection import check_access
+
+	check_access(company, "read")
 	export = build_export(company, from_date, to_date)
 	entries = export["entries"]
 
