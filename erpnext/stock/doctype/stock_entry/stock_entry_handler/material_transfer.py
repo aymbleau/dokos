@@ -397,10 +397,9 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 		if self.doc.is_return:
 			return
 
-		if (
-			frappe.db.get_single_value("Manufacturing Settings", "backflush_raw_materials_based_on")
-			== "Material Transferred for Manufacture"
-		):
+		# @dokos: upstream calls `self.get_backflush_based_on()` on the StockEntry controller; the
+		# handler exposes the same BOM-first lookup as the `backflush_based_on` property (base.py).
+		if self.backflush_based_on == "Material Transferred for Manufacture":
 			return
 
 		# @dokos: upstream reads `self.pro_doc` off the StockEntry controller; on dokos this
