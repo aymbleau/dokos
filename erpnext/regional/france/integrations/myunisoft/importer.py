@@ -23,7 +23,12 @@ from erpnext.regional.doctype.accounting_integration_log.accounting_integration_
 	last_run,
 	record_run,
 )
-from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER, get_client, get_connection
+from erpnext.regional.france.integrations.myunisoft.connection import (
+	PROVIDER,
+	check_access,
+	get_client,
+	get_connection,
+)
 from erpnext.regional.france.integrations.myunisoft.mapping import (
 	build_account_number_map,
 	canonical_account_number,
@@ -46,7 +51,7 @@ def build_diary_reverse_map(connection) -> dict[int, str]:
 	return mapping
 
 
-def invert_account_map(built: dict) -> dict:
+def invert_account_map(built: dict, links: dict | None = None) -> dict:
 	"""MyUnisoft account number -> Dokos account, the reverse of ``build_account_number_map``'s
 	``{"mapping", "consolidations"}`` result. Pure: takes that result as input rather than
 	deriving it, so it can be tested without a database.
@@ -57,15 +62,34 @@ def invert_account_map(built: dict) -> dict:
 	by adding an explicit override row to ``account_mappings``, which (being one row per
 	number) always resolves unambiguously and therefore always wins here.
 	"""
-	consolidated = {c["myunisoft_account_number"] for c in built["consolidations"]}
+	links = links or {}
+	consolidated = {c["myunisoft_account_number"] for c in built["consolidations"]} - set(links)
 	mapping = {number: account for account, number in built["mapping"].items() if number not in consolidated}
-	return {"mapping": mapping, "ambiguous": sorted(consolidated)}
+	return {"mapping": mapping | links, "ambiguous": sorted(consolidated)}
 
 
 def build_account_reverse_map(company: str, connection=None) -> dict:
 	"""Live wrapper around :func:`invert_account_map`, resolving the forward map from the DB."""
 	connection = connection or get_connection(company, enabled_only=False)
-	return invert_account_map(build_account_number_map(company, connection=connection))
+	# A number someone linked by hand means that account, even when other accounts
+	# carry the same number in Dokos.
+	links = {
+		row.myunisoft_account_number: row.account
+		for row in connection.account_mappings
+		if row.account and row.myunisoft_account_number
+	}
+	return invert_account_map(build_account_number_map(company, connection=connection), links)
+
+
+def make_resolver(company: str, connection) -> "ImportEntryResolver":
+	"""A resolver loaded with the connection's current mappings."""
+	return ImportEntryResolver(
+		company,
+		connection,
+		diary_reverse_map=build_diary_reverse_map(connection),
+		account_reverse_map=build_account_reverse_map(company, connection=connection),
+		fiscal_years=get_fiscal_years(),
+	)
 
 
 def auxiliary_party(connection, myunisoft_account_number: str) -> tuple[str | None, str | None]:
@@ -357,14 +381,7 @@ def build_import(company: str, from_date, to_date, connection=None) -> dict:
 	"""Fetch, resolve and validate every import candidate of a period. Writes nothing."""
 	connection = connection or get_connection(company, enabled_only=False)
 	client = get_client(company, enabled_only=False)
-
-	resolver = ImportEntryResolver(
-		company,
-		connection,
-		diary_reverse_map=build_diary_reverse_map(connection),
-		account_reverse_map=build_account_reverse_map(company, connection=connection),
-		fiscal_years=get_fiscal_years(),
-	)
+	resolver = make_resolver(company, connection)
 
 	rows = []
 	for entry in fetch_candidate_entries(company, from_date, to_date, connection=connection, client=client):
@@ -386,7 +403,7 @@ def build_import(company: str, from_date, to_date, connection=None) -> dict:
 @frappe.whitelist()
 def preview_import(company: str, from_date: str, to_date: str) -> dict:
 	"""Desk action: what would be staged for review, and what blocks it. Writes nothing."""
-	frappe.has_permission("MyUnisoft Connection", "read", throw=True)
+	check_access(company, "read")
 	rows = build_import(company, from_date, to_date)["rows"]
 
 	problems: dict[str, dict] = {}
@@ -432,7 +449,7 @@ def get_or_create_import_row(company: str, connection: str, myunisoft_entry_id: 
 @frappe.whitelist()
 def stage_import(company: str, from_date: str, to_date: str) -> dict:
 	"""Log every import candidate for review. Never creates a Journal Entry."""
-	frappe.has_permission("MyUnisoft Import Log", "write", throw=True)
+	check_access(company, "write", "MyUnisoft Import Log")
 	started_at = now_datetime()
 	connection = get_connection(company, enabled_only=False)
 	result = build_import(company, from_date, to_date)
@@ -491,7 +508,7 @@ def log_staging(company: str, from_date, to_date, counts: dict, started_at) -> N
 @frappe.whitelist()
 def enqueue_stage_import(company: str, from_date: str, to_date: str) -> str:
 	"""Desk action: stage the period's import candidates in the background."""
-	frappe.has_permission("MyUnisoft Import Log", "write", throw=True)
+	check_access(company, "write", "MyUnisoft Import Log")
 	frappe.enqueue(
 		"erpnext.regional.france.integrations.myunisoft.importer.stage_import",
 		queue="long",
@@ -525,8 +542,8 @@ def accept_import_log(name: str) -> dict:
 	``MyUnisoft Entry Sync`` row pre-marked ``Sent`` so the next scheduled push never
 	re-discovers this brand-new local entry and pushes it back to MyUnisoft.
 	"""
-	frappe.has_permission("MyUnisoft Import Log", "write", throw=True)
 	row = frappe.get_doc("MyUnisoft Import Log", name)
+	check_access(row.company, "write", "MyUnisoft Import Log")
 
 	if row.status != "Pending Review":
 		frappe.throw(_("{0} is not pending review.").format(name))
@@ -537,14 +554,7 @@ def accept_import_log(name: str) -> dict:
 
 	entry = frappe.parse_json(row.payload)
 	connection = frappe.get_doc("MyUnisoft Connection", row.connection)
-	resolver = ImportEntryResolver(
-		row.company,
-		connection,
-		diary_reverse_map=build_diary_reverse_map(connection),
-		account_reverse_map=build_account_reverse_map(row.company, connection=connection),
-		fiscal_years=get_fiscal_years(),
-	)
-	resolved = resolver.resolve(entry)
+	resolved = make_resolver(row.company, connection).resolve(entry)
 
 	try:
 		journal_entry = build_journal_entry(row.company, resolved, entry)
@@ -662,8 +672,8 @@ def create_sent_entry_sync_row(
 @frappe.whitelist()
 def reject_import_log(name: str, reason: str | None = None) -> dict:
 	"""Record the decision not to import this entry. Creates nothing in Dokos."""
-	frappe.has_permission("MyUnisoft Import Log", "write", throw=True)
 	row = frappe.get_doc("MyUnisoft Import Log", name)
+	check_access(row.company, "write", "MyUnisoft Import Log")
 	if row.status not in ("Pending Review", "Failed"):
 		frappe.throw(_("{0} is already {1}.").format(name, row.status))
 

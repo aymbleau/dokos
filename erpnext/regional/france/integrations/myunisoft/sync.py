@@ -20,7 +20,12 @@ from erpnext.regional.doctype.accounting_integration_log.accounting_integration_
 	record_run,
 )
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
-from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER, get_client, get_connection
+from erpnext.regional.france.integrations.myunisoft.connection import (
+	PROVIDER,
+	check_access,
+	get_client,
+	get_connection,
+)
 from erpnext.regional.france.integrations.myunisoft.exporter import build_export
 from erpnext.regional.france.integrations.myunisoft.mapping import validate_account_number
 
@@ -305,7 +310,7 @@ def log_push(company: str, from_date, to_date, result: dict, started_at) -> None
 @frappe.whitelist()
 def enqueue_push(company: str, from_date: str, to_date: str) -> str:
 	"""Desk action: run the push in the background."""
-	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
+	check_access(company, "write")
 	frappe.enqueue(
 		"erpnext.regional.france.integrations.myunisoft.sync.push_entries",
 		queue="long",
@@ -320,7 +325,7 @@ def enqueue_push(company: str, from_date: str, to_date: str) -> str:
 @frappe.whitelist()
 def enqueue_retry(company: str) -> str:
 	"""Re-push everything currently Pending or Failed for a company."""
-	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
+	check_access(company, "write")
 	sync = frappe.qb.DocType("MyUnisoft Entry Sync")
 	dates = (
 		frappe.qb.from_(sync)

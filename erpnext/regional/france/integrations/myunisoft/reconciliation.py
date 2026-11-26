@@ -25,7 +25,7 @@ from frappe.query_builder.functions import Sum
 from frappe.utils import add_days, flt, getdate, sbool
 
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
-from erpnext.regional.france.integrations.myunisoft.connection import get_client, get_connection
+from erpnext.regional.france.integrations.myunisoft.connection import check_access, get_client, get_connection
 from erpnext.regional.france.integrations.myunisoft.mapping import (
 	canonical_account_number,
 	get_exercice_for_date,
@@ -422,7 +422,7 @@ def run_reconciliation(
 	The parameters are explicit: a ``**kwargs`` signature also receives the request's
 	``cmd``, which ``reconcile`` rejects.
 	"""
-	frappe.has_permission("MyUnisoft Connection", "read", throw=True)
+	check_access(company, "read")
 	return reconcile(
 		company,
 		from_date=from_date,

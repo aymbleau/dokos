@@ -27,7 +27,7 @@ const actions = computed(() => props.card.actions.filter(props.allowed));
 
 <template>
 	<article
-		class="flex flex-col gap-3 rounded-xl border border-outline-gray-1 p-4"
+		class="flex min-w-0 flex-col gap-3 rounded-6 border border-outline-gray-2 bg-surface-base p-4"
 		:aria-labelledby="`card-${card.id}`"
 	>
 		<div class="flex items-center justify-between gap-2">
@@ -44,8 +44,8 @@ const actions = computed(() => props.card.actions.filter(props.allowed));
 		</div>
 
 		<div v-if="card.metric" class="flex items-baseline gap-1.5">
-			<span class="text-3xl font-semibold text-ink-gray-9">{{ card.metric.value }}</span>
-			<span class="text-base text-ink-gray-6">{{ card.metric.label }}</span>
+			<span class="text-2xl font-semibold text-ink-gray-9">{{ card.metric.value }}</span>
+			<span class="text-sm text-ink-gray-6">{{ card.metric.label }}</span>
 		</div>
 
 		<dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
