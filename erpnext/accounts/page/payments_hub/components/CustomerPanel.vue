@@ -44,6 +44,17 @@
 								{{ formatMoney(item.outstanding_amount, item.currency) }}
 							</p>
 							<p class="text-xs text-ink-gray-5">{{ __("outstanding") }}</p>
+							<Button
+								v-if="
+									item.reference_doctype === 'Sales Invoice' && item.outstanding_amount > 0
+								"
+								size="sm"
+								variant="ghost"
+								class="mt-1"
+								@click="emit('record', item.reference_name)"
+							>
+								{{ __("Record payment received…") }}
+							</Button>
 						</div>
 					</div>
 
@@ -188,7 +199,7 @@ import { useBusy, useHub } from "../lib/hub";
 import type { CustomerItem, IssueOption, TimelineEvent } from "../types";
 
 const props = defineProps<{ open: boolean; reference: { doctype: string; name: string } | null }>();
-const emit = defineEmits<{ close: []; changed: [] }>();
+const emit = defineEmits<{ close: []; changed: []; record: [invoice: string] }>();
 
 const hub = useHub();
 const busy = useBusy();

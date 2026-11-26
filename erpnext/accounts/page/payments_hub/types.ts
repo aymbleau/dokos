@@ -24,6 +24,7 @@ export interface HubContext {
   approval_threshold: number | null;
   can_approve: boolean;
   has_transit: boolean;
+  modes_of_payment: { name: string; type: "Cash" | "Bank" | "Phone" }[];
 }
 
 export type AttentionKind = "missing_iban" | "missing_bic" | "on_hold" | "discount";
@@ -67,6 +68,50 @@ export interface Payable {
   bic_ok: boolean | 0 | 1;
   in_order: string | null | boolean;
   discount: { until: string; amount: number; percent: number } | null;
+}
+
+/** Why a supplier invoice can be paid or not: the first reason that applies. */
+export type ReadinessKey =
+  | "ready"
+  | "discount"
+  | "other_method"
+  | "in_file"
+  | "needs_approval"
+  | "on_hold"
+  | "hold_expired"
+  | "no_bank_account"
+  | "no_iban"
+  | "sent"
+  | "returned";
+
+export interface SupplierItem extends Payable {
+  order: { name: string; docstatus: number; approval_status: string | null; status?: string } | null;
+  pay_by: { mode: string | null; transfer: boolean };
+  readiness: { key: ReadinessKey; blocked: boolean };
+  execution_date?: string | null;
+  return_reason_code?: string | null;
+}
+
+export type PaymentType = "Pay" | "Receive";
+export type Remainder = "still_to_pay" | "write_off" | "bank_charges" | "discount";
+
+/** An invoice the Pay dialog can settle. Amounts in the party account currency. */
+export interface OpenInvoice {
+  doctype: "Purchase Invoice" | "Sales Invoice";
+  name: string;
+  party_type: "Supplier" | "Customer";
+  party: string;
+  party_name: string;
+  bill_no: string | null;
+  due_date: string | null;
+  outstanding_amount: number;
+  currency: string;
+  on_hold: boolean;
+  discount: number;
+}
+
+export interface RecordedPayments {
+  payment_entries: { name: string; party: string; party_name: string; amount: number; docstatus: number }[];
 }
 
 export interface Receivable {

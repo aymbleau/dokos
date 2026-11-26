@@ -6,13 +6,17 @@ export type Screen = "overview" | "inbox" | "runs" | "track";
 export interface HubRoute {
   lane: Lane;
   screen: Screen;
-  /** a run's name on the `runs` screen; the view of the collect `inbox` (see `COLLECT_VIEWS`) */
+  /** a run's name on the `runs` screen; the view of an `inbox` (see `COLLECT_VIEWS`, `PAY_VIEWS`) */
   id: string | null;
 }
 
 /** The views of the collect inbox: what needs a person, failed, pending, every open invoice. */
 export type CollectView = "action" | "failed" | "risk" | "pending" | "open";
 export const COLLECT_VIEWS: CollectView[] = ["action", "failed", "risk", "pending", "open"];
+
+/** The views of the pay inbox ("To pay"), from what is left to pay to what the bank returned. */
+export type PayView = "not_paid" | "blocked" | "in_file" | "sent" | "returned";
+export const PAY_VIEWS: PayView[] = ["not_paid", "blocked", "in_file", "sent", "returned"];
 
 export const LANES: Lane[] = ["pay", "collect"];
 export const SCREENS: Screen[] = ["overview", "inbox", "runs", "track"];
@@ -33,12 +37,20 @@ function routeId(lane: Lane, screen: Screen, segment: string | undefined): strin
   if (!segment) return null;
   if (screen === "runs") return segment;
   if (screen === "inbox" && lane === "collect" && (COLLECT_VIEWS as string[]).includes(segment)) return segment;
+  if (screen === "inbox" && lane === "pay" && (PAY_VIEWS as string[]).includes(segment)) return segment;
   return null;
 }
 
 /** The view the collect inbox opens on: what needs a person, unless the route names another. */
 export function collectView(route: HubRoute): CollectView {
   return (COLLECT_VIEWS as string[]).includes(route.id || "") ? (route.id as CollectView) : "action";
+}
+
+/** The view the pay inbox opens on: what is left to pay, unless the route names another. */
+export function payView(route: HubRoute): PayView {
+  return route.lane === "pay" && (PAY_VIEWS as string[]).includes(route.id || "")
+    ? (route.id as PayView)
+    : "not_paid";
 }
 
 export function routeSegments(route: HubRoute): string[] {

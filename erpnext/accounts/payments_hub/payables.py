@@ -37,9 +37,12 @@ PROJECTION_WEEKS = 5
 # ----------------------------------------------------------------------
 
 
-def get_payables(company: str, due_before=None, supplier: str | None = None) -> list[dict]:
+def get_payables(
+	company: str, due_before=None, supplier: str | None = None, include_ordered: bool = False
+) -> list[dict]:
 	"""Submitted Purchase Invoices of the company with an outstanding amount, not returns and not
-	in a submitted Payment Order, sorted by due date."""
+	in a submitted Payment Order (unless ``include_ordered``: then only the released ones are
+	left out), sorted by due date."""
 	filters = {
 		"company": company,
 		"docstatus": 1,
@@ -73,8 +76,11 @@ def get_payables(company: str, due_before=None, supplier: str | None = None) -> 
 			],
 			order_by="due_date asc, name asc",
 		)
-		if invoice.payment_order_status != "Payment Ordered"
+		if include_ordered or invoice.payment_order_status != "Payment Ordered"
 	]
+	if include_ordered:
+		released = _get_released_invoices([invoice.name for invoice in invoices])
+		invoices = [invoice for invoice in invoices if invoice.name not in released]
 	if not invoices:
 		return []
 
@@ -109,6 +115,29 @@ def get_payables(company: str, due_before=None, supplier: str | None = None) -> 
 			}
 		)
 	return result
+
+
+def _get_released_invoices(invoices: list[str]) -> set[str]:
+	"""The invoices in a released Payment Order row the bank has not executed or returned yet."""
+	if not invoices:
+		return set()
+	Reference = frappe.qb.DocType("Payment Order Reference")
+	Order = frappe.qb.DocType("Payment Order")
+	return {
+		name
+		for (name,) in (
+			frappe.qb.from_(Reference)
+			.inner_join(Order)
+			.on(Order.name == Reference.parent)
+			.select(Reference.reference_name)
+			.where(Reference.parenttype == "Payment Order")
+			.where(Reference.reference_doctype == "Purchase Invoice")
+			.where(Reference.reference_name.isin(invoices))
+			.where(Order.docstatus == 1)
+			.where(Order.status.isin(["Released", "Partially Executed"]))
+			.where(Reference.execution_status == "Released")
+		).run()
+	}
 
 
 def _get_supplier_bank_accounts(suppliers) -> dict[str, str]:
@@ -173,6 +202,248 @@ def _get_discounts(invoices: list[str]) -> dict[str, dict]:
 			"percent": flt(percent, 2),
 		}
 	return discounts
+
+
+# ----------------------------------------------------------------------
+# supplier items: the "To pay" views
+# ----------------------------------------------------------------------
+
+NOT_PAID, BLOCKED, IN_FILE, SENT, RETURNED = "not_paid", "blocked", "in_file", "sent", "returned"
+SUPPLIER_VIEWS = (NOT_PAID, BLOCKED, IN_FILE, SENT, RETURNED)
+# Mode of Payment types that are not a bank transfer: such invoices cannot go in a SEPA file
+NOT_TRANSFER_TYPES = ("Cash", "Phone")
+
+
+def get_supplier_items(
+	company: str, view: str = NOT_PAID, due_before=None, supplier: str | None = None
+) -> list[dict]:
+	"""The rows of a "To pay" view, each with one ``readiness`` (why it can be paid or not) and
+	how it is paid (``pay_by``).
+
+	- not paid yet: every outstanding invoice not released to the bank (in a file or not);
+	- blocked: those that cannot be paid as they are (on hold, bank details missing);
+	- in a file: those in a draft or submitted Payment Order not released yet;
+	- sent to bank: the rows of released Payment Orders the bank statement has not matched yet;
+	- returned: the rows the bank returned, of invoices still outstanding and in no new file."""
+	if view not in SUPPLIER_VIEWS:
+		frappe.throw(_("Unknown view {0}").format(frappe.bold(view)))
+	if view in (SENT, RETURNED):
+		return _get_order_items(company, view, due_before, supplier)
+
+	rows = get_payables(company, due_before, supplier, include_ordered=True)
+	orders = _get_unreleased_orders([row["name"] for row in rows])
+	pay_by = _get_pay_by(rows)
+	for row in rows:
+		row["order"] = orders.get(row["name"])
+		row["in_order"] = row["order"]["name"] if row["order"] else None
+		row["pay_by"] = pay_by[row["name"]]
+		row["readiness"] = _readiness(row)
+	if view == BLOCKED:
+		return [row for row in rows if row["readiness"]["blocked"]]
+	if view == IN_FILE:
+		return [row for row in rows if row["order"]]
+	return rows
+
+
+def _readiness(row: dict) -> dict:
+	"""The one reason that decides what can be done with the invoice, the first that applies."""
+	order = row.get("order")
+	transfer = row["pay_by"]["transfer"]
+	if row["on_hold"]:
+		expired = row["release_date"] and getdate(row["release_date"]) <= today()
+		return {"key": "hold_expired" if expired else "on_hold", "blocked": True}
+	if order and order["approval_status"] == "Pending":
+		return {"key": "needs_approval", "blocked": False}
+	if order:
+		return {"key": "in_file", "blocked": False}
+	if transfer and not row["bank_account"]:
+		return {"key": "no_bank_account", "blocked": True}
+	if transfer and not row["iban_ok"]:
+		return {"key": "no_iban", "blocked": True}
+	if not transfer:
+		return {"key": "other_method", "blocked": False}
+	if row.get("discount"):
+		return {"key": "discount", "blocked": False}
+	return {"key": "ready", "blocked": False}
+
+
+def _get_unreleased_orders(invoices: list[str]) -> dict[str, dict]:
+	"""``{invoice: {name, docstatus, approval_status}}`` for the invoices in a draft Payment Order,
+	or in a submitted one not released to the bank yet."""
+	if not invoices:
+		return {}
+	Reference = frappe.qb.DocType("Payment Order Reference")
+	Order = frappe.qb.DocType("Payment Order")
+	rows = (
+		frappe.qb.from_(Reference)
+		.inner_join(Order)
+		.on(Order.name == Reference.parent)
+		.select(Reference.reference_name, Order.name, Order.docstatus, Order.approval_status)
+		.where(Reference.parenttype == "Payment Order")
+		.where(Reference.reference_doctype == "Purchase Invoice")
+		.where(Reference.reference_name.isin(invoices))
+		.where((Order.docstatus == 0) | ((Order.docstatus == 1) & (Order.status == "Payment Ordered")))
+		.orderby(Order.creation)
+	).run(as_dict=True)
+	return {
+		row.reference_name: {
+			"name": row.name,
+			"docstatus": row.docstatus,
+			"approval_status": row.approval_status or None,
+		}
+		for row in rows
+	}
+
+
+def _get_pay_by(rows: list[dict]) -> dict[str, dict]:
+	"""How each invoice is paid: the mode of payment of its first unpaid term, else the supplier's
+	default one. No mode, or a bank one, is a transfer that can go in a SEPA file."""
+	names = [row["name"] for row in rows]
+	term_modes = {}
+	if names:
+		for term in frappe.get_all(
+			"Payment Schedule",
+			filters={
+				"parenttype": "Purchase Invoice",
+				"parent": ["in", names],
+				"outstanding": [">", 0],
+				"mode_of_payment": ["is", "set"],
+			},
+			fields=["parent", "mode_of_payment"],
+			order_by="idx asc",
+		):
+			term_modes.setdefault(term.parent, term.mode_of_payment)
+	suppliers = list({row["supplier"] for row in rows})
+	supplier_modes = (
+		dict(
+			frappe.get_all(
+				"Supplier",
+				filters={"name": ["in", suppliers], "mode_of_payment": ["is", "set"]},
+				fields=["name", "mode_of_payment"],
+				as_list=True,
+			)
+		)
+		if suppliers
+		else {}
+	)
+	modes = {term_modes.get(row["name"]) or supplier_modes.get(row["supplier"]) for row in rows} - {None}
+	types = (
+		dict(
+			frappe.get_all(
+				"Mode of Payment",
+				filters={"name": ["in", list(modes)]},
+				fields=["name", "type"],
+				as_list=True,
+			)
+		)
+		if modes
+		else {}
+	)
+	result = {}
+	for row in rows:
+		mode = term_modes.get(row["name"]) or supplier_modes.get(row["supplier"])
+		result[row["name"]] = {"mode": mode, "transfer": types.get(mode) not in NOT_TRANSFER_TYPES}
+	return result
+
+
+def _get_order_items(company: str, view: str, due_before=None, supplier: str | None = None) -> list[dict]:
+	"""The rows of released Payment Orders: not executed yet (``sent``), or returned by the bank on an
+	invoice still to pay that is in no new file (``returned``)."""
+	Reference = frappe.qb.DocType("Payment Order Reference")
+	Order = frappe.qb.DocType("Payment Order")
+	Invoice = frappe.qb.DocType("Purchase Invoice")
+	query = (
+		frappe.qb.from_(Reference)
+		.inner_join(Order)
+		.on(Order.name == Reference.parent)
+		.inner_join(Invoice)
+		.on(Invoice.name == Reference.reference_name)
+		.select(
+			Invoice.name,
+			Invoice.supplier,
+			Invoice.supplier_name,
+			Invoice.bill_no,
+			Invoice.posting_date,
+			Invoice.due_date,
+			Invoice.outstanding_amount,
+			Invoice.currency,
+			Invoice.party_account_currency,
+			Invoice.payment_order_status,
+			Reference.amount,
+			Reference.execution_status,
+			Reference.return_reason_code,
+			Order.name.as_("order"),
+			Order.status.as_("order_status"),
+			Order.posting_date.as_("execution_date"),
+		)
+		.where(Reference.parenttype == "Payment Order")
+		.where(Reference.reference_doctype == "Purchase Invoice")
+		.where(Order.docstatus == 1)
+		.where(Order.company == company)
+		.orderby(Order.posting_date)
+		.orderby(Invoice.due_date)
+	)
+	if view == SENT:
+		query = query.where(Order.status.isin(["Released", "Partially Executed"])).where(
+			Reference.execution_status == "Released"
+		)
+	else:
+		query = (
+			query.where(Reference.execution_status == "Returned")
+			.where(Invoice.outstanding_amount > 0)
+			.where(Invoice.payment_order_status != "Payment Ordered")
+		)
+	if due_before:
+		query = query.where(Invoice.due_date <= getdate(due_before))
+	if supplier:
+		query = query.where(Invoice.supplier == supplier)
+
+	allowed = set(
+		frappe.get_list(
+			"Purchase Invoice",
+			filters={"company": company, "docstatus": 1},
+			pluck="name",
+			limit_page_length=0,
+		)
+	)
+	result = []
+	seen = set()
+	for row in query.run(as_dict=True):
+		# a returned invoice presented again and returned again shows once
+		if row.name not in allowed or (view == RETURNED and row.name in seen):
+			continue
+		seen.add(row.name)
+		result.append(
+			{
+				"name": row.name,
+				"supplier": row.supplier,
+				"supplier_name": row.supplier_name,
+				"bill_no": row.bill_no,
+				"posting_date": date_str(row.posting_date),
+				"due_date": date_str(row.due_date),
+				"outstanding_amount": flt(row.amount if view == SENT else row.outstanding_amount),
+				"currency": row.party_account_currency or row.currency,
+				"on_hold": False,
+				"hold_comment": None,
+				"release_date": None,
+				"bank_account": None,
+				"iban_ok": True,
+				"bic_ok": True,
+				"in_order": row.order,
+				"order": {
+					"name": row.order,
+					"docstatus": 1,
+					"approval_status": None,
+					"status": row.order_status,
+				},
+				"discount": None,
+				"pay_by": {"mode": None, "transfer": True},
+				"execution_date": date_str(row.execution_date),
+				"return_reason_code": row.return_reason_code,
+				"readiness": {"key": view, "blocked": False},
+			}
+		)
+	return result
 
 
 # ----------------------------------------------------------------------
