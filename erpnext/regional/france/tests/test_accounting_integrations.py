@@ -152,7 +152,7 @@ class TestAccountingIntegrations(FrenchCompanyTestCase):
 
 	def test_patch_turns_the_old_columns_into_log_rows(self):
 		"""Only meaningful on a site that had the columns: a fresh install never did."""
-		from erpnext.patches.dokos.v6_0 import move_myunisoft_run_history_to_integration_log as patch_module
+		from erpnext.patches.dokos.v5_0 import move_myunisoft_run_history_to_integration_log as patch_module
 
 		if not frappe.db.has_column("MyUnisoft Connection", "last_sync_at"):
 			self.skipTest("this site never had the old columns")
