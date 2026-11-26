@@ -19,16 +19,26 @@ Supplier items, one reason per invoice, the first that applies:
 
 Payment files are items too, one per file: ``needs_approval`` (high) and ``not_on_statement``
 (high: released more than ``STATEMENT_BUSINESS_DAYS`` business days after its execution date and
-some rows are still not executed)."""
+some rows are still not executed).
+
+``iban_changed`` (high), one per supplier bank account: its IBAN changed in the last 30 days, nobody
+confirmed it with the supplier yet, and invoices paid to it are in a file not released yet (see
+``payment_order/services/safeguards.py``)."""
 
 import frappe
-from frappe.utils import add_days, flt, getdate
+from frappe.utils import add_days, flt, get_fullname, getdate
 
 from erpnext.accounts.payments_hub import collections as _collections
 from erpnext.accounts.payments_hub import follow_up as _follow_up
 from erpnext.accounts.payments_hub import payables as _payables
 from erpnext.accounts.payments_hub import runs as _runs
-from erpnext.accounts.payments_hub.common import date_str, get_company_bank_accounts, today
+from erpnext.accounts.payments_hub.common import (
+	date_str,
+	get_company_bank_accounts,
+	get_company_currency,
+	mask_iban,
+	today,
+)
 
 SEVERITY_RANK = {"critical": 0, "high": 1, "watch": 2}
 DUE_DAYS = 7
@@ -43,6 +53,7 @@ DISCOUNT_ENDS = "discount_ends"
 DUE_SOON = "due_soon"
 NEEDS_APPROVAL = "needs_approval"
 NOT_ON_STATEMENT = "not_on_statement"
+IBAN_CHANGED = "iban_changed"
 
 PAY_FILE_STATUSES = ("Draft", "Payment Ordered", "Released", "Partially Executed")
 COLLECT_FILE_STATUSES = ("Draft", "Released", "Partially Executed")
@@ -59,7 +70,9 @@ def get_action_items(company: str) -> dict:
 		_payables.get_supplier_items(company, _payables.NOT_PAID) if can_pay else []
 	)  # the rows not released to the bank
 	supplier_items = _supplier_items(company, supplier_rows) if can_pay else []
-	file_items = _file_items(company) if frappe.has_permission("Payment Order", "read") else []
+	file_items = (
+		_file_items(company) + _iban_items(company) if frappe.has_permission("Payment Order", "read") else []
+	)
 
 	items = customer_items + supplier_items
 	states = _follow_up.get_states([(item["reference_doctype"], item["reference_name"]) for item in items])
@@ -104,6 +117,7 @@ def _item(side: str, kind: str, severity: str, **values) -> dict:
 		"customer": None,
 		"supplier": None,
 		"file": None,
+		"iban": None,
 	}
 	item.update(values)
 	item["key"] = f"{item['reference_doctype']}:{item['reference_name']}"
@@ -253,6 +267,69 @@ def _file_item(run: dict, kind: str) -> dict:
 			"execution_date": run["execution_date"],
 		},
 	)
+
+
+def _iban_items(company: str) -> list[dict]:
+	"""The supplier bank accounts with an unconfirmed IBAN change that a file not released yet pays."""
+	from erpnext.accounts.doctype.payment_order.services.safeguards import get_iban_changes
+
+	orders = [
+		order.name
+		for order in frappe.get_list(
+			"Payment Order",
+			filters={"company": company, "docstatus": ["<", 2]},
+			fields=["name", "docstatus", "status"],
+		)
+		if order.docstatus == 0 or order.status == "Payment Ordered"
+	]
+	if not orders:
+		return []
+	rows = frappe.get_all(
+		"Payment Order Reference",
+		filters={"parenttype": "Payment Order", "parent": ["in", orders], "bank_account": ["is", "set"]},
+		fields=["parent", "bank_account", "supplier", "amount"],
+	)
+	changes = get_iban_changes([row.bank_account for row in rows])
+	currency = get_company_currency(company)
+	items = []
+	for account, change in changes.items():
+		account_rows = [row for row in rows if row.bank_account == account]
+		items.append(
+			_item(
+				"supplier",
+				IBAN_CHANGED,
+				"high",
+				reference_doctype="Bank Account",
+				reference_name=account,
+				party_type="Supplier",
+				party=change.supplier,
+				party_name=frappe.db.get_value("Supplier", change.supplier, "supplier_name")
+				or change.supplier,
+				amount=flt(sum(flt(row.amount) for row in account_rows), 2),
+				currency=currency,
+				# masked only: the dialog reads the full IBAN through get_iban_change, which checks the
+				# Bank Account permission
+				iban=iban_details(change, sorted({row.parent for row in account_rows}), full=False),
+			)
+		)
+	return items
+
+
+def iban_details(change, orders: list[str], full: bool = True) -> dict:
+	"""What the "Confirm the new IBAN" dialog shows: the new IBAN in full (it is read to the
+	supplier on the phone, ``full`` only), the previous one masked, who changed it and when."""
+	return {
+		"bank_account": change.bank_account,
+		"supplier": change.supplier,
+		"supplier_name": frappe.db.get_value("Supplier", change.supplier, "supplier_name") or change.supplier,
+		"iban": change.iban if full else None,
+		"iban_masked": mask_iban(change.iban),
+		"previous_iban": mask_iban(change.previous_iban),
+		"changed_by": change.changed_by,
+		"changed_by_name": get_fullname(change.changed_by),
+		"changed_on": date_str(change.changed_on),
+		"orders": orders,
+	}
 
 
 def _files_in_progress(company: str) -> list[dict]:

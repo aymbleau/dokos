@@ -239,6 +239,11 @@
 			:invoices="paying.invoices"
 			@recorded="reload"
 		/>
+		<ConfirmIbanDialog
+			v-model:open="confirming.open"
+			:bank-account="confirming.change?.bank_account || null"
+			@confirmed="reload"
+		/>
 		<FollowUpDialog
 			v-model:open="following.open"
 			:reference="following.reference"
@@ -261,6 +266,7 @@ import ActionItemTable from "../components/ActionItemTable.vue";
 import CustomerPanel from "../components/CustomerPanel.vue";
 import PayDialog from "../components/PayDialog.vue";
 import FollowUpDialog from "../components/FollowUpDialog.vue";
+import ConfirmIbanDialog from "../components/ConfirmIbanDialog.vue";
 import { api } from "../api";
 import { __ } from "../translation";
 import { formatDate, formatMoney } from "../lib/format";
@@ -272,6 +278,7 @@ import type {
 	FollowUpDoctype,
 	FollowUpMode,
 	FollowUpState,
+	IbanChange,
 	ParkedItem,
 	PaymentType,
 } from "../types";
@@ -374,8 +381,14 @@ async function act(item: ActionItem) {
 		hub.go({ lane: "pay", screen: "runs", id: item.file.name });
 	} else if (action === "match_bank") {
 		setRoute("bank-reconciliation");
+	} else if (action === "confirm_iban" && item.iban) {
+		confirming.change = item.iban;
+		confirming.open = true;
 	}
 }
+
+// ---- a changed supplier IBAN, confirmed with the supplier before any transfer
+const confirming = reactive({ open: false, change: null as IbanChange | null });
 
 // ---- follow up: owner, snooze, note
 const following = reactive({

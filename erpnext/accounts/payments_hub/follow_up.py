@@ -53,6 +53,7 @@ SNOOZED = "snoozed"
 WOKEN = "woken"
 ASSIGNED = "assigned"
 NOTE = "note"
+IBAN_CONFIRMED = "iban_confirmed"
 
 HISTORY_LIMIT = 50
 NOTE_MAX_LENGTH = 2000

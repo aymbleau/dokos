@@ -364,6 +364,11 @@
 			</template>
 		</AsyncState>
 
+		<ConfirmIbanDialog
+			v-model:open="confirming.open"
+			:bank-account="confirming.bankAccount"
+			@confirmed="reload"
+		/>
 		<BankDetailsDialog
 			v-model:open="fix.open"
 			:payment-order="name"
@@ -423,6 +428,7 @@ import RunLinesTable from "../../components/RunLinesTable.vue";
 import PreflightChecklist from "../../components/PreflightChecklist.vue";
 import Timeline from "../../components/Timeline.vue";
 import BankDetailsDialog from "../../components/BankDetailsDialog.vue";
+import ConfirmIbanDialog from "../../components/ConfirmIbanDialog.vue";
 import ReleaseConfirmDialog from "../../components/ReleaseConfirmDialog.vue";
 import ConfirmDialog from "../../components/ConfirmDialog.vue";
 import ReturnDialog from "../../components/ReturnDialog.vue";
@@ -552,12 +558,20 @@ const BANK_CODES = ["missing_iban", "missing_bank_account"];
 const fix = reactive({ open: false, row: null as number | null });
 
 function canFix(issue: PreflightIssue): boolean {
+	if (issue.code === "iban_changed") return Boolean(issue.bank_account);
 	if (!issue.code || !BANK_CODES.includes(issue.code) || !issue.reference_row) return false;
 	// the rows of a submitted order can't change: only an existing account can get its IBAN
 	return issue.code === "missing_iban" || run.value?.docstatus === 0;
 }
 
+const confirming = reactive({ open: false, bankAccount: null as string | null });
+
 function openFix(issue: PreflightIssue) {
+	if (issue.code === "iban_changed") {
+		confirming.bankAccount = issue.bank_account || null;
+		confirming.open = true;
+		return;
+	}
 	fix.row = issue.reference_row ?? null;
 	fix.open = true;
 }

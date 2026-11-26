@@ -11,6 +11,7 @@ from frappe import _
 
 from erpnext.accounts.doctype.payment_order.services.approval import PENDING, can_approve
 from erpnext.accounts.doctype.payment_order.services.release import RELEASABLE_ORDER_TYPES, get_file_url
+from erpnext.accounts.doctype.payment_order.services.safeguards import check_balance, check_iban_changes
 from erpnext.accounts.doctype.payment_order.services.summary import (
 	count_transfers,
 	get_payable_rows,
@@ -41,6 +42,10 @@ def get_preflight(name: str) -> dict:
 	stage = get_stage(doc)
 	settings = get_credit_transfer_settings_row(doc)
 	issues = collect_payment_order_issues(doc, for_submit=True) if stage in CHECKED_STAGES else []
+	if stage in CHECKED_STAGES:
+		# a changed supplier IBAN blocks the approval and the release; a short balance only warns
+		issues += check_iban_changes(doc)
+		issues += check_balance(doc)
 	if stage in CHECKED_STAGES and doc.payment_order_type in RELEASABLE_ORDER_TYPES and not settings:
 		issues.append(
 			{

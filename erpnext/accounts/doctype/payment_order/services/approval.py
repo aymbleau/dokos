@@ -11,6 +11,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, now_datetime
 
+from erpnext.accounts.doctype.payment_order.services.safeguards import validate_iban_changes_confirmed
+
 APPROVER_ROLE = "Payment Approver"
 NOT_REQUIRED = "Not Required"
 PENDING = "Pending"
@@ -76,6 +78,9 @@ def approve_payment_order(name: str) -> None:
 			frappe.PermissionError,
 			title=_("Four-eyes principle"),
 		)
+
+	# the approver vouches for the beneficiaries: a changed IBAN is confirmed first
+	validate_iban_changes_confirmed(doc)
 
 	doc.db_set({"approval_status": APPROVED, "approved_by": user, "approved_on": now_datetime()})
 	doc.add_comment("Info", _("Approved for release to the bank"))
