@@ -81,8 +81,11 @@ class TestAccountingIntegrations(FrenchCompanyTestCase):
 		]
 
 		for button in buttons:
-			# the page opens a route itself, and can only run what the provider lists
-			self.assertTrue(button["route"] or button["id"] in runnable, button["id"])
+			# the page opens a route or one of its panels itself, and runs only what is listed
+			self.assertTrue(
+				button["route"] or button["panel"] in ("import_review",) or button["id"] in runnable,
+				button["id"],
+			)
 			if button["preview"]:
 				self.assertIn(button["preview"], runnable)
 		send = myunisoft["exchanges"][0]

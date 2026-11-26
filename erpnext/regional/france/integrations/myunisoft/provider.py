@@ -17,6 +17,7 @@ from erpnext.regional.france.integrations.myunisoft import (
 	importer,
 	mapping,
 	opening,
+	review,
 	sync,
 	tasks,
 )
@@ -45,6 +46,13 @@ class MyUnisoftProvider(AccountingIntegrationProvider):
 			"check_balances": tasks.enqueue_balance_check,
 			"sync_journals": mapping.sync_journals,
 			"create_fiscal_years": mapping.create_missing_exercices,
+			# the import review panel
+			"review_queue": review.get_review_queue,
+			"import_detail": review.get_import_detail,
+			"link_account": review.link_account,
+			"accept_import": review.accept_entry,
+			"reject_import": review.reject_entry,
+			"confirm_blocked_journals": review.confirm_blocked_journals,
 		}
 
 	@property
@@ -143,6 +151,17 @@ class MyUnisoftProvider(AccountingIntegrationProvider):
 					self.review_imports(_("Review")),
 				)
 			)
+		blocked_imports = self.count_imports("Failed")
+		if blocked_imports:
+			items.append(
+				attention(
+					"blocked_imports",
+					_(
+						"{0} entries typed in MyUnisoft are blocked. Link their accounts to import them."
+					).format(blocked_imports),
+					self.review_imports(_("Review")),
+				)
+			)
 		failed = self.count_synced("Failed")
 		if failed:
 			items.append(
@@ -152,7 +171,11 @@ class MyUnisoftProvider(AccountingIntegrationProvider):
 					action("retry_failed", _("Retry")),
 				)
 			)
-		blocked = [row.accounting_journal for row in self.settings.journal_mappings if row.blocked]
+		blocked = [
+			row.accounting_journal
+			for row in self.settings.journal_mappings
+			if row.blocked and not row.blocked_confirmed
+		]
 		if blocked:
 			items.append(
 				attention(
@@ -160,6 +183,7 @@ class MyUnisoftProvider(AccountingIntegrationProvider):
 					_(
 						"{0} post into MyUnisoft journals closed to manual entry. Check with the accountant."
 					).format(", ".join(blocked)),
+					action("confirm_blocked_journals", _("Mark as confirmed")),
 				)
 			)
 		health = self.last_run("Connection")
@@ -226,7 +250,9 @@ class MyUnisoftProvider(AccountingIntegrationProvider):
 		return describe(result) if describe else super().describe_result(action, result)
 
 	def review_imports(self, label, primary=False) -> dict:
-		# The review panel comes later. Until then, the list of staged entries.
+		"""The review panel, or the list of staged entries for a user who cannot decide."""
+		if self.can("write"):
+			return action("review_imports", label, panel="import_review", primary=primary)
 		route = ["List", IMPORT_LOG, {"company": self.company, "status": "Pending Review"}]
 		return action("review_imports", label, route=route, primary=primary)
 
@@ -276,6 +302,25 @@ def opening_result(result: dict) -> dict:
 	return message(" ".join(problems) or _("Nothing to send."), False, warn=not problems)
 
 
+def link_result(result: dict) -> dict:
+	text = _("MyUnisoft account {0} is now linked to {1}.").format(result["number"], result["account"])
+	if result["ready"]:
+		text += " " + _("{0} blocked entries are ready to accept.").format(result["ready"])
+	return message(text)
+
+
+def accept_result(result: dict) -> dict:
+	if result.get("accepted"):
+		return message(_("Journal Entry {0} created.").format(result["voucher_no"]))
+	return message(result.get("error") or _("The entry could not be accepted."), False)
+
+
+def journals_confirmed_result(result: list) -> dict:
+	return message(
+		_("Marked as confirmed: {0}").format(", ".join(result)) if result else _("Nothing to confirm.")
+	)
+
+
 def message(text: str, ok: bool = True, warn: bool = False) -> dict:
 	return {"message": text, "indicator": "orange" if warn else "green" if ok else "red"}
 
@@ -289,6 +334,12 @@ RESULTS = {
 	"send_opening_entry": opening_result,
 	"preview_send": lambda result: {"message": None, "indicator": None},
 	"preview_import": lambda result: {"message": None, "indicator": None},
+	"review_queue": lambda result: {"message": None, "indicator": None},
+	"import_detail": lambda result: {"message": None, "indicator": None},
+	"link_account": link_result,
+	"accept_import": accept_result,
+	"reject_import": lambda result: message(_("Entry rejected. It will not be imported.")),
+	"confirm_blocked_journals": journals_confirmed_result,
 }
 
 

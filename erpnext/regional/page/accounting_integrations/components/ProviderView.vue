@@ -4,6 +4,7 @@ import { Badge, Button, Dropdown } from "frappe-ui";
 import ActivityList from "./ActivityList.vue";
 import ExchangeCard from "./ExchangeCard.vue";
 import FiscalYearDialog from "./FiscalYearDialog.vue";
+import ImportReviewPanel from "./ImportReviewPanel.vue";
 import Panel from "./Panel.vue";
 import PeriodDialog from "./PeriodDialog.vue";
 import SettingsDialog from "./SettingsDialog.vue";
@@ -39,10 +40,13 @@ const settings_open = ref(false);
 const period = ref({ open: false, action: null, card: null });
 const fiscal_year = ref({ open: false, action: null });
 const running = ref(null);
+// side panels an action can open, by the name the provider gives
+const panels = ref({ import_review: false });
 
 /** Every button of the tab goes through here. */
 function trigger(action, card = null) {
 	if (action.route) return open_route(action.route);
+	if (action.panel) return (panels.value[action.panel] = true);
 	if (action.args === "period") {
 		period.value = { open: true, action, card };
 	} else if (action.args === "fiscal_year") {
@@ -207,6 +211,12 @@ const allowed = (action) => action && (action.route || can_write.value);
 			:card="period.card"
 			:company="company"
 			:provider="provider.name"
+			:run="run"
+		/>
+		<ImportReviewPanel
+			v-model:open="panels.import_review"
+			:company="company"
+			:provider="provider"
 			:run="run"
 		/>
 		<FiscalYearDialog

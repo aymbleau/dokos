@@ -171,12 +171,15 @@ class AccountingIntegrationProvider:
 		return fields
 
 
-def action(key, label, args=None, preview=None, route=None, primary=False, disabled=False) -> dict:
+def action(
+	key, label, args=None, preview=None, route=None, panel=None, primary=False, disabled=False
+) -> dict:
 	"""A button on the page.
 
 	``args`` names the dialog that asks for the action's arguments first: ``"period"``
 	(from and to dates) or ``"fiscal_year"``. ``preview`` is the action that dialog runs
-	to show what would happen. An action with a ``route`` only opens that Desk route.
+	to show what would happen. An action with a ``route`` only opens that Desk route, and
+	one with a ``panel`` opens that side panel of the page (``"import_review"``).
 	"""
 	return {
 		"id": key,
@@ -184,6 +187,7 @@ def action(key, label, args=None, preview=None, route=None, primary=False, disab
 		"args": args,
 		"preview": preview,
 		"route": route,
+		"panel": panel,
 		"primary": primary,
 		"disabled": disabled,
 	}
