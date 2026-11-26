@@ -38,8 +38,8 @@
 <script setup lang="ts">
 import { __ } from "../translation";
 import { formatDate, formatMoney } from "../lib/format";
-import type { Lane } from "../lib/route";
+import type { RunLane } from "../lib/route";
 import type { HubException } from "../types";
 
-defineProps<{ items: HubException[]; currency: string; lane: Lane }>();
+defineProps<{ items: HubException[]; currency: string; lane: RunLane }>();
 </script>

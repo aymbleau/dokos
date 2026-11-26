@@ -66,6 +66,41 @@ describe("issuesForView", () => {
   });
 });
 
+describe("follow up", () => {
+  it("leaves parked items out of what needs action, but not out of their view", () => {
+    const snoozed = {
+      ...item("failed"),
+      follow_up: { snoozed_until: "2099-01-01", retry_on: null },
+    };
+    const retry = {
+      ...item("failed", 20),
+      follow_up: { snoozed_until: null, retry_on: "2099-01-01" },
+    };
+    const items = [snoozed, retry, item("stale")];
+    assert.deepEqual(
+      issuesForView(items, "action").map((i) => i.kind),
+      ["stale"]
+    );
+    assert.equal(issuesForView(items, "failed").length, 2);
+  });
+
+  it("lists late invoices nobody followed up under At risk", () => {
+    const items = [item("no_follow_up", 10, 30), item("stale")];
+    assert.deepEqual(
+      issuesForView(items, "risk").map((i) => i.kind),
+      ["no_follow_up"]
+    );
+    assert.deepEqual(
+      issuesForView(items, "action").map((i) => i.kind),
+      ["no_follow_up", "stale"]
+    );
+    assert.deepEqual(
+      groupIssues(items).map((g) => g.key),
+      ["at_risk", "stale"]
+    );
+  });
+});
+
 describe("groupIssues", () => {
   it("groups failures and returns together, in the order they are worked", () => {
     const groups = groupIssues([

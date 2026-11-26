@@ -8,17 +8,27 @@ import {
 } from "../../../accounts/page/payments_hub/lib/route.ts";
 
 describe("parseRoute", () => {
-  it("defaults to the pay overview", () => {
+  it("opens on Needs action", () => {
     assert.deepEqual(parseRoute(undefined), {
-      lane: "pay",
+      lane: "action",
       screen: "overview",
       id: null,
     });
     assert.deepEqual(parseRoute([]), {
-      lane: "pay",
+      lane: "action",
       screen: "overview",
       id: null,
     });
+  });
+
+  it("reads the tabs without screens", () => {
+    assert.deepEqual(parseRoute(["history", "inbox", "X"]), {
+      lane: "history",
+      screen: "overview",
+      id: null,
+    });
+    assert.deepEqual(routeSegments(parseRoute(["history"])), ["history"]);
+    assert.deepEqual(routeSegments(parseRoute(["action"])), []);
   });
 
   it("reads lane, screen and run from an array or a path", () => {
@@ -41,7 +51,7 @@ describe("parseRoute", () => {
       id: null,
     });
     assert.deepEqual(parseRoute(["payments-hub"]), {
-      lane: "pay",
+      lane: "action",
       screen: "overview",
       id: null,
     });
@@ -49,6 +59,11 @@ describe("parseRoute", () => {
 
   it("ignores unknown segments and ids outside the runs screen", () => {
     assert.deepEqual(parseRoute(["nope", "track", "X"]), {
+      lane: "action",
+      screen: "overview",
+      id: null,
+    });
+    assert.deepEqual(parseRoute(["pay", "track", "X"]), {
       lane: "pay",
       screen: "track",
       id: null,

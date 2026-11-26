@@ -1172,8 +1172,11 @@ class PaymentRequest(Document):
 		return get_message(self, self.template)
 
 	def set_failed(self):
+		from erpnext.accounts.payments_hub.live import on_payment_request_failed  # @dokos
+
 		self.db_set("status", "Failed")
 		self.update_reference_collection()  # @dokos
+		on_payment_request_failed(self)  # @dokos: an open Payments Hub shows the failure at once
 
 	def update_reference_collection(self):  # @dokos
 		"""Refresh the requested amount shown on the Sales Order behind this request."""

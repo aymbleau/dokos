@@ -10,16 +10,20 @@ An item is a Sales Invoice or Sales Order whose money did not arrive as planned:
   ``STALE_DAYS`` days, so the gateway result never arrived;
 - ``at_risk``: an overdue Sales Invoice with a high risk score (see ``risk.py``) and none of the
   above: act before a payment fails;
+- ``no_follow_up``: a Sales Invoice more than ``NO_FOLLOW_UP_LATE_DAYS`` days late on which nothing
+  was done for ``NO_FOLLOW_UP_DAYS`` days (no reminder, no payment request, no action in the hub);
 - ``waiting``: a payment link was sent more than ``STALE_DAYS`` days ago and nothing was paid
   (information: the customer is chased with a reminder, not a new attempt).
 
 Only references with money still due are listed, and only their latest request counts: a request
-paid after an earlier failure clears the item. Every Sales Invoice item carries its risk score."""
+paid after an earlier failure clears the item. Every Sales Invoice item carries its risk score,
+and every item its follow up (owners, snooze: see ``follow_up.py``)."""
 
 import frappe
 from frappe import _
 from frappe.utils import add_days, flt, get_datetime, getdate, now_datetime
 
+from erpnext.accounts.payments_hub import follow_up as _follow_up
 from erpnext.accounts.payments_hub import reasons as _reasons
 from erpnext.accounts.payments_hub import risk as _risk
 from erpnext.accounts.payments_hub.common import date_str, today
@@ -30,14 +34,30 @@ from erpnext.accounts.payments_hub.receivables import (
 )
 
 STALE_DAYS = 5
+NO_FOLLOW_UP_LATE_DAYS = 30
+NO_FOLLOW_UP_DAYS = 14
 REFERENCE_DOCTYPES = ("Sales Invoice", "Sales Order")
 PENDING_STATUSES = ("Initiated", "Pending")
 WATCHED_STATUSES = ("Failed", "Requested", *PENDING_STATUSES)
 
-FAILED, RETURNED, AT_RISK, STALE, WAITING = "failed", "returned", "at_risk", "stale", "waiting"
-SEVERITY = {FAILED: "critical", RETURNED: "critical", AT_RISK: "high", STALE: "watch", WAITING: "info"}
+FAILED, RETURNED, AT_RISK, NO_FOLLOW_UP, STALE, WAITING = (
+	"failed",
+	"returned",
+	"at_risk",
+	"no_follow_up",
+	"stale",
+	"waiting",
+)
+SEVERITY = {
+	FAILED: "critical",
+	RETURNED: "critical",
+	AT_RISK: "high",
+	NO_FOLLOW_UP: "high",
+	STALE: "watch",
+	WAITING: "info",
+}
 # the kinds a person must act on; ``waiting`` is shown but not counted
-ACTION_KINDS = (FAILED, RETURNED, AT_RISK, STALE)
+ACTION_KINDS = (FAILED, RETURNED, AT_RISK, NO_FOLLOW_UP, STALE)
 
 
 def get_customer_issues(company: str) -> dict:
@@ -46,11 +66,14 @@ def get_customer_issues(company: str) -> dict:
 	items = _latest_per_reference(items)
 	items += _add_risk(company, items)
 	items.sort(key=lambda item: (_rank(item), -flt(item["outstanding_amount"])))
+	states = _follow_up.get_states([(item["reference_doctype"], item["reference_name"]) for item in items])
+	for item in items:
+		item["follow_up"] = states[item["key"]]
 	return {
 		"items": items,
 		"counts": {
 			"failed": sum(1 for item in items if item["kind"] in (FAILED, RETURNED)),
-			"at_risk": sum(1 for item in items if item["kind"] == AT_RISK),
+			"at_risk": sum(1 for item in items if item["kind"] in (AT_RISK, NO_FOLLOW_UP)),
 			"pending": sum(1 for item in items if item["kind"] in (STALE, WAITING)),
 		},
 	}
@@ -67,8 +90,8 @@ def get_customer_issue(reference_doctype: str, reference_name: str) -> dict | No
 
 
 def _add_risk(company: str, items: list[dict]) -> list[dict]:
-	"""Set the risk of the Sales Invoice items, and return the ``at_risk`` items: overdue invoices
-	with a high score that are not already listed."""
+	"""Set the risk of the Sales Invoice items, and return the ``at_risk`` items (overdue invoices
+	with a high score) and the ``no_follow_up`` ones, that are not already listed."""
 	invoices = get_open_receivables(company)
 	risks = _risk.score_invoices(company, invoices)
 	listed = set()
@@ -79,13 +102,28 @@ def _add_risk(company: str, items: list[dict]) -> list[dict]:
 		listed.add(item["key"])
 
 	at_risk = []
+	very_late = [
+		invoice.name
+		for invoice in invoices
+		if invoice.due_date and (today() - getdate(invoice.due_date)).days > NO_FOLLOW_UP_LATE_DAYS
+	]
+	followed_up = _last_follow_ups(very_late)
+	quiet_since = add_days(now_datetime(), -NO_FOLLOW_UP_DAYS)
 	for invoice in invoices:
 		risk = risks[invoice.name]
 		overdue = invoice.due_date and getdate(invoice.due_date) < today()
-		if not overdue or risk["score"] < _risk.HIGH or f"Sales Invoice:{invoice.name}" in listed:
+		if not overdue or f"Sales Invoice:{invoice.name}" in listed:
+			continue
+		if risk["score"] >= _risk.HIGH:
+			kind = AT_RISK
+		elif invoice.name in very_late and not (
+			followed_up.get(invoice.name) and followed_up[invoice.name] >= quiet_since
+		):
+			kind = NO_FOLLOW_UP
+		else:
 			continue
 		invoice.update(doctype="Sales Invoice", currency=invoice.party_account_currency or invoice.currency)
-		item = _item(AT_RISK, invoice, invoice.due_date)
+		item = _item(kind, invoice, invoice.due_date)
 		item.update(
 			payment_request=None,
 			payment_request_status=None,
@@ -94,9 +132,50 @@ def _add_risk(company: str, items: list[dict]) -> list[dict]:
 			attempts=0,
 			risk=risk,
 			next_step={"action": _at_risk_next_step(risk)},
+			last_follow_up=str(followed_up[invoice.name]) if followed_up.get(invoice.name) else None,
 		)
 		at_risk.append(item)
 	return at_risk
+
+
+def _last_follow_ups(invoices: list[str]) -> dict[str, object]:
+	"""``{invoice: datetime}``: when something was last done to get each invoice paid, in the hub
+	or not: an action in the hub, a reminder, a payment request."""
+	if not invoices:
+		return {}
+	latest: dict[str, object] = {}
+
+	def keep(name, on):
+		on = get_datetime(on)
+		if on and (name not in latest or on > latest[name]):
+			latest[name] = on
+
+	for row in frappe.get_all(
+		_follow_up.DOCTYPE,
+		filters={"reference_doctype": "Sales Invoice", "reference_name": ["in", invoices]},
+		fields=["reference_name", "last_action_on"],
+	):
+		if row.last_action_on:
+			keep(row.reference_name, row.last_action_on)
+	for row in frappe.get_all(
+		"Payment Request",
+		filters={"reference_doctype": "Sales Invoice", "reference_name": ["in", invoices], "docstatus": 1},
+		fields=["reference_name", "creation"],
+	):
+		keep(row.reference_name, row.creation)
+	Overdue = frappe.qb.DocType("Overdue Payment")
+	Dunning = frappe.qb.DocType("Dunning")
+	for row in (
+		frappe.qb.from_(Overdue)
+		.inner_join(Dunning)
+		.on(Dunning.name == Overdue.parent)
+		.select(Overdue.sales_invoice, Dunning.creation)
+		.where(Overdue.parenttype == "Dunning")
+		.where(Overdue.sales_invoice.isin(invoices))
+		.where(Dunning.docstatus < 2)
+	).run(as_dict=True):
+		keep(row.sales_invoice, row.creation)
+	return latest
 
 
 def _at_risk_next_step(risk: dict) -> str:
@@ -522,6 +601,12 @@ def get_customer_item(reference_doctype: str, reference_name: str) -> dict:
 		"risk": risk,
 		"options": _options(doc, outstanding, issue, recommended),
 		"timeline": _timeline(doc),
+		# @dokos: who follows it up, until when it is snoozed, what was noted and done in the hub
+		"follow_up": _follow_up.get_states([(reference_doctype, reference_name)])[
+			f"{reference_doctype}:{reference_name}"
+		],
+		"notes": _follow_up.get_notes(reference_doctype, reference_name),
+		"hub_actions": _follow_up.get_item_history(reference_doctype, reference_name),
 	}
 
 
@@ -792,16 +877,9 @@ def send_new_payment_link(reference_doctype: str, reference_name: str) -> dict:
 	return {"payment_request": payment_request.name}
 
 
-def retry_payment(payment_request: str) -> dict:
-	"""Charge the customer's saved payment method again, for a failed request.
-
-	A failed request cannot be charged twice (one gateway payment per request), so the retry is a
-	new request on the same reference, charged at once; the failed one is cancelled."""
-	from erpnext.accounts.doctype.payment_request.payment_request import (
-		_make_payment_request,
-		cancel_old_payment_requests,
-	)
-
+def check_retry(payment_request: str):
+	"""The failed Payment Request, once it can be charged again: the latest failed payment of its
+	reference, refused for a reason a retry can fix, with a saved payment method to charge."""
 	frappe.has_permission("Payment Request", "create", throw=True)
 	failed = frappe.get_doc("Payment Request", payment_request)
 	failed.check_permission("read")
@@ -824,7 +902,26 @@ def retry_payment(payment_request: str) -> dict:
 	# checked on the failed request (same customer, same gateway) before anything is cancelled
 	if not _can_charge_again(failed.name):
 		frappe.throw(_("The customer has no saved payment method to charge. Send a payment link instead."))
+	return failed
 
+
+def retry_payment(payment_request: str) -> dict:
+	"""Charge the customer's saved payment method again, for a failed request.
+
+	A failed request cannot be charged twice (one gateway payment per request), so the retry is a
+	new request on the same reference, charged at once; the failed one is cancelled. A retry
+	scheduled for a later date is dropped."""
+	from erpnext.accounts.doctype.payment_request.payment_request import (
+		_make_payment_request,
+		cancel_old_payment_requests,
+	)
+
+	failed = check_retry(payment_request)
+	frappe.db.set_value(
+		_follow_up.DOCTYPE,
+		{"retry_payment_request": failed.name},
+		{"retry_on": None, "retry_payment_request": None, "retry_by": None},
+	)
 	cancel_old_payment_requests(failed.reference_doctype, failed.reference_name)
 	retry = _make_payment_request(
 		dt=failed.reference_doctype,

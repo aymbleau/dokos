@@ -585,6 +585,10 @@ doc_events = {
 		"on_submit": "erpnext.accounts.payments_hub.risk.clear_cache",
 		"on_cancel": "erpnext.accounts.payments_hub.risk.clear_cache",
 	},
+	# @dokos: a transfer file waiting for approval shows at once in an open Payments Hub
+	"Payment Order": {
+		"on_submit": "erpnext.accounts.payments_hub.live.on_payment_order_submit",
+	},
 	"Journal Entry": {  # @dokos
 		# The VAT return / VAT payment entries a declaration generates post on the control
 		# accounts; stamping them the moment they hit the ledger keeps the next declaration
@@ -673,6 +677,9 @@ scheduler_events = {
 		"0 6 * * 1": [
 			"erpnext.projects.doctype.project_status_update.project_status_update.record_week",  # @dokos
 		],
+		# @dokos: Payments Hub, the card payments retried on the date chosen, then the daily digest
+		"0 7 * * *": ["erpnext.accounts.payments_hub.follow_up.run_scheduled_retries"],
+		"0 8 * * *": ["erpnext.accounts.payments_hub.digest.send_daily_digest"],
 	},
 	"hourly": [
 		"erpnext.projects.doctype.project.project.hourly_reminder",

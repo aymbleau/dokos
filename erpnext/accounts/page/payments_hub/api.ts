@@ -1,8 +1,12 @@
 import type {
+  ActionItems,
   CollectOverview,
   CustomerIssues,
   CustomerItem,
   DirectDebitRun,
+  FollowUpDoctype,
+  FollowUpState,
+  HistoryPage,
   HubContext,
   HubException,
   OpenInvoice,
@@ -16,7 +20,7 @@ import type {
   Run,
   RunSummary,
 } from "./types";
-import type { Lane, PayView } from "./lib/route";
+import type { PayView, RunLane } from "./lib/route";
 
 const BASE = "erpnext.accounts.payments_hub.api";
 
@@ -35,14 +39,16 @@ export class RequestError extends Error {
 function serverMessages(raw: unknown): string[] {
   if (typeof raw !== "string") return [];
   try {
-    return (JSON.parse(raw) as string[]).map((entry) => {
-      try {
-        const parsed = JSON.parse(entry);
-        return typeof parsed === "string" ? parsed : parsed.message || "";
-      } catch {
-        return entry;
-      }
-    }).filter(Boolean);
+    return (JSON.parse(raw) as string[])
+      .map((entry) => {
+        try {
+          const parsed = JSON.parse(entry);
+          return typeof parsed === "string" ? parsed : parsed.message || "";
+        } catch {
+          return entry;
+        }
+      })
+      .filter(Boolean);
   } catch {
     return [];
   }
@@ -53,7 +59,9 @@ function serverMessages(raw: unknown): string[] {
 async function request<T>(url: string, params: Record<string, unknown>): Promise<T> {
   // drop the unset optional arguments: the server's defaults apply
   const clean = Object.fromEntries(
-    Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== ""),
+    Object.entries(params).filter(
+      ([, value]) => value !== undefined && value !== null && value !== ""
+    )
   );
   const csrfToken = (window as unknown as { frappe?: { csrf_token?: string } }).frappe?.csrf_token;
   const response = await fetch(url, {
@@ -71,7 +79,7 @@ async function request<T>(url: string, params: Record<string, unknown>): Promise
     throw new RequestError(
       messages[0] || data.exception || response.statusText,
       messages,
-      data.exc_type || null,
+      data.exc_type || null
     );
   }
   return data.message as T;
@@ -84,16 +92,76 @@ function call<T>(method: string, params: Record<string, unknown> = {}): Promise<
 export const api = {
   getContext: (company?: string) => call<HubContext>("get_context", { company }),
 
+  // ---- needs action, follow up, history
+  getActionItems: (company: string) => call<ActionItems>("get_action_items", { company }),
+  snooze: (doctype: FollowUpDoctype, name: string, until: string, reason: string) =>
+    call<FollowUpState>("snooze", {
+      reference_doctype: doctype,
+      reference_name: name,
+      until,
+      reason,
+    }),
+  wake: (doctype: FollowUpDoctype, name: string) =>
+    call<FollowUpState>("wake", {
+      reference_doctype: doctype,
+      reference_name: name,
+    }),
+  assign: (doctype: FollowUpDoctype, name: string, user: string, note?: string) =>
+    call<FollowUpState>("assign", {
+      reference_doctype: doctype,
+      reference_name: name,
+      user,
+      note,
+    }),
+  searchOwners: (txt: string) => call<{ value: string; label: string }[]>("search_owners", { txt }),
+  addNote: (doctype: FollowUpDoctype, name: string, text: string) =>
+    call<{ comment: string }>("add_note", {
+      reference_doctype: doctype,
+      reference_name: name,
+      text,
+    }),
+  getHistory: (
+    company: string,
+    filters: {
+      start?: number;
+      limit?: number;
+      user?: string;
+      search?: string;
+    } = {}
+  ) => call<HistoryPage>("get_history", { company, ...filters }),
+  setDigest: (enabled: boolean) =>
+    call<{ digest: boolean }>("set_digest", { enabled: enabled ? 1 : 0 }),
+  scheduleRetry: (paymentRequest: string, on: string) =>
+    call<{
+      retry_on?: string;
+      retried?: { payment_request: string; status: string };
+    }>("schedule_retry", {
+      payment_request: paymentRequest,
+      on,
+    }),
+  cancelRetry: (doctype: FollowUpDoctype, name: string) =>
+    call<Record<string, never>>("cancel_retry", {
+      reference_doctype: doctype,
+      reference_name: name,
+    }),
+
   // ---- pay
   getPayOverview: (company: string, bankAccount?: string | null) =>
-    call<PayOverview>("get_pay_overview", { company, bank_account: bankAccount }),
+    call<PayOverview>("get_pay_overview", {
+      company,
+      bank_account: bankAccount,
+    }),
   getPayables: (company: string, filters: { dueBefore?: string; supplier?: string } = {}) =>
     call<Payable[]>("get_payables", {
       company,
       due_before: filters.dueBefore,
       supplier: filters.supplier,
     }),
-  getSupplierItems: (company: string, view: PayView, filters: { dueBefore?: string; supplier?: string } = {}) =>
+  getSupplierItems: (
+    company: string,
+    view: PayView,
+    filters: { dueBefore?: string; supplier?: string } = {}
+  ) =>
     call<SupplierItem[]>("get_supplier_items", {
       company,
       view,
@@ -101,7 +169,9 @@ export const api = {
       supplier: filters.supplier,
     }),
   releaseHold: (purchaseInvoice: string) =>
-    call<{ name: string }>("release_hold", { purchase_invoice: purchaseInvoice }),
+    call<{ name: string }>("release_hold", {
+      purchase_invoice: purchaseInvoice,
+    }),
 
   // ---- pay / record payment dialog
   getOpenInvoices: (args: {
@@ -144,9 +214,9 @@ export const api = {
   searchParties: (doctype: "Supplier" | "Customer", txt: string) =>
     request<{ value: string; description?: string; label?: string }[]>(
       "/api/method/frappe.desk.search.search_link",
-      { doctype, txt, page_length: 10 },
+      { doctype, txt, page_length: 10 }
     ),
-  listRuns: (company: string, lane: Lane, limit?: number) =>
+  listRuns: (company: string, lane: RunLane, limit?: number) =>
     call<RunSummary[]>("list_runs", { company, lane, limit }),
   createOrExtendRun: (args: {
     company: string;
@@ -182,11 +252,12 @@ export const api = {
       reason_code: reasonCode,
       bank_transaction: bankTransaction,
     }),
-  getExceptions: (company: string, lane: Lane) =>
+  getExceptions: (company: string, lane: RunLane) =>
     call<HubException[]>("get_exceptions", { company, lane }),
 
   // ---- collect
-  getCollectOverview: (company: string) => call<CollectOverview>("get_collect_overview", { company }),
+  getCollectOverview: (company: string) =>
+    call<CollectOverview>("get_collect_overview", { company }),
   getReceivables: (company: string) => call<Receivable[]>("get_receivables", { company }),
   createDirectDebitRun: (company: string, invoices: string[], collectionDate: string) =>
     call<{ name: string }>("create_direct_debit_run", {
@@ -200,7 +271,11 @@ export const api = {
   recordDirectDebitRunReturn: (
     name: string,
     row: string,
-    values: { reasonCode?: string; bankTransaction?: string; feeAmount?: number },
+    values: {
+      reasonCode?: string;
+      bankTransaction?: string;
+      feeAmount?: number;
+    }
   ) =>
     call<DirectDebitRun>("record_direct_debit_run_return", {
       name,
@@ -211,25 +286,36 @@ export const api = {
     }),
   getCustomerIssues: (company: string) => call<CustomerIssues>("get_customer_issues", { company }),
   getCustomerItem: (doctype: string, name: string) =>
-    call<CustomerItem>("get_customer_item", { reference_doctype: doctype, reference_name: name }),
+    call<CustomerItem>("get_customer_item", {
+      reference_doctype: doctype,
+      reference_name: name,
+    }),
   sendNewPaymentLink: (doctype: string, name: string) =>
     call<{ payment_request: string }>("send_new_payment_link", {
       reference_doctype: doctype,
       reference_name: name,
     }),
   retryPayment: (paymentRequest: string) =>
-    call<{ payment_request: string; status: string }>("retry_payment", { payment_request: paymentRequest }),
+    call<{ payment_request: string; status: string }>("retry_payment", {
+      payment_request: paymentRequest,
+    }),
   rePresentDebit: (salesInvoice: string, collectionDate: string) =>
     call<{ name: string }>("re_present_debit", {
       sales_invoice: salesInvoice,
       collection_date: collectionDate,
     }),
   refreshPaymentStatus: (paymentRequest: string) =>
-    call<{ status: string }>("refresh_payment_status", { payment_request: paymentRequest }),
+    call<{ status: string }>("refresh_payment_status", {
+      payment_request: paymentRequest,
+    }),
   sendPaymentLink: (salesInvoice: string) =>
-    call<{ payment_request: string }>("send_payment_link", { sales_invoice: salesInvoice }),
+    call<{ payment_request: string }>("send_payment_link", {
+      sales_invoice: salesInvoice,
+    }),
   createReminder: (salesInvoice: string) =>
-    call<{ dunning: string }>("create_reminder", { sales_invoice: salesInvoice }),
+    call<{ dunning: string }>("create_reminder", {
+      sales_invoice: salesInvoice,
+    }),
 
   // ---- existing endpoints
   setReferenceBankDetails: (args: {
@@ -247,12 +333,16 @@ export const api = {
         iban: args.iban,
         bic: args.bic,
         bank: args.bank,
-      },
+      }
     ),
   /** The rows of a Payment Order, to turn a check's row idx into the row name. */
   getOrderReferences: (name: string) =>
-    request<{ references: { name: string; idx: number; supplier: string | null; bank_account: string | null }[] }>(
-      "/api/method/frappe.client.get",
-      { doctype: "Payment Order", name },
-    ),
+    request<{
+      references: {
+        name: string;
+        idx: number;
+        supplier: string | null;
+        bank_account: string | null;
+      }[];
+    }>("/api/method/frappe.client.get", { doctype: "Payment Order", name }),
 };
