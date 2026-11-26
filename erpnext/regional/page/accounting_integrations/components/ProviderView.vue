@@ -92,8 +92,9 @@ function open_form() {
 	frappe.set_route("Form", doctype, name);
 }
 
+// the settings dialog sets the connection up when the company has none
 function set_up() {
-	frappe.new_doc(props.provider.connection.doctype, { company: props.company });
+	settings_open.value = true;
 }
 
 // the actions a reader cannot run are hidden, and those that only open a page stay
@@ -198,7 +199,6 @@ const allowed = (action) => action && (action.route || can_write.value);
 		</template>
 
 		<SettingsDialog
-			v-if="configured"
 			v-model:open="settings_open"
 			:company="company"
 			:provider="provider"
