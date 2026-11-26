@@ -4,7 +4,8 @@ import frappe
 
 from erpnext.accounts.doctype.account.test_account import create_account
 from erpnext.accounts.doctype.pos_profile.test_pos_profile import make_pos_profile
-from erpnext.accounts.party import (
+from erpnext.accounts.party import (  # @dokos
+	get_default_contact,
 	get_default_price_list,
 	get_party_account,
 	get_party_details,
@@ -206,6 +207,31 @@ class PartyTestCase(ERPNextTestSuite):
 			details = get_purchase_receipt_party_details(supplier, other_address)
 		self.assertEqual(details.billing_address, other_address)
 		self.assertIn("1 Billing Street", details.billing_address_display)
+
+	# @dokos: a disabled (former) billing contact is not the default contact of the party
+	def test_disabled_contact_should_not_be_the_default_contact(self):
+		customer = self.create_customer()
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": frappe.generate_hash(length=10),
+				"is_billing_contact": 1,
+				"links": [{"link_doctype": "Customer", "link_name": customer.name}],
+			}
+		).insert(ignore_permissions=True)
+		self.assertEqual(get_default_contact("Customer", customer.name), contact.name)
+
+		contact.disabled = 1
+		contact.save(ignore_permissions=True)
+		self.assertIsNone(get_default_contact("Customer", customer.name))
+
+		# disabling the contact also clears the customer's primary contact
+		customer.db_set("customer_primary_contact", contact.name)
+		contact.disabled = 0
+		contact.save(ignore_permissions=True)
+		contact.disabled = 1
+		contact.save(ignore_permissions=True)
+		self.assertIsNone(frappe.db.get_value("Customer", customer.name, "customer_primary_contact"))
 
 	def create_user_with_price_list_permissions(self, price_lists, applicable_for=None):
 		user = frappe.get_doc(

@@ -392,3 +392,20 @@ class TestDokosContactUsDefaultSubject(ERPNextTestSuite):
 		system_language = frappe.db.get_single_value("System Settings", "language")
 		title = frappe.db.get_value("Opportunity", {"contact_email": sender}, "title")
 		self.assertEqual(title, _("Website Query", system_language))
+
+
+class TestDokosPartyTestModuleIntegrity(ERPNextTestSuite):
+	"""@dokos: ``erpnext/accounts/test_party.py`` carries a fork-owned test: a disabled
+	(former) billing contact is not the party's default contact. The PR #69646 port
+	(MR !16132) resolved its conflict with -Xtheirs and replaced it, and its
+	``get_default_contact`` import, with the upstream billing-address test at the same
+	anchor. Guarded by binding: a method is only on the class if it is actually defined."""
+
+	def test_the_fork_owned_tests_stay_defined(self):
+		from erpnext.accounts.test_party import PartyTestCase
+
+		self.assertTrue(
+			hasattr(PartyTestCase, "test_disabled_contact_should_not_be_the_default_contact"),
+			"@dokos test_disabled_contact_should_not_be_the_default_contact was dropped "
+			"from test_party.py by an upstream port",
+		)

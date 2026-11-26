@@ -293,6 +293,8 @@ CRM / i18n
 - Contact Us send_message defaults the subject to "Website Query" in the system language
   (commit ad28a30a83c); the PR #61747 port (MR !13817) -Xtheirs conflict dropped it
                                                             -> HERE (TestDokosContactUsDefaultSubject)
+- accounts/test_party.py keeps test_disabled_contact_should_not_be_the_default_contact; the PR
+  #69646 port (MR !16132) -Xtheirs conflict replaced it  -> HERE (TestDokosPartyTestModuleIntegrity)
 - Tests converting a Lead set customer_group explicitly: the dokos default Customer Group is a
   group node, which Customer refuses (dropped by the PR #60279 port's test re-import, MR !12689)
                                                             -> inline # @dokos in crm/doctype/lead/test_lead.py,
@@ -1600,6 +1602,7 @@ from erpnext.tests.dokos_specificities.crm import (
 	TestDokosLinkOpenEventsUsesReference,
 	TestDokosOpportunityItemDetails,
 	TestDokosOpportunityStatusFallback,
+	TestDokosPartyTestModuleIntegrity,
 	TestDokosTodaysEventReopensViaEventLinks,
 )
 from erpnext.tests.dokos_specificities.doctype_json_integrity import (
@@ -1908,6 +1911,7 @@ __all__ = [
 	"TestDokosNoLinkedLedgerDeletionOnTrash",
 	"TestDokosOpportunityItemDetails",
 	"TestDokosOpportunityStatusFallback",
+	"TestDokosPartyTestModuleIntegrity",
 	"TestDokosOutstandingReferencesIgnorePermissions",
 	"TestDokosPMViewEndpoints",
 	"TestDokosPOSCustomerEmailValidation",
