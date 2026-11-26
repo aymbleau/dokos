@@ -20,7 +20,9 @@ from erpnext.regional.france.integrations.myunisoft import (
 	sync,
 	tasks,
 )
-from erpnext.regional.france.integrations.provider import AccountingIntegrationProvider
+from erpnext.regional.france.integrations.provider import AccountingIntegrationProvider, action
+
+IMPORT_LOG = "MyUnisoft Import Log"
 
 
 class MyUnisoftProvider(AccountingIntegrationProvider):
@@ -32,6 +34,7 @@ class MyUnisoftProvider(AccountingIntegrationProvider):
 	def get_actions(self) -> dict:
 		return {
 			"test_connection": connection.test_connection,
+			"fetch_society": connection.fetch_society,
 			"preview_send": exporter.preview_export,
 			"send": sync.enqueue_push,
 			"retry_failed": sync.enqueue_retry,
@@ -61,7 +64,7 @@ class MyUnisoftProvider(AccountingIntegrationProvider):
 		return {
 			"state": state,
 			"society_id": self.settings.myunisoft_society_id,
-			"access_type": self.settings.access_type,
+			"access_type": _(self.settings.access_type) if self.settings.access_type else None,
 			"health": health,
 		}
 
@@ -69,50 +72,64 @@ class MyUnisoftProvider(AccountingIntegrationProvider):
 		return [self.send_card(), self.import_card(), self.attachments_card(), self.balance_card()]
 
 	def send_card(self) -> dict:
+		failed = self.count_synced("Failed")
 		return exchange(
 			"send",
+			"Send",
 			_("Send entries"),
-			_("Daily") if self.settings.enable_sync else _("Manual"),
+			schedule(self.settings.enable_sync),
 			self.last_run("Send", whole_runs_only=True),
 			metric=(self.count_synced("Sent"), _("entries in MyUnisoft")),
-			details=[(_("Failed"), self.count_synced("Failed"))],
-			actions=["send", "retry_failed"],
+			details=[(_("Failed"), failed)],
+			actions=[
+				action("send", _("Send now"), args="period", preview="preview_send", primary=True),
+				action("retry_failed", _("Retry failed"), disabled=not failed),
+			],
 		)
 
 	def import_card(self) -> dict:
 		return exchange(
 			"import",
+			"Import",
 			_("Import entries"),
-			_("Daily") if self.settings.enable_import else _("Manual"),
+			schedule(self.settings.enable_import),
 			self.last_run("Import", whole_runs_only=True),
 			metric=(self.count_imports("Pending Review"), _("waiting for review")),
 			details=[
 				(_("Accepted"), self.count_imports("Accepted")),
 				(_("Blocked"), self.count_imports("Failed")),
 			],
-			actions=["fetch_imports"],
+			actions=[
+				self.review_imports(_("Review entries"), primary=True),
+				action("fetch_imports", _("Fetch new"), args="period", preview="preview_import"),
+			],
 		)
 
 	def attachments_card(self) -> dict:
 		enabled = self.settings.push_attachments
 		return exchange(
 			"attachments",
+			"Attachments",
 			_("Attachments"),
-			_("Daily") if enabled else _("Off"),
+			schedule(enabled, off=_("Off")),
 			self.last_run("Attachments"),
 			metric=(self.count_synced("Sent", attachments_pushed=1), _("entries with their documents")),
-			actions=["send_attachments"] if enabled else [],
+			actions=[action("send_attachments", _("Send now"), primary=True)] if enabled else [],
 		)
 
 	def balance_card(self) -> dict:
 		enabled = self.settings.enable_reconciliation
 		return exchange(
 			"balance_check",
+			"Balance Check",
 			_("Balance check"),
-			_(self.settings.reconciliation_frequency or "Monthly") if enabled else _("Off"),
+			schedule(enabled, _(self.settings.reconciliation_frequency or "Monthly"), _("Off")),
 			self.last_run("Balance Check"),
 			details=[(_("Tolerance"), self.settings.reconciliation_tolerance)],
-			actions=["check_balances"],
+			actions=[
+				action("check_balances", _("Check balances"), primary=True),
+				action("balances_report", _("Open report"), route=self.report("MyUnisoft Reconciliation")),
+			],
 		)
 
 	def get_attention(self) -> list[dict]:
@@ -123,13 +140,17 @@ class MyUnisoftProvider(AccountingIntegrationProvider):
 				attention(
 					"imports",
 					_("{0} entries typed in MyUnisoft wait for your review.").format(pending),
-					"review_imports",
+					self.review_imports(_("Review")),
 				)
 			)
 		failed = self.count_synced("Failed")
 		if failed:
 			items.append(
-				attention("failed", _("{0} entries could not be sent.").format(failed), "retry_failed")
+				attention(
+					"failed",
+					_("{0} entries could not be sent.").format(failed),
+					action("retry_failed", _("Retry")),
+				)
 			)
 		blocked = [row.accounting_journal for row in self.settings.journal_mappings if row.blocked]
 		if blocked:
@@ -147,7 +168,7 @@ class MyUnisoftProvider(AccountingIntegrationProvider):
 				attention(
 					"health",
 					_("The last connection check failed: {0}").format(health["summary"]),
-					"test_connection",
+					action("test_connection", _("Test again")),
 				)
 			)
 		return items
@@ -161,39 +182,130 @@ class MyUnisoftProvider(AccountingIntegrationProvider):
 				_("{0} linked, {1} on blocked MyUnisoft journals").format(
 					len(journals), len([row for row in journals if row.blocked])
 				),
-				"sync_journals",
+				action("sync_journals", _("Link")),
 			),
 			setup_row(
 				"accounts",
 				_("Accounts"),
 				_("Matched by number, {0} overrides").format(len(self.settings.account_mappings)),
+				action("edit_accounts", _("Edit"), route=["Form", self.connection_doctype, self.company]),
 			),
 			setup_row(
 				"fiscal_years",
 				_("Fiscal years"),
 				_("Created in MyUnisoft when they have entries"),
-				"create_fiscal_years",
+				action("create_fiscal_years", _("Create missing")),
 			),
 			setup_row(
 				"chart",
 				_("Chart of accounts"),
 				_("Compare the Dokos and MyUnisoft charts"),
-				route=["query-report", "MyUnisoft Chart of Accounts Reconciliation"],
+				action(
+					"compare_charts",
+					_("Compare"),
+					route=self.report("MyUnisoft Chart of Accounts Reconciliation"),
+				),
 			),
 		]
+
+	def get_more_actions(self) -> list[dict]:
+		actions = [action("fetch_society", _("Read the folder from the token"))]
+		if self.settings.push_opening_entries != "Never":
+			actions.append(action("send_opening_entry", _("Send an opening entry"), args="fiscal_year"))
+		actions.append(
+			action(
+				"tracked_entries",
+				_("Tracked entries"),
+				route=["List", "MyUnisoft Entry Sync", {"company": self.company}],
+			)
+		)
+		return actions
+
+	def describe_result(self, action: str, result) -> dict:
+		describe = RESULTS.get(action)
+		return describe(result) if describe else super().describe_result(action, result)
+
+	def review_imports(self, label, primary=False) -> dict:
+		# The review panel comes later. Until then, the list of staged entries.
+		route = ["List", IMPORT_LOG, {"company": self.company, "status": "Pending Review"}]
+		return action("review_imports", label, route=route, primary=primary)
+
+	def report(self, name: str) -> list:
+		return ["query-report", name, {"company": self.company}]
 
 	def count_synced(self, status: str, **filters) -> int:
 		return frappe.db.count("MyUnisoft Entry Sync", {"company": self.company, "status": status, **filters})
 
 	def count_imports(self, status: str) -> int:
-		return frappe.db.count("MyUnisoft Import Log", {"company": self.company, "status": status})
+		return frappe.db.count(IMPORT_LOG, {"company": self.company, "status": status})
 
 
-def exchange(key, label, schedule, last, metric=None, details=(), actions=()) -> dict:
+def connection_result(result: dict) -> dict:
+	ok = result.get("status") == "ok"
+	return message(result.get("message") or "", ok)
+
+
+def society_result(result: dict) -> dict:
+	return message(_("Folder {0}, society {1}").format(result.get("name"), result.get("society_id")))
+
+
+def journals_result(result: dict) -> dict:
+	text = _("{0} journals linked, {1} on blocked journals, {2} left to link by hand").format(
+		len(result["added"]), len(result["blocked"]), len(result["skipped"])
+	)
+	return message(text, not result["skipped"], warn=bool(result["skipped"]))
+
+
+def fiscal_years_result(result: dict) -> dict:
+	created, failed = result["created"], result["failed"]
+	if failed:
+		return message(_("Could not create: {0}").format(", ".join(f["fiscal_year"] for f in failed)), False)
+	if created:
+		return message(_("Created in MyUnisoft: {0}").format(", ".join(created)))
+	return message(_("Every fiscal year with entries already exists in MyUnisoft."))
+
+
+def opening_result(result: dict) -> dict:
+	if result.get("pushed"):
+		return message(_("Opening entry sent as MyUnisoft entry {0}").format(result["myunisoft_entry_id"]))
+	if result.get("already_present"):
+		return message(_("MyUnisoft already has this opening entry."))
+	if result.get("error"):
+		return message(result["error"], False)
+	problems = [p["message"] for p in result.get("reason") or [] if p.get("severity") == "error"]
+	return message(" ".join(problems) or _("Nothing to send."), False, warn=not problems)
+
+
+def message(text: str, ok: bool = True, warn: bool = False) -> dict:
+	return {"message": text, "indicator": "orange" if warn else "green" if ok else "red"}
+
+
+#: Actions whose result is not a plain sentence.
+RESULTS = {
+	"test_connection": connection_result,
+	"fetch_society": society_result,
+	"sync_journals": journals_result,
+	"create_fiscal_years": fiscal_years_result,
+	"send_opening_entry": opening_result,
+	"preview_send": lambda result: {"message": None, "indicator": None},
+	"preview_import": lambda result: {"message": None, "indicator": None},
+}
+
+
+def schedule(enabled, every=None, off=None) -> tuple[str, bool]:
+	"""The card's badge: how often it runs by itself, or that it does not."""
+	if enabled:
+		return every or _("Daily"), True
+	return off or _("Manual"), False
+
+
+def exchange(key, log_exchange, label, runs, last, metric=None, details=(), actions=()) -> dict:
 	return {
 		"id": key,
+		"exchange": log_exchange,
 		"label": label,
-		"schedule": schedule,
+		"schedule": runs[0],
+		"scheduled": runs[1],
 		"last_run": last,
 		"metric": metric and {"value": metric[0], "label": metric[1]},
 		"details": [{"label": key, "value": value} for key, value in details],
@@ -201,9 +313,9 @@ def exchange(key, label, schedule, last, metric=None, details=(), actions=()) ->
 	}
 
 
-def attention(key, message, action=None) -> dict:
-	return {"id": key, "message": message, "action": action}
+def attention(key, text, action=None) -> dict:
+	return {"id": key, "message": text, "action": action}
 
 
-def setup_row(key, label, description, action=None, route=None) -> dict:
-	return {"id": key, "label": label, "description": description, "action": action, "route": route}
+def setup_row(key, label, description, action=None) -> dict:
+	return {"id": key, "label": label, "description": description, "action": action}
