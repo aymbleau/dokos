@@ -673,8 +673,11 @@ class StockReservationEntry(Document):
 			)
 			frappe.throw(msg)
 
-		if self.delivered_qty > 0:
-			msg = _("Stock Reservation Entry cannot be updated as it has been delivered.")
+		used_qty = flt(self.delivered_qty) + flt(self.consumed_qty) + flt(self.transferred_qty)
+		if flt(used_qty, self.precision("reserved_qty")) > 0 and not self.is_child_table_same("sb_entries"):
+			msg = _(
+				"Serial and Batch Reservation cannot be updated as the Stock Reservation Entry has already been delivered, consumed or transferred."
+			)
 			frappe.throw(msg)
 
 	def validate_with_allowed_qty(self, qty_to_be_reserved: float) -> None:
@@ -1127,9 +1130,7 @@ def get_sre_held_qty_for_voucher_detail_nos(voucher_detail_nos: list[str]) -> di
 	return {voucher_detail_no: flt(qty) for voucher_detail_no, qty in data}
 
 
-def get_sre_reserved_serial_nos_details(
-	item_code: str, warehouse: str, serial_nos: list | None = None
-) -> dict:
+def get_sre_reserved_serial_nos_details(item_code: str, warehouse: str, serial_nos: list = None) -> dict:
 	"""Returns a dict of `Serial No` reserved in Stock Reservation Entry. The dict is like {serial_no: sre_name, ...}"""
 
 	sre = frappe.qb.DocType("Stock Reservation Entry")

@@ -43,6 +43,7 @@ Purchase Order: preserve drop-ship allowance import and regression cases -> HERE
 Item manufacturer: preserve whitelisted lookup argument annotations -> HERE (TestDokosItemManufacturerAnnotations)
 Asset item details: preserve whitelisted argument annotations -> HERE (TestDokosAssetItemDetailsAnnotations)
 Journal Entry: preserve exchange rate argument annotations -> HERE (TestDokosJournalExchangeRateAnnotations)
+Sales Invoice: create_invoice_discounting keeps its argument annotations -> HERE (TestDokosInvoiceDiscountingAnnotations)
 Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
 
@@ -1162,7 +1163,10 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
   filter landed on a re-added stock_entry.py copy in MR !14827)
                                                                 -> HERE (TestDokosStockEntryHandlerNotShadowed)
 - StockEntry (and the other classes of stock_entry.py) define each method once (MR !13443
-  re-inserted upstream's class body as a 2nd copy of 64 methods)
+  re-inserted upstream's class body as a 2nd copy of 64 methods; MR !16127, upstream #69060
+  Return of Components reservation, did it again with ~1770 lines and an unterminated string:
+  the fix belongs in the fork's single reserve_stock_for_subcontracting /
+  cancel_stock_reservation_entries_for_subcontracting)
                                                                 -> HERE (TestDokosStockEntryHandlerNotShadowed)
 - every self.<method>() call in stock_entry.py / stock_entry_handler/* classes resolves (MR
   !13600 deleted the @dokos remove_fg_completed_qty and kept its call in validate(); the same
@@ -17744,3 +17748,17 @@ class TestDokosSalesOrderStatusRefreshesCollection(ERPNextTestSuite):
 			):
 				sales_order.SalesOrder.update_status(doc, status)
 			refresh.assert_called_once_with(["SO-GUARD-0001"])
+
+
+class TestDokosInvoiceDiscountingAnnotations(ERPNextTestSuite):
+	"""Sales Invoice -> Invoice Discounting endpoint keeps whitelist argument validation."""
+
+	def test_create_invoice_discounting_annotations(self):
+		from frappe.model.document import Document
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import create_invoice_discounting
+
+		self.assertEqual(
+			create_invoice_discounting.__annotations__,
+			{"source_name": str, "target_doc": str | Document | None},
+		)
