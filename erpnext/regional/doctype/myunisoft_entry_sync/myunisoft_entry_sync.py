@@ -62,9 +62,12 @@ def retry(names: list[str] | str) -> int:
 	closed or absent exercice) and retrying them would just fail again, while ``Sent`` ones
 	must never be re-pushed.
 	"""
-	frappe.has_permission("MyUnisoft Entry Sync", "write", throw=True)
+	from erpnext.regional.france.integrations.myunisoft.connection import check_access
+
 	if isinstance(names, str):
 		names = frappe.parse_json(names)
+	for company in {frappe.db.get_value("MyUnisoft Entry Sync", name, "company") for name in names or []}:
+		check_access(company, "write", "MyUnisoft Entry Sync")
 
 	reset = 0
 	for name in names or []:

@@ -23,7 +23,12 @@ from erpnext.regional.doctype.accounting_integration_log.accounting_integration_
 	last_run,
 	record_run,
 )
-from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER, get_client, get_connection
+from erpnext.regional.france.integrations.myunisoft.connection import (
+	PROVIDER,
+	check_access,
+	get_client,
+	get_connection,
+)
 from erpnext.regional.france.integrations.myunisoft.mapping import (
 	build_account_number_map,
 	canonical_account_number,
@@ -386,7 +391,7 @@ def build_import(company: str, from_date, to_date, connection=None) -> dict:
 @frappe.whitelist()
 def preview_import(company: str, from_date: str, to_date: str) -> dict:
 	"""Desk action: what would be staged for review, and what blocks it. Writes nothing."""
-	frappe.has_permission("MyUnisoft Connection", "read", throw=True)
+	check_access(company, "read")
 	rows = build_import(company, from_date, to_date)["rows"]
 
 	problems: dict[str, dict] = {}
@@ -432,7 +437,7 @@ def get_or_create_import_row(company: str, connection: str, myunisoft_entry_id: 
 @frappe.whitelist()
 def stage_import(company: str, from_date: str, to_date: str) -> dict:
 	"""Log every import candidate for review. Never creates a Journal Entry."""
-	frappe.has_permission("MyUnisoft Import Log", "write", throw=True)
+	check_access(company, "write", "MyUnisoft Import Log")
 	started_at = now_datetime()
 	connection = get_connection(company, enabled_only=False)
 	result = build_import(company, from_date, to_date)
@@ -491,7 +496,7 @@ def log_staging(company: str, from_date, to_date, counts: dict, started_at) -> N
 @frappe.whitelist()
 def enqueue_stage_import(company: str, from_date: str, to_date: str) -> str:
 	"""Desk action: stage the period's import candidates in the background."""
-	frappe.has_permission("MyUnisoft Import Log", "write", throw=True)
+	check_access(company, "write", "MyUnisoft Import Log")
 	frappe.enqueue(
 		"erpnext.regional.france.integrations.myunisoft.importer.stage_import",
 		queue="long",
@@ -525,8 +530,8 @@ def accept_import_log(name: str) -> dict:
 	``MyUnisoft Entry Sync`` row pre-marked ``Sent`` so the next scheduled push never
 	re-discovers this brand-new local entry and pushes it back to MyUnisoft.
 	"""
-	frappe.has_permission("MyUnisoft Import Log", "write", throw=True)
 	row = frappe.get_doc("MyUnisoft Import Log", name)
+	check_access(row.company, "write", "MyUnisoft Import Log")
 
 	if row.status != "Pending Review":
 		frappe.throw(_("{0} is not pending review.").format(name))
@@ -662,8 +667,8 @@ def create_sent_entry_sync_row(
 @frappe.whitelist()
 def reject_import_log(name: str, reason: str | None = None) -> dict:
 	"""Record the decision not to import this entry. Creates nothing in Dokos."""
-	frappe.has_permission("MyUnisoft Import Log", "write", throw=True)
 	row = frappe.get_doc("MyUnisoft Import Log", name)
+	check_access(row.company, "write", "MyUnisoft Import Log")
 	if row.status not in ("Pending Review", "Failed"):
 		frappe.throw(_("{0} is already {1}.").format(name, row.status))
 
