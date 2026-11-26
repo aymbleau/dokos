@@ -28,7 +28,9 @@
 						<dt class="text-ink-gray-5">{{ __("Previous IBAN") }}</dt>
 						<dd class="ph-mono text-ink-gray-7">{{ change.previous_iban }}</dd>
 						<dt class="text-ink-gray-5">{{ __("New IBAN") }}</dt>
-						<dd class="ph-mono font-semibold text-ink-gray-9">{{ groupIban(change.iban) }}</dd>
+						<dd class="ph-mono font-semibold text-ink-gray-9">
+							{{ change.iban ? groupIban(change.iban) : change.iban_masked }}
+						</dd>
 						<template v-if="change.orders.length">
 							<dt class="text-ink-gray-5">{{ __("Waiting for it") }}</dt>
 							<dd class="text-ink-gray-9">{{ change.orders.join(", ") }}</dd>
@@ -80,9 +82,10 @@ import type { IbanChange } from "../types";
 /**
  * The "Confirm the new IBAN" check of a transfer file (payment_order/services/safeguards.py): a
  * supplier IBAN changed in the last 30 days blocks the approval and the release until someone
- * confirms it with the supplier. `known` saves a call when the caller already has the change.
+ * confirms it with the supplier. The change, with the full IBAN, is read when the dialog opens
+ * (get_iban_change checks the Bank Account permission).
  */
-const props = defineProps<{ open: boolean; bankAccount: string | null; known?: IbanChange | null }>();
+const props = defineProps<{ open: boolean; bankAccount: string | null }>();
 const emit = defineEmits<{ (e: "update:open", value: boolean): void; (e: "confirmed"): void }>();
 
 const change = ref<IbanChange | null>(null);
@@ -97,8 +100,8 @@ watch(
 		if (!open) return;
 		called.value = false;
 		error.value = null;
-		change.value = props.known || null;
-		if (change.value || !props.bankAccount) return;
+		change.value = null;
+		if (!props.bankAccount) return;
 		loading.value = true;
 		try {
 			change.value = await api.getIbanChange(props.bankAccount);
@@ -116,11 +119,12 @@ function groupIban(iban: string): string {
 }
 
 async function confirm() {
-	if (!change.value || !called.value) return;
+	const current = change.value;
+	if (!current?.iban || !called.value) return;
 	saving.value = true;
 	error.value = null;
 	try {
-		await api.confirmIban(change.value.bank_account, change.value.iban);
+		await api.confirmIban(current.bank_account, current.iban);
 		toast(__("IBAN confirmed: the files that pay it can go on"));
 		emit("update:open", false);
 		emit("confirmed");

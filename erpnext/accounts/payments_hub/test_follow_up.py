@@ -242,6 +242,7 @@ class TestIbanConfirmation(PaymentsHubPayTestCase):
 		self.assertEqual((item["kind"], item["severity"]), (needs_action.IBAN_CHANGED, "high"))
 		self.assertEqual(item["iban"]["orders"], [run["name"]])
 		self.assertEqual(item["iban"]["previous_iban"], "DE89 •••• 3000")
+		self.assertIsNone(item["iban"]["iban"])  # the full IBAN only through get_iban_change
 		self.assertEqual(api.get_iban_change(account)["iban"], bank_account.iban)
 
 		with patch.object(live, "notify") as notify:

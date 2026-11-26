@@ -519,8 +519,8 @@ export interface IbanChange {
   bank_account: string;
   supplier: string;
   supplier_name: string;
-  /** in full: it is read to the supplier on the phone */
-  iban: string;
+  /** in full, read to the supplier on the phone: only from get_iban_change (Bank Account read) */
+  iban: string | null;
   iban_masked: string;
   previous_iban: string;
   changed_by: string;

@@ -307,20 +307,22 @@ def _iban_items(company: str) -> list[dict]:
 				or change.supplier,
 				amount=flt(sum(flt(row.amount) for row in account_rows), 2),
 				currency=currency,
-				iban=iban_details(change, sorted({row.parent for row in account_rows})),
+				# masked only: the dialog reads the full IBAN through get_iban_change, which checks the
+				# Bank Account permission
+				iban=iban_details(change, sorted({row.parent for row in account_rows}), full=False),
 			)
 		)
 	return items
 
 
-def iban_details(change, orders: list[str]) -> dict:
+def iban_details(change, orders: list[str], full: bool = True) -> dict:
 	"""What the "Confirm the new IBAN" dialog shows: the new IBAN in full (it is read to the
-	supplier on the phone), the previous one masked, who changed it and when."""
+	supplier on the phone, ``full`` only), the previous one masked, who changed it and when."""
 	return {
 		"bank_account": change.bank_account,
 		"supplier": change.supplier,
 		"supplier_name": frappe.db.get_value("Supplier", change.supplier, "supplier_name") or change.supplier,
-		"iban": change.iban,
+		"iban": change.iban if full else None,
 		"iban_masked": mask_iban(change.iban),
 		"previous_iban": mask_iban(change.previous_iban),
 		"changed_by": change.changed_by,

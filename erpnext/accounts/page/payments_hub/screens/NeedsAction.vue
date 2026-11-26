@@ -242,7 +242,6 @@
 		<ConfirmIbanDialog
 			v-model:open="confirming.open"
 			:bank-account="confirming.change?.bank_account || null"
-			:known="confirming.change"
 			@confirmed="reload"
 		/>
 		<FollowUpDialog
