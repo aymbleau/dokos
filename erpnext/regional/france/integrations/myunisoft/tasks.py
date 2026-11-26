@@ -15,7 +15,11 @@ from erpnext.regional.doctype.accounting_integration_log.accounting_integration_
 	last_run,
 	record_run,
 )
-from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER, get_active_connections
+from erpnext.regional.france.integrations.myunisoft.connection import (
+	PROVIDER,
+	check_access,
+	get_active_connections,
+)
 
 #: Reconciliation frequency -> how many days must pass before running again.
 FREQUENCY_DAYS = {"Daily": 1, "Weekly": 7, "Monthly": 30}
@@ -95,7 +99,7 @@ def reconcile() -> None:
 
 def enqueue_balance_check(company: str) -> str:
 	"""The integrations page's "Check balances" action."""
-	frappe.has_permission("MyUnisoft Connection", "write", doc=company, throw=True)
+	check_access(company, "write")
 	frappe.enqueue(
 		"erpnext.regional.france.integrations.myunisoft.tasks.run_reconciliation_for",
 		queue="long",
