@@ -20,7 +20,9 @@ from erpnext.accounts.party import get_party_account, get_party_account_currency
 from erpnext.buying.utils import validate_for_items
 from erpnext.controllers.buying_controller import BuyingController, get_stock_qty_status_args
 from erpnext.controllers.mapper import get_qty_already_mapped
-from erpnext.controllers.status_updater import get_allowance_for  # @dokos: needed for drop-ship allowance checks
+from erpnext.controllers.status_updater import (
+	get_allowance_for,  # @dokos: needed for drop-ship allowance checks
+)
 from erpnext.controllers.taxes_and_totals import remove_margin
 from erpnext.manufacturing.doctype.blanket_order.blanket_order import (
 	validate_against_blanket_order,
@@ -552,8 +554,9 @@ class PurchaseOrder(BuyingController):
 		self.update_requested_qty()
 		self.update_ordered_qty()
 		self.update_reserved_qty_for_subcontract()
-		if status == "Closed" or was_closed:
-			self.update_subcontracting_order_status()
+		# reopening leaves the Subcontracting Orders closed: a user may have closed them on purpose
+		if status == "Closed":
+			self.close_subcontracting_orders()
 		self.update_blanket_order()
 		self.notify_update()
 		clear_doctype_notifications(self)
@@ -835,7 +838,7 @@ class PurchaseOrder(BuyingController):
 			if frappe.db.get_single_value("Buying Settings", "auto_create_subcontracting_order"):
 				make_subcontracting_order(self.name, save=True, notify=True)
 
-	def update_subcontracting_order_status(self):
+	def close_subcontracting_orders(self):
 		from erpnext.subcontracting.doctype.subcontracting_order.subcontracting_order import (
 			set_subcontracting_order_status as update_sco_status,
 		)
@@ -844,7 +847,7 @@ class PurchaseOrder(BuyingController):
 			for sco in frappe.get_all(
 				"Subcontracting Order", {"purchase_order": self.name, "docstatus": 1}, pluck="name"
 			):
-				update_sco_status(sco, "Closed" if self.status == "Closed" else None)
+				update_sco_status(sco, "Closed")
 
 
 @frappe.request_cache
