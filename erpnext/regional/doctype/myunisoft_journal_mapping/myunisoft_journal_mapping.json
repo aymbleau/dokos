@@ -10,7 +10,8 @@
   "myunisoft_diary_code",
   "myunisoft_diary_id",
   "diary_type_code",
-  "blocked"
+  "blocked",
+  "blocked_confirmed"
  ],
  "fields": [
   {
@@ -54,12 +55,22 @@
    "in_list_view": 1,
    "label": "Blocked",
    "read_only": 1
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "depends_on": "blocked",
+   "description": "The accountant confirmed that Dokos may post into this blocked journal.",
+   "fieldname": "blocked_confirmed",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Confirmed"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-08-03 16:00:00.000000",
+ "modified": "2026-11-26 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "MyUnisoft Journal Mapping",

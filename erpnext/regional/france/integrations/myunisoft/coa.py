@@ -15,7 +15,7 @@ import frappe
 from frappe import _
 
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
-from erpnext.regional.france.integrations.myunisoft.connection import get_client, get_connection
+from erpnext.regional.france.integrations.myunisoft.connection import check_access, get_client, get_connection
 from erpnext.regional.france.integrations.myunisoft.mapping import (
 	build_account_number_map,
 	canonical_account_number,
@@ -194,7 +194,7 @@ def _labels_differ(dokos_label: str | None, remote_label: str | None) -> bool:
 
 @frappe.whitelist()
 def get_comparison(company: str) -> dict:
-	frappe.has_permission("MyUnisoft Connection", "read", throw=True)
+	check_access(company, "read")
 	return compare(company)
 
 
@@ -206,7 +206,7 @@ def create_missing_in_myunisoft(company: str, account_numbers: list[str] | str |
 	references must exist first. The returned ``account_id`` is written into
 	``account_mappings`` so later runs make no upsert calls at all.
 	"""
-	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
+	check_access(company, "write")
 	if isinstance(account_numbers, str):
 		account_numbers = frappe.parse_json(account_numbers)
 
@@ -268,6 +268,7 @@ def create_missing_in_dokos(company: str, account_numbers: list[str] | str | Non
 	classification the FEC import uses so a MyUnisoft-originated account lands where a
 	FEC-originated one would.
 	"""
+	check_access(company)
 	frappe.has_permission("Account", "create", throw=True)
 	if isinstance(account_numbers, str):
 		account_numbers = frappe.parse_json(account_numbers)
