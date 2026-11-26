@@ -201,6 +201,22 @@ class TestDokosPaymentOrderRelease(ERPNextTestSuite):
 		self.assertIn("if self.is_payment_order_credit_transfer():", source)
 		self.assertIn("write_sepa_file(self)", source)
 
+	def test_changed_supplier_iban_is_confirmed_before_approval_and_release(self):
+		# payment_order/services/safeguards.py: the preflight shows the check, the approval and the
+		# release refuse an order while a supplier IBAN changed in the last 30 days is not confirmed
+		from erpnext.accounts.doctype.payment_order.services import approval, preflight, release
+
+		self.assertIn(
+			"validate_iban_changes_confirmed(order)", inspect.getsource(release.release_payment_order)
+		)
+		self.assertIn(
+			"validate_iban_changes_confirmed(doc)", inspect.getsource(approval.approve_payment_order)
+		)
+		self.assertIn("check_iban_changes(doc)", inspect.getsource(preflight.get_preflight))
+		self.assertIn("check_balance(doc)", inspect.getsource(preflight.get_preflight))
+		fields = {field.fieldname for field in frappe.get_meta("Bank Account").fields}
+		self.assertTrue({"iban_confirmed_for", "iban_confirmed_by", "iban_confirmed_on"} <= fields)
+
 	def test_released_orders_stay_in_the_cash_flow_forecast(self):
 		from erpnext.accounts.cash_flow_forecast.providers import payment_orders
 
@@ -244,7 +260,12 @@ class TestDokosPaymentOrderForms(ERPNextTestSuite):
 	def test_form_endpoints_are_whitelisted(self):
 		from erpnext.accounts.doctype.payment_order import payment_order
 
-		for name in ("get_preflight", "create_payment_order_from_invoices", "set_reference_bank_details"):
+		for name in (
+			"get_preflight",
+			"create_payment_order_from_invoices",
+			"set_reference_bank_details",
+			"confirm_iban",
+		):
 			method = getattr(payment_order, name, None)
 			self.assertTrue(callable(method), f"@dokos payment_order.{name} dropped")
 			self.assertIn(method, frappe.whitelisted, f"payment_order.{name} must stay whitelisted")

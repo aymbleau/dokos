@@ -55,6 +55,8 @@ HUB_ENDPOINTS = (
 	"set_digest",
 	"schedule_retry",
 	"cancel_retry",
+	"get_iban_change",
+	"confirm_iban",
 )
 
 

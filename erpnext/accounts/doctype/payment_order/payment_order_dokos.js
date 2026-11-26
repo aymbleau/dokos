@@ -112,6 +112,11 @@ erpnext.dokos.payment_order = {
 					.appendTo($issue)
 					.on("click", () => this.bank_details_dialog(frm, issue));
 			}
+			if (issue.code === "iban_changed" && issue.bank_account) {
+				$(`<button class="btn btn-xs btn-default">${__("Confirm the new IBAN")}</button>`)
+					.appendTo($issue)
+					.on("click", () => this.confirm_iban_dialog(frm, issue));
+			}
 		});
 
 		// two refreshes in a row both answer: keep one block
@@ -177,6 +182,52 @@ erpnext.dokos.payment_order = {
 					.then(() => {
 						dialog.hide();
 						frappe.show_alert({ message: __("Bank details saved"), indicator: "green" });
+						frm.reload_doc();
+					});
+			},
+		});
+		dialog.show();
+	},
+
+	// @dokos: a supplier IBAN changed in the last 30 days is confirmed with the supplier first
+	async confirm_iban_dialog(frm, issue) {
+		const iban = await frappe.db.get_value("Bank Account", issue.bank_account, "iban");
+		const current = iban?.message?.iban;
+		if (!current) {
+			return;
+		}
+		const dialog = new frappe.ui.Dialog({
+			title: __("Confirm the new IBAN of {0}", [issue.bank_account]),
+			fields: [
+				{
+					fieldname: "intro",
+					fieldtype: "HTML",
+					options: `<p>${issue.message}</p><p>${__("New IBAN")}: <strong>${frappe.utils.escape_html(
+						current
+					)}</strong></p>`,
+				},
+				{
+					fieldname: "called",
+					fieldtype: "Check",
+					label: __(
+						"I called the supplier at a number I already had, not one given with the new details, and they confirmed this IBAN"
+					),
+				},
+			],
+			primary_action_label: __("Confirm"),
+			primary_action: (values) => {
+				if (!values.called) {
+					frappe.msgprint(__("Call the supplier first, then tick the box"));
+					return;
+				}
+				frappe
+					.xcall("erpnext.accounts.doctype.payment_order.payment_order.confirm_iban", {
+						bank_account: issue.bank_account,
+						iban: current,
+					})
+					.then(() => {
+						dialog.hide();
+						frappe.show_alert({ message: __("IBAN confirmed"), indicator: "green" });
 						frm.reload_doc();
 					});
 			},

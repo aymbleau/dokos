@@ -160,6 +160,7 @@ function whyLabel(item: ActionItem): string {
 		due_soon: __("Due this week"),
 		needs_approval: __("To approve"),
 		not_on_statement: __("Not on the statement"),
+		iban_changed: __("New IBAN"),
 	}[item.kind];
 }
 
@@ -205,6 +206,14 @@ function whyDetail(item: ActionItem): string {
 			return __("{0} payments, waiting for an approver", [item.file?.count ?? 0]);
 		case "not_on_statement":
 			return __("Executed {0}, not matched on the statement", [formatDate(item.file?.execution_date)]);
+		case "iban_changed":
+			return item.iban
+				? __("Changed {0} ({1} → {2}): confirm it with the supplier", [
+						formatDate(item.iban.changed_on),
+						item.iban.previous_iban,
+						item.iban.iban_masked,
+				  ])
+				: "";
 		default:
 			return "";
 	}
@@ -228,6 +237,7 @@ function actionLabel(item: ActionItem): string {
 		release_hold: __("Release hold"),
 		open_file: __("Open file"),
 		match_bank: __("Match bank line"),
+		confirm_iban: __("Confirm IBAN…"),
 	}[action];
 }
 </script>

@@ -9,7 +9,7 @@ its lists through its own endpoints, which check the user's permissions."""
 import frappe
 
 EVENT = "payments_hub_update"
-FAILED, RETURNED, TO_APPROVE = "failed", "returned", "to_approve"
+FAILED, RETURNED, TO_APPROVE, IBAN = "failed", "returned", "to_approve", "iban"
 
 
 def notify(company: str | None, kind: str) -> None:

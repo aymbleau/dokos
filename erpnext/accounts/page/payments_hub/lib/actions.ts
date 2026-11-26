@@ -12,7 +12,8 @@ export type ItemAction =
   | "fix_bank"
   | "release_hold"
   | "open_file"
-  | "match_bank";
+  | "match_bank"
+  | "confirm_iban";
 
 export function itemAction(item: ActionItem): ItemAction {
   if (item.side === "customer") return item.customer.next_step.action;
@@ -25,6 +26,8 @@ export function itemAction(item: ActionItem): ItemAction {
       return "open_file";
     case "not_on_statement":
       return "match_bank";
+    case "iban_changed":
+      return "confirm_iban";
     default:
       // overdue, due soon, discount ending, transfer returned
       return "pay";

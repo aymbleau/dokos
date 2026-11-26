@@ -229,6 +229,32 @@ class TestFollowUp(PaymentsHubPayTestCase):
 			api.get_history("_Test Company that does not exist")
 
 
+class TestIbanConfirmation(PaymentsHubPayTestCase):
+	def test_changed_iban_in_an_open_file_needs_action_until_confirmed(self):
+		account = frappe.db.get_value("Supplier", self.supplier, "default_bank_account")
+		bank_account = frappe.get_doc("Bank Account", account)
+		bank_account.iban = "FR1420041010050500013M02606"
+		bank_account.save(ignore_version=False)  # tests skip the Version history unless asked
+		invoice = self.make_invoice(due_in=10)
+		run = api.create_or_extend_run(COMPANY, self.bank_account, add_days(nowdate(), 2), [invoice.name])
+
+		item = action_items()[f"Bank Account:{account}"]
+		self.assertEqual((item["kind"], item["severity"]), (needs_action.IBAN_CHANGED, "high"))
+		self.assertEqual(item["iban"]["orders"], [run["name"]])
+		self.assertEqual(item["iban"]["previous_iban"], "DE89 •••• 3000")
+		self.assertEqual(api.get_iban_change(account)["iban"], bank_account.iban)
+
+		with patch.object(live, "notify") as notify:
+			api.confirm_iban(account, bank_account.iban)
+		notify.assert_called_once_with(COMPANY, live.IBAN)
+		self.assertNotIn(f"Bank Account:{account}", action_items())
+		self.assertIsNone(api.get_iban_change(account))
+		rows = [r for r in history(search=run["name"]) if r["action"] == follow_up.IBAN_CONFIRMED]
+		self.assertEqual(len(rows), 1)
+		row = rows[0]
+		self.assertEqual((row["document_type"], row["document_name"]), ("Bank Account", account))
+
+
 class TestCustomerFollowUp(DirectDebitCollectionTestCase):
 	def overdue_invoice(self, days: int):
 		invoice = self.make_invoice(rate=60)

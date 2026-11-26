@@ -218,6 +218,8 @@ export interface PreflightIssue {
   code?: string;
   /** the idx of the Payment Order Reference row */
   reference_row?: number;
+  /** `iban_changed`: the supplier bank account whose new IBAN must be confirmed */
+  bank_account?: string;
 }
 
 export interface Preflight {
@@ -441,7 +443,8 @@ export type HubActionKey =
   | "snoozed"
   | "woken"
   | "assigned"
-  | "note";
+  | "note"
+  | "iban_confirmed";
 
 export interface HubAction {
   action: HubActionKey;
@@ -482,7 +485,8 @@ export type SupplierActionKind =
   | "discount_ends"
   | "due_soon"
   | "needs_approval"
-  | "not_on_statement";
+  | "not_on_statement"
+  | "iban_changed";
 
 export type Severity = "critical" | "high" | "watch";
 
@@ -507,6 +511,23 @@ export interface CustomerActionItem extends ActionItemBase {
   customer: CustomerIssue;
   supplier: null;
   file: null;
+  iban: null;
+}
+
+/** A supplier IBAN changed in the last 30 days that nobody confirmed (needs_action.iban_details). */
+export interface IbanChange {
+  bank_account: string;
+  supplier: string;
+  supplier_name: string;
+  /** in full: it is read to the supplier on the phone */
+  iban: string;
+  iban_masked: string;
+  previous_iban: string;
+  changed_by: string;
+  changed_by_name: string;
+  changed_on: string;
+  /** the files not released yet that pay it */
+  orders: string[];
 }
 
 export interface SupplierActionItem extends ActionItemBase {
@@ -522,6 +543,8 @@ export interface SupplierActionItem extends ActionItemBase {
     status: string;
     execution_date: string | null;
   } | null;
+  /** `iban_changed` items (the reference is the Bank Account) */
+  iban: IbanChange | null;
 }
 
 export type ActionItem = CustomerActionItem | SupplierActionItem;

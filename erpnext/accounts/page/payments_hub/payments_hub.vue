@@ -288,8 +288,9 @@ function onLiveUpdate(message: { company?: string; kind?: string } | null) {
 			failed: __("A customer payment just failed"),
 			returned: __("A direct debit just came back from the bank"),
 			to_approve: __("A transfer file waits for approval"),
+			iban: __("A new supplier IBAN was confirmed"),
 		}[message.kind || ""] || __("Something needs action");
-	toast(text, message.kind === "to_approve" ? "info" : "warning");
+	toast(text, message.kind === "to_approve" || message.kind === "iban" ? "info" : "warning");
 	updates.value++;
 }
 
