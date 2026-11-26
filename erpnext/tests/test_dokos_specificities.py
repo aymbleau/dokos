@@ -3594,6 +3594,8 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 
 		doc = SimpleNamespace(
 			is_return=0,
+			# the handler reads backflush_based_on off the BOM first (#68952)
+			bom_no=None,
 			work_order="_Test WO Guard",
 			fg_completed_qty=0,
 			items=[
@@ -3636,6 +3638,8 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		def make_handler(qty):
 			doc = SimpleNamespace(
 				is_return=0,
+				# the handler reads backflush_based_on off the BOM first (#68952)
+				bom_no=None,
 				work_order="_Test WO Guard",
 				fg_completed_qty=0,
 				items=[
