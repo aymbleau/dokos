@@ -31,6 +31,7 @@ from erpnext.accounts.doctype.payment_order.services.payments import (
 	get_unpaid_references,
 	make_supplier_payment_entries,
 )
+from erpnext.accounts.doctype.payment_order.services.safeguards import validate_iban_changes_confirmed
 from erpnext.accounts.sepa.file_builder import (
 	CreditTransferFileBuilder,
 	get_credit_transfer_settings,
@@ -182,6 +183,7 @@ def release_payment_order(payment_order: str) -> dict:
 	order = _get_order_for_update(payment_order)
 	_validate_can_release(order)
 	validate_approved_for_release(order)
+	validate_iban_changes_confirmed(order)  # @dokos
 
 	file_record = get_or_create_file_record(order)
 	transit_account = frappe.db.get_value(

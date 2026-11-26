@@ -15,6 +15,9 @@ from frappe.utils import comma_and, cstr, get_link_to_form
 
 from erpnext import _refuse
 
+# @dokos: set by payment_order/services/safeguards.py::confirm_iban only
+IBAN_CONFIRMATION_FIELDS = ("iban_confirmed_for", "iban_confirmed_by", "iban_confirmed_on")
+
 
 class BankAccount(Document):
 	# begin: auto-generated types
@@ -36,6 +39,9 @@ class BankAccount(Document):
 		company: DF.Link | None
 		disabled: DF.Check
 		iban: DF.Data | None
+		iban_confirmed_by: DF.Link | None
+		iban_confirmed_for: DF.Data | None
+		iban_confirmed_on: DF.Datetime | None
 		integration_id: DF.Data | None
 		is_card: DF.Check
 		is_company_account: DF.Check
@@ -66,6 +72,18 @@ class BankAccount(Document):
 		self.validate_is_company_account()
 		self.update_default_bank_account()
 		self.clear_card_holder_unless_credit_card()  # @dokos
+		self.keep_iban_confirmation()  # @dokos
+
+	def keep_iban_confirmation(self):  # @dokos
+		"""The IBAN confirmation (payment_order/services/safeguards.py) is only written by
+		``confirm_iban``, through ``db_set``: a save, from the form or the API, keeps the stored one."""
+		stored = (
+			frappe.db.get_value("Bank Account", self.name, IBAN_CONFIRMATION_FIELDS, as_dict=True)
+			if not self.is_new()
+			else None
+		) or {}
+		for fieldname in IBAN_CONFIRMATION_FIELDS:
+			self.set(fieldname, stored.get(fieldname))
 
 	def clear_card_holder_unless_credit_card(self):  # @dokos
 		if not self.is_credit_card:

@@ -23,7 +23,9 @@
 					<span class="ph-html" v-html="safeHtml(issue.message)" />
 					<div v-if="fixable(issue)" class="mt-1">
 						<Button size="sm" variant="outline" @click="emit('fix', issue)">{{
-							__("Add bank details")
+							issue.code === "iban_changed"
+								? __("Confirm the new IBAN…")
+								: __("Add bank details")
 						}}</Button>
 					</div>
 				</div>

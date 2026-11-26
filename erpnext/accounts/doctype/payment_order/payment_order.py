@@ -373,6 +373,14 @@ def get_preflight(name: str) -> dict:  # @dokos
 	return get_preflight(name)
 
 
+@frappe.whitelist(methods=["POST"])
+def confirm_iban(bank_account: str, iban: str) -> None:  # @dokos
+	"""Record that the user confirmed the changed IBAN of a supplier bank account with the supplier."""
+	from erpnext.accounts.doctype.payment_order.services.safeguards import confirm_iban
+
+	confirm_iban(bank_account, iban)
+
+
 @frappe.whitelist()
 def approve_payment_order(name: str) -> None:  # @dokos
 	"""Approve an order above the approval threshold (Payment Approver, not its creator)."""

@@ -31,6 +31,11 @@
   "column_break_12",
   "bank_account_no",
   "statement_password",
+  "iban_confirmation_section",
+  "iban_confirmed_for",
+  "column_break_iban_confirmation",
+  "iban_confirmed_by",
+  "iban_confirmed_on",
   "address_and_contact",
   "address_html",
   "website",
@@ -170,6 +175,40 @@
    "label": "Statement PDF Password"
   },
   {
+   "collapsible": 1,
+   "depends_on": "eval:doc.iban_confirmed_by",
+   "fieldname": "iban_confirmation_section",
+   "fieldtype": "Section Break",
+   "label": "IBAN confirmation"
+  },
+  {
+   "description": "The IBAN someone confirmed with the supplier after a change. A later change asks again before the next payment file.",
+   "fieldname": "iban_confirmed_for",
+   "fieldtype": "Data",
+   "label": "Confirmed IBAN",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_iban_confirmation",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "iban_confirmed_by",
+   "fieldtype": "Link",
+   "label": "Confirmed by",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "iban_confirmed_on",
+   "fieldtype": "Datetime",
+   "label": "Confirmed on",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "address_and_contact",
    "fieldtype": "Section Break",
    "label": "Address and Contact",
@@ -303,7 +342,7 @@
    "link_fieldname": "default_bank_account"
   }
  ],
- "modified": "2026-11-17 10:00:00.000000",
+ "modified": "2026-11-26 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Account",

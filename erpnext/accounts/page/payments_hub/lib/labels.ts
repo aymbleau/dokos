@@ -23,6 +23,7 @@ export function hubActionLabel(action: HubActionKey): string {
     woken: __("Brought back"),
     assigned: __("Owner assigned"),
     note: __("Note added"),
+    iban_confirmed: __("New IBAN confirmed with the supplier"),
   };
   return labels[action] || action;
 }

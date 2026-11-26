@@ -9,6 +9,7 @@ import type {
   HistoryPage,
   HubContext,
   HubException,
+  IbanChange,
   OpenInvoice,
   Payable,
   PaymentType,
@@ -242,6 +243,13 @@ export const api = {
     }),
   submitRun: (name: string) => call<Run>("submit_run", { name }),
   approveRun: (name: string) => call<Run>("approve_run", { name }),
+  getIbanChange: (bankAccount: string) =>
+    call<IbanChange | null>("get_iban_change", { bank_account: bankAccount }),
+  confirmIban: (bankAccount: string, iban: string) =>
+    call<{ bank_account: string; confirmed: boolean }>("confirm_iban", {
+      bank_account: bankAccount,
+      iban,
+    }),
   generateRunFile: (name: string) => call<Run>("generate_run_file", { name }),
   releaseRun: (name: string) => call<Run>("release_run", { name }),
   cancelRunRelease: (name: string) => call<Run>("cancel_run_release", { name }),

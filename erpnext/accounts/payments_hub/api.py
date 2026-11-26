@@ -15,6 +15,7 @@ from frappe import _
 from erpnext.accounts.payments_hub import collections as _collections
 from erpnext.accounts.payments_hub import digest as _digest
 from erpnext.accounts.payments_hub import follow_up as _follow_up
+from erpnext.accounts.payments_hub import live as _live
 from erpnext.accounts.payments_hub import needs_action as _needs_action
 from erpnext.accounts.payments_hub import payables as _payables
 from erpnext.accounts.payments_hub import payments as _payments
@@ -306,6 +307,52 @@ def approve_run(name: str) -> dict:
 	approve_payment_order(name)
 	log("Payment Order", name, _follow_up.FILE_APPROVED)
 	return _runs.get_run(name)
+
+
+@frappe.whitelist()
+def get_iban_change(bank_account: str) -> dict | None:
+	"""The unconfirmed IBAN change of a supplier bank account, for the confirmation dialog."""
+	from erpnext.accounts.doctype.payment_order.services.safeguards import get_iban_changes
+
+	check_hub_access()
+	frappe.has_permission("Bank Account", "read", doc=bank_account, throw=True)
+	change = get_iban_changes([bank_account]).get(bank_account)
+	return _needs_action.iban_details(change, []) if change else None
+
+
+@frappe.whitelist(methods=["POST"])
+def confirm_iban(bank_account: str, iban: str) -> dict:
+	"""Someone confirmed a changed supplier IBAN with the supplier: logged on the files not released
+	yet that pay it, so the History shows who vouched for it."""
+	from erpnext.accounts.doctype.payment_order.services.safeguards import confirm_iban as _confirm_iban
+	from erpnext.accounts.doctype.payment_order.services.safeguards import mask_iban
+
+	check_hub_access()
+	change = _confirm_iban(bank_account, iban)
+	orders = frappe.get_all(
+		"Payment Order Reference",
+		filters={"parenttype": "Payment Order", "bank_account": bank_account},
+		pluck="parent",
+		distinct=True,
+	)
+	companies = set()
+	for order in frappe.get_all(
+		"Payment Order",
+		filters={"name": ["in", orders or [""]], "docstatus": ["<", 2]},
+		fields=["name", "docstatus", "status", "company"],
+	):
+		if order.docstatus == 0 or order.status == "Payment Ordered":
+			log(
+				"Payment Order",
+				order.name,
+				_follow_up.IBAN_CONFIRMED,
+				_("{0}, was {1}").format(mask_iban(change.iban), mask_iban(change.previous_iban)),
+				("Bank Account", bank_account),
+			)
+			companies.add(order.company)
+	for company in companies:
+		_live.notify(company, _live.IBAN)
+	return {"bank_account": bank_account, "confirmed": True}
 
 
 @frappe.whitelist()
