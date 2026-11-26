@@ -692,9 +692,19 @@ class TestDokosBomCreatorItemSelection(ERPNextTestSuite):
 		tree = (root / "bom_tree.js").read_text()
 		self.assertIn("escape(__(row.uom", tree)
 		self.assertIn("escape(__(part.uom", tree)
-		operations = (root / "operations_editor.js").read_text()
-		self.assertIn("escape(__(this.get_material_uom(row)))", operations)
-		self.assertIn("const uom = __((part ? part.uom", operations)
+
+	def test_bom_creator_process_design_translates_uom_labels(self):
+		# @dokos: upstream PR #63842 replaced operations_editor.js with the Plant Builder
+		# process design island; its UOM labels must stay translated too.
+		root = Path(frappe.get_app_path("erpnext"), "manufacturing/page/plant_builder")
+		expected = {
+			"components/setup/StageMaterials.vue": "__(props.data.items?.[row.item_code]?.stock_uom",
+			"components/setup/StagesSection.vue": "__(items[stage.semi_finished_good]?.stock_uom",
+			"components/setup/StageCard.vue": "__(finishedGood.stock_uom",
+			"views/ProcessDesign.vue": "__(data.item.stock_uom)",
+		}
+		for path, snippet in expected.items():
+			self.assertTrue(snippet in (root / path).read_text(), f"untranslated UOM label in {path}")
 
 
 class TestDokosWorkOrderPreviewRoute(ERPNextTestSuite):

@@ -913,6 +913,11 @@ Manufacturing
   ports of upstream PR #62094 (MR !13848) and PR #62288 (MR !13951) pasted upstream's raw `uom`
                                                              -> HERE (TestDokosBomCreatorItemSelection
   .test_bom_creator_tree_translates_uom_labels) + inline // @dokos in public/js/bom_creator/
+- BOM Creator process design (Plant Builder island that replaced operations_editor.js in
+  upstream PR #63842) shows the translated UOM too
+                                                             -> HERE (TestDokosBomCreatorItemSelection
+  .test_bom_creator_process_design_translates_uom_labels) + inline @dokos in
+  manufacturing/page/plant_builder/
 - Production Plan raw-material rows (get_items_for_material_requests) carry the originating
   sales_order_item; the -Xtheirs port of upstream PR #60628 rewrote the "uom" line of
   _material_request_item_row and dropped the @dokos key beside it
