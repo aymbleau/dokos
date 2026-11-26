@@ -55,7 +55,8 @@ def get_context(company: str | None = None) -> dict:
 		"companies": companies,
 		"currency": get_company_currency(company),
 		"bank_accounts": [
-			{key: value for key, value in account.items() if key != "is_default"} for account in bank_accounts
+			{key: value for key, value in account.items() if key not in ("is_default", "has_iban")}
+			for account in bank_accounts
 		],
 		"default_bank_account": get_default_bank_account(company, bank_accounts),
 		"approval_threshold": get_approval_threshold(),

@@ -72,6 +72,20 @@ class PaymentsHubPayTestCase(PaymentOrderReleaseTestCase):
 
 
 class TestPaymentsHubContext(PaymentsHubPayTestCase):
+	def test_default_bank_account_without_settings_or_default(self):
+		from erpnext.accounts.payments_hub.common import get_default_bank_account
+
+		# no credit transfer settings, no default: not a payment platform's ledger without IBAN,
+		# even listed first, but the account with an IBAN holding the most money
+		accounts = [
+			frappe._dict(name="_Test Platform", is_default=0, has_iban=False, balance=0),
+			frappe._dict(name="_Test Small Bank", is_default=0, has_iban=True, balance=10),
+			frappe._dict(name="_Test Main Bank", is_default=0, has_iban=True, balance=500),
+		]
+		self.assertEqual(get_default_bank_account("_Test Company 1", accounts), "_Test Main Bank")
+		accounts[0].is_default = 1
+		self.assertEqual(get_default_bank_account("_Test Company 1", accounts), "_Test Platform")
+
 	def test_context(self):
 		context = api.get_context(COMPANY)
 

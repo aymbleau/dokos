@@ -296,6 +296,21 @@ function onLiveUpdate(message: { company?: string; kind?: string } | null) {
 // the sidebar has no counter for a page: the title says how many items need action
 watch(actionCount, (count) => emit("title", count ? `${__("Payments")} (${count})` : __("Payments")));
 
+// Needs action sets the count when it loads; opened on another tab, the hub asks for it
+let countTicket = 0;
+async function loadActionCount() {
+	if (!context.value || !company.value || route.value.lane === "action") return;
+	const ticket = ++countTicket;
+	const forCompany = company.value;
+	try {
+		const result = await api.getActionItems(forCompany);
+		if (ticket === countTicket && forCompany === company.value) actionCount.value = result.items.length;
+	} catch {
+		/* the count is a hint: the tab still opens */
+	}
+}
+watch([context, updates], loadActionCount);
+
 // ---- screens ------------------------------------------------------------------
 
 // each side shows only to a user who can read its invoices

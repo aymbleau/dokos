@@ -15,6 +15,31 @@ export function getLocale(): string {
 
 type DeskFormatter = (value: number, currency?: string, decimals?: number) => string;
 
+interface DeskNumberFormat {
+  frappe?: { boot?: { sysdefaults?: { currency_precision?: string | number } } };
+  get_number_format?: (currency?: string) => string;
+  get_number_format_info?: (format: string) => { precision: number };
+}
+
+/**
+ * The decimals of a currency amount, as desk's Currency fields use them: the "Currency Precision"
+ * of System Settings, else the precision of the currency's number format. desk's bare
+ * `format_currency` would otherwise fall back on the *float* precision (3 on some sites).
+ */
+function currencyPrecision(currency: string | undefined): number | undefined {
+  const desk = window as unknown as DeskNumberFormat;
+  const system = Number(desk.frappe?.boot?.sysdefaults?.currency_precision) || 0;
+  if (system) return system;
+  try {
+    if (desk.get_number_format && desk.get_number_format_info) {
+      return desk.get_number_format_info(desk.get_number_format(currency)).precision;
+    }
+  } catch {
+    /* outside the desk */
+  }
+  return undefined;
+}
+
 /**
  * Amounts as the desk shows them: its own `format_currency` (number format and symbol
  * position from System Settings / Currency) when the widget runs inside the desk.
@@ -22,14 +47,14 @@ type DeskFormatter = (value: number, currency?: string, decimals?: number) => st
 export function formatMoney(
   value: number | null | undefined,
   currency: string | null | undefined,
-  options: { compact?: boolean } = {},
+  options: { compact?: boolean } = {}
 ): string {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return "—";
   const amount = Number(value);
   const desk = (window as unknown as { format_currency?: DeskFormatter }).format_currency;
   if (!options.compact && typeof desk === "function") {
     try {
-      return desk(amount, currency || undefined);
+      return desk(amount, currency || undefined, currencyPrecision(currency || undefined));
     } catch {
       /* fall through to Intl */
     }
