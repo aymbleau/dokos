@@ -43,6 +43,7 @@ Purchase Order: preserve drop-ship allowance import and regression cases -> HERE
 Item manufacturer: preserve whitelisted lookup argument annotations -> HERE (TestDokosItemManufacturerAnnotations)
 Asset item details: preserve whitelisted argument annotations -> HERE (TestDokosAssetItemDetailsAnnotations)
 Journal Entry: preserve exchange rate argument annotations -> HERE (TestDokosJournalExchangeRateAnnotations)
+Sales Invoice: create_invoice_discounting keeps its argument annotations -> HERE (TestDokosInvoiceDiscountingAnnotations)
 Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
 
@@ -17727,3 +17728,17 @@ class TestDokosSalesOrderStatusRefreshesCollection(ERPNextTestSuite):
 			):
 				sales_order.SalesOrder.update_status(doc, status)
 			refresh.assert_called_once_with(["SO-GUARD-0001"])
+
+
+class TestDokosInvoiceDiscountingAnnotations(ERPNextTestSuite):
+	"""Sales Invoice -> Invoice Discounting endpoint keeps whitelist argument validation."""
+
+	def test_create_invoice_discounting_annotations(self):
+		from frappe.model.document import Document
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import create_invoice_discounting
+
+		self.assertEqual(
+			create_invoice_discounting.__annotations__,
+			{"source_name": str, "target_doc": str | Document | None},
+		)
