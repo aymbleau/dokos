@@ -52,6 +52,21 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			with self.subTest(test=name):
 				self.assertTrue(callable(getattr(TestBankTransactionRule, name, None)), f"{name} missing")
 
+	def test_shop_templates_moved_to_webshop_stay_deleted(self):
+		# The shop templates live in webshop (550a8ab06e1). The -Xtheirs port of PR #69637
+		# (MR !16139) resolved a modify/delete conflict by re-adding product_list.js, which
+		# calls an erpnext.templates.pages.product_search endpoint that dokos does not ship.
+		templates = Path(frappe.get_app_path("erpnext")) / "templates"
+		for relative in (
+			"includes/product_list.js",
+			"includes/product_page.js",
+			"pages/product_search.py",
+			"pages/cart.html",
+			"pages/cart.js",
+		):
+			with self.subTest(path=relative):
+				self.assertFalse((templates / relative).exists(), f"templates/{relative} is back")
+
 	def test_general_ledger_exports_accounting_journal_helpers(self):
 		# adjustment_entry imports these from general_ledger; the refactor moved the
 		# definitions out without re-exporting, so the app failed to install.

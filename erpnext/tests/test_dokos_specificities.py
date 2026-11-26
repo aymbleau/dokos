@@ -54,6 +54,8 @@ Accounting / GL
   deleted DocTypes); every field a controller types in its DF. block keeps its JSON
   definition (the #61461 port overwrote Sales Invoice Item.down_payment_rate)
                                                              -> HERE (TestDokosDoctypeJsonIntegrity)
+- Shop templates moved to webshop stay deleted (PR #69637 modify/delete re-added
+  templates/includes/product_list.js)                         -> HERE (TestDokosStructuralGuards)
 - Every "icon" name in erpnext JSON resolves in Dodock's lucide set (MR !11966 introduced
   building-complex / robot-arm / list-clock / podium / user-group, none of which Dodock ships);
   "icon" and Sidebar "header_icon" both count, and a sprite erpnext loads through its own
