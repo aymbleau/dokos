@@ -188,7 +188,7 @@ function open_full_list() {
 						{{ __("No entry is waiting for review.") }}
 					</p>
 
-					<ul v-else class="flex flex-col gap-2" :aria-label="__('Entries')">
+					<ul v-else class="flex flex-col gap-2" :aria-label="__('Entries to review')">
 						<li v-for="item in items" :key="item.name">
 							<button
 								type="button"
@@ -350,7 +350,7 @@ function open_full_list() {
 										:aria-label="__('Dokos account for {0}', [number])"
 									/>
 									<Button
-										:label="__('Link')"
+										:label="__('Link account')"
 										variant="solid"
 										:disabled="!account"
 										:loading="busy === 'link'"
