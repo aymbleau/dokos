@@ -674,3 +674,4 @@ erpnext.patches.v16_0.restrict_employee_project_perms_to_select
 erpnext.patches.dokos.v5_0.clear_redundant_transaction_titles
 erpnext.patches.dokos.v5_0.remove_obsolete_title_list_column
 erpnext.patches.dokos.v5_0.remove_duplicate_accounting_journal_rules
+erpnext.patches.dokos.v5_0.move_myunisoft_run_history_to_integration_log

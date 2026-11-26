@@ -320,8 +320,15 @@ def push_opening_entry(company: str, fiscal_year: str) -> dict:
 	try:
 		created = client.create_entry(resolved)
 	except MyUnisoftAPIError as exc:
+		log_opening(company, fiscal_year, "Failed", _("Opening entry {0} refused").format(fiscal_year), exc)
 		return {"pushed": False, "error": exc.as_message(), "code": exc.code, "request_id": exc.request_id}
 
+	log_opening(
+		company,
+		fiscal_year,
+		"Success",
+		_("Opening entry {0} sent as entry {1}").format(fiscal_year, extract_entry_id(created)),
+	)
 	return {
 		"pushed": True,
 		"myunisoft_entry_id": extract_entry_id(created),
@@ -329,3 +336,19 @@ def push_opening_entry(company: str, fiscal_year: str) -> dict:
 		"source": built["source"],
 		"voucher": built["voucher"],
 	}
+
+
+def log_opening(company: str, fiscal_year: str, status: str, summary: str, exc=None) -> None:
+	"""About one fiscal year, so it carries a reference and never moves the scheduled push."""
+	from erpnext.regional.doctype.accounting_integration_log.accounting_integration_log import record_run
+	from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER
+
+	record_run(
+		company,
+		PROVIDER,
+		"Send",
+		status,
+		summary,
+		reference=("Fiscal Year", fiscal_year),
+		error=exc.as_message() if exc else None,
+	)
