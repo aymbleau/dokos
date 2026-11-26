@@ -705,3 +705,4 @@ erpnext.patches.dokos.v6_0.remove_duplicate_accounting_journal_rules
 erpnext.patches.v16_0.set_reserved_components_return_cutoff
 erpnext.patches.dokos.v6_0.move_myunisoft_run_history_to_integration_log
 erpnext.patches.v16_0.create_default_workstation_types
+erpnext.patches.v16_0.enable_operations_and_job_cards
