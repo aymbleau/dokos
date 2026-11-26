@@ -132,11 +132,6 @@ class StockEntryDetail(Document):
 				flt(self.qty) * flt(self.conversion_factor), self.precision("transfer_qty")
 			)
 
-		# @dokos: upstream PR#60457 books a Subcontracting Return to the delivery expense account in
-		# StockEntry.validate_item; on v5-dev that rule lives here (dokos!9526)
-		if purpose in ["Subcontracting Delivery", "Subcontracting Return"]:
-			self.expense_account = frappe.get_value("Company", company, "default_expense_account")
-
 	def validate_expense_account(self, is_opening, purpose):
 		if not self.expense_account:
 			frappe.throw(

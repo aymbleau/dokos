@@ -625,7 +625,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 			item.validate_and_update_item_details(item_details, self.company, self.purpose)
 
-			# @dokos: subcontracting accounts are handled by Stock Entry Detail.
+			# @dokos: subcontracting accounts default in _build_item_ret (upstream #67509).
 			if self.purpose == "Manufacture":
 				item.set("expense_account", item_details.get("expense_account"))
 
@@ -1887,6 +1887,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 		if self.purpose == "Material Issue":
 			ret["expense_account"] = item.get("expense_account") or item_group_defaults.get("expense_account")
+		elif self.purpose in ("Subcontracting Delivery", "Subcontracting Return"):
+			ret["expense_account"] = frappe.get_cached_value(
+				"Company", self.company, "default_expense_account"
+			)
 
 		return ret
 
