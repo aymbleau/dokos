@@ -112,7 +112,8 @@
 													? 'Returned'
 													: issueOf(row.name)?.kind === 'failed'
 													? 'Failed'
-													: issueOf(row.name)?.kind === 'at_risk'
+													: issueOf(row.name)?.kind === 'at_risk' ||
+													  issueOf(row.name)?.kind === 'no_follow_up'
 													? 'At risk'
 													: 'Pending'
 											"
@@ -347,7 +348,7 @@ const {
 	loading: issuesLoading,
 	error: issuesError,
 	reload: reloadIssues,
-} = useLoader(() => api.getCustomerIssues(hub.company.value));
+} = useLoader(() => api.getCustomerIssues(hub.company.value), [hub.updates]);
 const issueItems = computed(() => issues.value?.items || []);
 const viewIssues = computed(() => issuesForView(issueItems.value, view.value));
 const issueByInvoice = computed(

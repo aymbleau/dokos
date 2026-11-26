@@ -58,6 +58,93 @@
 						</div>
 					</div>
 
+					<!-- follow up: who owns it, until when it is parked, what was noted -->
+					<section :aria-labelledby="`${uid}-follow`">
+						<div class="mb-2 flex flex-wrap items-center gap-2">
+							<h3 :id="`${uid}-follow`" class="text-sm font-semibold text-ink-gray-9">
+								{{ __("Follow up") }}
+							</h3>
+							<span class="flex-1" />
+							<template v-if="!following">
+								<Button size="sm" variant="ghost" @click="follow('assign')">{{
+									__("Assign…")
+								}}</Button>
+								<Button size="sm" variant="ghost" @click="follow('snooze')">{{
+									__("Snooze…")
+								}}</Button>
+								<Button size="sm" variant="ghost" @click="follow('note')">{{
+									__("Add note…")
+								}}</Button>
+							</template>
+						</div>
+						<div v-if="following" class="rounded-5 border border-outline-gray-2 p-3">
+							<FollowUpForm
+								:reference="followReference"
+								:follow-up="item.follow_up"
+								:initial-mode="following"
+								@done="followed"
+								@cancel="following = null"
+							/>
+						</div>
+						<ul v-else class="flex flex-col gap-1 text-sm">
+							<li class="text-ink-gray-7">
+								{{
+									item.follow_up.owners.length
+										? __("Owner: {0}", [
+												item.follow_up.owners
+													.map((o) => o.full_name || o.user)
+													.join(", "),
+										  ])
+										: __("No owner yet")
+								}}
+							</li>
+							<li v-if="item.follow_up.snoozed_until" class="text-ink-gray-7">
+								{{
+									__("Snoozed until {0}: {1}", [
+										formatDate(item.follow_up.snoozed_until),
+										item.follow_up.snooze_reason || "",
+									])
+								}}
+							</li>
+							<li
+								v-if="item.follow_up.retry_on"
+								class="flex flex-wrap items-center gap-2 text-ink-gray-7"
+							>
+								{{
+									__("Payment retried automatically on {0}", [
+										formatDate(item.follow_up.retry_on),
+									])
+								}}
+								<Button
+									size="sm"
+									variant="ghost"
+									:loading="busy.busy.value === 'cancel_retry'"
+									@click="cancelRetry"
+								>
+									{{ __("Cancel retry") }}
+								</Button>
+							</li>
+						</ul>
+						<ol
+							v-if="item.notes.length"
+							class="mt-2 flex flex-col gap-1.5"
+							:aria-label="__('Notes')"
+						>
+							<li
+								v-for="note in item.notes"
+								:key="note.name"
+								class="rounded-5 bg-surface-gray-1 px-3 py-2 text-sm"
+							>
+								<p class="whitespace-pre-line text-ink-gray-8">
+									{{ stripHtml(note.content) }}
+								</p>
+								<p class="mt-0.5 text-xs text-ink-gray-5">
+									{{ note.by }} · {{ formatDateTime(note.on) }}
+								</p>
+							</li>
+						</ol>
+					</section>
+
 					<!-- risk: the score is never shown without what makes it -->
 					<section v-if="item.risk" :aria-labelledby="`${uid}-risk`">
 						<h3
@@ -121,14 +208,27 @@
 										:min="todayISO(1)"
 									/>
 								</div>
-								<Button
-									:variant="option.recommended ? 'solid' : 'outline'"
-									:disabled="Boolean(option.disabled)"
-									:loading="busy.busy.value === option.action"
-									@click="run(option)"
-								>
-									{{ optionButton(option) }}
-								</Button>
+								<div class="flex flex-wrap items-center gap-2">
+									<!-- a soft decline: retry on the date the hub suggests, or now -->
+									<Button
+										v-if="canSchedule(option)"
+										:variant="option.recommended ? 'solid' : 'outline'"
+										:loading="busy.busy.value === 'schedule'"
+										@click="scheduleRetry(option)"
+									>
+										{{ __("Retry on {0}", [formatDate(option.date)]) }}
+									</Button>
+									<Button
+										:variant="
+											option.recommended && !canSchedule(option) ? 'solid' : 'outline'
+										"
+										:disabled="Boolean(option.disabled)"
+										:loading="busy.busy.value === option.action"
+										@click="run(option)"
+									>
+										{{ optionButton(option) }}
+									</Button>
+								</div>
 							</li>
 						</ul>
 					</section>
@@ -138,10 +238,45 @@
 						<h3 :id="`${uid}-history`" class="mb-2 text-sm font-semibold text-ink-gray-9">
 							{{ __("History") }}
 						</h3>
-						<p v-if="!item.timeline.length" class="text-sm text-ink-gray-5">
+						<p
+							v-if="!item.timeline.length && !item.hub_actions.length"
+							class="text-sm text-ink-gray-5"
+						>
 							{{ __("Nothing yet") }}
 						</p>
-						<ol v-else class="flex flex-col">
+						<ol
+							v-if="item.hub_actions.length"
+							class="mb-2 flex flex-col"
+							:aria-label="__('Done in the payments hub')"
+						>
+							<li
+								v-for="(action, index) in item.hub_actions"
+								:key="`hub-${index}`"
+								class="flex gap-3 py-1.5"
+							>
+								<span
+									class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-surface-violet-5"
+									aria-hidden="true"
+								/>
+								<div class="min-w-0 flex-1">
+									<p class="text-sm text-ink-gray-9">
+										{{ hubActionLabel(action.action) }}
+										<span v-if="action.details" class="text-ink-gray-7"
+											>· {{ action.details }}</span
+										>
+									</p>
+									<p class="text-xs text-ink-gray-5">
+										{{ formatDateTime(action.on) }} ·
+										{{ action.user_name || action.user }}
+									</p>
+								</div>
+							</li>
+						</ol>
+						<ol
+							v-if="item.timeline.length"
+							class="flex flex-col"
+							:aria-label="__('Payment attempts')"
+						>
 							<li
 								v-for="(event, index) in item.timeline"
 								:key="index"
@@ -188,15 +323,17 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from "vue";
 import { Badge, Button, Dialog, LoadingIndicator, TextInput } from "frappe-ui";
+import FollowUpForm from "./FollowUpForm.vue";
 import RiskBadge from "./RiskBadge.vue";
 import StatusPill from "./StatusPill.vue";
 import { api } from "../api";
 import { __ } from "../translation";
 import { daysFrom, formatDate, formatDateTime, formatMoney, todayISO } from "../lib/format";
-import { errorMessage, openForm, setRoute, toast } from "../lib/desk";
+import { errorMessage, openForm, setRoute, stripHtml, toast } from "../lib/desk";
+import { hubActionLabel } from "../lib/labels";
 import { reasonText } from "../lib/issues";
 import { useBusy, useHub } from "../lib/hub";
-import type { CustomerItem, IssueOption, TimelineEvent } from "../types";
+import type { CustomerItem, FollowUpDoctype, FollowUpMode, IssueOption, TimelineEvent } from "../types";
 
 const props = defineProps<{ open: boolean; reference: { doctype: string; name: string } | null }>();
 const emit = defineEmits<{ close: []; changed: []; record: [invoice: string] }>();
@@ -241,10 +378,60 @@ async function load() {
 	}
 }
 
+// ---- follow up, in the panel (a dialog over this one would misread clicks in the shadow root)
+const following = ref<FollowUpMode | null>(null);
+const followReference = computed(() =>
+	item.value
+		? {
+				doctype: item.value.reference_doctype as FollowUpDoctype,
+				name: item.value.reference_name,
+				label: item.value.customer_name || item.value.customer,
+		  }
+		: null
+);
+
+function follow(mode: FollowUpMode) {
+	following.value = mode;
+}
+
+async function followed() {
+	following.value = null;
+	emit("changed");
+	await load();
+}
+
+function canSchedule(option: IssueOption): boolean {
+	return option.action === "retry" && !option.disabled && Boolean(option.date && option.date > todayISO());
+}
+
+async function scheduleRetry(option: IssueOption) {
+	const request = item.value?.issue?.payment_request;
+	if (!request || !option.date) return;
+	const date = option.date;
+	const result = await busy.run("schedule", () => api.scheduleRetry(request, date));
+	if (!result) return;
+	toast(__("The payment will be retried on {0}", [formatDate(date)]));
+	emit("changed");
+	await load();
+}
+
+async function cancelRetry() {
+	const current = item.value;
+	if (!current) return;
+	const result = await busy.run("cancel_retry", () =>
+		api.cancelRetry(current.reference_doctype, current.reference_name)
+	);
+	if (!result) return;
+	toast(__("The scheduled retry is cancelled"));
+	emit("changed");
+	await load();
+}
+
 watch(
 	() => [props.open, props.reference?.name],
 	([open]) => {
 		if (open) {
+			following.value = null;
 			item.value = null;
 			collectionDate.value = todayISO(5);
 			load();

@@ -41,6 +41,20 @@ HUB_ENDPOINTS = (
 	"retry_payment",
 	"re_present_debit",
 	"refresh_payment_status",
+	"get_supplier_items",
+	"release_hold",
+	"get_open_invoices",
+	"record_payments",
+	"get_action_items",
+	"snooze",
+	"wake",
+	"assign",
+	"search_owners",
+	"add_note",
+	"get_history",
+	"set_digest",
+	"schedule_retry",
+	"cancel_retry",
 )
 
 
@@ -142,3 +156,24 @@ class TestDokosPaymentsHub(ERPNextTestSuite):
 		self.assertIn("validate_approved_for_release", inspect.getsource(release.release_payment_order))
 		self.assertIn("needs_approval", inspect.getsource(preflight.get_preflight))
 		self.assertIn(payment_order.approve_payment_order, frappe.whitelisted)
+
+	def test_needs_action_is_live(self):
+		# @dokos: a failed payment, a returned debit and a file to approve reach an open hub at once,
+		# and the scheduled retries and the daily digest run every morning
+		from erpnext.accounts.doctype.payment_request import payment_request
+		from erpnext.accounts.doctype.sepa_direct_debit.services import returns
+
+		self.assertIn(
+			"on_payment_request_failed", inspect.getsource(payment_request.PaymentRequest.set_failed)
+		)
+		self.assertIn("notify(", inspect.getsource(returns.record_direct_debit_return))
+		self.assertIn(
+			"erpnext.accounts.payments_hub.live.on_payment_order_submit",
+			frappe.get_hooks("doc_events").get("Payment Order", {}).get("on_submit", []),
+		)
+		cron = frappe.get_hooks("scheduler_events").get("cron", {})
+		self.assertIn(
+			"erpnext.accounts.payments_hub.follow_up.run_scheduled_retries", cron.get("0 7 * * *", [])
+		)
+		self.assertIn("erpnext.accounts.payments_hub.digest.send_daily_digest", cron.get("0 8 * * *", []))
+		self.assertTrue(frappe.db.exists("DocType", "Payment Follow Up"))

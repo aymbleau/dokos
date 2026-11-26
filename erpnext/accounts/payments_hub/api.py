@@ -4,12 +4,18 @@
 
 Every endpoint returns JSON-serialisable values: dates as ``YYYY-MM-DD`` strings, amounts as
 floats. Each one checks the permissions of the documents it reads or changes; lists go through
-``frappe.get_list`` so user permissions apply."""
+``frappe.get_list`` so user permissions apply.
+
+Every action taken from the hub is logged in the history of its document (``follow_up.py``): the
+History tab and the "no follow-up" rule read it."""
 
 import frappe
 from frappe import _
 
 from erpnext.accounts.payments_hub import collections as _collections
+from erpnext.accounts.payments_hub import digest as _digest
+from erpnext.accounts.payments_hub import follow_up as _follow_up
+from erpnext.accounts.payments_hub import needs_action as _needs_action
 from erpnext.accounts.payments_hub import payables as _payables
 from erpnext.accounts.payments_hub import payments as _payments
 from erpnext.accounts.payments_hub import receivables as _receivables
@@ -21,8 +27,11 @@ from erpnext.accounts.payments_hub.common import (
 	get_company_currency,
 	get_default_bank_account,
 	has_transit_account,
+	parse_list,
 	validate_company,
 )
+
+log = _follow_up.log_action
 
 # ----------------------------------------------------------------------
 # context
@@ -56,7 +65,74 @@ def get_context(company: str | None = None) -> dict:
 		"modes_of_payment": frappe.get_all(
 			"Mode of Payment", filters={"enabled": 1}, fields=["name", "type"], order_by="name asc"
 		),
+		# @dokos: "Mine" in Needs action, and the daily digest switch
+		"user": frappe.session.user,
+		"digest": _digest.wants_digest(),
+		"sides": {
+			"customers": bool(frappe.has_permission("Sales Invoice", "read")),
+			"suppliers": bool(frappe.has_permission("Purchase Invoice", "read")),
+		},
 	}
+
+
+# ----------------------------------------------------------------------
+# needs action, follow up, history
+# ----------------------------------------------------------------------
+
+
+@frappe.whitelist()
+def get_action_items(company: str) -> dict:
+	"""The "Needs action" tab (see ``needs_action.py``)."""
+	validate_company(company)
+	return _needs_action.get_action_items(company)
+
+
+@frappe.whitelist(methods=["POST"])
+def snooze(reference_doctype: str, reference_name: str, until: str, reason: str) -> dict:
+	check_hub_access()
+	return _follow_up.snooze(reference_doctype, reference_name, until, reason)
+
+
+@frappe.whitelist(methods=["POST"])
+def wake(reference_doctype: str, reference_name: str) -> dict:
+	check_hub_access()
+	return _follow_up.wake(reference_doctype, reference_name)
+
+
+@frappe.whitelist(methods=["POST"])
+def assign(reference_doctype: str, reference_name: str, user: str, note: str | None = None) -> dict:
+	check_hub_access()
+	return _follow_up.assign(reference_doctype, reference_name, user, note)
+
+
+@frappe.whitelist()
+def search_owners(txt: str = "") -> list[dict]:
+	check_hub_access()
+	return _follow_up.search_owners(txt)
+
+
+@frappe.whitelist(methods=["POST"])
+def add_note(reference_doctype: str, reference_name: str, text: str) -> dict:
+	check_hub_access()
+	return _follow_up.add_note(reference_doctype, reference_name, text)
+
+
+@frappe.whitelist()
+def get_history(
+	company: str,
+	start: int = 0,
+	limit: int = _follow_up.HISTORY_LIMIT,
+	user: str | None = None,
+	search: str | None = None,
+) -> dict:
+	validate_company(company)
+	return _follow_up.get_history(company, start, limit, user, search)
+
+
+@frappe.whitelist(methods=["POST"])
+def set_digest(enabled: bool | int | str) -> dict:
+	check_hub_access()
+	return {"digest": _digest.set_digest(frappe.utils.cint(enabled))}
 
 
 # ----------------------------------------------------------------------
@@ -99,6 +175,7 @@ def release_hold(purchase_invoice: str) -> dict:
 	_check_pay_access(invoice.company)
 	invoice.check_permission("write")
 	invoice.unblock_invoice()
+	log("Purchase Invoice", invoice.name, _follow_up.HOLD_RELEASED)
 	return {"name": invoice.name}
 
 
@@ -141,7 +218,7 @@ def record_payments(
 	"""One Payment Entry per party (``get_payment_entry`` checks the create permission, ``submit``
 	the submit permission)."""
 	_check_payment_access(company, payment_type)
-	return _payments.record_payments(
+	result = _payments.record_payments(
 		company,
 		payment_type,
 		bank_account,
@@ -152,6 +229,21 @@ def record_payments(
 		reference_date=reference_date,
 		submit=frappe.utils.cint(submit),
 	)
+	for entry in result["payment_entries"]:
+		for reference in frappe.get_all(
+			"Payment Entry Reference",
+			filters={"parenttype": "Payment Entry", "parent": entry["name"]},
+			fields=["reference_doctype", "reference_name"],
+			distinct=True,
+		):
+			log(
+				reference.reference_doctype,
+				reference.reference_name,
+				_follow_up.PAYMENT_RECORDED,
+				None if entry["docstatus"] else _("Draft"),
+				("Payment Entry", entry["name"]),
+			)
+	return result
 
 
 @frappe.whitelist()
@@ -171,7 +263,12 @@ def create_or_extend_run(
 	payment_order: str | None = None,
 ) -> dict:
 	validate_company(company)
-	return _runs.create_or_extend_run(company, company_bank_account, execution_date, invoices, payment_order)
+	result = _runs.create_or_extend_run(
+		company, company_bank_account, execution_date, invoices, payment_order
+	)
+	for invoice in parse_list(invoices):
+		log("Purchase Invoice", invoice, _follow_up.ADDED_TO_FILE, None, ("Payment Order", result["name"]))
+	return result
 
 
 @frappe.whitelist()
@@ -207,6 +304,7 @@ def approve_run(name: str) -> dict:
 
 	check_hub_access()
 	approve_payment_order(name)
+	log("Payment Order", name, _follow_up.FILE_APPROVED)
 	return _runs.get_run(name)
 
 
@@ -225,6 +323,7 @@ def release_run(name: str) -> dict:
 
 	check_hub_access()
 	result = release_payment_order(name)
+	log("Payment Order", name, _follow_up.FILE_RELEASED)
 	run = _runs.get_run(name)
 	# @dokos: tell the UI whether the frozen file is the one generated earlier or a new version
 	run["release"] = {
@@ -252,6 +351,17 @@ def record_run_return(
 
 	check_hub_access()
 	record_return(name, row, bank_transaction, reason_code)
+	reference = frappe.db.get_value(
+		"Payment Order Reference", row, ["reference_doctype", "reference_name"], as_dict=True
+	)
+	if reference:
+		log(
+			reference.reference_doctype,
+			reference.reference_name,
+			_follow_up.RETURN_RECORDED,
+			reason_code,
+			("Payment Order", name),
+		)
 	return _runs.get_run(name)
 
 
@@ -280,7 +390,16 @@ def get_collect_overview(company: str) -> dict:
 @frappe.whitelist()
 def create_direct_debit_run(company: str, invoices: list | str, collection_date: str) -> dict:
 	_check_collect_access(company)
-	return _runs.create_direct_debit_run(company, invoices, collection_date)
+	result = _runs.create_direct_debit_run(company, invoices, collection_date)
+	for invoice in parse_list(invoices):
+		log(
+			"Sales Invoice",
+			invoice,
+			_follow_up.DEBIT_FILE_CREATED,
+			None,
+			("Sepa Direct Debit", result["name"]),
+		)
+	return result
 
 
 @frappe.whitelist()
@@ -293,6 +412,7 @@ def get_direct_debit_run(name: str) -> dict:
 def release_direct_debit_run(name: str) -> dict:
 	check_hub_access()
 	_runs.release_direct_debit_run(name)
+	log("Sepa Direct Debit", name, _follow_up.FILE_RELEASED)
 	return _runs.get_direct_debit_run(name)
 
 
@@ -311,6 +431,15 @@ def record_direct_debit_run_return(
 	record_direct_debit_return(
 		name, row, bank_transaction=bank_transaction, reason_code=reason_code, fee_amount=fee_amount
 	)
+	invoice = frappe.db.get_value("Sepa Direct Debit Details", row, "payment_entry")
+	if invoice:
+		log(
+			"Sales Invoice",
+			invoice,
+			_follow_up.RETURN_RECORDED,
+			reason_code,
+			("Sepa Direct Debit", name),
+		)
 	return _runs.get_direct_debit_run(name)
 
 
@@ -331,25 +460,85 @@ def get_customer_item(reference_doctype: str, reference_name: str) -> dict:
 @frappe.whitelist()
 def send_new_payment_link(reference_doctype: str, reference_name: str) -> dict:
 	check_hub_access()
-	return _collections.send_new_payment_link(reference_doctype, reference_name)
+	result = _collections.send_new_payment_link(reference_doctype, reference_name)
+	log(
+		reference_doctype,
+		reference_name,
+		_follow_up.LINK_SENT,
+		None,
+		("Payment Request", result["payment_request"]),
+	)
+	return result
 
 
 @frappe.whitelist()
 def retry_payment(payment_request: str) -> dict:
 	check_hub_access()
-	return _collections.retry_payment(payment_request)
+	result = _collections.retry_payment(payment_request)
+	_log_on_request_reference(
+		result["payment_request"], _follow_up.RETRIED, _(result["status"]) if result["status"] else None
+	)
+	return result
+
+
+@frappe.whitelist(methods=["POST"])
+def schedule_retry(payment_request: str, on: str) -> dict:
+	"""Retry a failed card payment on a date; today or earlier is a retry now."""
+	check_hub_access()
+	result = _follow_up.schedule_retry(payment_request, on)
+	if result.get("retried"):
+		retried = result["retried"]
+		_log_on_request_reference(
+			retried["payment_request"],
+			_follow_up.RETRIED,
+			_(retried["status"]) if retried["status"] else None,
+		)
+	return result
+
+
+@frappe.whitelist(methods=["POST"])
+def cancel_retry(reference_doctype: str, reference_name: str) -> dict:
+	check_hub_access()
+	_follow_up.cancel_retry(reference_doctype, reference_name)
+	return {}
 
 
 @frappe.whitelist()
 def re_present_debit(sales_invoice: str, collection_date: str) -> dict:
 	check_hub_access()
-	return _collections.re_present_debit(sales_invoice, collection_date)
+	result = _collections.re_present_debit(sales_invoice, collection_date)
+	log(
+		"Sales Invoice",
+		sales_invoice,
+		_follow_up.RE_PRESENTED,
+		None,
+		("Sepa Direct Debit", result["name"]),
+	)
+	return result
 
 
 @frappe.whitelist()
 def refresh_payment_status(payment_request: str) -> dict:
 	check_hub_access()
-	return _collections.refresh_payment_status(payment_request)
+	result = _collections.refresh_payment_status(payment_request)
+	_log_on_request_reference(
+		payment_request, _follow_up.STATUS_CHECKED, _(result["status"]) if result["status"] else None
+	)
+	return result
+
+
+def _log_on_request_reference(payment_request: str, action: str, details: str | None) -> None:
+	reference = frappe.db.get_value(
+		"Payment Request", payment_request, ["reference_doctype", "reference_name"], as_dict=True
+	)
+	if reference:
+		log(
+			reference.reference_doctype,
+			reference.reference_name,
+			action,
+			details,
+			("Payment Request", payment_request),
+		)
 
 
 @frappe.whitelist()
@@ -371,6 +560,7 @@ def send_payment_link(sales_invoice: str) -> dict:
 		mute_email=0,
 		return_doc=1,
 	)
+	log("Sales Invoice", sales_invoice, _follow_up.LINK_SENT, None, ("Payment Request", payment_request.name))
 	return {"payment_request": payment_request.name}
 
 
@@ -386,6 +576,7 @@ def create_reminder(sales_invoice: str) -> dict:
 	if not dunning.overdue_payments:
 		frappe.throw(_("Sales Invoice {0} has no overdue payment").format(frappe.bold(sales_invoice)))
 	dunning.insert()
+	log("Sales Invoice", sales_invoice, _follow_up.REMINDER_DRAFTED, None, ("Dunning", dunning.name))
 	return {"dunning": dunning.name}
 
 

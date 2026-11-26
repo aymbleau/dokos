@@ -1,4 +1,14 @@
-import { computed, inject, onMounted, ref, watch, type ComputedRef, type InjectionKey, type Ref, type WatchSource } from "vue";
+import {
+  computed,
+  inject,
+  onMounted,
+  ref,
+  watch,
+  type ComputedRef,
+  type InjectionKey,
+  type Ref,
+  type WatchSource,
+} from "vue";
 import type { HubRoute } from "./route";
 import type { BankAccount, HubContext } from "../types";
 import { errorMessage, toast } from "./desk";
@@ -15,6 +25,10 @@ export interface Hub {
   bankAccountLabel: (name: string | null | undefined) => string;
   findBankAccount: (name: string | null | undefined) => BankAccount | undefined;
   reloadContext: () => Promise<void>;
+  /** bumped when the server reports a new failure, return or file to approve (realtime) */
+  updates: Ref<number>;
+  /** the number of items in "Needs action", once known: the page title shows it */
+  actionCount: Ref<number | null>;
 }
 
 export const HubKey: InjectionKey<Hub> = Symbol("payments-hub");
