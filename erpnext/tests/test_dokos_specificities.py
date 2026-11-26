@@ -350,6 +350,8 @@ Subscription
 - End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
+- No upstream Process Subscription controller or permission hooks (PR #65793)
+                                                            -> HERE (TestDokosSubscriptionEngine)
 - Subscription Plan stays a template of lines: no upstream validate_interval_count /
   get_plan_rate (PR #61066 port, MR !13502)                 -> HERE (TestDokosSubscriptionPlanModel)
 - test_subscription_plan.py stays dokos-shaped: no upstream get_plan_rate tests
