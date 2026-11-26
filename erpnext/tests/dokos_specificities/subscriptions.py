@@ -154,6 +154,23 @@ class TestDokosSubscriptionEngine(ERPNextTestSuite):
 				f"Subscription.{name} is the ERPNext billing-cycle engine; dokos uses its own",
 			)
 
+	def test_no_upstream_process_subscription_doctype(self):
+		# Dokos has no Process Subscription DocType: its Subscription runs on its own
+		# scheduler. PR #65793 (MR !16130) re-created process_subscription.py, which
+		# imports a DateTimeLikeObject that dokos's subscription.py does not define, and
+		# registered permission hooks for the missing DocType.
+		import os
+
+		from erpnext.controllers.linked_company_permission import COMPANY_LINKS
+		from erpnext.hooks import has_permission, permission_query_conditions
+
+		folder = frappe.get_app_path("erpnext", "accounts", "doctype", "process_subscription")
+		self.assertFalse(os.path.exists(os.path.join(folder, "process_subscription.py")))
+		self.assertFalse(frappe.db.exists("DocType", "Process Subscription"))
+		self.assertNotIn("Process Subscription", COMPANY_LINKS)
+		self.assertNotIn("Process Subscription", has_permission)
+		self.assertNotIn("Process Subscription", permission_query_conditions)
+
 	def test_payment_entry_defines_is_down_payment(self):
 		# PR #55615 deleted is_down_payment() to make room for a subscription helper, but it is
 		# still called via run_method("is_down_payment") in down_payment.py, payment_entry.py and

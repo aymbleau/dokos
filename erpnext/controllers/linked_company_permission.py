@@ -24,6 +24,7 @@ class CompanyLink(NamedTuple):
 	doctype_fieldname: str | None = None
 
 
+# @dokos: no "Process Subscription" entry: dokos has its own Subscription and no Process Subscription doctype
 COMPANY_LINKS = {
 	"Activity Cost": (CompanyLink("employee", "Employee"),),
 	"Asset Maintenance Log": (CompanyLink("asset_maintenance", "Asset Maintenance"),),
@@ -39,7 +40,6 @@ COMPANY_LINKS = {
 	"Packing Slip": (CompanyLink("delivery_note", "Delivery Note"),),
 	"Process Payment Reconciliation Log": (CompanyLink("process_pr", "Process Payment Reconciliation"),),
 	"Process Period Closing Voucher": (CompanyLink("parent_pcv", "Period Closing Voucher"),),
-	"Process Subscription": (CompanyLink("subscription", "Subscription"),),
 	"Project Update": (CompanyLink("project", "Project"),),
 }
 

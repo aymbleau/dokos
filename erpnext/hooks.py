@@ -457,7 +457,6 @@ permission_query_conditions = {
 	"Packing Slip": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 	"Process Payment Reconciliation Log": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 	"Process Period Closing Voucher": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
-	"Process Subscription": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 	"Project Update": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 	"*": "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions",
 }
@@ -479,7 +478,6 @@ has_permission = {
 	"Packing Slip": "erpnext.controllers.linked_company_permission.has_permission",
 	"Process Payment Reconciliation Log": "erpnext.controllers.linked_company_permission.has_permission",
 	"Process Period Closing Voucher": "erpnext.controllers.linked_company_permission.has_permission",
-	"Process Subscription": "erpnext.controllers.linked_company_permission.has_permission",
 	"Project Update": "erpnext.controllers.linked_company_permission.has_permission",
 	"*": "erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission",
 }
