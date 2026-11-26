@@ -99656,7 +99656,7 @@ msgstr ""
 #: islands/src/project_overview/format.js:33
 #, python-brace-format
 msgid "{0} days late"
-msgstr ""
+msgstr "{0} jours de retard"
 
 #: erpnext/public/js/customer_overview.js:11
 #: erpnext/public/js/supplier_overview.js:10
@@ -102023,3 +102023,1534 @@ msgstr "Non communiquée par la passerelle de paiement"
 #: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
 msgid "Check the payment in the gateway dashboard. Then ask the customer to update their payment method, or create a new payment request."
 msgstr "Vérifiez le paiement dans le tableau de bord de la passerelle. Demandez ensuite au client de mettre à jour son moyen de paiement, ou créez une nouvelle demande de paiement."
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "Tabs"
+msgstr "Onglets"
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "items"
+msgstr "éléments"
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "Company"
+msgstr "Société"
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "Record payment"
+msgstr "Enregistrer un paiement"
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "Pay a supplier"
+msgstr "Payer un fournisseur"
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "Record money received"
+msgstr "Enregistrer un encaissement"
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "A customer payment just failed"
+msgstr "Un paiement client vient d'échouer"
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "A direct debit just came back from the bank"
+msgstr "Un prélèvement vient d'être rejeté par la banque"
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "A transfer file waits for approval"
+msgstr "Un fichier de virement attend son approbation"
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "Something needs action"
+msgstr "Quelque chose est à traiter"
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "Needs action"
+msgstr "À traiter"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "Customer · reference"
+msgstr "Client · référence"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "What happened"
+msgstr "Ce qui s'est passé"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+#, python-brace-format
+msgid "Open the details of {0}"
+msgstr "Ouvrir le détail de {0}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "Failed · retry or change method"
+msgstr "Échoué · réessayer ou changer de moyen de paiement"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "At risk · act before it fails"
+msgstr "À risque · agir avant l'échec"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "Pending · check before the customer is chased"
+msgstr "En attente · vérifier avant de relancer le client"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "Requested, not paid yet"
+msgstr "Demandé, pas encore payé"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "At risk"
+msgstr "À risque"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "No follow-up"
+msgstr "Aucun suivi"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+#, python-brace-format
+msgid "No result for {0} days"
+msgstr "Aucun résultat depuis {0} jours"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+#, python-brace-format
+msgid "Requested {0} days ago"
+msgstr "Demandé il y a {0} jours"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+#, python-brace-format
+msgid "Nothing done since {0}"
+msgstr "Rien n'a été fait depuis le {0}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "No reminder, payment link or note yet"
+msgstr "Aucune relance, aucun lien de paiement ni aucune note pour l'instant"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+#, python-brace-format
+msgid "{0} failed payments"
+msgstr "{0} paiements échoués"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+#, python-brace-format
+msgid "Owner: {0}"
+msgstr "Responsable : {0}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+#, python-brace-format
+msgid "Snoozed until {0}"
+msgstr "Reporté jusqu'au {0}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+#, python-brace-format
+msgid "Retry on {0}"
+msgstr "Réessayer le {0}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+#, python-brace-format
+msgid "Retry on {0}…"
+msgstr "Réessayer le {0}…"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "Retry…"
+msgstr "Réessayer…"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "New link…"
+msgstr "Nouveau lien…"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "Re-present…"
+msgstr "Représenter…"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "Check status"
+msgstr "Vérifier le statut"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerIssueTable.vue
+msgid "Send reminder"
+msgstr "Envoyer une relance"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+#, python-brace-format
+msgid "Open the transfer file {0}"
+msgstr "Ouvrir le fichier de virement {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+msgid "IBAN · BIC"
+msgstr "IBAN · BIC"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+msgid "IBAN · BIC derived"
+msgstr "IBAN · BIC déduit"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+#, python-brace-format, python-format
+msgid "{0} % off if paid by {1} · {2}"
+msgstr "{0} % de remise si payé avant le {1} · {2}"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+#, python-brace-format
+msgid "Paid by {0}"
+msgstr "Payé par {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+#, python-brace-format
+msgid "Needs approval · {0}"
+msgstr "À approuver · {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+#, python-brace-format
+msgid "Sent for {0} · {1}"
+msgstr "Envoyé pour {0} · {1}"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+#, python-brace-format
+msgid "Sent · {0}"
+msgstr "Envoyé · {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+#, python-brace-format
+msgid "Returned · {0}"
+msgstr "Rejeté · {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+msgid "Returned by the bank"
+msgstr "Rejeté par la banque"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+#, python-brace-format
+msgid "Hold ended on {0}"
+msgstr "Blocage terminé le {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+msgid "IBAN missing"
+msgstr "IBAN manquant"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "What to do"
+msgstr "À faire"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+#, python-brace-format
+msgid "Followed up by {0}"
+msgstr "Suivi par {0}"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Search a colleague"
+msgstr "Rechercher un collègue"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Searching…"
+msgstr "Recherche en cours…"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "No accounting user matches"
+msgstr "Aucun utilisateur comptable ne correspond"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Search results"
+msgstr "Résultats de la recherche"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Message to the owner (optional)"
+msgstr "Message au responsable (facultatif)"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "What they should do"
+msgstr "Ce qu'il doit faire"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+#, python-brace-format
+msgid "Snoozed until {0}: {1}"
+msgstr "Reporté jusqu'au {0} : {1}"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Why"
+msgstr "Pourquoi"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "A colleague will read it"
+msgstr "Un collègue le lira"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "The item leaves Needs action and comes back on that date, with its severity."
+msgstr "L'élément quitte « À traiter » et y revient à cette date, avec sa gravité."
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "What happened, what was agreed"
+msgstr "Ce qui s'est passé, ce qui a été convenu"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Saved as a comment on the document: it shows on its form too."
+msgstr "Enregistré comme commentaire sur le document : il apparaît aussi sur son formulaire."
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Bring it back now"
+msgstr "Le remettre maintenant"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Snooze"
+msgstr "Reporter"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Add note"
+msgstr "Ajouter une note"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Save note"
+msgstr "Enregistrer la note"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "In a week"
+msgstr "Dans une semaine"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "1st of next month"
+msgstr "Le 1er du mois prochain"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Promise to pay"
+msgstr "Promesse de paiement"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Dispute"
+msgstr "Litige"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Waiting for a credit note"
+msgstr "En attente d'un avoir"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Waiting for the customer"
+msgstr "En attente du client"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Pick the colleague who follows it up"
+msgstr "Choisissez le collègue qui en assure le suivi"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Say why it is snoozed"
+msgstr "Indiquez pourquoi il est reporté"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "The note is empty"
+msgstr "La note est vide"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Snooze until a date after today"
+msgstr "Reportez à une date postérieure à aujourd'hui"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+#, python-brace-format
+msgid "{0} now follows up {1}"
+msgstr "{0} assure désormais le suivi de {1}"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+#, python-brace-format
+msgid "{0} is snoozed until {1}"
+msgstr "{0} est reporté jusqu'au {1}"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+#, python-brace-format
+msgid "Note added to {0}"
+msgstr "Note ajoutée à {0}"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+#, python-brace-format
+msgid "{0} is back in Needs action"
+msgstr "{0} est de nouveau dans « À traiter »"
+
+#: erpnext/accounts/page/payments_hub/components/AsyncState.vue
+msgid "Try again"
+msgstr "Réessayer"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Records the payments as Payment Entries. Use it for payments made outside a SEPA file: a manual transfer, a card or a cheque."
+msgstr "Enregistre les paiements sous forme d'écritures de paiement. À utiliser pour les paiements faits hors fichier SEPA : virement manuel, carte ou chèque."
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Records the money received as Payment Entries, one per customer, against the invoices it pays."
+msgstr "Enregistre les sommes reçues sous forme d'écritures de paiement, une par client, imputées sur les factures qu'elles règlent."
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Search a supplier"
+msgstr "Rechercher un fournisseur"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Search a customer"
+msgstr "Rechercher un client"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "No match"
+msgstr "Aucun résultat"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Paid on"
+msgstr "Payé le"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Received on"
+msgstr "Reçu le"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Received in"
+msgstr "Reçu sur"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "From the invoices"
+msgstr "Depuis les factures"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Shown on the statement, used for matching"
+msgstr "Affiché sur le relevé, utilisé pour le rapprochement"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Nothing left to pay on these invoices."
+msgstr "Plus rien à payer sur ces factures."
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Invoices paid"
+msgstr "Factures payées"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+#, python-brace-format
+msgid "Include {0}"
+msgstr "Inclure {0}"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+#, python-brace-format
+msgid "Amount paid on {0}"
+msgstr "Montant payé sur {0}"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+#, python-brace-format
+msgid "{0} left on {1}. What is it?"
+msgstr "Il reste {0} sur {1}. De quoi s'agit-il ?"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "The invoices are in several currencies: record one currency at a time."
+msgstr "Les factures sont en plusieurs devises : enregistrez une devise à la fois."
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Submit the payments now"
+msgstr "Valider les paiements maintenant"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Put them in a SEPA transfer file instead"
+msgstr "Les mettre plutôt dans un fichier de virement SEPA"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+#, python-brace-format
+msgid "Pay {0}"
+msgstr "Payer {0}"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+#, python-brace-format
+msgid "Record {0}"
+msgstr "Enregistrer {0}"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Still to pay"
+msgstr "Reste à payer"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Write off"
+msgstr "Passer en perte"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Record a payment made"
+msgstr "Enregistrer un paiement effectué"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+#, python-brace-format
+msgid "Pay {0} supplier invoices"
+msgstr "Payer {0} factures fournisseurs"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+#, python-brace-format
+msgid "Record a payment of {0} invoices"
+msgstr "Enregistrer un paiement de {0} factures"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Saved as drafts, to check and submit from the Payment Entry list"
+msgstr "Enregistrés en brouillon, à vérifier et valider depuis la liste des écritures de paiement"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+#, python-brace-format
+msgid "{0} Payment Entries, one per supplier"
+msgstr "{0} écritures de paiement, une par fournisseur"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+#, python-brace-format
+msgid "{0} Payment Entries, one per customer"
+msgstr "{0} écritures de paiement, une par client"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "Enter an amount"
+msgstr "Saisissez un montant"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "More than the outstanding"
+msgstr "Supérieur au solde"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+#, python-brace-format
+msgid "Payments recorded: {0}"
+msgstr "Paiements enregistrés : {0}"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+#, python-brace-format
+msgid "Draft payments saved: {0}"
+msgstr "Paiements brouillons enregistrés : {0}"
+
+#: erpnext/accounts/page/payments_hub/components/BalanceChart.vue
+#, python-brace-format
+msgid "Projected bank balance from {0} ({1}) to {2} ({3}); lowest {4}"
+msgstr "Solde bancaire projeté du {0} ({1}) au {2} ({3}) ; minimum {4}"
+
+#: erpnext/accounts/page/payments_hub/components/AddToRunDialog.vue
+#, python-brace-format
+msgid "{0} · {1} · {2}"
+msgstr "{0} · {1} · {2}"
+
+#: erpnext/accounts/page/payments_hub/components/RiskBadge.vue
+#, python-brace-format
+msgid "Risk score {0} out of 100: {1}"
+msgstr "Score de risque {0} sur 100 : {1}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "outstanding"
+msgstr "restant dû"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Record payment received…"
+msgstr "Enregistrer un paiement reçu…"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Assign…"
+msgstr "Assigner…"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Snooze…"
+msgstr "Reporter…"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Add note…"
+msgstr "Ajouter une note…"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "No owner yet"
+msgstr "Aucun responsable pour l'instant"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+#, python-brace-format
+msgid "Payment retried automatically on {0}"
+msgstr "Paiement réessayé automatiquement le {0}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Cancel retry"
+msgstr "Annuler la nouvelle tentative"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Nothing in this customer's history points to a late payment."
+msgstr "Rien dans l'historique de ce client n'indique un retard de paiement."
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Nothing yet"
+msgstr "Rien pour l'instant"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Done in the payments hub"
+msgstr "Fait dans le centre des paiements"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Payment attempts"
+msgstr "Tentatives de paiement"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Customer payment"
+msgstr "Paiement client"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+#, python-brace-format
+msgid "ordered {0}"
+msgstr "commandé le {0}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+#, python-brace-format
+msgid "The payment will be retried on {0}"
+msgstr "Le paiement sera réessayé le {0}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "The scheduled retry is cancelled"
+msgstr "La nouvelle tentative programmée est annulée"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+#, python-brace-format
+msgid "Retry the payment, best on {0}"
+msgstr "Réessayer le paiement, idéalement le {0}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Retry the payment now"
+msgstr "Réessayer le paiement maintenant"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Present the debit again"
+msgstr "Représenter le prélèvement"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Ask the gateway for the result"
+msgstr "Demander le résultat à la passerelle"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Send a reminder"
+msgstr "Envoyer une relance"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "A soft decline: the same card often works after payday. Retrying now charges the saved card at once."
+msgstr "Un refus temporaire : la même carte fonctionne souvent après la paie. Réessayer maintenant débite immédiatement la carte enregistrée."
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Charges the customer's saved payment method at once, as a new payment request."
+msgstr "Débite immédiatement le moyen de paiement enregistré du client, via une nouvelle demande de paiement."
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Adds the invoice to a new direct debit file, under the same mandate."
+msgstr "Ajoute la facture à un nouveau fichier de prélèvement, sous le même mandat."
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "The gateway has not answered yet. This asks it now instead of waiting for the next check."
+msgstr "La passerelle n'a pas encore répondu. Cette action l'interroge maintenant au lieu d'attendre la prochaine vérification."
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "The customer chooses how to pay. The failed or unpaid requests are cancelled."
+msgstr "Le client choisit comment payer. Les demandes échouées ou impayées sont annulées."
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Opens a draft reminder at the next level, for review."
+msgstr "Ouvre un brouillon de relance au niveau suivant, pour relecture."
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Retry now"
+msgstr "Réessayer maintenant"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Create the file"
+msgstr "Créer le fichier"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Send link"
+msgstr "Envoyer le lien"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Draft reminder"
+msgstr "Brouillon de relance"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+#, python-brace-format
+msgid "Payment {0} succeeded"
+msgstr "Paiement {0} réussi"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+#, python-brace-format
+msgid "Payment {0}: {1}"
+msgstr "Paiement {0} : {1}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+#, python-brace-format
+msgid "Payment link sent ({0})"
+msgstr "Lien de paiement envoyé ({0})"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+#, python-brace-format
+msgid "The payment is {0}"
+msgstr "Le paiement est {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Customer and supplier payments that need a person, most urgent first"
+msgstr "Paiements clients et fournisseurs nécessitant une intervention, les plus urgents d'abord"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Party · document"
+msgstr "Tiers · document"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Why it is here"
+msgstr "Pourquoi il est ici"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+#, python-brace-format
+msgid "Assign, snooze or add a note to {0}"
+msgstr "Assigner, reporter ou ajouter une note à {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Assign, snooze or add a note"
+msgstr "Assigner, reporter ou ajouter une note"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Critical · money did not arrive or did not leave"
+msgstr "Critique · l'argent n'est pas arrivé ou n'est pas parti"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "High · act now"
+msgstr "Élevé · agir maintenant"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Watch · coming up"
+msgstr "À surveiller · à venir"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+#, python-brace-format
+msgid "Transfer file {0}"
+msgstr "Fichier de virement {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Transfer returned"
+msgstr "Virement rejeté"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Bank details missing"
+msgstr "Coordonnées bancaires manquantes"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Hold expired"
+msgstr "Blocage expiré"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Discount ends"
+msgstr "Fin de la remise"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "To approve"
+msgstr "À approuver"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Not on the statement"
+msgstr "Absent du relevé"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+#, python-brace-format
+msgid "Code {0}"
+msgstr "Code {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "No IBAN on the default bank account"
+msgstr "Aucun IBAN sur le compte bancaire par défaut"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "No default bank account"
+msgstr "Aucun compte bancaire par défaut"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "In no payment file"
+msgstr "Dans aucun fichier de paiement"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+#, python-brace-format
+msgid "Release date {0}"
+msgstr "Date de remise {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+#, python-brace-format
+msgid "Pay by {0} to save {1}"
+msgstr "Payez avant le {0} pour économiser {1}"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+#, python-brace-format
+msgid "Due {0}"
+msgstr "Échéance {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+#, python-brace-format
+msgid "{0} payments, waiting for an approver"
+msgstr "{0} paiements, en attente d'un approbateur"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+#, python-brace-format
+msgid "Executed {0}, not matched on the statement"
+msgstr "Exécuté le {0}, non rapproché du relevé"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Pay again…"
+msgstr "Payer à nouveau…"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Pay…"
+msgstr "Payer…"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Fix bank details"
+msgstr "Corriger les coordonnées bancaires"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Release hold"
+msgstr "Débloquer"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Match bank line"
+msgstr "Rapprocher la ligne bancaire"
+
+#: erpnext/accounts/page/payments_hub/lib/risk.ts
+msgid "High risk"
+msgstr "Risque élevé"
+
+#: erpnext/accounts/page/payments_hub/lib/risk.ts
+msgid "Medium risk"
+msgstr "Risque moyen"
+
+#: erpnext/accounts/page/payments_hub/lib/risk.ts
+msgid "Low risk"
+msgstr "Risque faible"
+
+#: erpnext/accounts/page/payments_hub/lib/groups.ts
+msgid "Next week"
+msgstr "Semaine prochaine"
+
+#: erpnext/accounts/page/payments_hub/lib/groups.ts
+msgid "Later"
+msgstr "Plus tard"
+
+#: erpnext/accounts/page/payments_hub/lib/groups.ts
+msgid "Blocked · cannot be paid as is"
+msgstr "Bloqué · ne peut pas être payé en l'état"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Payment recorded"
+msgstr "Paiement enregistré"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Payment link sent"
+msgstr "Lien de paiement envoyé"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Payment retried"
+msgstr "Paiement réessayé"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Retry scheduled"
+msgstr "Nouvelle tentative programmée"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Scheduled retry cancelled"
+msgstr "Nouvelle tentative programmée annulée"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Scheduled retry failed"
+msgstr "Échec de la nouvelle tentative programmée"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Direct debit presented again"
+msgstr "Prélèvement représenté"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Status checked at the gateway"
+msgstr "Statut vérifié auprès de la passerelle"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Reminder drafted"
+msgstr "Relance en brouillon"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Hold released"
+msgstr "Blocage levé"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Added to a transfer file"
+msgstr "Ajouté à un fichier de virement"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Put in a direct debit file"
+msgstr "Mis dans un fichier de prélèvement"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "File approved"
+msgstr "Fichier approuvé"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "File released to the bank"
+msgstr "Fichier remis à la banque"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Bank return recorded"
+msgstr "Rejet bancaire enregistré"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Snoozed"
+msgstr "Reporté"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Brought back"
+msgstr "Remis à traiter"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Owner assigned"
+msgstr "Responsable assigné"
+
+#: erpnext/accounts/page/payments_hub/lib/labels.ts
+msgid "Note added"
+msgstr "Note ajoutée"
+
+#: erpnext/accounts/page/payments_hub/screens/History.vue
+msgid "Every action taken from the payments hub: who did what, when, on which document."
+msgstr "Toutes les actions faites depuis le centre des paiements : qui a fait quoi, quand, sur quel document."
+
+#: erpnext/accounts/page/payments_hub/screens/History.vue
+msgid "Party or document"
+msgstr "Tiers ou document"
+
+#: erpnext/accounts/page/payments_hub/screens/History.vue
+msgid "Customer, supplier, invoice, payment…"
+msgstr "Client, fournisseur, facture, paiement…"
+
+#: erpnext/accounts/page/payments_hub/screens/History.vue
+msgid "Only my actions"
+msgstr "Mes actions uniquement"
+
+#: erpnext/accounts/page/payments_hub/screens/History.vue
+msgid "No action yet"
+msgstr "Aucune action pour l'instant"
+
+#: erpnext/accounts/page/payments_hub/screens/History.vue
+msgid "Payments recorded, links sent, retries, files approved, snoozes and notes show up here."
+msgstr "Les paiements enregistrés, liens envoyés, nouvelles tentatives, fichiers approuvés, reports et notes apparaissent ici."
+
+#: erpnext/accounts/page/payments_hub/screens/History.vue
+msgid "Actions taken from the payments hub, newest first"
+msgstr "Actions faites depuis le centre des paiements, les plus récentes d'abord"
+
+#: erpnext/accounts/page/payments_hub/screens/History.vue
+msgid "Who"
+msgstr "Qui"
+
+#: erpnext/accounts/page/payments_hub/screens/History.vue
+msgid "What"
+msgstr "Quoi"
+
+#: erpnext/accounts/page/payments_hub/screens/History.vue
+msgid "On"
+msgstr "Sur"
+
+#: erpnext/accounts/page/payments_hub/screens/History.vue
+msgid "Show older actions"
+msgstr "Afficher les actions plus anciennes"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Customer and supplier payments that need a person. An item stays until it is resolved, or until someone snoozes it with a date."
+msgstr "Paiements clients et fournisseurs nécessitant une intervention. Un élément reste tant qu'il n'est pas résolu, ou jusqu'à ce que quelqu'un le reporte à une date."
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Which items to show"
+msgstr "Éléments à afficher"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Looking for what needs you..."
+msgstr "Recherche de ce qui nécessite votre intervention..."
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Failed collections"
+msgstr "Encaissements échoués"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "High-risk receivables"
+msgstr "Créances à risque élevé"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Pending confirmation"
+msgstr "En attente de confirmation"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Supplier payments due in 7 days"
+msgstr "Paiements fournisseurs à échéance sous 7 jours"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+#, python-brace-format
+msgid "{0} invoices, overdue ones included"
+msgstr "{0} factures, dont celles en retard"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Cash, files and snoozed items"
+msgstr "Trésorerie, fichiers et éléments reportés"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Cash in the next 7 days"
+msgstr "Trésorerie des 7 prochains jours"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Bank balance today"
+msgstr "Solde bancaire aujourd'hui"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Customer invoices due"
+msgstr "Factures clients à échéance"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Supplier invoices due"
+msgstr "Factures fournisseurs à échéance"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Released files not debited yet"
+msgstr "Fichiers remis pas encore débités"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+#, python-brace-format
+msgid "On {0}"
+msgstr "Le {0}"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Treasury · Cash Flow"
+msgstr "Trésorerie · Flux de trésorerie"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Payment files in progress"
+msgstr "Fichiers de paiement en cours"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "No payment file in progress"
+msgstr "Aucun fichier de paiement en cours"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Direct debits"
+msgstr "Prélèvements"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Nothing snoozed"
+msgstr "Rien de reporté"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+#, python-brace-format
+msgid "retry on {0}"
+msgstr "nouvelle tentative le {0}"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+#, python-brace-format
+msgid "back on {0}"
+msgstr "de retour le {0}"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Bring back"
+msgstr "Remettre à traiter"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Email me a daily digest"
+msgstr "M'envoyer un récapitulatif quotidien par e-mail"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "At 08:00: new failures, items back from a snooze, files to approve, supplier invoices due tomorrow."
+msgstr "À 08:00 : nouveaux échecs, éléments revenus d'un report, fichiers à approuver, factures fournisseurs à échéance demain."
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Mine"
+msgstr "Les miens"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Nothing assigned to you"
+msgstr "Rien ne vous est assigné"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Nothing needs you right now"
+msgstr "Rien ne nécessite votre intervention pour l'instant"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Items show up here when a colleague makes you their owner."
+msgstr "Les éléments apparaissent ici lorsqu'un collègue vous en fait le responsable."
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "Failed payments, late invoices and files to approve show up here as soon as they happen."
+msgstr "Les paiements échoués, factures en retard et fichiers à approuver apparaissent ici dès qu'ils surviennent."
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+#, python-brace-format
+msgid "{0} is no longer on hold"
+msgstr "{0} n'est plus bloquée"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+#, python-brace-format
+msgid "The retry of {0} is cancelled"
+msgstr "La nouvelle tentative de {0} est annulée"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "You will get the digest every morning"
+msgstr "Vous recevrez le récapitulatif chaque matin"
+
+#: erpnext/accounts/page/payments_hub/screens/NeedsAction.vue
+msgid "The daily digest is stopped"
+msgstr "Le récapitulatif quotidien est arrêté"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectOverview.vue
+msgid "Failed payments"
+msgstr "Paiements échoués"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectOverview.vue
+#, python-brace-format
+msgid "{0} card payments or debits to follow up"
+msgstr "{0} paiements par carte ou prélèvements à relancer"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectOverview.vue
+#, python-brace-format
+msgid "{0} customer payments failed or came back ({1}): retry, re-present or send a new link."
+msgstr "{0} paiements clients ont échoué ou ont été rejetés ({1}) : réessayez, représentez ou envoyez un nouveau lien."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectOverview.vue
+msgid "See failed payments"
+msgstr "Voir les paiements échoués"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectOverview.vue
+#, python-brace-format
+msgid "{0} overdue invoices are at high risk ({1}): remind the customer or send a new link before a payment fails."
+msgstr "{0} factures en retard sont à risque élevé ({1}) : relancez le client ou envoyez un nouveau lien avant qu'un paiement n'échoue."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectOverview.vue
+msgid "See invoices at risk"
+msgstr "Voir les factures à risque"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectOverview.vue
+#, python-brace-format
+msgid "{0} invoices ({1}) can be collected by SEPA direct debit."
+msgstr "{0} factures ({1}) peuvent être encaissées par prélèvement SEPA."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectOverview.vue
+#, python-brace-format
+msgid "{0} invoices ({1}) are overdue: send a payment link or a reminder."
+msgstr "{0} factures ({1}) sont en retard : envoyez un lien de paiement ou une relance."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectRuns.vue
+msgid "A direct debit run is a SEPA direct debit file (pain.008) under your customers' mandates."
+msgstr "Un lot de prélèvements est un fichier de prélèvement SEPA (pain.008) émis sous les mandats de vos clients."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "Customer payments that failed or are stuck, and every unpaid sales invoice"
+msgstr "Paiements clients échoués ou bloqués, et toutes les factures de vente impayées"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "Which customer payments to show"
+msgstr "Paiements clients à afficher"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "Customer payments to follow up"
+msgstr "Paiements clients à relancer"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+#, python-brace-format
+msgid "Collect {0} {1} by direct debit"
+msgstr "Encaisser {0} {1} par prélèvement"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "What to do…"
+msgstr "Que faire…"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+#, python-brace-format
+msgid "{0} to debit · {1}"
+msgstr "{0} à prélever · {1}"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+#, python-brace-format
+msgid "{0} invoices · {1}. Each customer is debited under their active mandate."
+msgstr "{0} factures · {1}. Chaque client est prélevé sous son mandat actif."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "All open"
+msgstr "Tous les ouverts"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "No customer payment needs you"
+msgstr "Aucun paiement client ne nécessite votre intervention"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "No failed payment"
+msgstr "Aucun paiement échoué"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "No invoice at high risk"
+msgstr "Aucune facture à risque élevé"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "No payment waiting for a result"
+msgstr "Aucun paiement en attente de résultat"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "Invoices with a risk score of 70 or more show up here, with what makes the score."
+msgstr "Les factures avec un score de risque de 70 ou plus apparaissent ici, avec les éléments qui font le score."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "Failed and stuck payments show up here as soon as the gateway or the bank reports them."
+msgstr "Les paiements échoués ou bloqués apparaissent ici dès que la passerelle ou la banque les signale."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectRunDetail.vue
+#, python-brace-format
+msgid "pain.008 · version {0} · {1} debits · {2} · message {3}"
+msgstr "pain.008 · version {0} · {1} prélèvements · {2} · message {3}"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayRunDetail.vue
+#, python-brace-format
+msgid "{0} invoices · {1} suppliers · one transfer per supplier"
+msgstr "{0} factures · {1} fournisseurs · un virement par fournisseur"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayRunDetail.vue
+#, python-brace-format
+msgid "version {0} · {1} transfers · {2} · message {3}"
+msgstr "version {0} · {1} virements · {2} · message {3}"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayRunDetail.vue
+#, python-brace-format
+msgid "version {0} · message {1}"
+msgstr "version {0} · message {1}"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayRunDetail.vue
+msgid "Approve"
+msgstr "Approuver"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "A supplier invoice leaves this list when it is paid, or when the bank has executed the file it is in."
+msgstr "Une facture fournisseur quitte cette liste lorsqu'elle est payée, ou lorsque la banque a exécuté le fichier qui la contient."
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Which supplier invoices to show"
+msgstr "Factures fournisseurs à afficher"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Group by"
+msgstr "Regrouper par"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Supplier invoices"
+msgstr "Factures fournisseurs"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Select every invoice that can be paid"
+msgstr "Sélectionner toutes les factures payables"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Ready to pay?"
+msgstr "Prêt à payer ?"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Pay by"
+msgstr "Payer avant le"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+#, python-brace-format
+msgid "Select {0} {1}"
+msgstr "Sélectionner {0} {1}"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+#, python-brace-format
+msgid "{0} selected · {1}"
+msgstr "{0} sélectionnées · {1}"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Record payment…"
+msgstr "Enregistrer un paiement…"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+#, python-brace-format
+msgid "Add {0} to a transfer file"
+msgstr "Ajouter {0} à un fichier de virement"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Not paid yet"
+msgstr "Pas encore payé"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "In a file"
+msgstr "Dans un fichier"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Sent to bank"
+msgstr "Envoyé à la banque"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Nothing blocked"
+msgstr "Rien de bloqué"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Every invoice left to pay can be paid as it is."
+msgstr "Toutes les factures restant à payer peuvent l'être en l'état."
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "No invoice in a file"
+msgstr "Aucune facture dans un fichier"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Invoices added to a transfer file not sent to the bank yet show here."
+msgstr "Les factures ajoutées à un fichier de virement pas encore envoyé à la banque apparaissent ici."
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Nothing waiting for the bank"
+msgstr "Rien en attente de la banque"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Released files stay here until the bank statement matches them."
+msgstr "Les fichiers remis restent ici jusqu'à leur rapprochement avec le relevé bancaire."
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "No returned transfer"
+msgstr "Aucun virement rejeté"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Transfers the bank sends back show here until they are paid again."
+msgstr "Les virements rejetés par la banque apparaissent ici jusqu'à leur nouveau paiement."
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "SEPA transfer"
+msgstr "Virement SEPA"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Record…"
+msgstr "Enregistrer…"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Approve…"
+msgstr "Approuver…"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+#, python-brace-format
+msgid "{0} can go in a SEPA file"
+msgstr "{0} peuvent aller dans un fichier SEPA"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+#, python-brace-format
+msgid "{0} can go in a SEPA file · {1} cannot"
+msgstr "{0} peuvent aller dans un fichier SEPA · {1} ne le peuvent pas"
+
+#: erpnext/accounts/payments_hub/reasons.py
+msgid "No reason given by the gateway"
+msgstr "Aucun motif fourni par la passerelle"
+
+#: erpnext/accounts/payments_hub/follow_up.py
+msgid "Only invoices and orders can be followed up from the payments hub"
+msgstr "Seuls les factures et les commandes peuvent être suivies depuis le centre des paiements"
+
+#: erpnext/accounts/payments_hub/follow_up.py
+msgid "Say why the item is snoozed: a colleague will read it"
+msgstr "Indiquez pourquoi l'élément est reporté : un collègue le lira"
+
+#: erpnext/accounts/payments_hub/follow_up.py
+#, python-brace-format
+msgid "{0} cannot follow up payments"
+msgstr "{0} ne peut pas assurer le suivi des paiements"
+
+#: erpnext/accounts/payments_hub/follow_up.py
+#, python-brace-format
+msgid "A note holds at most {0} characters"
+msgstr "Une note contient au maximum {0} caractères"
+
+#: erpnext/accounts/payments_hub/follow_up.py
+msgid "The retry could not be made"
+msgstr "La nouvelle tentative n'a pas pu être effectuée"
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "Payment link"
+msgstr "Lien de paiement"
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "SEPA debit"
+msgstr "Prélèvement SEPA"
+
+#: erpnext/accounts/payments_hub/collections.py
+#, python-brace-format
+msgid "SEPA debit · {0}"
+msgstr "Prélèvement SEPA · {0}"
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "The bank refused for a reason a retry will not fix."
+msgstr "La banque a refusé pour un motif qu'une nouvelle tentative ne corrigera pas."
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "The customer has no saved payment method to charge."
+msgstr "Le client n'a aucun moyen de paiement enregistré à débiter."
+
+#: erpnext/accounts/payments_hub/collections.py
+#, python-brace-format
+msgid "Code {0}: the customer or their bank refused this debit."
+msgstr "Code {0} : le client ou sa banque a refusé ce prélèvement."
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "The customer has no single active mandate."
+msgstr "Le client n'a pas un unique mandat actif."
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "You cannot create payment requests."
+msgstr "Vous ne pouvez pas créer de demandes de paiement."
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "You cannot create reminders."
+msgstr "Vous ne pouvez pas créer de relances."
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "Payment request created"
+msgstr "Demande de paiement créée"
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "Reminder sent"
+msgstr "Relance envoyée"
+
+#: erpnext/accounts/payments_hub/collections.py
+#, python-brace-format
+msgid "Paid through {0}"
+msgstr "Payé via {0}"
+
+#: erpnext/accounts/payments_hub/collections.py
+#, python-brace-format
+msgid "Payment failed at {0}"
+msgstr "Paiement échoué sur {0}"
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "In direct debit file"
+msgstr "Dans un fichier de prélèvement"
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "Direct debit presented"
+msgstr "Prélèvement présenté"
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "Direct debit returned"
+msgstr "Prélèvement rejeté"
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "A customer payment refers to a Sales Invoice or a Sales Order"
+msgstr "Un paiement client se rapporte à une facture de vente ou à une commande client"
+
+#: erpnext/accounts/payments_hub/collections.py
+#, python-brace-format
+msgid "Payment Request {0} is not the latest failed payment of {1}"
+msgstr "La demande de paiement {0} n'est pas le dernier paiement échoué de {1}"
+
+#: erpnext/accounts/payments_hub/collections.py
+#, python-brace-format
+msgid "The bank refused this payment for a reason a retry will not fix ({0}). Send a payment link instead."
+msgstr "La banque a refusé ce paiement pour un motif qu'une nouvelle tentative ne corrigera pas ({0}). Envoyez plutôt un lien de paiement."
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "The customer has no saved payment method to charge. Send a payment link instead."
+msgstr "Le client n'a aucun moyen de paiement enregistré à débiter. Envoyez plutôt un lien de paiement."
+
+#: erpnext/accounts/payments_hub/collections.py
+#, python-brace-format
+msgid "Sales Invoice {0} has no returned direct debit"
+msgstr "La facture de vente {0} n'a aucun prélèvement rejeté"
+
+#: erpnext/accounts/payments_hub/collections.py
+#, python-brace-format
+msgid "Return code {0} ({1}): this debit must not be presented again. Send a payment link instead."
+msgstr "Code de rejet {0} ({1}) : ce prélèvement ne doit pas être représenté. Envoyez plutôt un lien de paiement."
+
+#: erpnext/accounts/payments_hub/collections.py
+msgid "The payments app is not installed"
+msgstr "L'application Payments n'est pas installée"
+
+#: erpnext/accounts/payments_hub/collections.py
+#, python-brace-format
+msgid "No payment of Payment Request {0} is waiting for the gateway"
+msgstr "Aucun paiement de la demande de paiement {0} n'attend la passerelle"
+
+#: erpnext/accounts/payments_hub/digest.py
+#, python-brace-format
+msgid "Payments hub digest of {0}"
+msgstr "Récapitulatif du centre des paiements du {0}"
+
+#: erpnext/accounts/payments_hub/digest.py
+msgid "Payments: what needs you today"
+msgstr "Paiements : ce qui nécessite votre intervention aujourd'hui"
+
+#: erpnext/accounts/payments_hub/risk.py
+#, python-brace-format
+msgid "{0} failed payments in the last 90 days"
+msgstr "{0} paiements échoués ces 90 derniers jours"
+
+#: erpnext/accounts/payments_hub/risk.py
+#, python-brace-format
+msgid "Usually pays {0} days after the due date"
+msgstr "Paie en général {0} jours après l'échéance"
+
+#: erpnext/accounts/payments_hub/risk.py
+#, python-brace-format
+msgid "{0} times their usual invoice"
+msgstr "{0} fois sa facture habituelle"
+
+#: erpnext/accounts/payments_hub/risk.py
+#, python-brace-format, python-format
+msgid "{0} % of the credit limit used"
+msgstr "{0} % de la limite de crédit utilisée"
+
+#: erpnext/accounts/payments_hub/risk.py
+#, python-brace-format
+msgid "{0} reminders already sent"
+msgstr "{0} relances déjà envoyées"
+
+#: erpnext/accounts/payments_hub/risk.py
+msgid "No direct debit mandate or saved card"
+msgstr "Aucun mandat de prélèvement ni carte enregistrée"
+
+#: erpnext/accounts/payments_hub/risk.py
+msgid "Public customer: slow, but they pay"
+msgstr "Client public : lent, mais il paie"
+
+#: erpnext/accounts/payments_hub/payables.py
+#, python-brace-format
+msgid "Unknown view {0}"
+msgstr "Vue inconnue {0}"
+
+#: erpnext/accounts/payments_hub/payments.py
+msgid "The payment type must be Pay or Receive"
+msgstr "Le type de paiement doit être Paiement ou Encaissement"
+
+#: erpnext/accounts/payments_hub/payments.py
+msgid "Each payment line needs an invoice"
+msgstr "Chaque ligne de paiement nécessite une facture"
+
+#: erpnext/accounts/payments_hub/payments.py
+#, python-brace-format
+msgid "Invoice {0} is listed twice"
+msgstr "La facture {0} est listée deux fois"
+
+#: erpnext/accounts/payments_hub/payments.py
+msgid "Select at least one invoice"
+msgstr "Sélectionnez au moins une facture"
+
+#: erpnext/accounts/payments_hub/payments.py
+#, python-brace-format
+msgid "Bank account {0} has no ledger account"
+msgstr "Le compte bancaire {0} n'a pas de compte comptable"
+
+#: erpnext/accounts/payments_hub/payments.py
+#, python-brace-format
+msgid "{0} is not an outstanding invoice of this company"
+msgstr "{0} n'est pas une facture impayée de cette société"
+
+#: erpnext/accounts/payments_hub/payments.py
+#, python-brace-format
+msgid "{0} is on hold"
+msgstr "{0} est bloquée"
+
+#: erpnext/accounts/payments_hub/payments.py
+#, python-brace-format
+msgid "The amount to pay on {0} must be more than zero"
+msgstr "Le montant à payer sur {0} doit être supérieur à zéro"
+
+#: erpnext/accounts/payments_hub/payments.py
+#, python-brace-format
+msgid "{0} has only {1} left to pay"
+msgstr "{0} n'a plus que {1} à payer"
+
+#: erpnext/accounts/payments_hub/payments.py
+#, python-brace-format
+msgid "What is left on {0} cannot be booked as {1}"
+msgstr "Le solde de {0} ne peut pas être comptabilisé comme {1}"
+
+#: erpnext/accounts/payments_hub/payments.py
+#, python-brace-format
+msgid "The discount on {0} applies only to a payment of the rest in full"
+msgstr "La remise sur {0} ne s'applique qu'à un paiement du solde en totalité"
+
+#: erpnext/accounts/payments_hub/payments.py
+msgid "The invoices are in several currencies: record one currency at a time"
+msgstr "Les factures sont en plusieurs devises : enregistrez une devise à la fois"
+
+#: erpnext/accounts/payments_hub/payments.py
+msgid "Cannot record the payments"
+msgstr "Impossible d'enregistrer les paiements"
+
+#: erpnext/accounts/payments_hub/payments.py
+#, python-brace-format
+msgid "Set the {0} of company {1}"
+msgstr "Renseignez le {0} de la société {1}"
