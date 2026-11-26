@@ -1,0 +1,9 @@
+/*
+ * The page's own rules. The island renders in a shadow root, and every page island shares
+ * one stylesheet: everything here hangs off the page's root class.
+ */
+
+/* the desk page head indents its content by --padding-md: line the page up with it */
+.ai-app {
+	padding: var(--padding-md, 15px) var(--padding-md, 15px) calc(var(--padding-md, 15px) * 2);
+}
