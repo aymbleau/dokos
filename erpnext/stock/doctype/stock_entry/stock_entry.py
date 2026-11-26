@@ -625,7 +625,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 			item.validate_and_update_item_details(item_details, self.company, self.purpose)
 
-			# @dokos: subcontracting accounts are handled by Stock Entry Detail.
+			# @dokos: subcontracting accounts default in _build_item_ret (upstream #67509).
 			if self.purpose == "Manufacture":
 				item.set("expense_account", item_details.get("expense_account"))
 
