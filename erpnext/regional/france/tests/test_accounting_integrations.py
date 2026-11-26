@@ -3,7 +3,7 @@
 
 """The Accounting integrations API, its permissions and the shared run log."""
 
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 import frappe
 from frappe.utils import add_days, getdate, now_datetime, today
@@ -15,7 +15,7 @@ from erpnext.regional.doctype.accounting_integration_log.accounting_integration_
 	record_run,
 )
 from erpnext.regional.france.integrations import api
-from erpnext.regional.france.integrations.myunisoft import sync
+from erpnext.regional.france.integrations.myunisoft import connection, sync
 from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 
 COMPANY = "_Test Accounting Integrations Company"
@@ -58,6 +58,47 @@ class TestAccountingIntegrations(FrenchCompanyTestCase):
 		self.assertEqual(
 			[card["id"] for card in myunisoft["exchanges"]],
 			["send", "import", "attachments", "balance_check"],
+		)
+
+	def test_every_button_says_how_it_runs(self):
+		myunisoft = api.get_overview(COMPANY)["providers"][0]
+		runnable = set(api.get_provider(COMPANY, "myunisoft").get_actions())
+		buttons = [
+			*(a for card in myunisoft["exchanges"] for a in card["actions"]),
+			*(item["action"] for item in myunisoft["attention"] if item["action"]),
+			*(row["action"] for row in myunisoft["setup"] if row["action"]),
+			*myunisoft["more_actions"],
+		]
+
+		for button in buttons:
+			# the page opens a route itself, and can only run what the provider lists
+			self.assertTrue(button["route"] or button["id"] in runnable, button["id"])
+			if button["preview"]:
+				self.assertIn(button["preview"], runnable)
+		send = myunisoft["exchanges"][0]
+		self.assertEqual((send["exchange"], send["scheduled"]), ("Send", False))
+		self.assertEqual(myunisoft["connection"], {"doctype": "MyUnisoft Connection", "name": COMPANY})
+
+	def test_an_action_comes_back_with_a_message(self):
+		with patch.object(connection, "check_health", return_value={"status": "error", "message": "401"}):
+			result = api.run_action(COMPANY, "myunisoft", "test_connection")
+		self.assertEqual((result["message"], result["indicator"]), ("401", "red"))
+
+		with patch.object(sync.frappe, "enqueue"):
+			result = api.run_action(
+				COMPANY, "myunisoft", "send", {"from_date": "2026-01-01", "to_date": "2026-01-31"}
+			)
+		self.assertEqual(result["indicator"], "blue")
+		self.assertIn(COMPANY, result["message"])
+
+	def test_a_logged_run_tells_the_open_page(self):
+		with patch("frappe.publish_realtime") as publish:
+			record_run(COMPANY, "MyUnisoft", "Send", "Success", "done")
+		publish.assert_any_call(
+			"accounting_integration_run",
+			{"company": COMPANY, "provider": "MyUnisoft", "exchange": "Send", "status": "Success"},
+			user=ANY,
+			after_commit=True,
 		)
 
 	def test_a_company_without_connection_shows_nothing_to_run(self):

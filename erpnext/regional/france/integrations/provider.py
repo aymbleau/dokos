@@ -74,6 +74,16 @@ class AccountingIntegrationProvider:
 	def get_setup(self) -> list[dict]:
 		return []
 
+	def get_more_actions(self) -> list[dict]:
+		"""The header's overflow menu."""
+		return []
+
+	def describe_result(self, action: str, result) -> dict:
+		"""What the page tells the user once an action returns."""
+		if isinstance(result, str):
+			return {"message": result, "indicator": "blue"}
+		return {"message": _("Done"), "indicator": "green"}
+
 	# Shared behaviour.
 
 	def can(self, ptype: str) -> bool:
@@ -96,17 +106,21 @@ class AccountingIntegrationProvider:
 		configured = status["state"] != "not_configured"
 		return head | {
 			"can_write": self.can("write"),
+			"can_create": frappe.has_permission(self.connection_doctype, "create"),
+			"connection": {"doctype": self.connection_doctype, "name": self.connection_name()},
 			"status": status,
 			"exchanges": self.get_exchanges() if configured else [],
 			"attention": self.get_attention() if configured else [],
 			"setup": self.get_setup() if configured else [],
+			"more_actions": self.get_more_actions() if configured else [],
 		}
 
-	def run(self, action: str, args: dict):
+	def run(self, action: str, args: dict) -> dict:
 		actions = self.get_actions()
 		if action not in actions:
 			frappe.throw(_("{0} has no action {1}.").format(self.label, frappe.utils.escape_html(action)))
-		return actions[action](self.company, **args)
+		result = actions[action](self.company, **args)
+		return self.describe_result(action, result) | {"data": result}
 
 	def last_run(self, exchange: str, whole_runs_only: bool = False) -> dict | None:
 		run = last_run(self.company, self.label, exchange, whole_runs_only=whole_runs_only)
@@ -155,6 +169,24 @@ class AccountingIntegrationProvider:
 			if tab in self.settings_tabs and field.fieldtype in SETTINGS_FIELDTYPES and not field.hidden:
 				fields.append(field)
 		return fields
+
+
+def action(key, label, args=None, preview=None, route=None, primary=False, disabled=False) -> dict:
+	"""A button on the page.
+
+	``args`` names the dialog that asks for the action's arguments first: ``"period"``
+	(from and to dates) or ``"fiscal_year"``. ``preview`` is the action that dialog runs
+	to show what would happen. An action with a ``route`` only opens that Desk route.
+	"""
+	return {
+		"id": key,
+		"label": label,
+		"args": args,
+		"preview": preview,
+		"route": route,
+		"primary": primary,
+		"disabled": disabled,
+	}
 
 
 def describe_field(doc, field) -> dict:
