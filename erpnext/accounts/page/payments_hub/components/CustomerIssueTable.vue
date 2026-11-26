@@ -40,6 +40,9 @@
 							<p class="text-xs text-ink-gray-5">
 								{{ __(item.reference_doctype) }} {{ item.reference_name }}
 							</p>
+							<p v-if="followUpText(item)" class="text-xs text-ink-gray-6">
+								{{ followUpText(item) }}
+							</p>
 						</td>
 						<td class="text-sm text-ink-gray-7">{{ item.channel.label }}</td>
 						<td>
@@ -115,6 +118,7 @@ function pillStatus(item: CustomerIssue): string {
 		failed: "Failed",
 		returned: "Returned",
 		at_risk: "At risk",
+		no_follow_up: "At risk",
 		stale: "Pending",
 		waiting: "Requested",
 	}[item.kind];
@@ -124,6 +128,7 @@ function happenedLabel(item: CustomerIssue): string {
 	if (item.kind === "failed") return __("Failed");
 	if (item.kind === "returned") return __("Returned");
 	if (item.kind === "at_risk") return __("At risk");
+	if (item.kind === "no_follow_up") return __("No follow-up");
 	if (item.kind === "stale") return __("No result for {0} days", [daysSince(item.occurred_on)]);
 	return __("Requested {0} days ago", [daysSince(item.occurred_on)]);
 }
@@ -136,6 +141,10 @@ function happenedDetail(item: CustomerIssue): string {
 			.slice(0, 2)
 			.map((factor) => factor.label)
 			.join(" · ");
+	if (item.kind === "no_follow_up")
+		return item.last_follow_up
+			? __("Nothing done since {0}", [formatDate(item.last_follow_up)])
+			: __("No reminder, payment link or note yet");
 	const parts: string[] = [];
 	if (item.kind === "returned" && item.sepa) parts.push(item.sepa.run);
 	else if (item.payment_request) parts.push(item.payment_request);
@@ -145,6 +154,17 @@ function happenedDetail(item: CustomerIssue): string {
 			: formatDate(item.occurred_on)
 	);
 	if (item.attempts > 1) parts.push(__("{0} failed payments", [item.attempts]));
+	return parts.join(" · ");
+}
+
+/** Who follows it up, and until when it is snoozed. */
+function followUpText(item: CustomerIssue): string {
+	const parts: string[] = [];
+	const owners = (item.follow_up?.owners || []).map((owner) => owner.full_name || owner.user);
+	if (owners.length) parts.push(__("Owner: {0}", [owners.join(", ")]));
+	if (item.follow_up?.snoozed_until)
+		parts.push(__("Snoozed until {0}", [formatDate(item.follow_up.snoozed_until)]));
+	else if (item.follow_up?.retry_on) parts.push(__("Retry on {0}", [formatDate(item.follow_up.retry_on)]));
 	return parts.join(" · ");
 }
 

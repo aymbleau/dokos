@@ -89,7 +89,8 @@ class TestPaymentsHubRisk(DirectDebitCollectionTestCase):
 
 	def test_overdue_high_risk_invoice_needs_action(self):
 		invoice = self.overdue_invoice(70, rate=81)
-		self.assertIsNone(self.issue(invoice.name))
+		# a low score: not at risk, only late with nothing done about it
+		self.assertEqual(self.issue(invoice.name)["kind"], "no_follow_up")
 
 		figures = {self.customer: {"automatic": True, "failures": 2}}
 		with patch.object(risk, "get_customer_figures", return_value=figures):

@@ -25,6 +25,12 @@ export interface HubContext {
   can_approve: boolean;
   has_transit: boolean;
   modes_of_payment: { name: string; type: "Cash" | "Bank" | "Phone" }[];
+  /** the current user: "Mine" in Needs action */
+  user: string;
+  /** whether the user gets the daily digest */
+  digest: boolean;
+  /** the sides the user can read: customers (Sales Invoice), suppliers (Purchase Invoice) */
+  sides: { customers: boolean; suppliers: boolean };
 }
 
 export type AttentionKind = "missing_iban" | "missing_bic" | "on_hold" | "discount";
@@ -85,7 +91,12 @@ export type ReadinessKey =
   | "returned";
 
 export interface SupplierItem extends Payable {
-  order: { name: string; docstatus: number; approval_status: string | null; status?: string } | null;
+  order: {
+    name: string;
+    docstatus: number;
+    approval_status: string | null;
+    status?: string;
+  } | null;
   pay_by: { mode: string | null; transfer: boolean };
   readiness: { key: ReadinessKey; blocked: boolean };
   execution_date?: string | null;
@@ -111,7 +122,13 @@ export interface OpenInvoice {
 }
 
 export interface RecordedPayments {
-  payment_entries: { name: string; party: string; party_name: string; amount: number; docstatus: number }[];
+  payment_entries: {
+    name: string;
+    party: string;
+    party_name: string;
+    amount: number;
+    docstatus: number;
+  }[];
 }
 
 export interface Receivable {
@@ -249,7 +266,11 @@ export interface Run {
   preflight: Preflight;
   timeline: TimelineStep[];
   /** Only in the answer of a release: whether the frozen file is a new version. */
-  release?: { file_regenerated: boolean; file_version: number; message_id: string };
+  release?: {
+    file_regenerated: boolean;
+    file_version: number;
+    message_id: string;
+  };
 }
 
 export interface DirectDebitLine {
@@ -296,7 +317,7 @@ export interface ReturnValues {
 
 // ---- customer payments that went wrong (collections.py)
 
-export type IssueKind = "failed" | "returned" | "at_risk" | "stale" | "waiting";
+export type IssueKind = "failed" | "returned" | "at_risk" | "no_follow_up" | "stale" | "waiting";
 export type ReasonKind = "soft" | "auth" | "hard" | "dispute" | null;
 export type IssueAction = "retry" | "new_link" | "re_present" | "check_status" | "remind" | "open";
 
@@ -328,6 +349,10 @@ export interface CustomerIssue {
   next_step: { action: IssueAction; date?: string | null };
   /** Sales Invoices only */
   risk: Risk | null;
+  /** who follows it up, and until when it is parked */
+  follow_up: FollowUpState;
+  /** `no_follow_up` items: when something was last done, if ever */
+  last_follow_up?: string | null;
 }
 
 export interface CustomerIssues {
@@ -365,4 +390,176 @@ export interface CustomerItem {
   risk: Risk | null;
   options: IssueOption[];
   timeline: TimelineEvent[];
+  follow_up: FollowUpState;
+  notes: Note[];
+  hub_actions: HubAction[];
+}
+
+// ---- follow up: snooze, owner, notes, history (follow_up.py)
+
+export interface Owner {
+  user: string;
+  full_name: string;
+}
+
+export interface FollowUpState {
+  owners: Owner[];
+  /** set while the item is snoozed: it comes back on this date */
+  snoozed_until: string | null;
+  snooze_reason: string | null;
+  snoozed_by: string | null;
+  /** a failed card payment charged again on this date */
+  retry_on: string | null;
+  last_action: HubActionKey | null;
+  last_action_on: string | null;
+}
+
+export interface Note {
+  name: string;
+  on: string;
+  by: string;
+  /** HTML, escaped by the server when written from the hub */
+  content: string;
+}
+
+export type HubActionKey =
+  | "payment_recorded"
+  | "link_sent"
+  | "retried"
+  | "retry_scheduled"
+  | "retry_cancelled"
+  | "retry_failed"
+  | "re_presented"
+  | "status_checked"
+  | "reminder_drafted"
+  | "hold_released"
+  | "added_to_file"
+  | "debit_file_created"
+  | "file_approved"
+  | "file_released"
+  | "return_recorded"
+  | "snoozed"
+  | "woken"
+  | "assigned"
+  | "note";
+
+export interface HubAction {
+  action: HubActionKey;
+  on: string;
+  user: string;
+  user_name: string;
+  details: string | null;
+  document_type: string | null;
+  document_name: string | null;
+}
+
+export interface HistoryRow extends HubAction {
+  name: string;
+  reference_doctype: string;
+  reference_name: string;
+  party_type: string | null;
+  party: string | null;
+  party_name: string | null;
+}
+
+/** A page of the history; `next` is the `start` of the next page, null at the end. */
+export interface HistoryPage {
+  rows: HistoryRow[];
+  next: number | null;
+}
+
+export type FollowUpDoctype = "Sales Invoice" | "Sales Order" | "Purchase Invoice";
+/** what the follow-up form does: make someone the owner, snooze until a date, add a note */
+export type FollowUpMode = "assign" | "snooze" | "note";
+
+// ---- needs action (needs_action.py)
+
+export type SupplierActionKind =
+  | "transfer_returned"
+  | "bank_missing"
+  | "overdue"
+  | "hold_expired"
+  | "discount_ends"
+  | "due_soon"
+  | "needs_approval"
+  | "not_on_statement";
+
+export type Severity = "critical" | "high" | "watch";
+
+interface ActionItemBase {
+  key: string;
+  severity: Severity;
+  reference_doctype: string;
+  reference_name: string;
+  party_type: "Customer" | "Supplier" | null;
+  party: string | null;
+  party_name: string | null;
+  amount: number;
+  currency: string | null;
+  due_date: string | null;
+  days_late: number;
+  follow_up: FollowUpState;
+}
+
+export interface CustomerActionItem extends ActionItemBase {
+  side: "customer";
+  kind: IssueKind;
+  customer: CustomerIssue;
+  supplier: null;
+  file: null;
+}
+
+export interface SupplierActionItem extends ActionItemBase {
+  side: "supplier";
+  kind: SupplierActionKind;
+  customer: null;
+  /** invoice items; null for a file */
+  supplier: SupplierItem | null;
+  /** file items (`needs_approval`, `not_on_statement`) */
+  file: {
+    name: string;
+    count: number;
+    status: string;
+    execution_date: string | null;
+  } | null;
+}
+
+export type ActionItem = CustomerActionItem | SupplierActionItem;
+
+export interface ParkedItem {
+  key: string;
+  reference_doctype: FollowUpDoctype;
+  reference_name: string;
+  party: string | null;
+  party_name: string | null;
+  until: string;
+  reason: string | null;
+  /** parked by a scheduled retry, not a snooze */
+  retry: boolean;
+  by: string | null;
+}
+
+export interface FileInProgress extends RunSummary {
+  lane: "pay" | "collect";
+}
+
+export interface ActionItems {
+  items: ActionItem[];
+  tiles: {
+    failed: AmountCount;
+    risk: AmountCount;
+    pending: AmountCount;
+    due: AmountCount;
+  };
+  cash: {
+    balance: number;
+    expected_in: number;
+    due_out: number;
+    released: number;
+    projected: number;
+    until: string;
+  };
+  files: FileInProgress[];
+  parked: ParkedItem[];
+  sides: { customers: boolean; suppliers: boolean };
 }

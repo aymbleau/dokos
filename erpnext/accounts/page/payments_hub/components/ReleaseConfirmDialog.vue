@@ -83,11 +83,11 @@ import { computed } from "vue";
 import { Button, Dialog } from "frappe-ui";
 import { __ } from "../translation";
 import { formatDate, formatMoney } from "../lib/format";
-import type { Lane } from "../lib/route";
+import type { RunLane } from "../lib/route";
 
 const props = defineProps<{
 	open: boolean;
-	lane: Lane;
+	lane: RunLane;
 	name: string;
 	total: number;
 	count: number;

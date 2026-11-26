@@ -1,0 +1,57 @@
+{# @dokos: the daily digest of the Payments Hub (accounts/payments_hub/digest.py) #}
+{% macro money(amount, currency) -%}
+{{ frappe.utils.fmt_money(amount, currency=currency) }}
+{%- endmacro %}
+
+{% for section in companies %}
+<h3 style="margin: 16px 0 8px;">{{ section.company | e }}</h3>
+
+{% if section.failures %}
+<p style="margin: 12px 0 4px;"><strong>{{ _("Customer payments that failed since yesterday") }}</strong></p>
+<ul style="margin: 0; padding-left: 20px;">
+	{% for row in section.failures %}
+	<li>
+		{{ row.party | e }} · {{ row.reference | e }} · {{ money(row.amount, row.currency) }}
+		{% if row.reason %}· {{ row.reason | e }}{% endif %}
+	</li>
+	{% endfor %}
+</ul>
+{% endif %}
+
+{% if section.back %}
+<p style="margin: 12px 0 4px;"><strong>{{ _("Back from a snooze today") }}</strong></p>
+<ul style="margin: 0; padding-left: 20px;">
+	{% for row in section.back %}
+	<li>
+		{{ (row.party or "") | e }} · {{ row.reference | e }}
+		{% if row.reason %}· {{ row.reason | e }}{% endif %}
+	</li>
+	{% endfor %}
+</ul>
+{% endif %}
+
+{% if section.to_approve %}
+<p style="margin: 12px 0 4px;"><strong>{{ _("Transfer files to approve") }}</strong></p>
+<ul style="margin: 0; padding-left: 20px;">
+	{% for row in section.to_approve %}
+	<li>{{ row.reference | e }} · {{ money(row.amount, section.currency) }}</li>
+	{% endfor %}
+</ul>
+{% endif %}
+
+{% if section.due_tomorrow %}
+<p style="margin: 12px 0 4px;"><strong>{{ _("Supplier invoices due tomorrow") }}</strong></p>
+<ul style="margin: 0; padding-left: 20px;">
+	{% for row in section.due_tomorrow %}
+	<li>{{ row.party | e }} · {{ row.reference | e }} · {{ money(row.amount, row.currency) }}</li>
+	{% endfor %}
+</ul>
+{% endif %}
+{% endfor %}
+
+<p style="margin-top: 20px;">
+	<a href="{{ hub_url }}">{{ _("Open the payments hub") }}</a>
+</p>
+<p style="color: #7c7c7c; font-size: 12px;">
+	{{ _("You receive this email because you asked for the daily digest in the payments hub. You can stop it there.") }}
+</p>

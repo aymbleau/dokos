@@ -7,6 +7,10 @@ interface Desk {
   new_doc?: (doctype: string, values?: Record<string, unknown>) => void;
   show_alert?: (message: { message: string; indicator?: string }, seconds?: number) => void;
   router?: { on: (event: string, handler: () => void) => void };
+  realtime?: {
+    on: (event: string, handler: (message: never) => void) => void;
+    off: (event: string, handler: (message: never) => void) => void;
+  };
   defaults?: { get_user_default?: (key: string) => string | undefined };
   route_options?: Record<string, unknown> | null;
 }
@@ -29,7 +33,11 @@ export function getRoute(): string[] {
 export function openForm(doctype: string, name: string): void {
   const frappe = desk();
   if (frappe?.set_route) frappe.set_route("Form", doctype, name);
-  else window.open(`/app/${doctype.toLowerCase().replace(/ /g, "-")}/${encodeURIComponent(name)}`, "_blank");
+  else
+    window.open(
+      `/app/${doctype.toLowerCase().replace(/ /g, "-")}/${encodeURIComponent(name)}`,
+      "_blank"
+    );
 }
 
 export function openList(doctype: string, filters: Record<string, unknown> = {}): void {
@@ -78,5 +86,10 @@ export function stripHtml(html: string): string {
  */
 export function openBankDetails(supplier: string, bankAccount: string | null | undefined): void {
   if (bankAccount) openForm("Bank Account", bankAccount);
-  else newDoc("Bank Account", { party_type: "Supplier", party: supplier, is_company_account: 0 });
+  else
+    newDoc("Bank Account", {
+      party_type: "Supplier",
+      party: supplier,
+      is_company_account: 0,
+    });
 }

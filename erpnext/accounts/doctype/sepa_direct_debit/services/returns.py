@@ -92,6 +92,10 @@ def record_direct_debit_return(
 				[{"payment_doctype": "Journal Entry", "payment_name": journal_entry.name, "amount": total}]
 			),
 		)
+
+	from erpnext.accounts.payments_hub.live import RETURNED, notify  # @dokos
+
+	notify(doc.company, RETURNED)
 	return journal_entry.name
 
 

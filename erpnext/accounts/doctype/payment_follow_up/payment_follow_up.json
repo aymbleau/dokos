@@ -1,0 +1,226 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-11-26 10:00:00.000000",
+ "description": "What the Payments Hub knows about one invoice or file: snooze, scheduled retry and every action taken from the hub.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "reference_doctype",
+  "reference_name",
+  "column_break_ref",
+  "company",
+  "party_type",
+  "party",
+  "party_name",
+  "section_snooze",
+  "snoozed_until",
+  "snooze_reason",
+  "snoozed_by",
+  "column_break_retry",
+  "retry_on",
+  "retry_payment_request",
+  "retry_by",
+  "section_last_action",
+  "last_action",
+  "last_action_on",
+  "last_action_by",
+  "section_actions",
+  "actions"
+ ],
+ "fields": [
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference Type",
+   "options": "DocType",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Reference Name",
+   "options": "reference_doctype",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_ref",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Link",
+   "label": "Party Type",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Dynamic Link",
+   "label": "Party",
+   "options": "party_type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "party_name",
+   "fieldtype": "Data",
+   "label": "Party Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_snooze",
+   "fieldtype": "Section Break",
+   "label": "Snooze"
+  },
+  {
+   "fieldname": "snoozed_until",
+   "fieldtype": "Date",
+   "label": "Snoozed Until",
+   "in_list_view": 1,
+   "search_index": 1,
+   "description": "The item is out of \"Needs action\" until this date, then comes back."
+  },
+  {
+   "fieldname": "snooze_reason",
+   "fieldtype": "Small Text",
+   "label": "Snooze Reason"
+  },
+  {
+   "fieldname": "snoozed_by",
+   "fieldtype": "Link",
+   "label": "Snoozed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_retry",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "retry_on",
+   "fieldtype": "Date",
+   "label": "Retry On",
+   "read_only": 1,
+   "search_index": 1,
+   "description": "The failed payment is charged again on this date, by the scheduler."
+  },
+  {
+   "fieldname": "retry_payment_request",
+   "fieldtype": "Link",
+   "label": "Payment Request to Retry",
+   "options": "Payment Request",
+   "read_only": 1
+  },
+  {
+   "fieldname": "retry_by",
+   "fieldtype": "Link",
+   "label": "Retry Scheduled By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_last_action",
+   "fieldtype": "Section Break",
+   "label": "Last Action"
+  },
+  {
+   "fieldname": "last_action",
+   "fieldtype": "Data",
+   "label": "Last Action",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_action_on",
+   "fieldtype": "Datetime",
+   "label": "Last Action On",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "last_action_by",
+   "fieldtype": "Link",
+   "label": "Last Action By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_actions",
+   "fieldtype": "Section Break",
+   "label": "History"
+  },
+  {
+   "fieldname": "actions",
+   "fieldtype": "Table",
+   "label": "Actions",
+   "options": "Payment Follow Up Action",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "links": [],
+ "modified": "2026-11-26 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Accounts",
+ "name": "Payment Follow Up",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Auditor",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "reference_name",
+ "track_changes": 0
+}
