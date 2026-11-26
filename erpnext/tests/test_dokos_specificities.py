@@ -239,8 +239,9 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   #60482 landed in the controller copy only)                           -> HERE
   (TestDokosInwardReservedBatchQty)
 - the controller keeps the whitelisted get_stock_and_rate behind the
-  "Update Rate and Availability" button; StockEntryDetail owns the
-  Subcontracting Delivery / Return expense-account rule, and the reserved
+  "Update Rate and Availability" button; a Subcontracting Delivery / Return
+  row keeps its chosen expense account, the company default only fills an
+  empty one via _build_item_ret (upstream #67509, MR !16101), and the reserved
   serial/batch lookup used by StockEntrySABB (get_reserved_materials) lives in
   stock_reservation_entry (upstream #60457 / MR !13384 pasted upstream's
   StockEntry.validate_item body over them)                            -> HERE
@@ -14340,19 +14341,35 @@ class TestDokosStockEntrySubcontractingReturnPort(ERPNextTestSuite):
 		self.assertIsNotNone(method, "StockEntry.get_stock_and_rate is gone: the Desk button calls it")
 		self.assertIn(method, frappe.whitelisted)
 
-	def test_subcontracting_return_row_takes_the_default_expense_account(self):
+	def test_subcontracting_return_row_keeps_the_chosen_expense_account(self):
+		# upstream #67509 (MR !16101): the row's Difference Account is no longer overwritten
 		from erpnext.stock.doctype.stock_entry_detail.stock_entry_detail import StockEntryDetail
 
 		row = frappe.new_doc("Stock Entry Detail")
 		row.update({"qty": 1, "item_code": "_Test Item", "expense_account": "Stock Adjustment - _TC"})
-		item_details = frappe._dict(is_stock_item=1, stock_uom="Nos", conversion_factor=1)
+		item_details = frappe._dict(
+			is_stock_item=1, stock_uom="Nos", conversion_factor=1, expense_account="Cost of Goods Sold - _TC"
+		)
 
-		with patch.object(frappe, "get_value", return_value="Cost of Goods Sold - _TC"):
-			StockEntryDetail.validate_and_update_item_details(
-				row, item_details, "_Test Company", "Subcontracting Return"
-			)
+		StockEntryDetail.validate_and_update_item_details(
+			row, item_details, "_Test Company", "Subcontracting Return"
+		)
 
-		self.assertEqual(row.expense_account, "Cost of Goods Sold - _TC")
+		self.assertEqual(row.expense_account, "Stock Adjustment - _TC")
+
+	def test_subcontracting_item_details_default_to_the_company_expense_account(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		entry = frappe.new_doc("Stock Entry")
+		entry.update({"company": "_Test Company", "purpose": "Subcontracting Return"})
+		item = frappe._dict(stock_uom="Nos", expense_account="Stock Adjustment - _TC")
+		with (
+			patch("erpnext.stock.doctype.stock_entry.stock_entry.get_default_cost_center", return_value=None),
+			patch.object(frappe, "get_cached_value", return_value="Cost of Goods Sold - _TC"),
+		):
+			ret = StockEntry._build_item_ret(entry, frappe._dict(), item, {}, {}, False)
+
+		self.assertEqual(ret.expense_account, "Cost of Goods Sold - _TC")
 
 	def test_reserved_materials_lookup_stays_in_stock_reservation_entry(self):
 		# StockEntrySABB imports it inside a method, so only an import shows the break
