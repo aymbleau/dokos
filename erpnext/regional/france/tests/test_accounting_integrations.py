@@ -120,6 +120,31 @@ class TestAccountingIntegrations(FrenchCompanyTestCase):
 		self.assertEqual(myunisoft["status"], {"state": "not_configured"})
 		self.assertEqual(myunisoft["exchanges"], [])
 
+	def test_the_settings_dialog_sets_up_a_missing_connection(self):
+		self.connection.delete()
+		fields = {f["fieldname"]: f for s in api.get_settings(COMPANY, "myunisoft") for f in s["fields"]}
+		self.assertEqual(fields["base_url"]["value"], "https://api.myunisoft.fr/api/v1")
+		self.assertFalse(fields["api_token"]["is_set"])
+
+		self.make_reader()
+		frappe.set_user(READER)
+		with self.assertRaises(frappe.PermissionError):
+			api.save_settings(COMPANY, "myunisoft", {"api_token": "token"})
+		frappe.set_user("Administrator")
+
+		api.save_settings(
+			COMPANY,
+			"myunisoft",
+			{
+				"api_token": "new-token",
+				"third_party_secret": "new-secret",
+				"sync_from_date": "2026-01-01",
+			},
+		)
+		created = frappe.get_doc("MyUnisoft Connection", COMPANY)
+		self.assertEqual(created.get_password("api_token"), "new-token")
+		self.assertEqual(api.get_overview(COMPANY)["providers"][0]["connection"]["name"], COMPANY)
+
 	def test_only_listed_actions_run(self):
 		with self.assertRaises(frappe.ValidationError):
 			api.run_action(COMPANY, "myunisoft", "delete_everything")

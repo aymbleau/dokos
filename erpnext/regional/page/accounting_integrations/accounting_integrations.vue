@@ -107,7 +107,7 @@ const company_options = computed(() => companies.value.map((c) => ({ label: c.na
 </script>
 
 <template>
-	<div class="flex flex-col gap-4 text-base text-ink-gray-8">
+	<div class="ai-app flex flex-col gap-4 text-base text-ink-gray-8">
 		<div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-outline-gray-2 pb-2">
 			<!-- one segment per provider, as Payments Hub switches lanes -->
 			<ul
