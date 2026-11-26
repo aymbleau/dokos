@@ -189,8 +189,9 @@ const setRunsWithStage = (value) => setRunsWith(props.doc, props.index, value ? 
 					{{ finishedGood.item_name || doc.production_item }}
 				</p>
 			</div>
+			<!-- @dokos: UOM labels are translated (upstream shows the raw UOM name) -->
 			<p class="shrink-0 text-sm font-medium tabular-nums text-ink-gray-8">
-				{{ fmt(num(doc.batch_size)) }} {{ finishedGood.stock_uom || "" }}
+				{{ fmt(num(doc.batch_size)) }} {{ __(finishedGood.stock_uom || "") }}
 			</p>
 		</div>
 	</div>

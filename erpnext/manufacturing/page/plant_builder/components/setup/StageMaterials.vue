@@ -29,7 +29,8 @@ const factorOf = (row) => num(props.data.weight_factors?.[row.item_code]);
 const weightOf = (row) => (factorOf(row) ? num(row.qty) / factorOf(row) : 0);
 const totalWeight = computed(() => all.value.reduce((sum, row) => sum + weightOf(row), 0));
 const percentageOf = (row) => (totalWeight.value ? round((weightOf(row) / totalWeight.value) * 100, 3) : 0);
-const uomOf = (row) => props.data.items?.[row.item_code]?.stock_uom || "";
+// @dokos: UOM labels are translated (upstream shows the raw UOM name)
+const uomOf = (row) => __(props.data.items?.[row.item_code]?.stock_uom || "");
 const toneOf = (row) =>
 	isPacking.value
 		? "bg-surface-gray-3"

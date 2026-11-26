@@ -54,6 +54,7 @@ const addOptions = computed(() =>
 <template>
 	<section class="space-y-3">
 		<SectionHead :title="__('Process Stages')" />
+		<!-- @dokos: UOM labels are translated (upstream shows the raw UOM name) -->
 		<StageCard
 			v-for="(stage, i) in doc.stages"
 			:key="stage.operation_id || i"
@@ -62,7 +63,7 @@ const addOptions = computed(() =>
 			:index="i"
 			:machine-model="models[i]"
 			:output="outputs[stage.operation_id]"
-			:output-uom="items[stage.semi_finished_good]?.stock_uom"
+			:output-uom="__(items[stage.semi_finished_good]?.stock_uom || '')"
 			:data="data"
 			:packing-index="models.findIndex(isPackingModel)"
 			:focused="focus === i"

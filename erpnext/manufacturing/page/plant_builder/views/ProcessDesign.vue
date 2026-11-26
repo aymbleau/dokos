@@ -136,7 +136,8 @@ function restoreBatchSize(event) {
 							@blur="restoreBatchSize"
 						>
 							<template v-if="data.item?.stock_uom" #suffix>
-								<span class="text-xs text-ink-gray-5">{{ data.item.stock_uom }}</span>
+								<!-- @dokos: UOM labels are translated (upstream shows the raw UOM name) -->
+								<span class="text-xs text-ink-gray-5">{{ __(data.item.stock_uom) }}</span>
 							</template>
 						</FormControl>
 						<FormControl
