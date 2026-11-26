@@ -150,7 +150,7 @@ def push_attachments(company: str, limit: int = 200) -> dict:
 		frappe.db.commit()  # nosemgrep
 
 	log_upload(company, result, started_at)
-	frappe.db.commit()
+	frappe.db.commit()  # nosemgrep: background job, the run log must survive a later failure
 	return result
 
 

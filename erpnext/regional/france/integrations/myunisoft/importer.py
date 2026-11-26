@@ -466,7 +466,7 @@ def stage_import(company: str, from_date: str, to_date: str) -> dict:
 
 	counts = {"staged": staged, "blocked": blocked, "already_reviewed": already_reviewed}
 	log_staging(company, from_date, to_date, counts, started_at)
-	frappe.db.commit()
+	frappe.db.commit()  # nosemgrep: staged rows and their run log are kept per run
 	return counts
 
 

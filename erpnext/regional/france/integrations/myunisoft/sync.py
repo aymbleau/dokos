@@ -69,9 +69,9 @@ def push_entries(company: str, from_date, to_date, only_pending: bool = False) -
 		if index % COMMIT_EVERY == 0:
 			frappe.db.commit()  # nosemgrep
 
-	frappe.db.commit()
+	frappe.db.commit()  # nosemgrep: entries already sent to MyUnisoft must stay recorded
 	log_push(company, from_date, to_date, result, started_at)
-	frappe.db.commit()
+	frappe.db.commit()  # nosemgrep: keep the run log
 	return result
 
 

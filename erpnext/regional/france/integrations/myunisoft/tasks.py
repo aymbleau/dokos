@@ -126,7 +126,7 @@ def run_reconciliation_for(company: str) -> dict:
 			error=frappe.get_traceback(),
 			started_at=started_at,
 		)
-		frappe.db.commit()
+		frappe.db.commit()  # nosemgrep: keep the failed run in the log
 		return {"status": "Error"}
 
 	difference = sum(
