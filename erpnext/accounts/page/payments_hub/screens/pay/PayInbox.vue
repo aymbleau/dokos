@@ -4,18 +4,33 @@
 			ref="head"
 			:title="__('To pay')"
 			:subtitle="
-				__('Submitted purchase invoices with an outstanding amount, not yet released to the bank')
+				__(
+					'A supplier invoice leaves this list when it is paid, or when the bank has executed the file it is in.'
+				)
 			"
 		>
-			<template #actions>
-				<Button variant="outline" :disabled="!rows.length" @click="selectDue">
+			<template v-if="view === 'not_paid'" #actions>
+				<Button variant="outline" :disabled="!fileableRows.length" @click="selectDue">
 					{{ __("Select all ready, due by {0}", [formatDate(dueLimit)]) }}
 				</Button>
 			</template>
 		</PageHead>
 
+		<TabButtons
+			:model-value="view"
+			:options="viewOptions"
+			:aria-label="__('Which supplier invoices to show')"
+			class="self-start"
+			@update:model-value="(value) => hub.go({ screen: 'inbox', id: String(value) })"
+		/>
+
 		<div class="flex flex-wrap items-end gap-3" role="search" :aria-label="__('Filter invoices')">
-			<TabButtons v-model="groupBy" :options="groupOptions" :aria-label="__('Group by')" />
+			<TabButtons
+				v-if="view === 'not_paid'"
+				v-model="groupBy"
+				:options="groupOptions"
+				:aria-label="__('Group by')"
+			/>
 			<TextInput v-model="dueBefore" type="date" :label="__('Due on or before')" class="w-44" />
 			<TextInput
 				v-model="supplierQuery"
@@ -31,8 +46,8 @@
 			:error="error"
 			:has-data="Boolean(data)"
 			:empty="Boolean(data) && !rows.length"
-			:empty-title="__('Nothing left to pay')"
-			:empty-text="__('New purchase invoices appear here as soon as they are submitted.')"
+			:empty-title="emptyTitle"
+			:empty-text="emptyText"
 			@retry="reload"
 		>
 			<Panel flush>
@@ -40,27 +55,28 @@
 					<table class="ph-table">
 						<caption class="sr-only">
 							{{
-								__("Invoices to pay")
+								__("Supplier invoices")
 							}}
 						</caption>
 						<thead>
 							<tr>
 								<th scope="col" class="w-8">
 									<input
+										v-if="payableRows.length"
 										type="checkbox"
 										class="ph-focus h-4 w-4"
 										:checked="allSelected"
-										:indeterminate.prop="someSelected && !allSelected"
-										:disabled="!selectable.length"
-										:aria-label="__('Select every ready invoice')"
+										:indeterminate.prop="selected.size > 0 && !allSelected"
+										:aria-label="__('Select every invoice that can be paid')"
 										@change="toggleAll"
 									/>
 								</th>
 								<th scope="col">{{ __("Supplier · invoice") }}</th>
+								<th scope="col">{{ __("Reference") }}</th>
 								<th scope="col">{{ __("Due") }}</th>
-								<th scope="col">{{ __("Ready to pay") }}</th>
+								<th scope="col">{{ __("Ready to pay?") }}</th>
+								<th scope="col">{{ __("Pay by") }}</th>
 								<th scope="col" class="ph-r">{{ __("Outstanding") }}</th>
-								<th scope="col">{{ __("Discount") }}</th>
 								<th scope="col">
 									<span class="sr-only">{{ __("Actions") }}</span>
 								</th>
@@ -69,18 +85,21 @@
 						<tbody>
 							<template v-for="group in groups" :key="group.key">
 								<tr class="ph-group">
-									<th scope="colgroup" colspan="7" class="!text-left">
-										{{ group.label }} ·
-										<span class="ph-num">{{ money(group.total) }}</span>
+									<th scope="colgroup" colspan="8" class="!text-left">
+										{{ group.label }}
+										<span class="ms-2 font-normal text-ink-gray-5">
+											{{ group.rows.length }} ·
+											<span class="ph-num">{{ money(group.total) }}</span>
+										</span>
 									</th>
 								</tr>
-								<tr v-for="row in group.rows" :key="row.name">
+								<tr v-for="row in group.rows" :key="`${row.name}:${row.in_order || ''}`">
 									<td>
 										<input
+											v-if="canPay(row)"
 											type="checkbox"
 											class="ph-focus h-4 w-4"
 											:checked="selected.has(row.name)"
-											:disabled="!isSelectable(row)"
 											:aria-label="
 												__('Select {0} {1}', [
 													row.supplier_name || row.supplier,
@@ -99,45 +118,33 @@
 											class="ph-focus rounded-4 text-xs text-ink-gray-5 underline-offset-2 hover:underline"
 											@click="openForm('Purchase Invoice', row.name)"
 										>
-											{{ row.name
-											}}<template v-if="row.bill_no">
-												· {{ __("bill {0}", [row.bill_no]) }}</template
-											>
+											{{ row.name }}
 										</button>
 									</td>
+									<td class="text-sm text-ink-gray-7">{{ row.bill_no || "—" }}</td>
 									<td><DueChip :date="row.due_date" /></td>
 									<td>
-										<ReadinessChips
-											:row="row"
-											@fix="fixBankDetails"
+										<ReadinessCell
+											:item="row"
 											@open-run="(name: string) => hub.go({ screen: 'runs', id: name })"
 										/>
 									</td>
+									<td class="text-sm text-ink-gray-7">{{ payByLabel(row) }}</td>
 									<td class="ph-r ph-num">
 										{{ formatMoney(row.outstanding_amount, row.currency) }}
 									</td>
-									<td>
-										<Badge
-											v-if="row.discount && daysFrom(row.discount.until) >= 0"
-											theme="green"
-											variant="subtle"
-											:label="
-												__('−{0}% until {1}', [
-													formatNumber(row.discount.percent, 2),
-													formatDate(row.discount.until),
-												])
-											"
-										/>
-									</td>
 									<td class="ph-r">
 										<Button
-											v-if="isSelectable(row)"
 											size="sm"
-											variant="ghost"
-											:aria-label="__('Add {0} to a payment run', [row.name])"
-											@click="openAdd([row])"
+											:variant="
+												['pay', 'record'].includes(rowAction(row))
+													? 'outline'
+													: 'ghost'
+											"
+											:loading="busy.busy.value === `hold:${row.name}`"
+											@click="act(row)"
 										>
-											{{ __("Add to run") }}
+											{{ actionLabel(row) }}
 										</Button>
 									</td>
 								</tr>
@@ -156,10 +163,12 @@
 					money(sum(selectedRows, (r) => r.outstanding_amount)),
 				])
 			"
+			:note="selectionNote"
 			@clear="selected.clear()"
 		>
-			<Button variant="solid" @click="openAdd(selectedRows)">
-				{{ __("Add {0} to payment run", [selectedRows.length]) }}
+			<Button variant="outline" @click="openPay(selectedRows)">{{ __("Record payment…") }}</Button>
+			<Button v-if="selectedFileable.length" variant="solid" @click="openAdd(selectedFileable)">
+				{{ __("Add {0} to a transfer file", [selectedFileable.length]) }}
 			</Button>
 		</BulkBar>
 
@@ -170,29 +179,74 @@
 			:default-date="adding.date"
 			@created="onCreated"
 		/>
+		<PayDialog
+			v-model:open="paying.open"
+			payment-type="Pay"
+			:invoices="paying.invoices"
+			:fileable="paying.fileable"
+			@recorded="onRecorded"
+			@to-file="(names: string[]) => openAdd(rows.filter((row) => names.includes(row.name)))"
+		/>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from "vue";
-import { Badge, Button, TabButtons, TextInput } from "frappe-ui";
+import { Button, TabButtons, TextInput } from "frappe-ui";
 import PageHead from "../../components/PageHead.vue";
 import AsyncState from "../../components/AsyncState.vue";
 import Panel from "../../components/Panel.vue";
-import ReadinessChips from "../../components/ReadinessChips.vue";
+import ReadinessCell from "../../components/ReadinessCell.vue";
 import DueChip from "../../components/DueChip.vue";
 import BulkBar from "../../components/BulkBar.vue";
 import AddToRunDialog from "../../components/AddToRunDialog.vue";
+import PayDialog from "../../components/PayDialog.vue";
 import { api } from "../../api";
 import { __ } from "../../translation";
-import { daysFrom, formatDate, formatMoney, formatNumber, sum, todayISO } from "../../lib/format";
-import { openBankDetails, openForm } from "../../lib/desk";
-import { useHub, useLoader } from "../../lib/hub";
+import { formatDate, formatMoney, sum, todayISO } from "../../lib/format";
+import { openBankDetails, openForm, toast } from "../../lib/desk";
+import { useBusy, useHub, useLoader } from "../../lib/hub";
 import { groupByDue } from "../../lib/groups";
-import type { Payable } from "../../types";
+import { canAddToFile, canPay, rowAction } from "../../lib/payables";
+import { payView, type PayView } from "../../lib/route";
+import type { SupplierItem } from "../../types";
 
 const hub = useHub();
+const busy = useBusy();
 const head = ref<InstanceType<typeof PageHead> | null>(null);
+
+// ---- views ---------------------------------------------------------------------
+
+const view = computed(() => payView(hub.route.value));
+const viewOptions: { label: string; value: PayView }[] = [
+	{ label: __("Not paid yet"), value: "not_paid" },
+	{ label: __("Blocked"), value: "blocked" },
+	{ label: __("In a file"), value: "in_file" },
+	{ label: __("Sent to bank"), value: "sent" },
+	{ label: __("Returned"), value: "returned" },
+];
+
+const EMPTY: Record<PayView, [string, string]> = {
+	not_paid: [
+		__("Nothing left to pay"),
+		__("New purchase invoices appear here as soon as they are submitted."),
+	],
+	blocked: [__("Nothing blocked"), __("Every invoice left to pay can be paid as it is.")],
+	in_file: [
+		__("No invoice in a file"),
+		__("Invoices added to a transfer file not sent to the bank yet show here."),
+	],
+	sent: [
+		__("Nothing waiting for the bank"),
+		__("Released files stay here until the bank statement matches them."),
+	],
+	returned: [
+		__("No returned transfer"),
+		__("Transfers the bank sends back show here until they are paid again."),
+	],
+};
+const emptyTitle = computed(() => EMPTY[view.value][0]);
+const emptyText = computed(() => EMPTY[view.value][1]);
 
 const groupBy = ref<"due" | "supplier">("due");
 const groupOptions = [
@@ -209,74 +263,129 @@ watch(supplierQuery, (value) => {
 });
 
 const { data, loading, error, reload } = useLoader(
-	() => api.getPayables(hub.company.value, { dueBefore: dueBefore.value, supplier: supplier.value }),
-	[dueBefore, supplier]
+	() =>
+		api.getSupplierItems(hub.company.value, view.value, {
+			dueBefore: dueBefore.value,
+			supplier: supplier.value,
+		}),
+	[view, dueBefore, supplier]
 );
 
 const rows = computed(() => data.value || []);
 const money = (value: number) => formatMoney(value, hub.currency.value);
 
 const groups = computed(() => {
-	if (groupBy.value === "supplier") {
-		const map = new Map<string, Payable[]>();
+	const withTotal = (list: { key: string; label: string; rows: SupplierItem[] }[]) =>
+		list.map((group) => ({ ...group, total: sum(group.rows, (r) => r.outstanding_amount) }));
+	if (view.value === "not_paid" && groupBy.value === "supplier") {
+		const map = new Map<string, SupplierItem[]>();
 		rows.value.forEach((row) => {
 			const key = row.supplier_name || row.supplier;
 			map.set(key, [...(map.get(key) || []), row]);
 		});
-		return [...map.entries()]
-			.sort(([a], [b]) => a.localeCompare(b))
-			.map(([key, list]) => ({
-				key,
-				label: key,
-				rows: list,
-				total: sum(list, (r) => r.outstanding_amount),
-			}));
+		return withTotal(
+			[...map.entries()]
+				.sort(([a], [b]) => a.localeCompare(b))
+				.map(([key, list]) => ({ key, label: key, rows: list }))
+		);
 	}
-	return groupByDue(rows.value, (row) => row.due_date).map((group) => ({
-		...group,
-		total: sum(group.rows, (r) => r.outstanding_amount),
-	}));
+	return withTotal(
+		groupByDue(
+			rows.value,
+			(row) => row.due_date,
+			(row) => row.readiness.blocked
+		)
+	);
 });
 
-// ---- selection ---------------------------------------------------------------
+function payByLabel(row: SupplierItem): string {
+	if (!row.pay_by.transfer) return row.pay_by.mode || "";
+	return row.pay_by.mode || __("SEPA transfer");
+}
+
+function actionLabel(row: SupplierItem): string {
+	switch (rowAction(row)) {
+		case "pay":
+			return __("Pay…");
+		case "record":
+			return __("Record…");
+		case "approve":
+			return hub.context.value?.can_approve ? __("Approve…") : __("Open file");
+		case "open_file":
+			return __("Open file");
+		case "release_hold":
+			return __("Release hold");
+		case "fix_bank":
+			return __("Fix bank details");
+	}
+}
+
+// ---- selection -----------------------------------------------------------------
 
 const selected = reactive(new Set<string>());
-const isSelectable = (row: Payable) => !row.on_hold && Boolean(row.iban_ok) && !row.in_order;
-const selectable = computed(() => rows.value.filter(isSelectable));
+const payableRows = computed(() => rows.value.filter(canPay));
+const fileableRows = computed(() => rows.value.filter(canAddToFile));
 const selectedRows = computed(() => rows.value.filter((row) => selected.has(row.name)));
+const selectedFileable = computed(() => selectedRows.value.filter(canAddToFile));
 const allSelected = computed(
-	() => selectable.value.length > 0 && selectable.value.every((row) => selected.has(row.name))
+	() => payableRows.value.length > 0 && payableRows.value.every((row) => selected.has(row.name))
 );
-const someSelected = computed(() => selected.size > 0);
+const selectionNote = computed(() => {
+	const other = selectedRows.value.length - selectedFileable.value.length;
+	if (!other) return __("{0} can go in a SEPA file", [selectedFileable.value.length]);
+	return __("{0} can go in a SEPA file · {1} cannot", [selectedFileable.value.length, other]);
+});
 
-// a reload may drop rows: keep only what is still selectable
+// a reload or another view drops rows: keep only what can still be paid
 watch(rows, () => {
-	const keep = new Set(selectable.value.map((row) => row.name));
+	const keep = new Set(payableRows.value.map((row) => row.name));
 	[...selected].forEach((name) => keep.has(name) || selected.delete(name));
 });
 
-function toggle(row: Payable) {
+function toggle(row: SupplierItem) {
 	if (selected.has(row.name)) selected.delete(row.name);
 	else selected.add(row.name);
 }
 
 function toggleAll() {
 	if (allSelected.value) selected.clear();
-	else selectable.value.forEach((row) => selected.add(row.name));
+	else payableRows.value.forEach((row) => selected.add(row.name));
 }
 
 const dueLimit = computed(() => dueBefore.value || todayISO(7));
 function selectDue() {
-	selectable.value
+	fileableRows.value
 		.filter((row) => !row.due_date || row.due_date <= dueLimit.value)
 		.forEach((row) => selected.add(row.name));
 }
 
 // ---- actions -------------------------------------------------------------------
 
+function act(row: SupplierItem) {
+	switch (rowAction(row)) {
+		case "pay":
+		case "record":
+			return openPay([row]);
+		case "approve":
+		case "open_file":
+			return row.order && hub.go({ screen: "runs", id: row.order.name });
+		case "release_hold":
+			return releaseHold(row);
+		case "fix_bank":
+			return openBankDetails(row.supplier, row.bank_account);
+	}
+}
+
+async function releaseHold(row: SupplierItem) {
+	const result = await busy.run(`hold:${row.name}`, () => api.releaseHold(row.name));
+	if (!result) return;
+	toast(__("{0} is no longer on hold", [row.name]));
+	reload();
+}
+
 const adding = reactive({ open: false, invoices: [] as string[], total: 0, date: null as string | null });
 
-function openAdd(list: Payable[]) {
+function openAdd(list: SupplierItem[]) {
 	if (!list.length) return;
 	adding.invoices = list.map((row) => row.name);
 	adding.total = sum(list, (row) => row.outstanding_amount);
@@ -289,17 +398,30 @@ function openAdd(list: Payable[]) {
 	adding.open = true;
 }
 
+const paying = reactive({ open: false, invoices: [] as string[], fileable: [] as string[] });
+
+function openPay(list: SupplierItem[]) {
+	if (!list.length) return;
+	paying.invoices = list.map((row) => row.name);
+	paying.fileable = list.filter(canAddToFile).map((row) => row.name);
+	paying.open = true;
+}
+
 function onCreated(name: string) {
 	selected.clear();
 	hub.go({ screen: "runs", id: name });
 }
 
-function fixBankDetails(row: Payable) {
-	openBankDetails(row.supplier, row.bank_account);
+function onRecorded() {
+	selected.clear();
+	reload();
 }
 
 defineExpose({
 	focusHeading: () => head.value?.focus(),
-	closeOverlays: () => (adding.open = false),
+	closeOverlays: () => {
+		adding.open = false;
+		paying.open = false;
+	},
 });
 </script>

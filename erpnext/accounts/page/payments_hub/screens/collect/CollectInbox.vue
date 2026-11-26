@@ -300,6 +300,13 @@
 			:reference="panel.reference"
 			@close="panel.open = false"
 			@changed="reloadAll"
+			@record="openReceive"
+		/>
+		<PayDialog
+			v-model:open="receiving.open"
+			payment-type="Receive"
+			:invoices="receiving.invoices"
+			@recorded="reloadAll"
 		/>
 	</div>
 </template>
@@ -314,6 +321,7 @@ import DueChip from "../../components/DueChip.vue";
 import BulkBar from "../../components/BulkBar.vue";
 import CustomerIssueTable from "../../components/CustomerIssueTable.vue";
 import CustomerPanel from "../../components/CustomerPanel.vue";
+import PayDialog from "../../components/PayDialog.vue";
 import RiskBadge from "../../components/RiskBadge.vue";
 import StatusPill from "../../components/StatusPill.vue";
 import { api } from "../../api";
@@ -396,6 +404,14 @@ const panel = reactive({
 function openPanel(item: Pick<CustomerIssue, "reference_doctype" | "reference_name">) {
 	panel.reference = { doctype: item.reference_doctype, name: item.reference_name };
 	panel.open = true;
+}
+
+// money received outside the hub: the Pay dialog, in "received" mode
+const receiving = reactive({ open: false, invoices: [] as string[] });
+function openReceive(invoice: string) {
+	panel.open = false;
+	receiving.invoices = [invoice];
+	receiving.open = true;
 }
 
 async function act(item: CustomerIssue) {
@@ -490,6 +506,7 @@ defineExpose({
 	closeOverlays: () => {
 		creating.open = false;
 		panel.open = false;
+		receiving.open = false;
 	},
 });
 </script>

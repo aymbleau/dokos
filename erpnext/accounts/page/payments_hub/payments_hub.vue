@@ -50,6 +50,10 @@
 					class="w-56"
 					@update:model-value="(value) => setCompany(String(value ?? ''))"
 				/>
+				<Button v-if="context" variant="solid" @click="recording.open = true">
+					<template #prefix><LucidePlus class="h-4 w-4" aria-hidden="true" /></template>
+					{{ __("Record payment") }}
+				</Button>
 				<Button variant="ghost" @click="openShortcut">
 					<template #prefix><LucideLandmark class="h-4 w-4" aria-hidden="true" /></template>
 					{{ __("Bank reconciliation") }}
@@ -66,6 +70,14 @@
 		>
 			<component :is="currentScreen" v-if="context" :key="screenKey" ref="screenRef" />
 		</AsyncState>
+		<!-- from the header, the party is picked first; the lane says which way the money goes -->
+		<PayDialog
+			v-if="context"
+			v-model:open="recording.open"
+			:payment-type="route.lane === 'pay' ? 'Pay' : 'Receive'"
+			:invoices="[]"
+			@recorded="refreshes++"
+		/>
 	</div>
 </template>
 
@@ -76,6 +88,7 @@ import {
 	onBeforeUnmount,
 	onMounted,
 	provide,
+	reactive,
 	ref,
 	shallowRef,
 	watch,
@@ -83,6 +96,7 @@ import {
 } from "vue";
 import { Button, Select } from "frappe-ui";
 import AsyncState from "./components/AsyncState.vue";
+import PayDialog from "./components/PayDialog.vue";
 import PayOverview from "./screens/pay/PayOverview.vue";
 import PayInbox from "./screens/pay/PayInbox.vue";
 import PayRuns from "./screens/pay/PayRuns.vue";
@@ -248,9 +262,12 @@ const SCREENS: Record<Lane, Record<Screen, Component>> = {
 const currentScreen = computed(() => SCREENS[route.value.lane][route.value.screen]);
 // a new company or run remounts the screen, so nothing of the previous one lingers
 // (a view of the collect inbox is not a new screen: the inbox keeps its data and selection)
+// a payment recorded from the header reloads the screen under it
+const recording = reactive({ open: false });
+const refreshes = ref(0);
 const screenKey = computed(() => {
 	const id = route.value.screen === "runs" ? route.value.id || "" : "";
-	return `${company.value}:${route.value.lane}:${route.value.screen}:${id}`;
+	return `${company.value}:${route.value.lane}:${route.value.screen}:${id}:${refreshes.value}`;
 });
 const screenRef = shallowRef<{ focusHeading?: () => void; closeOverlays?: () => void } | null>(null);
 
@@ -268,6 +285,7 @@ function openShortcut() {
 // ---- overlays -------------------------------------------------------------------
 
 function closeOverlays() {
+	recording.open = false;
 	screenRef.value?.closeOverlays?.();
 }
 
