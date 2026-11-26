@@ -34,12 +34,12 @@ def run_action(company: str, provider: str, action: str, args: dict | str | None
 
 @frappe.whitelist()
 def get_settings(company: str, provider: str) -> list[dict]:
-	return checked_provider(company, provider, "read").get_settings()
+	return settings_provider(company, provider, "read").get_settings()
 
 
 @frappe.whitelist()
 def save_settings(company: str, provider: str, values: dict | str) -> list[dict]:
-	integration = checked_provider(company, provider, "write")
+	integration = settings_provider(company, provider, "write")
 	integration.save_settings(frappe.parse_json(values))
 	return integration.get_settings()
 
@@ -65,6 +65,18 @@ def get_activity(
 		order_by="creation desc",
 		limit=min(int(limit), 100),
 	)
+
+
+def settings_provider(company: str, name: str, ptype: str):
+	"""The provider whose settings the dialog shows: without a connection, the dialog creates it."""
+	frappe.has_permission("Company", "read", doc=company, throw=True)
+	integration = get_provider(company, name)
+	if integration.coming_soon or not integration.connection_doctype:
+		frappe.throw(_("You are not allowed to do this."), frappe.PermissionError)
+	if integration.connection_name():
+		return checked_provider(company, name, ptype)
+	frappe.has_permission(integration.connection_doctype, "create", throw=True)
+	return integration
 
 
 def checked_provider(company: str, name: str, ptype: str):

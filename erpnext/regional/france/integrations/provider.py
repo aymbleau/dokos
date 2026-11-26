@@ -130,8 +130,9 @@ class AccountingIntegrationProvider:
 		"""The connection's fields, grouped by tab, as the settings dialog draws them.
 
 		A password never leaves the server: the dialog only learns whether one is set.
+		Without a connection yet, the fields come with their defaults, to set it up.
 		"""
-		doc = frappe.get_doc(self.connection_doctype, self.connection_name())
+		doc = self.connection_doc()
 		sections = []
 		for field in self.settings_fields():
 			if field.fieldtype == "Tab Break":
@@ -141,8 +142,9 @@ class AccountingIntegrationProvider:
 		return sections
 
 	def save_settings(self, values: dict) -> None:
-		doc = frappe.get_doc(self.connection_doctype, self.connection_name())
-		editable = {f.fieldname: f for f in self.settings_fields() if is_editable(f)}
+		"""Save the dialog's changes, or create the company's connection from them."""
+		doc = self.connection_doc()
+		editable = {f.fieldname: f for f in self.settings_fields() if is_editable(f, doc.is_new())}
 		for fieldname, value in values.items():
 			field = editable.get(fieldname)
 			if not field:
@@ -151,7 +153,16 @@ class AccountingIntegrationProvider:
 			if field.fieldtype == "Password" and not value:
 				continue
 			doc.set(fieldname, value)
-		doc.save()
+		if doc.is_new():
+			doc.insert()
+		else:
+			doc.save()
+
+	def connection_doc(self):
+		name = self.connection_name()
+		if name:
+			return frappe.get_doc(self.connection_doctype, name)
+		return frappe.new_doc(self.connection_doctype, company=self.company)
 
 	def settings_fields(self) -> list:
 		"""The listed tabs' Tab Breaks and their fields, in form order."""
@@ -201,12 +212,12 @@ def describe_field(doc, field) -> dict:
 		"description": _(field.description) if field.description else None,
 		"options": field.options,
 		"reqd": field.reqd,
-		"read_only": not is_editable(field),
+		"read_only": not is_editable(field, doc.is_new()),
 	}
 	if field.fieldtype == "Password":
 		return described | {"is_set": bool(doc.get(field.fieldname))}
 	return described | {"value": doc.get(field.fieldname)}
 
 
-def is_editable(field) -> bool:
-	return not (field.read_only or field.set_only_once)
+def is_editable(field, creating: bool = False) -> bool:
+	return not (field.read_only or (field.set_only_once and not creating))
