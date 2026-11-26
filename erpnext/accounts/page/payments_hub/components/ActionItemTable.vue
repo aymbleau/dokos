@@ -161,6 +161,7 @@ function whyLabel(item: ActionItem): string {
 		needs_approval: __("To approve"),
 		not_on_statement: __("Not on the statement"),
 		iban_changed: __("New IBAN"),
+		payroll_unpaid: __("Salaries to pay"),
 	}[item.kind];
 }
 
@@ -214,6 +215,8 @@ function whyDetail(item: ActionItem): string {
 						item.iban.iban_masked,
 				  ])
 				: "";
+		case "payroll_unpaid":
+			return __("Payroll of {0}: net pay not recorded as paid", [formatDate(item.due_date)]);
 		default:
 			return "";
 	}
@@ -238,6 +241,7 @@ function actionLabel(item: ActionItem): string {
 		open_file: __("Open file"),
 		match_bank: __("Match bank line"),
 		confirm_iban: __("Confirm IBAN…"),
+		pay_salaries: __("Pay salaries…"),
 	}[action];
 }
 </script>

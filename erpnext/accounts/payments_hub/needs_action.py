@@ -26,6 +26,7 @@ confirmed it with the supplier yet, and invoices paid to it are in a file not re
 ``payment_order/services/safeguards.py``)."""
 
 import frappe
+from frappe import _
 from frappe.utils import add_days, flt, get_fullname, getdate
 
 from erpnext.accounts.payments_hub import collections as _collections
@@ -54,6 +55,9 @@ DUE_SOON = "due_soon"
 NEEDS_APPROVAL = "needs_approval"
 NOT_ON_STATEMENT = "not_on_statement"
 IBAN_CHANGED = "iban_changed"
+PAYROLL_UNPAID = "payroll_unpaid"
+#: a payroll entry is usually paid within a few days: then it needs someone
+PAYROLL_GRACE_DAYS = 3
 
 PAY_FILE_STATUSES = ("Draft", "Payment Ordered", "Released", "Partially Executed")
 COLLECT_FILE_STATUSES = ("Draft", "Released", "Partially Executed")
@@ -73,6 +77,8 @@ def get_action_items(company: str) -> dict:
 	file_items = (
 		_file_items(company) + _iban_items(company) if frappe.has_permission("Payment Order", "read") else []
 	)
+	if can_pay and frappe.has_permission("Journal Entry", "read"):
+		file_items += _payroll_items(company)
 
 	items = customer_items + supplier_items
 	states = _follow_up.get_states([(item["reference_doctype"], item["reference_name"]) for item in items])
@@ -118,6 +124,7 @@ def _item(side: str, kind: str, severity: str, **values) -> dict:
 		"supplier": None,
 		"file": None,
 		"iban": None,
+		"payroll": None,
 	}
 	item.update(values)
 	item["key"] = f"{item['reference_doctype']}:{item['reference_name']}"
@@ -313,6 +320,30 @@ def _iban_items(company: str) -> list[dict]:
 			)
 		)
 	return items
+
+
+def _payroll_items(company: str) -> list[dict]:
+	"""Payroll journal entries with net pay not paid yet (see ``payroll.py``)."""
+	from erpnext.accounts.payments_hub.payroll import get_open_payrolls
+
+	currency = get_company_currency(company)
+	return [
+		_item(
+			"supplier",
+			PAYROLL_UNPAID,
+			"high" if entry["days_since"] > PAYROLL_GRACE_DAYS else "watch",
+			reference_doctype="Journal Entry",
+			reference_name=entry["journal_entry"],
+			party_type="Employee",
+			party_name=_("Salaries · {0} employees").format(entry["employees"]),
+			amount=entry["amount"],
+			currency=currency,
+			due_date=entry["posting_date"],
+			days_late=entry["days_since"],
+			payroll={"employees": entry["employees"], "title": entry["title"]},
+		)
+		for entry in get_open_payrolls(company)
+	]
 
 
 def iban_details(change, orders: list[str], full: bool = True) -> dict:
