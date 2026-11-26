@@ -5,31 +5,36 @@ frappe.ui.form.on("MyUnisoft Connection", {
 	refresh(frm) {
 		if (frm.is_new()) return;
 
-		frm.add_custom_button(__("Test connection"), () => test_connection(frm), __("Connection"));
-		frm.add_custom_button(__("Fetch society"), () => fetch_society(frm), __("Connection"));
+		// Everyday work happens on the integrations page. These stay for one release.
+		frm.add_custom_button(__("Open integrations page"), () =>
+			frappe.set_route("accounting-integrations", "myunisoft", { company: frm.doc.company })
+		);
 
-		frm.add_custom_button(__("Sync journals"), () => sync_journals(frm), __("Setup"));
-		frm.add_custom_button(__("Create exercices"), () => create_exercices(frm), __("Setup"));
+		frm.add_custom_button(__("Test connection"), () => test_connection(frm), __("Advanced"));
+		frm.add_custom_button(__("Fetch society"), () => fetch_society(frm), __("Advanced"));
+
+		frm.add_custom_button(__("Sync journals"), () => sync_journals(frm), __("Advanced"));
+		frm.add_custom_button(__("Create exercices"), () => create_exercices(frm), __("Advanced"));
 		frm.add_custom_button(
 			__("Reconcile chart of accounts"),
 			() =>
 				frappe.set_route("query-report", "MyUnisoft Chart of Accounts Reconciliation", {
 					company: frm.doc.company,
 				}),
-			__("Setup")
+			__("Advanced")
 		);
 
-		frm.add_custom_button(__("Preview export"), () => preview_export(frm), __("Export"));
-		frm.add_custom_button(__("Push now"), () => push_now(frm), __("Export"));
-		frm.add_custom_button(__("Retry failed"), () => retry_failed(frm), __("Export"));
+		frm.add_custom_button(__("Preview export"), () => preview_export(frm), __("Advanced"));
+		frm.add_custom_button(__("Push now"), () => push_now(frm), __("Advanced"));
+		frm.add_custom_button(__("Retry failed"), () => retry_failed(frm), __("Advanced"));
 		frm.add_custom_button(
 			__("Tracked entries"),
 			() => frappe.set_route("List", "MyUnisoft Entry Sync", { company: frm.doc.company }),
-			__("Export")
+			__("Advanced")
 		);
 
 		if (frm.doc.push_opening_entries !== "Never") {
-			frm.add_custom_button(__("Opening entry"), () => opening_entry(frm), __("Export"));
+			frm.add_custom_button(__("Opening entry"), () => opening_entry(frm), __("Advanced"));
 		}
 		if (frm.doc.push_attachments) {
 			frm.add_custom_button(
@@ -42,22 +47,22 @@ frappe.ui.form.on("MyUnisoft Connection", {
 						callback: (r) =>
 							frappe.msgprint({ title: __("Queued"), indicator: "blue", message: r.message }),
 					}),
-				__("Export")
+				__("Advanced")
 			);
 		}
 
-		frm.add_custom_button(__("Preview import"), () => preview_import(frm), __("Import"));
-		frm.add_custom_button(__("Stage import"), () => stage_import(frm), __("Import"));
+		frm.add_custom_button(__("Preview import"), () => preview_import(frm), __("Advanced"));
+		frm.add_custom_button(__("Stage import"), () => stage_import(frm), __("Advanced"));
 		frm.add_custom_button(
 			__("Import queue"),
 			() => frappe.set_route("List", "MyUnisoft Import Log", { company: frm.doc.company }),
-			__("Import")
+			__("Advanced")
 		);
 
 		frm.add_custom_button(
 			__("Reconcile balances"),
 			() => frappe.set_route("query-report", "MyUnisoft Reconciliation", { company: frm.doc.company }),
-			__("Reconciliation")
+			__("Advanced")
 		);
 
 		frm.trigger("show_health_indicator");
