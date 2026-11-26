@@ -146,7 +146,7 @@ class TestPayroll(PaymentOrderReleaseTestCase):
 		self.assertEqual(self.line(payment, self.alice)["bank_transaction"]["name"], alice_line)
 
 	def test_record_pays_settles_and_reconciles(self):
-		self.make_advance(self.alice, 300)
+		advance = self.make_advance(self.alice, 300)
 		alice_line = self.bank_line(1700, "VIR PAIE Alice")
 		result = payroll.record_payroll_payments(
 			self.payroll_entry, self.bank_account, nowdate(), [], reconcile=True
@@ -166,6 +166,16 @@ class TestPayroll(PaymentOrderReleaseTestCase):
 		self.assertEqual(
 			sum(row.amount for row in payroll._open_amounts(COMPANY, {self.advance}, employees=[self.alice])),
 			0,
+		)
+		# the advance voucher itself is settled, against the offset entry
+		self.assertFalse(payroll._open_amounts(COMPANY, {self.advance}, employees=[self.alice]))
+		self.assertEqual(
+			frappe.db.get_value(
+				"Journal Entry Account",
+				{"parent": advance, "account": self.advance},
+				["reference_type", "reference_name"],
+			),
+			("Journal Entry", result["offset_entry"]),
 		)
 		# next month, the advance is not deducted again
 		next_month = self.make_payroll([(self.net, self.alice, 2000)])
@@ -187,6 +197,14 @@ class TestPayroll(PaymentOrderReleaseTestCase):
 			payroll.record_payroll_payments(
 				self.payroll_entry, self.bank_account, nowdate(), ["EMP-NOT-THERE"], reconcile=False
 			)
+
+	def test_advance_deducted_in_part_stays_open_for_the_rest(self):
+		advance = self.make_advance(self.bruno, 2000)  # more than Bruno's net pay of 1500
+		payroll.record_payroll_payments(
+			self.payroll_entry, self.bank_account, nowdate(), [self.bruno], reconcile=False
+		)
+		open_rows = payroll._open_amounts(COMPANY, {self.advance}, employees=[self.bruno])
+		self.assertEqual([(row.against_voucher_no, row.amount) for row in open_rows], [(advance, -500)])
 
 	def test_needs_action_item_and_history(self):
 		from erpnext.accounts.payments_hub import api, follow_up

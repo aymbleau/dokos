@@ -9,9 +9,10 @@ pay, and records what was transferred:
 
 - one Payment Entry per employee, for the amount that left the bank (net pay less the advances
   deducted from it), matched with its bank line when one is found;
-- one Journal Entry for the advances deducted (PCG 425 · Avances et acomptes): Dr net pay / Cr
-  advance, each row against its own voucher, so the payroll entry and the advance are both
-  settled. A Payment Entry books its party side on one account only, so it cannot do this.
+- one Journal Entry for the advances deducted (PCG 425 · Avances et acomptes): Dr net pay
+  against the payroll entry / Cr advance. A Payment Entry books its party side on one account
+  only, so it cannot do this. Each advance voucher is then reconciled with that entry (as the
+  Payment Reconciliation tool does), so it is settled on its own, not only in the balance.
 
 Net pay and advance accounts: Payable accounts whose number starts with ``NET_PAY_PREFIX`` or
 ``ADVANCE_PREFIX``, and the Company's payroll payable and employee advance accounts when HRMS
@@ -22,7 +23,7 @@ from collections import defaultdict
 
 import frappe
 from frappe import _
-from frappe.query_builder.functions import Sum
+from frappe.query_builder.functions import Min, Sum
 from frappe.utils import add_days, flt, getdate
 
 from erpnext.accounts.payments_hub.common import date_str, today
@@ -80,6 +81,7 @@ def _open_amounts(company: str, accounts: set[str], against_voucher: str | None 
 			ple.against_voucher_type,
 			ple.against_voucher_no,
 			Sum(ple.amount_in_account_currency).as_("amount"),
+			Min(ple.posting_date).as_("posting_date"),
 		)
 		.where(ple.company == company)
 		.where(ple.party_type == EMPLOYEE)
@@ -142,12 +144,12 @@ def get_payroll_payment(journal_entry: str, bank_account: str | None = None) -> 
 	employees = {row.party for row in net_rows}
 	# the balance of each employee on each advance account: an advance offset by an earlier
 	# payroll stays open on its own voucher, but no longer counts
-	advances = defaultdict(lambda: defaultdict(lambda: {"balance": 0.0, "vouchers": []}))
+	advances = defaultdict(lambda: defaultdict(lambda: {"balance": 0.0, "open": []}))
 	for row in _open_amounts(entry.company, advance_accounts, employees=employees):
 		advance = advances[row.party][row.account]
 		advance["balance"] += flt(row.amount)
 		if flt(row.amount) < 0:
-			advance["vouchers"].append(row.against_voucher_no)
+			advance["open"].append(row)
 
 	names = dict(
 		frappe.get_all(
@@ -166,7 +168,14 @@ def get_payroll_payment(journal_entry: str, bank_account: str | None = None) -> 
 			amount = flt(min(-flt(advance["balance"]), left), 2)
 			if amount <= 0:
 				continue
-			deductions.append({"account": account, "amount": amount, "vouchers": sorted(advance["vouchers"])})
+			deductions.append(
+				{
+					"account": account,
+					"amount": amount,
+					"vouchers": sorted(row.against_voucher_no for row in advance["open"]),
+					"advances": _allocate_advances(advance["open"], amount),
+				}
+			)
 			left = flt(left - amount, 2)
 		lines.append(
 			{
@@ -194,6 +203,20 @@ def get_payroll_payment(journal_entry: str, bank_account: str | None = None) -> 
 		"total": flt(sum(line["to_transfer"] for line in lines), 2),
 		"excluded": _excluded_rows(entry, net_accounts | advance_accounts),
 	}
+
+
+def _allocate_advances(open_rows: list, amount: float) -> list[dict]:
+	"""The advance vouchers a deduction settles, oldest first."""
+	allocations, left = [], amount
+	for row in sorted(open_rows, key=lambda row: (row.posting_date, row.against_voucher_no)):
+		if left <= 0:
+			break
+		allocated = flt(min(-flt(row.amount), left), 2)
+		allocations.append(
+			{"voucher_type": row.against_voucher_type, "voucher": row.against_voucher_no, "amount": allocated}
+		)
+		left = flt(left - allocated, 2)
+	return allocations
 
 
 def _get_entry(journal_entry: str):
@@ -304,6 +327,8 @@ def record_payroll_payments(
 		frappe.throw(_("Nothing is left to pay on {0}").format(frappe.bold(journal_entry)))
 
 	offset = _make_offset_entry(payment, lines, posting_date)
+	if offset:
+		_reconcile_advances(offset, lines)
 	entries = []
 	for line in lines:
 		if line["to_transfer"] <= 0:
@@ -428,3 +453,86 @@ def _make_offset_entry(payment: dict, lines: list[dict], posting_date) -> str | 
 	entry.insert()
 	entry.submit()
 	return entry.name
+
+
+def _reconcile_advances(offset_entry: str, lines: list[dict]) -> None:
+	"""Settle each advance voucher against the offset entry, as the Payment Reconciliation tool
+	does (``reconcile_against_document``): the advance row gets the offset entry as reference,
+	split when only part of it is deducted. The offset entry's credit row cannot carry that
+	reference itself: a Journal Entry only references another one on a debit row."""
+	from erpnext.accounts.utils import reconcile_against_document
+
+	entries = []
+	for line in lines:
+		for deduction in line["deductions"]:
+			for advance in deduction.get("advances") or []:
+				frappe.has_permission(advance["voucher_type"], "write", advance["voucher"], throw=True)
+				common = frappe._dict(
+					voucher_type=advance["voucher_type"],
+					voucher_no=advance["voucher"],
+					against_voucher_type="Journal Entry",
+					against_voucher=offset_entry,
+					account=deduction["account"],
+					party_type=EMPLOYEE,
+					party=line["employee"],
+					dr_or_cr="debit_in_account_currency",
+					difference_amount=0,
+					difference_account=None,
+				)
+				entries += _advance_rows(common, advance["amount"])
+	if entries:
+		reconcile_against_document(entries)
+
+
+def _advance_rows(common, amount: float) -> list:
+	"""The rows of an advance voucher still open (no reference), allocated up to ``amount``."""
+	if common.voucher_type == "Payment Entry":
+		unallocated = flt(frappe.db.get_value("Payment Entry", common.voucher_no, "unallocated_amount"))
+		if unallocated <= 0:
+			return []
+		return [
+			frappe._dict(
+				common,
+				voucher_detail_no=None,
+				exchange_rate=1,
+				unreconciled_amount=unallocated,
+				unadjusted_amount=unallocated,
+				allocated_amount=flt(min(amount, unallocated), 2),
+			)
+		]
+	if common.voucher_type != "Journal Entry":
+		return []  # an advance from another document: settled by the balance only
+
+	rows = frappe.get_all(
+		"Journal Entry Account",
+		filters={
+			"parenttype": "Journal Entry",
+			"parent": common.voucher_no,
+			"account": common.account,
+			"party_type": EMPLOYEE,
+			"party": common.party,
+			"debit_in_account_currency": [">", 0],
+			"reference_type": ["in", ["", None]],
+		},
+		fields=["name", "debit_in_account_currency", "exchange_rate", "is_advance", "cost_center"],
+		order_by="idx asc",
+	)
+	result, left = [], amount
+	for row in rows:
+		if left <= 0:
+			break
+		allocated = flt(min(left, flt(row.debit_in_account_currency)), 2)
+		result.append(
+			frappe._dict(
+				common,
+				voucher_detail_no=row.name,
+				exchange_rate=flt(row.exchange_rate) or 1,
+				is_advance=row.is_advance,
+				cost_center=row.cost_center,
+				unreconciled_amount=flt(row.debit_in_account_currency),
+				unadjusted_amount=flt(row.debit_in_account_currency),
+				allocated_amount=allocated,
+			)
+		)
+		left = flt(left - allocated, 2)
+	return result
