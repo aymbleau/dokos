@@ -8,6 +8,7 @@ import regex
 from frappe import qb
 from frappe.exceptions import ValidationError
 
+from erpnext.accounts.doctype.bank_transaction_rule.bank_transaction_rule import run_rule_evaluation
 from erpnext.accounts.test.accounts_mixin import AccountsTestMixin
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -305,104 +306,17 @@ class TestBankTransactionRule(ERPNextTestSuite, AccountsTestMixin):
 				with self.assertRaises(ValidationError):
 					doc.insert()
 
-	# --- @dokos: create and reconcile automatically ---
+	# --- run_rule_evaluation ---
 
-	def test_validate_auto_reconcile_needs_a_single_account_bank_entry(self):
-		with self.assertRaises(ValidationError):
-			self._rule(
-				"auto_pe",
-				[{"check": "Contains", "value": "x"}],
-				classify_as="Payment Entry",
-				party_type="Customer",
-				party=self.customer,
-				account=self.debit_to,
-				auto_reconcile=1,
-			).validate()
-		with self.assertRaises(ValidationError):
-			self._rule(
-				"auto_multi",
-				[{"check": "Contains", "value": "x"}],
-				bank_entry_type="Multiple Accounts",
-				accounts=[{"account": self.bank}, {"account": self.cash}],
-				auto_reconcile=1,
-			).validate()
+	def test_run_rule_evaluation_is_deduplicated(self):
+		with patch("frappe.enqueue") as enqueue_mock:
+			run_rule_evaluation()
+			run_rule_evaluation(force_evaluate=True)
 
-		rule = self._rule(
-			"auto_ok",
-			[{"check": "Contains", "value": "x"}],
-			bank_entry_type="Single Account",
-			account=self.cash,
-			auto_reconcile=1,
-		)
-		rule.validate()
+		job_ids = []
+		for call in enqueue_mock.call_args_list:
+			self.assertTrue(call.kwargs["deduplicate"])
+			job_ids.append(call.kwargs["job_id"])
 
-	def test_create_bank_entry_and_reconcile_is_off_by_default(self):
-		from unittest.mock import patch
-
-		from erpnext.accounts.doctype.bank_transaction_rule.bank_transaction_rule import (
-			_create_bank_entry_and_reconcile,
-		)
-
-		rule = self._rule("off", [{"check": "Contains", "value": "x"}], account=self.cash)
-		with patch(
-			"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.create_bulk_bank_entry_and_reconcile"
-		) as create:
-			self.assertFalse(_create_bank_entry_and_reconcile(rule, frappe._dict(name="BT-1")))
-		create.assert_not_called()
-
-	def test_create_bank_entry_and_reconcile_books_and_reconciles(self):
-		from erpnext.accounts.doctype.bank_transaction_rule.bank_transaction_rule import (
-			_create_bank_entry_and_reconcile,
-		)
-
-		rule = self._rule(
-			"auto_run",
-			[{"check": "Contains", "value": "tax debit"}],
-			account=self.cash,
-			bank_entry_type="Single Account",
-			auto_reconcile=1,
-		)
-		transaction = frappe.get_doc(
-			{
-				"doctype": "Bank Transaction",
-				"company": self.company,
-				"bank_account": self.bank_account,
-				"date": "2026-03-02",
-				"withdrawal": 120,
-				"currency": "INR",
-				"description": "TAX DEBIT " + frappe.generate_hash(length=6),
-			}
-		).insert()
-		transaction.submit()
-
-		self.assertTrue(_create_bank_entry_and_reconcile(rule, transaction))
-
-		transaction.reload()
-		self.assertEqual(transaction.status, "Reconciled")
-		self.assertEqual(transaction.payment_entries[0].payment_document, "Journal Entry")
-		accounts = frappe.get_all(
-			"Journal Entry Account",
-			filters={"parent": transaction.payment_entries[0].payment_entry},
-			pluck="account",
-		)
-		self.assertCountEqual(accounts, [self.bank, self.cash])
-
-	def test_create_bank_entry_and_reconcile_failure_leaves_the_transaction_alone(self):
-		from unittest.mock import patch
-
-		from erpnext.accounts.doctype.bank_transaction_rule.bank_transaction_rule import (
-			_create_bank_entry_and_reconcile,
-		)
-
-		rule = self._rule(
-			"auto_fail", [{"check": "Contains", "value": "x"}], account=self.cash, auto_reconcile=1
-		)
-		with (
-			patch(
-				"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.create_bulk_bank_entry_and_reconcile",
-				side_effect=frappe.ValidationError("boom"),
-			),
-			patch("frappe.log_error") as log_error,
-		):
-			self.assertFalse(_create_bank_entry_and_reconcile(rule, frappe._dict(name="BT-1")))
-		log_error.assert_called_once()
+		# A forced run must not be dropped because a normal run is queued.
+		self.assertEqual(len(set(job_ids)), 2)
