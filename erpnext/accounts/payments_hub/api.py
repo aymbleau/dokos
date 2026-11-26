@@ -11,6 +11,7 @@ from frappe import _
 
 from erpnext.accounts.payments_hub import collections as _collections
 from erpnext.accounts.payments_hub import payables as _payables
+from erpnext.accounts.payments_hub import payments as _payments
 from erpnext.accounts.payments_hub import receivables as _receivables
 from erpnext.accounts.payments_hub import runs as _runs
 from erpnext.accounts.payments_hub.common import (
@@ -51,6 +52,10 @@ def get_context(company: str | None = None) -> dict:
 		"approval_threshold": get_approval_threshold(),
 		"can_approve": is_approver(),
 		"has_transit": has_transit_account(company),
+		# @dokos: the Pay dialog's choices
+		"modes_of_payment": frappe.get_all(
+			"Mode of Payment", filters={"enabled": 1}, fields=["name", "type"], order_by="name asc"
+		),
 	}
 
 
@@ -74,6 +79,79 @@ def get_pay_overview(company: str, bank_account: str | None = None) -> dict:
 def get_payables(company: str, due_before: str | None = None, supplier: str | None = None) -> list[dict]:
 	_check_pay_access(company)
 	return _payables.get_payables(company, due_before, supplier)
+
+
+@frappe.whitelist()
+def get_supplier_items(
+	company: str, view: str = "not_paid", due_before: str | None = None, supplier: str | None = None
+) -> list[dict]:
+	"""The rows of a "To pay" view (see ``payables.get_supplier_items``)."""
+	_check_pay_access(company)
+	return _payables.get_supplier_items(company, view, due_before, supplier)
+
+
+@frappe.whitelist(methods=["POST"])
+def release_hold(purchase_invoice: str) -> dict:
+	"""Take the invoice off hold."""
+	check_hub_access()
+	invoice = frappe.get_doc("Purchase Invoice", purchase_invoice)
+	# checked here too, so the endpoint does not rely on what unblock_invoice checks
+	_check_pay_access(invoice.company)
+	invoice.check_permission("write")
+	invoice.unblock_invoice()
+	return {"name": invoice.name}
+
+
+# ----------------------------------------------------------------------
+# pay / record payment dialog
+# ----------------------------------------------------------------------
+
+
+def _check_payment_access(company: str, payment_type: str) -> None:
+	validate_company(company)
+	doctype = _payments.INVOICE_DOCTYPE[_payments.validate_payment_type(payment_type)]
+	frappe.has_permission(doctype, "read", throw=True)
+
+
+@frappe.whitelist()
+def get_open_invoices(
+	company: str,
+	payment_type: str,
+	invoices: list | str | None = None,
+	party: str | None = None,
+	posting_date: str | None = None,
+) -> list[dict]:
+	"""The invoices the Pay dialog offers: the selected ones, or every open one of a party."""
+	_check_payment_access(company, payment_type)
+	return _payments.get_open_invoices(company, payment_type, invoices, party, posting_date)
+
+
+@frappe.whitelist(methods=["POST"])
+def record_payments(
+	company: str,
+	payment_type: str,
+	bank_account: str,
+	posting_date: str,
+	invoices: list | str,
+	mode_of_payment: str | None = None,
+	reference_no: str | None = None,
+	reference_date: str | None = None,
+	submit: bool | int | str = 1,
+) -> dict:
+	"""One Payment Entry per party (``get_payment_entry`` checks the create permission, ``submit``
+	the submit permission)."""
+	_check_payment_access(company, payment_type)
+	return _payments.record_payments(
+		company,
+		payment_type,
+		bank_account,
+		posting_date,
+		invoices,
+		mode_of_payment=mode_of_payment,
+		reference_no=reference_no,
+		reference_date=reference_date,
+		submit=frappe.utils.cint(submit),
+	)
 
 
 @frappe.whitelist()

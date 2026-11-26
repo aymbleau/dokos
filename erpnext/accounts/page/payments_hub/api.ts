@@ -5,13 +5,18 @@ import type {
   DirectDebitRun,
   HubContext,
   HubException,
+  OpenInvoice,
   Payable,
+  PaymentType,
+  RecordedPayments,
+  Remainder,
+  SupplierItem,
   PayOverview,
   Receivable,
   Run,
   RunSummary,
 } from "./types";
-import type { Lane } from "./lib/route";
+import type { Lane, PayView } from "./lib/route";
 
 const BASE = "erpnext.accounts.payments_hub.api";
 
@@ -88,6 +93,59 @@ export const api = {
       due_before: filters.dueBefore,
       supplier: filters.supplier,
     }),
+  getSupplierItems: (company: string, view: PayView, filters: { dueBefore?: string; supplier?: string } = {}) =>
+    call<SupplierItem[]>("get_supplier_items", {
+      company,
+      view,
+      due_before: filters.dueBefore,
+      supplier: filters.supplier,
+    }),
+  releaseHold: (purchaseInvoice: string) =>
+    call<{ name: string }>("release_hold", { purchase_invoice: purchaseInvoice }),
+
+  // ---- pay / record payment dialog
+  getOpenInvoices: (args: {
+    company: string;
+    paymentType: PaymentType;
+    invoices?: string[];
+    party?: string;
+    postingDate?: string;
+  }) =>
+    call<OpenInvoice[]>("get_open_invoices", {
+      company: args.company,
+      payment_type: args.paymentType,
+      invoices: args.invoices?.length ? args.invoices : undefined,
+      party: args.party,
+      posting_date: args.postingDate,
+    }),
+  recordPayments: (args: {
+    company: string;
+    paymentType: PaymentType;
+    bankAccount: string;
+    postingDate: string;
+    modeOfPayment?: string;
+    referenceNo?: string;
+    referenceDate?: string;
+    submit: boolean;
+    invoices: { name: string; amount: number; remainder: Remainder }[];
+  }) =>
+    call<RecordedPayments>("record_payments", {
+      company: args.company,
+      payment_type: args.paymentType,
+      bank_account: args.bankAccount,
+      posting_date: args.postingDate,
+      mode_of_payment: args.modeOfPayment,
+      reference_no: args.referenceNo,
+      reference_date: args.referenceDate,
+      submit: args.submit ? 1 : 0,
+      invoices: args.invoices,
+    }),
+  /** The desk's own link search, as a Link field uses it: it applies the user's permissions. */
+  searchParties: (doctype: "Supplier" | "Customer", txt: string) =>
+    request<{ value: string; description?: string; label?: string }[]>(
+      "/api/method/frappe.desk.search.search_link",
+      { doctype, txt, page_length: 10 },
+    ),
   listRuns: (company: string, lane: Lane, limit?: number) =>
     call<RunSummary[]>("list_runs", { company, lane, limit }),
   createOrExtendRun: (args: {
