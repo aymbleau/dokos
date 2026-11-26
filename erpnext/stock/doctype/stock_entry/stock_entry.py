@@ -2082,9 +2082,15 @@ class StockEntry(StockController, SubcontractingInwardController):
 		ret = self._build_item_ret(args, item, item_group_defaults, brand_defaults, for_update)
 		self._apply_account_defaults(ret)
 
-		args["posting_date"] = self.posting_date
-		args["posting_time"] = self.posting_time
-		ret.update(get_warehouse_details(args) if args.get("warehouse") else {})
+		# overproduction past the Job Card's completed qty has no recorded output left
+		if flt(pending_qty, self.precision("fg_completed_qty")) <= 0:
+			return []
+
+		used_secondary_items = self.get_used_secondary_items()
+		for row in other:
+			key = get_secondary_item_key(row)
+			row.stock_qty -= flt(used_secondary_items.get(key))
+			row.stock_qty = (row.stock_qty) * flt(self.fg_completed_qty) / flt(pending_qty)
 
 		if self.purpose == "Send to Subcontractor":
 			self._resolve_subcontract_item(args, ret)
