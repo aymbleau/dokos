@@ -795,32 +795,23 @@ def make_reverse_gl_entries(
 		).run(as_dict=1)
 
 	if gl_entries:
-		# @dokos: entries read from the ledger mirror a voucher already validated on submission,
-		# but a map the caller built has never been checked -- this path skips
-		# process_gl_map/save_entries entirely. Without this guard an unbalanced map is written
-		# straight to the ledger, one line at a time, and only surfaces much later in the FEC.
-		# Deliberately not applied to stored rows: a legacy voucher that is already unbalanced
-		# must still be cancellable, and appending a round-off line to stored rows would strip
-		# the names the is_cancelled update below relies on.
-		if caller_built_map:
-			process_debit_credit_difference(gl_entries)
+		if immutable_ledger_enabled:
+			# reversals are booked on the day of cancellation
+			posting_date = posting_date or getdate()
 
-		if cancel_payment_ledger_entries:  # @dokos
-			create_payment_ledger_entry(
-				gl_entries,
-				cancel=1,
-				adv_adj=adv_adj,
-				update_outstanding=update_outstanding,
-				partial_cancel=partial_cancel,
-			)
+		create_payment_ledger_entry(
+			gl_entries,
+			cancel=1,
+			adv_adj=adv_adj,
+			update_outstanding=update_outstanding,
+			partial_cancel=partial_cancel,
+			posting_date=posting_date,
+		)
 		validate_accounting_period(gl_entries)
 
 		is_opening = any(d.get("is_opening") == "Yes" for d in gl_entries)
 
-		if immutable_ledger_enabled:
-			validation_date = posting_date or frappe.form_dict.get("posting_date") or getdate()
-		else:
-			validation_date = posting_date if posting_date else gl_entries[0]["posting_date"]
+		validation_date = posting_date or gl_entries[0]["posting_date"]
 
 		check_freezing_date(validation_date, gl_entries[0]["company"], adv_adj)
 		validate_against_pcv(is_opening, validation_date, gl_entries[0]["company"])
@@ -902,8 +893,8 @@ def make_reverse_gl_entries(
 
 			if immutable_ledger_enabled:
 				new_gle["is_cancelled"] = 0
-				new_gle["posting_date"] = posting_date or frappe.form_dict.get("posting_date") or getdate()
-			elif posting_date:
+
+			if posting_date:
 				new_gle["posting_date"] = posting_date
 
 			# @dokos: the reversal was never declared, so it must not inherit the original's
