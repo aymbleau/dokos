@@ -311,6 +311,9 @@ CRM / i18n
 - Portal lists of the Customer / Supplier doctypes keep filtering on the party's own name
   (get_customers_suppliers doctype exemptions, 369545c8e31; PR #65922 -Xtheirs dropped them)
                                                             -> HERE (TestDokosPortalPartyDoctypesListOwnParty)
+- "Invite as User" on a contact of one customer makes the user a portal user of that customer
+  (contact_invitation.invite_user overrides frappe's; webshop !471 dropped contact-link access)
+                                                            -> HERE (TestDokosContactInvitationPortalAccess)
 - Asset Capitalization "Target Asset {0} cannot be {1}" keeps _(target_asset.status) (FR); the
   PR #59924 port (ft-pr-59924) took upstream's bare status  -> HERE (TestDokosAssetCapitalizationStatusTranslation)
 - Asset Depreciation Ledger finance book error says "Include Default Book Assets", the fork's
@@ -1732,6 +1735,7 @@ from erpnext.tests.dokos_specificities.payment_request import (
 )
 from erpnext.tests.dokos_specificities.payments_hub import TestDokosPaymentsHub
 from erpnext.tests.dokos_specificities.permission_scoping_port import TestDokosPermissionScopingPort
+from erpnext.tests.dokos_specificities.portal import TestDokosContactInvitationPortalAccess
 from erpnext.tests.dokos_specificities.pos import (
 	TestDokosPOSCustomerEmailValidation,
 	TestDokosPOSEmptyUOMItemPrice,
@@ -1987,6 +1991,7 @@ __all__ = [
 	"TestDokosPlaidAutomaticSync",
 	"TestDokosPlanningFields",
 	"TestDokosPortalRoleMessageTranslation",
+	"TestDokosContactInvitationPortalAccess",
 	"TestDokosPortalPartyDoctypesListOwnParty",
 	"TestDokosPortalRowKeepsDocumentDate",
 	"TestDokosPostgresQueryParity",
