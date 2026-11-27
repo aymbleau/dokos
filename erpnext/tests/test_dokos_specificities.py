@@ -865,6 +865,7 @@ backported as-is onto v5-dev where that code is still live)
 - quality_inspection keeps `from typing import Any`: item_query /
   quality_inspection_query annotate their params with it, and frappe's whitelist type
   validation reads __annotations__ on every call                              -> HERE
+  pos_invoice.item_query keeps typed whitelist signature                      -> HERE (TestDokosPOSItemQueryAnnotations)
   (TestDokosPrunedImportsStillUsed)
 - holiday_list keeps `from frappe.utils import DateTimeLikeObject`: the Holiday List
   calendar endpoint get_events() annotates start/end with it (upstream's import line, taken
@@ -17783,4 +17784,24 @@ class TestDokosManufactureTransferredQtyGuardPlacement(ERPNextTestSuite):
 		self.assertIn(
 			"self.validate_qty_against_transferred_qty()",
 			inspect.getsource(ManufactureStockEntry.validate),
+		)
+
+
+class TestDokosPOSItemQueryAnnotations(ERPNextTestSuite):
+	"""POS Invoice item_query keeps its typed whitelist signature (untyped = refused on every request)."""
+
+	def test_pos_item_query_annotations(self):
+		from erpnext.accounts.doctype.pos_invoice.pos_invoice import item_query
+
+		self.assertEqual(
+			typing.get_type_hints(item_query),
+			{
+				"doctype": str,
+				"txt": str,
+				"searchfield": str,
+				"start": int,
+				"page_len": int,
+				"filters": dict,
+				"as_dict": bool,
+			},
 		)
