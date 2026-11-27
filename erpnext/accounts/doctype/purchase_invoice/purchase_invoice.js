@@ -55,6 +55,13 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 		);
 	}
 
+	add_record_payment_button() {
+		if (!this.can_record_payment()) return;
+		const label = this.frm.doc.outstanding_amount < 0 ? __("Record Refund") : __("Record Payment");
+		this.frm.add_custom_button(label, () => this.make_payment_entry());
+		this.frm.change_custom_button_type(label, null, "primary");
+	}
+
 	onload() {
 		super.onload();
 
@@ -164,11 +171,6 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 			);
 		}
 
-		if (this.can_record_payment()) {
-			const label = doc.outstanding_amount < 0 ? __("Record Refund") : __("Record Payment");
-			this.frm.page.set_primary_action(label, () => this.make_payment_entry());
-		}
-
 		if (doc.docstatus === 0) {
 			this.frm.add_custom_button(
 				__("Purchase Order"),
@@ -257,35 +259,9 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 			});
 		}
 
-		erpnext.accounts.unreconcile_payment.add_unreconcile_btn(me.frm);
-
-		// @dokos
-		if (this.frm.doc.docstatus === 1) {
-			if (
-				doc.is_return &&
-				doc.status == "Return" &&
-				doc.return_against &&
-				flt(doc.outstanding_amount) != 0
-			) {
-				frappe.db.get_value("Purchase Invoice", doc.return_against, "status", (r) => {
-					if (r.status !== "Debit Note Issued") {
-						frappe.route_options = { party_type: "Supplier", party: doc.supplier };
-						const pr_dashboard = frappe.utils.get_form_link(
-							"Payment Reconciliation",
-							"Payment Reconciliation",
-							true,
-							__("Payment Reconciliation")
-						);
-						const msg = __(
-							"To reconcile this debit note with purchase invoice {0}, use the {1} dashboard",
-							[doc.return_against, pr_dashboard]
-						);
-						me.frm.dashboard.set_headline(msg, "blue");
-					}
-				});
-			}
-		}
-		// @dokos
+		Promise.resolve(erpnext.accounts.unreconcile_payment.add_unreconcile_btn(me.frm)).then(() =>
+			this.add_record_payment_button()
+		);
 	}
 
 	unblock_invoice() {
