@@ -1445,6 +1445,7 @@ class SerialandBatchBundle(Document):
 
 		return flt(row.landed_cost_voucher_amount) / flt(row.stock_qty)
 
+	# @dokos
 	def get_subcontracting_return_rates(self) -> dict:
 		"""Rate the returned Subcontracting Receipt consumed each serial/batch of a supplied item at."""
 		if self.voucher_type != "Subcontracting Receipt" or not self.voucher_detail_no:
