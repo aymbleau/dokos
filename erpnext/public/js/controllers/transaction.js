@@ -2920,8 +2920,14 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 							refresh_field("taxes");
 						} else {
-							me.frm.set_value("taxes", taxes);
-							me.refresh_item_tax_rates();
+							me.frm.set_value("taxes", taxes).then(() => {
+								// @dokos: the template replaces the table, so add the item tax rows back
+								// before the item tax maps are rebuilt (origin 7b526425b39)
+								(me.frm.doc.items || []).forEach((item) =>
+									me.add_taxes_from_item_tax_template(item.item_tax_rate)
+								);
+								me.refresh_item_tax_rates();
+							});
 						}
 					}
 				},
