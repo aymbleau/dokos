@@ -148,7 +148,11 @@ class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
 	-Xtheirs and replaced the whole import block with upstream's one-liners, dropping IfNull,
 	add_days, add_to_date, formatdate, get_first_day_of_week and _get_leaves. The last four
 	are only reached by warn_time_on_leave and find_ts_for_time_log, so the module-level
-	guard below checks every fork import directly."""
+	guard below checks every fork import directly.
+
+	Recurrence 3: the task completed-on port (PR #69632) was cherry-picked with -Xtheirs and
+	collapsed both import blocks to upstream's one-liners again, dropping IfNull, add_days,
+	add_to_date, formatdate and get_first_day_of_week."""
 
 	def test_fork_imports_are_bound(self):
 		from erpnext.projects.doctype.timesheet import timesheet
