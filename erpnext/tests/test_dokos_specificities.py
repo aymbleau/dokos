@@ -260,6 +260,10 @@ type -> secondary_item_type rename; PR#57120 is a backport from a branch predati
   (TestDokosSubcontractingInwardOrderMapperFields)
 
 CRM / i18n
+- crm_activities keeps its dokos task layout (assignee avatars, completed-tasks history) and
+  shows task descriptions as escaped plain text (PR #66230/#67187, whose -Xtheirs port spliced
+  upstream's task row into the dokos one)        -> HERE (TestDokosCrmActivitiesTaskLayout)
+  + inline <!-- @dokos --> in public/js/templates/crm_activities.html
 - crm.utils.link_open_events links the target via Event.add_reference, not add_participant
   (PR #59572 read-access port)                                      -> HERE (TestDokosLinkOpenEventsUsesReference)
 - Appointment.get_event_participants links Contacts (Dodock Event Participants has a
@@ -17821,3 +17825,38 @@ class TestDokosBootSessionDefaults(ERPNextTestSuite):
 		source = inspect.getsource(boot.boot_session)
 		for key in ("default_payment_days", "default_bank_account_name", "set_linked_transaction_amounts"):
 			self.assertIn(key, source, f"@dokos: boot_session must still set {key}")
+
+
+class TestDokosCrmActivitiesTaskLayout(ERPNextTestSuite):
+	"""@dokos: public/js/templates/crm_activities.html keeps the dokos task row (avatar + date
+	+ checkbox header, description below) and its completed-tasks history.
+
+	The PR #67187 port (upstream escape of task descriptions) was resolved with -Xtheirs on a
+	file whose upstream layout v5-dev never took (PR #59443): the upstream task row was
+	inserted inside the dokos one, leaving a second checkbox per task and unbalanced divs.
+	The port must only route both descriptions through task_text()."""
+
+	def _read(self) -> str:
+		return Path(
+			frappe.get_app_path("erpnext", "public", "js", "templates", "crm_activities.html")
+		).read_text()
+
+	def test_task_descriptions_are_escaped_plain_text(self):
+		content = self._read()
+		self.assertIn("const task_text = (html) => frappe.utils.escape_html(", content)
+		for expr in ("tasks[i].description", "t.description"):
+			self.assertIn(f"{{%= task_text({expr}) %}}", content, f"{expr} rendered as raw HTML")
+			self.assertNotIn(f"{{%= {expr} %}}", content, f"{expr} rendered as raw HTML")
+
+	def test_dokos_task_layout_survives(self):
+		content = self._read()
+		self.assertIn(
+			"{%= frappe.avatar(tasks[i].allocated_to) %}", content, "@dokos assignee avatar dropped"
+		)
+		self.assertIn("tasks_history", content, "@dokos completed-tasks history dropped")
+		self.assertNotIn('__("Allocated To:")', content, "upstream task row merged into the dokos one")
+		self.assertEqual(
+			content.count('class="completion-checkbox" name="{{ frappe.utils.escape_html(tasks[i].name) }}"'),
+			1,
+			"open task row duplicated by a botched merge",
+		)
