@@ -2738,6 +2738,10 @@ msgstr ""
 msgid "ACH, VTE, BQ, CAISSE, OD, AN…"
 msgstr ""
 
+#: erpnext/accounts/doctype/payment_entry/payment_entry.json
+msgid "Adjustments and Deductions"
+msgstr "Ajustements et déductions"
+
 #: erpnext/accounts/general_ledger.py:508
 msgid "AEN-.fiscal_year.-.#########"
 msgstr "AEN-.fiscal_year.-.#########"
@@ -2787,6 +2791,16 @@ msgstr "Chemin de la méthode API"
 #: erpnext/regional/doctype/myunisoft_connection/myunisoft_connection.json:98
 msgid "API Token"
 msgstr ""
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+#, python-brace-format
+msgid "Applies {0} to these invoices, oldest due first."
+msgstr "Affecte {0} à ces factures, de l'échéance la plus ancienne à la plus récente."
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+#, python-brace-format
+msgid "Applies {0} to these orders, oldest first."
+msgstr "Affecte {0} à ces commandes, de la plus ancienne à la plus récente."
 
 #. Label of a Workspace Sidebar Item
 #: erpnext/workspace_sidebar/financial_reports.json:196
@@ -35256,6 +35270,18 @@ msgstr "G - D"
 msgid "G - H"
 msgstr ""
 
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "Get"
+msgstr "Obtenir"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "Get Orders"
+msgstr "Obtenir les commandes"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "Get Outstanding"
+msgstr "Obtenir les impayés"
+
 #: banking/src/components/features/BankReconciliation/BankPicker.tsx:130
 #: banking/src/components/features/BankReconciliation/SelectedTransactionDetails.tsx:65
 msgid "GL Account"
@@ -44905,6 +44931,10 @@ msgstr ""
 msgid "L'export porte sur une fraction de l'exercice. Les écritures d'à-nouveau ne sont produites que pour un export couvrant l'exercice entier ; elles figurent dans le fichier de l'exercice complet."
 msgstr "L'export porte sur une fraction de l'exercice. Les écritures d'à-nouveaux ne sont produites que pour un export couvrant l'exercice entier ; elles figurent dans le fichier de l'exercice complet."
 
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "Leave both dates empty to include all open invoices."
+msgstr "Laissez les deux dates vides pour inclure toutes les factures ouvertes."
+
 #. Option for the 'Default Stock Valuation Method' (Select) field in DocType
 #. 'Company'
 #. Option for the 'Valuation Method' (Select) field in DocType 'Item'
@@ -46744,9 +46774,17 @@ msgstr "MD06 · Remboursement demandé par le débiteur"
 msgid "MFG-PP-.YYYY.-"
 msgstr "MFG-PP-.YYYY.-"
 
+#: erpnext/accounts/doctype/payment_entry/payment_entry.json
+msgid "Mode of Payment Type"
+msgstr "Type de mode de paiement"
+
 #: erpnext/setup/setup_wizard/operations/company_setup.py:67
 msgid "MOP"
 msgstr "MOP"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "More Filters"
+msgstr "Plus de filtres"
 
 #. Label of the mps (Link) field in DocType 'Purchase Order'
 #. Label of the mps (Link) field in DocType 'Work Order'
@@ -51484,6 +51522,14 @@ msgstr ""
 msgid "No MyUnisoft exercice covers {0}. Create the exercices before reconciling."
 msgstr ""
 
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "No new invoices to add."
+msgstr "Aucune nouvelle facture à ajouter."
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "No new orders to add."
+msgstr "Aucune nouvelle commande à ajouter."
+
 #: erpnext/public/js/templates/crm_notes.html:46
 msgid "No Notes"
 msgstr "Aucune note"
@@ -51495,6 +51541,11 @@ msgstr "Aucun objectif"
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.js:266
 msgid "No Outstanding Invoices found for this party"
 msgstr "Aucune facture en suspens trouvée pour cette partie"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py
+#, python-brace-format
+msgid "No outstanding {0} found for {1} with these filters."
+msgstr "Aucun(e) {0} impayé(e) trouvé(e) pour {1} avec ces filtres."
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:725
 msgid "No POS Profile found. Please create a New POS Profile first"
@@ -56340,6 +56391,10 @@ msgstr "Solde"
 msgid "Outstanding (Company Currency)"
 msgstr "Encours Total (Devise société)"
 
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "Outstanding Above"
+msgstr "Solde supérieur à"
+
 #. Label of the outstanding_amount (Currency) field in DocType 'Discounted
 #. Invoice'
 #. Label of the outstanding_amount (Currency) field in DocType 'Opening Invoice
@@ -56381,6 +56436,10 @@ msgstr "Montant restant dû"
 #: erpnext/selling/report/customer_credit_balance/customer_credit_balance.py:65
 msgid "Outstanding Amt"
 msgstr "Montant en suspens"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "Outstanding Below"
+msgstr "Solde inférieur à"
 
 #: banking/src/components/features/BankReconciliation/BankReconciliationStatement.tsx:297
 msgid "Outstanding Checks and Deposits to clear"
@@ -77125,6 +77184,11 @@ msgstr "SHA-256 des lignes déclarées : la validation vérifie que le fichier l
 #: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.json:215
 msgid "SHA-256 of the file content without its message id: the release keeps the generated file when the content is unchanged."
 msgstr "SHA-256 du contenu du fichier sans son identifiant de message : la remise conserve le fichier généré lorsque le contenu est inchangé."
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+#, python-brace-format
+msgid "Showing the {0} oldest open invoices. Set a From Date to get newer ones."
+msgstr "Affichage des {0} factures ouvertes les plus anciennes. Indiquez une date de début pour obtenir les plus récentes."
 
 #. Label of the vat_sie (Data) field in DocType 'France Tax Settings'
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json:186
@@ -103489,6 +103553,11 @@ msgstr ""
 #, python-brace-format
 msgid "{0} Dokos returns start on or before this date: the cutoff is probably too late."
 msgstr "{0} déclarations Dokos commencent à cette date ou avant : la date de coupure est probablement trop tardive."
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py
+#, python-brace-format
+msgid "{0} has no outstanding {1}."
+msgstr "{0} n'a pas de {1} impayé(e)s."
 
 #: erpnext/stock/report/utils.py:36
 #, python-brace-format

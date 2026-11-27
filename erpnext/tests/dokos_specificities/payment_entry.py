@@ -863,12 +863,14 @@ class TestDokosReversedPaymentTypeWarning(ERPNextTestSuite):
 			r"\bwarn_reversed_payment_type:\s*function",
 			"frm.events.warn_reversed_payment_type is gone from payment_entry.js",
 		)
+		# PR #69626 rewrote the fetch callback and its -Xtheirs port dropped the call; the warning
+		# now reads the net invoice outstanding of the reference rows.
 		self.assertRegex(
 			source,
-			r"total_positive_outstanding > total_negative_outstanding\s*\)\s*\{\s*"
-			r"frm\.events\.warn_reversed_payment_type\(",
+			r"invoice_balance > 0\s*\)\s*\{\s*frm\.events\.warn_reversed_payment_type\(",
 			"the outstanding fetch no longer warns on a reversed payment type",
 		)
+		self.assertIn('{ Customer: "Pay", Supplier: "Receive" }[frm.doc.party_type]', source)
 
 
 class TestDokosModeOfPaymentHelpers(ERPNextTestSuite):
