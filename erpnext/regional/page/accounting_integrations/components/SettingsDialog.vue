@@ -5,7 +5,7 @@ import SettingsField from "./SettingsField.vue";
 import { call } from "../utils.js";
 
 // The connection's settings, one tab of the connection form per section. Without
-// write permission everything shows read-only.
+// write permission everything shows read-only. Without a connection yet, saving creates it.
 
 const props = defineProps({
 	company: { type: String, required: true },
@@ -23,7 +23,11 @@ const values = ref({});
 const saving = ref(false);
 const error = ref(null);
 
-const read_only = computed(() => !props.provider.can_write);
+const creating = computed(() => !props.provider.connection?.name);
+const read_only = computed(() => !(creating.value ? props.provider.can_create : props.provider.can_write));
+const title = computed(() =>
+	creating.value ? __("Set up {0}", [props.provider.label]) : __("{0} settings", [props.provider.label])
+);
 const current = computed(() => sections.value?.find((s) => s.id === section.value));
 const tabs = computed(() => (sections.value || []).map((s) => ({ value: s.id, label: s.label })));
 
@@ -66,7 +70,10 @@ async function save() {
 				values: changes.value,
 			})
 		);
-		frappe.show_alert({ message: __("Settings saved"), indicator: "green" });
+		frappe.show_alert({
+			message: creating.value ? __("{0} is set up", [props.provider.label]) : __("Settings saved"),
+			indicator: "green",
+		});
 		emit("saved");
 		open.value = false;
 	} catch (e) {
@@ -83,7 +90,7 @@ function open_form() {
 </script>
 
 <template>
-	<Dialog v-model:open="open" size="3xl" :title="__('{0} settings', [provider.label])" :message="company">
+	<Dialog v-model:open="open" size="3xl" :title="title" :message="company">
 		<div v-if="!sections" class="flex justify-center py-16">
 			<LoadingIndicator class="size-6 text-ink-gray-5" />
 		</div>
@@ -114,17 +121,19 @@ function open_form() {
 		<template #actions>
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<button
+					v-if="!creating"
 					type="button"
 					class="rounded text-sm text-ink-gray-5 hover:text-ink-gray-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
 					@click="open_form"
 				>
 					{{ __("Open the full form") }}
 				</button>
+				<span v-else />
 				<div class="flex gap-2">
 					<Button :label="read_only ? __('Close') : __('Cancel')" @click="open = false" />
 					<Button
 						v-if="!read_only"
-						:label="__('Save')"
+						:label="creating ? __('Set up') : __('Save')"
 						variant="solid"
 						:loading="saving"
 						:disabled="!sections || !Object.keys(changes).length"
