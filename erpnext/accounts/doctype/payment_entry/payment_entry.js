@@ -1526,6 +1526,18 @@ frappe.ui.form.on("Payment Entry", {
 					);
 				}
 
+				// @dokos: the documents net to an invoice balance, so the payment type is reversed
+				const reversed_payment_type = { Customer: "Pay", Supplier: "Receive" }[frm.doc.party_type];
+				const invoice_balance = frm.events.get_invoice_outstanding(frm);
+				if (
+					get_outstanding_invoices &&
+					new_rows.length &&
+					frm.doc.payment_type == reversed_payment_type &&
+					invoice_balance > 0
+				) {
+					frm.events.warn_reversed_payment_type(frm, invoice_balance); // @dokos
+				}
+
 				if (
 					(!flt(frm.events.get_party_amount(frm)) || frm.events.is_amount_from_references(frm)) &&
 					frm.events.is_outstanding_in_payment_direction(frm)

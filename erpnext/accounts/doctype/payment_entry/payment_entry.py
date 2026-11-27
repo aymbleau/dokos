@@ -2995,6 +2995,8 @@ def get_party_details(
 		"party_account_currency": account_currency,
 		"party_bank_account": party_bank_account,
 		"bank_account": bank_account,
+		# @dokos: payment_entry.js fills the party's default mode of payment from this key
+		"mode_of_payment": get_default_mode_of_payment(company, payment_type, party_type, party),  # @dokos
 	}
 
 
