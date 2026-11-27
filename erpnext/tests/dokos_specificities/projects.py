@@ -152,7 +152,10 @@ class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
 
 	Recurrence 3: the task completed-on port (PR #69632) was cherry-picked with -Xtheirs and
 	collapsed both import blocks to upstream's one-liners again, dropping IfNull, add_days,
-	add_to_date, formatdate and get_first_day_of_week."""
+	add_to_date, formatdate and get_first_day_of_week.
+
+	Recurrence 4: the start-date exchange rate port (PR #69398) did the same -Xtheirs
+	import-block swap and dropped the same names again."""
 
 	def test_fork_imports_are_bound(self):
 		from erpnext.projects.doctype.timesheet import timesheet
