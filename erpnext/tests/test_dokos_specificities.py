@@ -296,7 +296,8 @@ CRM / i18n
   (commit ad28a30a83c); the PR #61747 port (MR !13817) -Xtheirs conflict dropped it
                                                             -> HERE (TestDokosContactUsDefaultSubject)
 - accounts/test_party.py keeps test_disabled_contact_should_not_be_the_default_contact; the PR
-  #69646 port (MR !16132) -Xtheirs conflict replaced it  -> HERE (TestDokosPartyTestModuleIntegrity)
+  #69646 port (MR !16132) and the PR #69582 port (MR !16157) -Xtheirs conflicts replaced it
+                                                            -> HERE (TestDokosPartyTestModuleIntegrity)
 - Tests converting a Lead set customer_group explicitly: the dokos default Customer Group is a
   group node, which Customer refuses (dropped by the PR #60279 port's test re-import, MR !12689)
                                                             -> inline # @dokos in crm/doctype/lead/test_lead.py,
