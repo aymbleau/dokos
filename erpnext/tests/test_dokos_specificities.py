@@ -17805,3 +17805,19 @@ class TestDokosPOSItemQueryAnnotations(ERPNextTestSuite):
 				"as_dict": bool,
 			},
 		)
+
+
+class TestDokosBootSessionDefaults(ERPNextTestSuite):
+	"""boot_session keeps the fork-only boot keys next to the permission-scoped company defaults.
+
+	-> inline ``# @dokos`` in erpnext/startup/boot.py
+	"""
+
+	def test_boot_keeps_fork_keys(self):
+		from erpnext.startup import boot
+
+		self.assertTrue(callable(getattr(boot, "set_linked_transaction_amounts", None)))
+		self.assertIn("default_letter_head_report", boot.BOOT_COMPANY_FIELDS)
+		source = inspect.getsource(boot.boot_session)
+		for key in ("default_payment_days", "default_bank_account_name", "set_linked_transaction_amounts"):
+			self.assertIn(key, source, f"@dokos: boot_session must still set {key}")
