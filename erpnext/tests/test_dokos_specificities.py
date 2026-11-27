@@ -1182,6 +1182,10 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
   set_purpose_for_stock_entry / validate_bom); the check lives once on StockEntry, is called from
   validate() and set_actual_qty(), and the fork-only members survive
                                                                 -> HERE (TestDokosStockEntryWarehouseCompany)
+- Manufacture and disassembly secondary rows come from the bom.py sub-assembly walk (each BOM's
+  qty and yield) and are net of the BOM row's loss qty (upstream #69017 port, MR !16230: upstream
+  fixed StockEntry.get_secondary_items, dokos builds the rows in stock_entry_handler.manufacturing)
+                                                                -> HERE (TestDokosSecondaryItemsHandler)
 - a Material to Supplier entry whose material was consumed cannot be cancelled (upstream #68795
   port, MR !15967): the check lives on SendToSubcontractorStockEntry.on_cancel; -Xtheirs pasted it
   with upstream's monolith update_subcontract_order_supplied_items / update_transferred_qty /
@@ -17860,3 +17864,38 @@ class TestDokosCrmActivitiesTaskLayout(ERPNextTestSuite):
 			1,
 			"open task row duplicated by a botched merge",
 		)
+
+
+class TestDokosSecondaryItemsHandler(ERPNextTestSuite):
+	"""@dokos: upstream #69017 fixed StockEntry.get_secondary_items and bom.get_secondary_items_from_sub_assemblies.
+	On dokos the Manufacture and Disassemble handlers build the secondary rows with their own
+	stock_entry_handler.manufacturing.get_secondary_items, so the fix is applied there: the
+	sub-assembly rows come from the bom.py walk (which StockEntry.get_sub_assembly_component_cost
+	also values them on), and each row is net of the BOM's loss qty, not of its loss percentage."""
+
+	def test_secondary_qty_is_net_of_the_bom_loss_qty(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			get_secondary_item_qty,
+		)
+
+		row = frappe._dict(qty=0.5, process_loss_qty=0.1, process_loss_per=50)
+		self.assertEqual(get_secondary_item_qty(row, 10), 4)
+		self.assertEqual(get_secondary_item_qty(frappe._dict(qty=0.5, process_loss_qty=0.5), 10), 0)
+
+	def test_sub_assembly_secondary_items_come_from_the_bom_walk(self):
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler import manufacturing
+
+		walked = {"row": frappe._dict(name="row", qty=2)}
+		with (
+			patch.object(frappe.db, "get_single_value", return_value=1),
+			patch.object(frappe, "get_cached_value", return_value=1),
+			patch.object(
+				manufacturing, "get_bom_secondary_items_from_sub_assemblies", return_value=walked
+			) as walk,
+		):
+			rows = manufacturing.get_secondary_items("_Test BOM", "_Test WO", "_Test Company")
+
+		walk.assert_called_once_with("_Test BOM", "_Test Company", 1)
+		self.assertEqual(rows, [walked["row"]])
