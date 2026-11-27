@@ -17766,3 +17766,21 @@ class TestDokosInvoiceDiscountingAnnotations(ERPNextTestSuite):
 			create_invoice_discounting.__annotations__,
 			{"source_name": str, "target_doc": str | Document | None},
 		)
+
+
+class TestDokosManufactureTransferredQtyGuardPlacement(ERPNextTestSuite):
+	"""Upstream #67354 adds StockEntry.validate_qty_against_transferred_qty on the monolith;
+	on v5-dev the Manufacture purpose logic lives on the handler, so the check must be wired
+	into ManufactureStockEntry.validate and must not reappear on the StockEntry controller."""
+
+	def test_check_lives_on_manufacture_handler(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ManufactureStockEntry,
+		)
+
+		self.assertFalse(hasattr(StockEntry, "validate_qty_against_transferred_qty"))
+		self.assertIn(
+			"self.validate_qty_against_transferred_qty()",
+			inspect.getsource(ManufactureStockEntry.validate),
+		)
