@@ -440,6 +440,10 @@ Stock / product bundle
 - transaction.js QI item-selection dialog sends the `selected` rows it bound and skips an empty
   selection (PR #60798 / MR !13413 renamed the binding, left `items: selected`)
   -> HERE (TestDokosStockEntryQualityInspection) + inline // @dokos in public/js/controllers/transaction.js
+- transaction.js recalculate_terms: a manual schedule row that followed the document due date
+  follows the recomputed due date on a posting/bill date change (PR #69608 / MR !16155 shifted
+  every manual row by the day delta, dropping end-of-month credit rules)
+  -> inline // @dokos in public/js/controllers/transaction.js
 - Purchase Receipt "Get items from" buttons share the fork's sentence-case group label (PR #61507
   / MR !14846 added the Delivery Note button under upstream's "Get Items From" -> second dropdown)
   -> inline // @dokos in stock/doctype/purchase_receipt/purchase_receipt.js

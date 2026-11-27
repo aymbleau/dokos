@@ -1476,10 +1476,11 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					},
 					callback: function (r, rt) {
 						if (r.message) {
+							const previous_due_date = me.frm.doc.due_date; // @dokos
 							me.frm.doc.due_date = r.message;
 							refresh_field("due_date");
 							me.update_rates_for_new_date();
-							me.recalculate_terms(days_moved);
+							me.recalculate_terms(days_moved, previous_due_date); // @dokos
 						}
 					},
 				});
@@ -1594,7 +1595,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		return days_moved;
 	}
 
-	recalculate_terms(days_moved) {
+	// @dokos: previous_due_date
+	recalculate_terms(days_moved, previous_due_date) {
 		const doc = this.frm.doc;
 		if (doc.payment_terms_template) {
 			this.payment_terms_template();
@@ -1603,6 +1605,11 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			doc.payment_schedule.forEach(function (term) {
 				if (term.payment_term) {
 					me.payment_term(doc, term.doctype, term.name);
+				} else if (previous_due_date && doc.due_date && term.due_date === previous_due_date) {
+					// @dokos: a row that followed the document due date follows the recomputed one
+					// (default payment days, end-of-month terms) instead of shifting by the day
+					// delta, which would drop the credit period rule (origin a3db4c27966).
+					frappe.model.set_value(term.doctype, term.name, "due_date", doc.due_date);
 				} else if (term.due_date && days_moved) {
 					// hand-entered due dates move with the document date, keeping their gaps
 					const due_date = moment(term.due_date).add(days_moved, "days").format("YYYY-MM-DD");
