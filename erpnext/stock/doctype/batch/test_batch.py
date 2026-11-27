@@ -452,7 +452,7 @@ class TestBatch(ERPNextTestSuite):
 		)
 
 	def test_expired_packed_item_batch_cannot_be_delivered(self):
-		from erpnext.exceptions import BatchExpiredError
+		from erpnext.stock.exceptions import BatchExpiredError  # @dokos
 		from erpnext.stock.services.serial_batch_validation_service import SerialBatchValidationService
 
 		receipt = self.test_purchase_receipt(10)

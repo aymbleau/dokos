@@ -4,7 +4,6 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.model.dynamic_links import invalidate_distinct_link_doctypes  # @dokos
 from frappe.model.naming import make_autoname
 from frappe.utils import flt, parse_json
 
@@ -401,3 +400,24 @@ from erpnext.stock.serial_batch_bundle.availability.serial_nos import (
 	get_serial_nos_based_on_posting_date,
 )
 from erpnext.stock.serial_batch_bundle.bundle_entries import get_voucher_wise_serial_batch_from_bundle
+
+
+# @dokos: Serial and Batch Entry.voucher_no is a Data field, so rename_doc does not rewrite it when
+# a name_after_submit voucher gets its final name. Entries written while the voucher was a draft
+# would keep the draft name.
+def rename_serial_and_batch_entries(doc, method=None, old=None, new=None, merge=False):
+	if not old or not new or old == new:
+		return
+
+	bundle = frappe.qb.DocType("Serial and Batch Bundle")
+	entry = frappe.qb.DocType("Serial and Batch Entry")
+	bundles = (
+		frappe.qb.from_(bundle)
+		.select(bundle.name)
+		.where((bundle.voucher_type == doc.doctype) & (bundle.voucher_no == new))
+	)
+	(
+		frappe.qb.update(entry)
+		.set(entry.voucher_no, new)
+		.where(entry.parent.isin(bundles) & (entry.voucher_no == old))
+	).run()

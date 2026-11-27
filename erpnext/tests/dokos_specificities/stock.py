@@ -1144,12 +1144,13 @@ class TestDokosBundleQtyMismatchTranslatesVoucherType(ERPNextTestSuite):
 	"""The "Total quantity ... in the {4} # {5}" error of a Serial and Batch Bundle shows the
 	voucher type in the user's language (``_(self.voucher_type)``). ft-pr-65497 (upstream
 	#65497) resolved a conflict on that message to the upstream side, which passes the raw
-	DocType name."""
+	DocType name. PR #69703 / MR !16202 moved the check to ``BundleVoucherLink`` and dropped it
+	again."""
 
 	def test_voucher_type_goes_through_translation(self):
 		from types import SimpleNamespace
 
-		from erpnext.stock.doctype.serial_and_batch_bundle import serial_and_batch_bundle as module
+		from erpnext.stock.doctype.serial_and_batch_bundle.services import voucher_link as module
 
 		messages = []
 		bundle = SimpleNamespace(
@@ -1158,17 +1159,48 @@ class TestDokosBundleQtyMismatchTranslatesVoucherType(ERPNextTestSuite):
 			item_code="ITEM-GUARD",
 			voucher_type="Delivery Note",
 			voucher_no="DN-GUARD",
-			get_qty_field=lambda row, qty_field=None: "qty",
-			get_row_qty=lambda row, qty_field: 2,
 			throw_error_message=lambda message, *args: messages.append(message),
 		)
 		row = frappe._dict(qty=2, precision=lambda fieldname: 3)
 
 		with patch.object(module, "_", side_effect=lambda text, *args, **kwargs: f"[{text}]"):
-			module.SerialandBatchBundle.validate_quantity(bundle, row)
+			module.BundleVoucherLink(bundle).validate_quantity(row)
 
 		self.assertEqual(len(messages), 1)
 		self.assertIn("[Delivery Note]", messages[0])
+
+
+class TestDokosBundleSubmitChecksEntries(ERPNextTestSuite):
+	"""After the stock ledger submits a Serial and Batch Bundle, dokos refuses one whose entries
+	stayed in draft (``Serial and Batch Bundle {0} is not submitted``). Upstream never had the
+	check; PR #69703 / MR !16202 moved ``submit_serial_and_batch_bundle`` to
+	``serial_batch_bundle/ledger_posting.py`` without it."""
+
+	def _submit(self, entry_docstatus):
+		from types import SimpleNamespace
+
+		from erpnext.stock.serial_batch_bundle import ledger_posting
+
+		bundle = SimpleNamespace(
+			name="SABB-GUARD",
+			voucher_detail_no="ROW-GUARD",
+			entries=[frappe._dict(docstatus=entry_docstatus)],
+			flags=frappe._dict(),
+			submit=lambda: None,
+		)
+		posting = SimpleNamespace(
+			sle=frappe._dict(serial_and_batch_bundle="SABB-GUARD", voucher_detail_no="ROW-GUARD"),
+			validate_actual_qty=lambda doc: None,
+		)
+		with patch.object(ledger_posting.frappe, "get_doc", return_value=bundle):
+			ledger_posting.SerialBatchBundle.submit_serial_and_batch_bundle(posting)
+
+	def test_draft_entries_after_submit_are_refused(self):
+		with self.assertRaises(frappe.ValidationError):
+			self._submit(0)
+
+	def test_submitted_entries_pass(self):
+		self._submit(1)
 
 
 class TestDokosReturnCreditAllocation(ERPNextTestSuite):  # @dokos

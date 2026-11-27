@@ -149,7 +149,9 @@ class SerialBatchValidationService:
 		return not is_invoice or bool(self.doc.get("update_stock"))
 
 	def validate_batch_is_usable(self, idx, batch_no, expiry_date, disabled):
-		from erpnext.exceptions import BatchExpiredError
+		from erpnext.stock.exceptions import (
+			BatchExpiredError,  # @dokos: stock exceptions live in erpnext.stock.exceptions
+		)
 
 		if disabled:
 			frappe.throw(

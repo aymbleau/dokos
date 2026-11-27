@@ -1,5 +1,6 @@
 import frappe
 from frappe import _, bold
+from frappe.model.dynamic_links import invalidate_distinct_link_doctypes  # @dokos
 from frappe.utils import flt, get_link_to_form, getdate
 
 
@@ -48,6 +49,13 @@ class BundleVoucherLink:
 		frappe.db.set_value(
 			"Serial and Batch Entry", {"parent": self.doc.name}, values_to_set, update_modified=False
 		)
+
+		# @dokos: name_after_submit vouchers (Sales/Purchase Invoice) are renamed on submit, and
+		# rename_dynamic_links only rewrites voucher_no for voucher types in the cached distinct
+		# voucher_type list. db_set skips link validation, so a first bundle of that type never
+		# evicts the cache and keeps the draft name -> SLE "bundle does not belong to voucher".
+		if values_to_set.get("voucher_no") and self.doc.voucher_type:
+			invalidate_distinct_link_doctypes(self.doc.doctype, "voucher_type", self.doc.voucher_type)
 
 		self.doc.calculate_total_qty(save=True)
 
@@ -151,7 +159,7 @@ class BundleVoucherLink:
 					bold(self.doc.name),
 					set_qty,
 					bold(self.doc.item_code),
-					self.doc.voucher_type,
+					_(self.doc.voucher_type),  # @dokos: show the voucher type in the user's language
 					self.doc.voucher_no,
 				)
 			)
