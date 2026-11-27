@@ -11,18 +11,6 @@ from frappe.query_builder import DocType
 
 
 class PartyType(Document):
-	# begin: auto-generated types
-	# This code is auto-generated. Do not modify anything in this block.
-
-	from typing import TYPE_CHECKING
-
-	if TYPE_CHECKING:
-		from frappe.types import DF
-
-		account_type: DF.Literal["Payable", "Receivable"]
-		party_type: DF.Link
-	# end: auto-generated types
-
 	def validate(self):
 		if not self.is_new() and self.has_value_changed("account_type"):
 			if frappe.db.exists("GL Entry", {"party_type": self.name}):

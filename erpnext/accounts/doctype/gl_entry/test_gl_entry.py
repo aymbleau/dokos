@@ -36,8 +36,11 @@ class TestGLEntry(ERPNextTestSuite):
 		entry.is_cancelled = 1
 		entry.validate_party()
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1})
-	def test_immutable_ledger_can_reverse_historical_unregistered_party(self):
+	def test_live_reversal_of_historical_unregistered_party(self):
+		# @dokos: v5 has no immutable ledger (is_immutable_ledger_enabled() is always False), so
+		# upstream's version of this test cannot run. The live-reversal path dokos does have is
+		# the forced cancellation of a declared-VAT voucher: its reversal rows are booked with
+		# is_cancelled=0 and must not trip the new Party Type check (from_reversal).
 		from erpnext.accounts.doctype.account.test_account import create_account
 
 		account = create_account(
@@ -55,14 +58,18 @@ class TestGLEntry(ERPNextTestSuite):
 			{"party_type": "User", "party": "Administrator"},
 		)
 		journal.reload()
-		journal.cancel()
+		frappe.flags.allow_declared_vat_cancellation = True
+		try:
+			journal.cancel()
+		finally:
+			frappe.flags.allow_declared_vat_cancellation = False
 		entries = frappe.get_all(
 			"GL Entry",
 			filters={"voucher_no": journal.name, "account": account, "is_cancelled": 0},
 			fields=["debit", "credit", "party_type", "party"],
 		)
-		self.assertEqual(len(entries), 2)
-		self.assertEqual(sum(row.debit - row.credit for row in entries), 0)
+		self.assertEqual(len(entries), 1)
+		self.assertEqual(sum(row.debit - row.credit for row in entries), -10)
 		self.assertTrue(all(row.party_type == "User" and row.party == "Administrator" for row in entries))
 
 	def test_round_off_entry(self):

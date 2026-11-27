@@ -448,7 +448,7 @@ class ProductionPlan(Document):
 				(so_item.parent.isin(so_list))
 				& (so_item.docstatus == 1)
 				& ((so_item.stock_qty - _reserved_qty_from_stock(so_item)) > so_item.work_order_qty)
-				& (so_item.stock_qty > so_item.production_plan_qty)
+				& ((so_item.stock_qty - _reserved_qty_from_stock(so_item)) > so_item.production_plan_qty)
 			)
 		)
 
@@ -469,9 +469,7 @@ class ProductionPlan(Document):
 				item.reserved_work_order_output_qty
 			)
 			pending_qty = flt(item.qty) - max(item.work_order_qty, delivered_or_reserved_qty, 0)
-			item.pending_qty = flt(
-				min(pending_qty, flt(item.stock_qty) - flt(item.production_plan_qty)), precision
-			)
+			item.pending_qty = flt(min(pending_qty, flt(item.qty) - flt(item.production_plan_qty)), precision)
 
 		pi = frappe.qb.DocType("Packed Item")
 
@@ -857,7 +855,7 @@ class ProductionPlan(Document):
 			sre_doc.cancel()
 
 	@frappe.whitelist()
-	def set_status(self, close: bool | None = None, update_bin: bool = False):
+	def set_status(self, close: bool | None = None, update_bin: bool = False) -> None:  # @dokos
 		if close is not None:
 			self.reload()
 			if self.docstatus != 1:
@@ -1457,34 +1455,6 @@ def _reserved_work_order_output_qty(so_item):
 	return IfNull(work_order_output_qty, 0)
 
 
-def _reserved_qty_from_stock(so_item):
-	"""Reserved qty of a Sales Order Item, less the Work Order output that work_order_qty already counts."""
-	return so_item.stock_reserved_qty - _reserved_work_order_output_qty(so_item)
-
-
-def _reserved_work_order_output_qty(so_item):
-	"""Open reservations of the output of a Sales Order Item's own Work Orders."""
-	sre = frappe.qb.DocType("Stock Reservation Entry")
-	stock_entry = frappe.qb.DocType("Stock Entry")
-	work_order = frappe.qb.DocType("Work Order")
-	work_order_output_qty = (
-		frappe.qb.from_(sre)
-		.inner_join(stock_entry)
-		.on(stock_entry.name == sre.from_voucher_no)
-		.inner_join(work_order)
-		.on(work_order.name == stock_entry.work_order)
-		.select(Sum(sre.reserved_qty - sre.delivered_qty - sre.transferred_qty - sre.consumed_qty))
-		.where(
-			(sre.docstatus == 1)
-			& (sre.voucher_type == "Sales Order")
-			& (sre.voucher_detail_no == so_item.name)
-			& (sre.from_voucher_type == "Stock Entry")
-			& (work_order.sales_order_item == so_item.name)
-		)
-	)
-	return IfNull(work_order_output_qty, 0)
-
-
 def get_mr_item_planned_qty_query(mr_item):
 	plan_item = frappe.qb.DocType("Production Plan Item")
 	return (
@@ -1835,8 +1805,7 @@ def get_subitems(
 		)
 		if not explode:
 			_merge_subitem(item_details, d)
-
-		if explode:
+		else:
 			qty = (
 				d.qty
 				if d.is_phantom_item
@@ -2197,7 +2166,9 @@ def _adjust_required_qty_for_uom(row, required_qty):
 
 
 @frappe.whitelist()
-def get_bin_details(row, company, for_warehouse=None, all_warehouse=False):
+def get_bin_details(
+	row: str | dict, company: str, for_warehouse: str | None = None, all_warehouse: bool = False
+):
 	frappe.has_permission("Production Plan", "read", throw=True)
 	return _get_bin_details(row, company, for_warehouse, all_warehouse, ignore_permissions=False)
 
@@ -2245,7 +2216,7 @@ def get_pooled_bin_details(row: str | dict, company: str, for_warehouse: str):
 
 
 @frappe.whitelist()
-def get_so_details(sales_order):
+def get_so_details(sales_order: str):
 	# planners pick orders without a Sales Order role, as in sales_order_query
 	frappe.has_permission("Production Plan", throw=True)
 	erpnext.require_user_permission("Sales Order", sales_order)
@@ -2504,9 +2475,15 @@ def get_items_for_material_requests(
 					row for row in bins if row.warehouse == row_target_warehouse
 				)
 			elif is_transfer and not row_scope_warehouse:
-				# no warehouse: availability spans all warehouses, the selected ones included
+				# no warehouse: availability spans all warehouses, the selected ones included, so leave
+				# those out, but keep the item group's default warehouse, which receives the material
+				receiving_warehouse = get_item_group_defaults(details.item_code, company).get(
+					"default_warehouse"
+				)
 				shortage_bin = _aggregate_bin_details(
-					row for row in bins if row.warehouse not in transfer_warehouses
+					row
+					for row in bins
+					if row.warehouse == receiving_warehouse or row.warehouse not in transfer_warehouses
 				)
 
 			if details.qty > 0:

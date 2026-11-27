@@ -102,7 +102,7 @@ def is_alternative_item(item_code, alternative_item_code):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_alternative_items(doctype, txt, searchfield, start, page_len, filters):
+def get_alternative_items(doctype: Any, txt: str, searchfield: Any, start: int, page_len: int, filters: dict):
 	erpnext.require_permission("Item", filters.get("item_code"))
 	return frappe.db.sql(
 		f""" (select alternative_item_code from `tabItem Alternative`

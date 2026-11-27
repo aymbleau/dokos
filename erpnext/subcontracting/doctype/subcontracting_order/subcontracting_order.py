@@ -610,27 +610,6 @@ class SubcontractingOrder(SubcontractingController):
 					sre.reserved_qty - sre.delivered_qty - sre.transferred_qty - sre.consumed_qty
 				)
 
-	def get_unreserved_qty(self) -> dict[str, float]:
-		"""Qty of each supplied item row that is neither supplied nor reserved, for rows that have some."""
-		held_qty = defaultdict(float)
-		for sre in _get_stock_reservation_entries_for_voucher(
-			self.doctype,
-			self.name,
-			fields=[
-				"voucher_detail_no",
-				"from_voucher_type",
-				"reserved_qty",
-				"delivered_qty",
-				"transferred_qty",
-				"consumed_qty",
-			],
-		):
-			# a transfer's reservation holds stock that total_supplied_qty already counts
-			if sre.from_voucher_type != "Stock Entry":
-				held_qty[sre.voucher_detail_no] += (
-					sre.reserved_qty - sre.delivered_qty - sre.transferred_qty - sre.consumed_qty
-				)
-
 		unreserved_qty = {}
 		for item in self.supplied_items:
 			qty = flt(

@@ -2107,10 +2107,6 @@ msgstr "نام کاربری"
 msgid "Account Name cannot be empty"
 msgstr ""
 
-#: erpnext/accounts/doctype/account/account.py:655
-msgid "Account Name cannot be empty"
-msgstr ""
-
 #: erpnext/accounts/doctype/account/account.py:422
 msgid "Account Not Found"
 msgstr "حساب پیدا نشد"
@@ -10461,10 +10457,6 @@ msgstr "مسدود کردن تامین کننده"
 msgid "Blocked"
 msgstr "مسدود"
 
-#: islands/src/project_overview/components/AttentionList.vue:20
-msgid "Blocked"
-msgstr "مسدود"
-
 #. Description of the 'Is Frozen' (Check) field in DocType 'Customer'
 #: erpnext/selling/doctype/customer/customer.json:458
 msgid "Blocks new transactions and further accounting entries on this customer's account. Only users with the role set in Company's \"Roles Allowed to Set and Edit Frozen Account Entries\" can transact."
@@ -11087,11 +11079,6 @@ msgstr "اگر Applicable For به عنوان {0} انتخاب شده باشد،
 #: erpnext/buying/doctype/buying_settings/buying_settings.js:62
 msgid "By default, the Supplier Name is set as per the Supplier Name entered. If you want Suppliers to be named by a <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Naming Series</a> choose the 'Naming Series' option."
 msgstr "به‌طور پیش‌فرض، نام تامین‌کننده مطابق با نام تامین‌کننده وارد شده تنظیم می‌شود. اگر می‌خواهید تامین‌کنندگان با <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/name-series' target='_blank'>سری نام‌گذاری نام‌گذاری شوند. </a> گزینه \"Naming Series\" را انتخاب کنید."
-
-#: islands/src/project_costing/components/CostBreakdown.vue:20
-#: islands/src/project_costing/components/CostTrend.vue:22
-msgid "By month"
-msgstr ""
 
 #: islands/src/project_costing/components/CostBreakdown.vue:20
 #: islands/src/project_costing/components/CostTrend.vue:22
@@ -15307,14 +15294,6 @@ msgstr "اگر واحد پول سند با واحد پول شرکت یکسان �
 #. Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json:149
 msgid "Convert Item description to clean HTML in transactions"
-msgstr ""
-
-#: erpnext/accounts/report/general_ledger/general_ledger.js:217
-msgid "Convert at Reporting Date Exchange Rate"
-msgstr ""
-
-#: erpnext/accounts/report/general_ledger/general_ledger.js:220
-msgid "Convert company currency amounts to account currency at the exchange rate on To Date"
 msgstr ""
 
 #: erpnext/accounts/report/general_ledger/general_ledger.js:217
@@ -22417,12 +22396,6 @@ msgstr "فعال‌سازی ثبت مجدد موازی"
 #: erpnext/setup/doctype/company/company.json:497
 msgid "Enable Perpetual Inventory"
 msgstr "موجودی دائمی را فعال کنید"
-
-#. Label of the enable_proforma_invoice (Check) field in DocType 'Selling
-#. Settings'
-#: erpnext/selling/doctype/selling_settings/selling_settings.json:359
-msgid "Enable Proforma Invoice"
-msgstr "فعال‌سازی پیش‌فاکتور"
 
 #. Label of the enable_proforma_invoice (Check) field in DocType 'Selling
 #. Settings'
@@ -32185,11 +32158,6 @@ msgstr "قیمت آیتم چندین بار بر اساس لیست قیمت، ت
 msgid "Item Price cannot be created for the template item {0}"
 msgstr ""
 
-#: erpnext/stock/doctype/item_price/item_price.py:86
-#, python-brace-format
-msgid "Item Price cannot be created for the template item {0}"
-msgstr ""
-
 #: erpnext/stock/doctype/item/item.py:205
 #, python-brace-format
 msgid "Item Price created at rate {0}"
@@ -36027,12 +35995,6 @@ msgstr ""
 msgid "Materials"
 msgstr "مواد"
 
-#. Label of the materials (Table) field in DocType 'BOM Creator'
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.json:151
-#: islands/src/project_costing/costing.js:24
-msgid "Materials"
-msgstr "مواد"
-
 #. Label of a Link in the Buying Workspace
 #: erpnext/buying/workspace/buying/buying.json:256
 msgid "Materials To Be Transferred"
@@ -38179,10 +38141,6 @@ msgstr ""
 msgid "No completed tasks"
 msgstr ""
 
-#: islands/src/project_overview/components/PeopleCard.vue:32
-msgid "No completed tasks"
-msgstr ""
-
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:585
 msgid "No contacts with email IDs found."
 msgstr "هیچ مخاطبی با شناسه ایمیل پیدا نشد."
@@ -38240,10 +38198,6 @@ msgstr ""
 
 #: banking/src/components/features/BankReconciliation/BankReconciliationStatement.tsx:216
 msgid "No entries with a payment document in this list."
-msgstr ""
-
-#: islands/src/project_costing/components/EstimateCard.vue:70
-msgid "No estimated cost"
 msgstr ""
 
 #: islands/src/project_costing/components/EstimateCard.vue:70
@@ -38531,10 +38485,6 @@ msgstr ""
 msgid "No sales orders from this customer yet."
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.js:262
-msgid "No sales orders from this customer yet."
-msgstr ""
-
 #: erpnext/stock/doctype/batch/batch.js:85
 msgid "No stock available for this batch."
 msgstr "برای این دسته موجودی در دسترس نیست."
@@ -38551,10 +38501,6 @@ msgstr "هیچ تراکنش موجودیی را نمی‌توان قبل از ا
 
 #: banking/src/components/features/BankStatementImporter/PDF/PDFTableEditor.tsx:165
 msgid "No tables were extracted from this PDF."
-msgstr ""
-
-#: islands/src/project_overview/ProjectOverview.vue:101
-msgid "No tasks yet"
 msgstr ""
 
 #: islands/src/project_overview/ProjectOverview.vue:101
@@ -41326,22 +41272,6 @@ msgstr "نمای کلی HTML"
 msgid "Own BOM"
 msgstr ""
 
-#. Label of the overview_dashboard (Vue Component) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:95
-msgid "Overview Dashboard"
-msgstr ""
-
-#. Label of the overview_html (HTML) field in DocType 'Supplier'
-#. Label of the overview_html (HTML) field in DocType 'Customer'
-#: erpnext/buying/doctype/supplier/supplier.json:107
-#: erpnext/selling/doctype/customer/customer.json:126
-msgid "Overview HTML"
-msgstr "نمای کلی HTML"
-
-#: erpnext/public/js/bom_creator/parts_table.js:91
-msgid "Own BOM"
-msgstr ""
-
 #. Option for the 'Permanent Address Is' (Select) field in DocType 'Employee'
 #. Option for the 'Current Address Is' (Select) field in DocType 'Employee'
 #: erpnext/setup/doctype/employee/employee.json:501
@@ -43778,10 +43708,6 @@ msgstr ""
 msgid "Pending Receipt"
 msgstr ""
 
-#: erpnext/public/js/supplier_overview.js:224
-msgid "Pending Receipt"
-msgstr ""
-
 #: erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.py:363
 msgid "Pending Repost"
 msgstr ""
@@ -45249,10 +45175,6 @@ msgstr "لطفا اول ذخیره کنید"
 #: erpnext/selling/doctype/sales_order/sales_order.js:911
 msgid "Please save the Sales Order before adding a delivery schedule."
 msgstr "لطفا قبل از اضافه کردن زمان‌بندی تحویل، سفارش فروش را ذخیره کنید."
-
-#: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.js:70
-msgid "Please save the document before creating or updating the Print Format."
-msgstr ""
 
 #: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.js:70
 msgid "Please save the document before creating or updating the Print Format."
@@ -55261,11 +55183,6 @@ msgstr "ردیف #{0}: تنظیم تامین کننده برای مورد {1}"
 msgid "Row #{0}: Set a Rate of Depreciation or an Expected Value After Useful Life for the Written Down Value method"
 msgstr ""
 
-#: erpnext/assets/doctype/asset/asset.py:678
-#, python-brace-format
-msgid "Row #{0}: Set a Rate of Depreciation or an Expected Value After Useful Life for the Written Down Value method"
-msgstr ""
-
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:1244
 #, python-brace-format
 msgid "Row #{0}: Since 'Produce Item per Operation' is enabled, the BOM {1} cannot be used for Sub Assembly Items"
@@ -58552,10 +58469,6 @@ msgstr "ابتدا گروه را انتخاب کنید تا دسته‌های ک
 
 #: erpnext/public/js/setup_wizard.js:92
 msgid "Select the modules that you plan to implement"
-msgstr ""
-
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.js:207
-msgid "Select the parts to map and set their items."
 msgstr ""
 
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.js:207
@@ -63300,14 +63213,6 @@ msgstr "کارت شغلی ارسال‌شده قابل پردازش نیست."
 #: erpnext/public/js/shop_floor/shop_floor.js:855
 #: erpnext/public/js/shop_floor/shop_floor.js:1067
 msgid "Submitting job card..."
-msgstr ""
-
-#: erpnext/buying/doctype/supplier/supplier.js:196
-msgid "Submitted purchase orders that include this item"
-msgstr ""
-
-#: erpnext/selling/doctype/customer/customer.js:263
-msgid "Submitted sales orders that include this item"
 msgstr ""
 
 #: erpnext/buying/doctype/supplier/supplier.js:196
@@ -72202,10 +72107,6 @@ msgstr "انبار غیر فعال است؟"
 msgid "Warehouse Mismatch"
 msgstr ""
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:214
-msgid "Warehouse Mismatch"
-msgstr ""
-
 #. Label of the warehouse_name (Data) field in DocType 'Warehouse'
 #: erpnext/stock/doctype/warehouse/warehouse.json:58
 msgid "Warehouse Name"
@@ -74925,27 +74826,6 @@ msgstr ""
 msgid "{0} days to pay"
 msgstr "{0} روز برای پرداخت"
 
-#: islands/src/project_overview/components/AttentionList.vue:64
-#, python-brace-format
-msgid "{0} days"
-msgstr ""
-
-#: islands/src/project_overview/format.js:34
-#, python-brace-format
-msgid "{0} days early"
-msgstr ""
-
-#: islands/src/project_overview/format.js:33
-#, python-brace-format
-msgid "{0} days late"
-msgstr ""
-
-#: erpnext/public/js/customer_overview.js:10
-#: erpnext/public/js/supplier_overview.js:10
-#, python-brace-format
-msgid "{0} days to pay"
-msgstr "{0} روز برای پرداخت"
-
 #: erpnext/accounts/doctype/pos_profile/pos_profile.py:159
 #: erpnext/accounts/doctype/pos_profile/pos_profile.py:171
 #, python-brace-format
@@ -75993,11 +75873,6 @@ msgstr "{0} {1}: مبلغ بدهکاری یا بستانکاری برای {2} م
 #, python-brace-format
 msgid "{0} {1}: Supplier is required against Payable account {2}"
 msgstr "{0} {1}: تامین‌کننده در برابر حساب پرداختنی {2} الزامی است"
-
-#: islands/src/project_costing/kpis.js:75
-#, python-brace-format
-msgid "{0} · about {1} of labour not counted"
-msgstr ""
 
 #: islands/src/project_costing/kpis.js:75
 #, python-brace-format

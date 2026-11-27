@@ -3040,6 +3040,8 @@ class ERPNextTestSuite(unittest.TestCase):
 	def tearDown(self):
 		frappe.db.rollback()
 		frappe.local.request_cache.clear()
+		# @dokos: do not leak a pinned date into later tests.
+		frappe.flags.current_date = None
 		# values cached from rolled-back rows, e.g. a party's GL currency
 		frappe.local.cache.clear()
 		if hasattr(frappe.local, "future_sle"):

@@ -77,6 +77,7 @@ doctype_js = {
 	"Customer": [
 		"public/js/party_overview.js",
 		"public/js/customer_overview.js",
+		"public/js/regional/france/customer_vies.js",  # @dokos: retain VIES alongside the overview
 		"public/js/party_items.js",
 	],
 	"Supplier": [
@@ -84,7 +85,14 @@ doctype_js = {
 		"public/js/supplier_overview.js",
 		"public/js/party_items.js",
 	],
-	"Sales Order": "public/js/sales_order_proforma.js",
+	"Sales Order": "public/js/sales_order_proforma.js",  # @dokos
+	# @dokos: the _ui façade must load FIRST — the overlay calls erpnext.dokos.je_ui at render
+	# time. It is a separate file so the overlay stays byte-identical across branches; only the
+	# façade changes when the host framework does (v5-dev ships no Espresso components).
+	"Journal Entry": [
+		"public/js/accounts/journal_entry_ledger_ui.js",
+		"public/js/accounts/journal_entry_ledger.js",
+	],
 	"Communication": "public/js/communication.js",
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
@@ -407,7 +415,6 @@ active_record_filters = {"Employee": [["Employee", "status", "=", "Active"]]}  #
 
 permission_query_conditions = {
 	"Asset Activity": "erpnext.assets.doctype.asset_activity.asset_activity.get_permission_query_conditions",
-	"Call Log": "erpnext.telephony.doctype.call_log.call_log.get_permission_query_conditions",
 	"Contract": "erpnext.crm.doctype.contract.contract.get_permission_query_conditions",
 	"Voice Call Settings": "erpnext.telephony.doctype.voice_call_settings.voice_call_settings.get_permission_query_conditions",
 	"Item": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
@@ -418,7 +425,6 @@ permission_query_conditions = {
 }
 
 has_permission = {
-	"Call Log": "erpnext.telephony.doctype.call_log.call_log.has_permission",
 	"Contract": "erpnext.crm.doctype.contract.contract.has_permission",
 	"Voice Call Settings": "erpnext.telephony.doctype.voice_call_settings.voice_call_settings.has_permission",
 	"Asset Activity": "erpnext.assets.doctype.asset_activity.asset_activity.has_permission",
@@ -625,6 +631,10 @@ scheduler_events = {
 		],
 		# Daily but offset by 45 minutes
 		"45 0 * * *": [],
+		# @dokos: weekly project health, on Monday morning (first day of the work week)
+		"0 6 * * 1": [
+			"erpnext.projects.doctype.project_status_update.project_status_update.record_week",  # @dokos
+		],
 	},
 	"hourly": [
 		"erpnext.projects.doctype.project.project.hourly_reminder",
@@ -693,6 +703,8 @@ scheduler_events = {
 	"weekly": [
 		"erpnext.accounts.utils.auto_create_exchange_rate_revaluation_weekly",
 		"erpnext.stock.stock_ledger_audit.audit_stock_ledger_entries",
+		"erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots",  # @dokos
+		"erpnext.accounts.cash_flow_forecast.recurring_patterns.propose_rules_for_all_companies",  # @dokos
 	],
 	"monthly": [  # @dokos
 		"erpnext.regional.france.intra_eu.reminders.send_reminders",  # @dokos

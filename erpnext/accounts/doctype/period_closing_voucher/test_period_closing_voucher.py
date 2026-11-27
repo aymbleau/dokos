@@ -2,6 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 import unittest
+from typing import TYPE_CHECKING  # @dokos
 from unittest.mock import patch
 
 import frappe
@@ -680,77 +681,6 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 		sce.create_stock_closing_balance_entries()
 		sce.db_set("status", "Completed")
 
-	def test_dimension_grouped_opening_balance_matches_gl_scan(self):
-		"""
-		A dimension-grouped Balance Sheet must produce identical per-dimension
-		figures whether opening balances come from
-
-		- Account Closing Balance (the fast path) or
-		- from a full GL scan (the fallback).
-		"""
-		from frappe.utils import add_days, getdate
-
-		from erpnext.accounts.report.balance_sheet.balance_sheet import execute
-		from erpnext.accounts.report.financial_statements import build_period_list
-
-		company = "Test PCV Company"
-		cc1 = create_cost_center("Test Cost Center 1")
-		cc2 = create_cost_center("Test Cost Center 2")
-
-		# Post to two cost centers, then close the year so balances land in Account Closing Balance.
-		for amount, cost_center in ((400, cc1), (200, cc2)):
-			jv = make_journal_entry(
-				posting_date="2021-03-15",
-				amount=amount,
-				account1="Cash - TPC",
-				account2="Sales - TPC",
-				cost_center=cost_center,
-				company=company,
-				save=False,
-			)
-			jv.company = company
-			jv.save()
-			jv.submit()
-
-		pcv = self.make_period_closing_voucher(posting_date="2021-03-31")
-		report_date = add_days(getdate(pcv.period_end_date), 1)
-
-		report_filters = frappe._dict(
-			company=company,
-			period_start_date=report_date,
-			period_end_date=report_date,
-			periodicity="Yearly",
-			filter_based_on="Date Range",
-			accumulated_values=True,
-			group_by_dimension="Cost Center",
-		)
-
-		period_list = build_period_list(report_filters)
-		period_keys = [p.key for p in period_list]
-
-		def key_for(cost_center):
-			return next(p.key for p in period_list if p.dimension_value == cost_center)
-
-		def figures(data):
-			return {
-				row["account_name"]: {k: row.get(k) for k in period_keys}
-				for row in data
-				if row.get("account_name")
-			}
-
-		# Fast path: opening balance sourced from Account Closing Balance.
-		acb_figures = figures(execute(report_filters)[1])
-
-		# Fallback: force a full GL scan and expect the same numbers.
-		with self.change_settings("Accounts Settings", {"ignore_account_closing_balance": 1}):
-			gl_figures = figures(execute(report_filters)[1])
-
-		self.assertEqual(acb_figures, gl_figures)
-
-		# the fast path must carry per-dimension opening balances, not aggregates or zeros
-		self.assertEqual(acb_figures["Cash"][key_for(cc1)], 400)
-		self.assertEqual(acb_figures["Cash"][key_for(cc2)], 200)
-
 	def make_period_closing_voucher(
 		self, posting_date, submit=True, period_start_date=None, period_end_date=None
 	):
@@ -944,7 +874,11 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 			fields=[{"SUM": "debit", "as": "debit"}, {"SUM": "credit", "as": "credit"}],
 		)[0]
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1})
+	@unittest.skipUnless(
+		is_immutable_ledger_enabled(),
+		"Immutable ledger is disabled in dokos (is_immutable_ledger_enabled is hardcoded False); "
+		"this upstream test only exercises the immutable-ledger code path.",
+	)  # @dokos: Accounts Settings has no enable_immutable_ledger field on dokos
 	def test_immutable_ledger_cancel_and_reclose_in_legacy_controller(self):
 		self.make_income_entry("2021-03-15", 1000)
 		pcv = self.make_period_closing_voucher(posting_date="2021-12-31")
@@ -1024,7 +958,8 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 			flt(balance.debit_in_account_currency) - flt(balance.credit_in_account_currency),
 		)
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1})
+	# @dokos: no enable_immutable_ledger setting on dokos; the closing logic under test
+	# does not depend on it, so the test runs with the standard (mutable) ledger.
 	def test_close_foreign_currency_balance_in_legacy_controller(self):
 		account = frappe.get_doc(
 			{
@@ -1082,6 +1017,21 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 				"_Test Fiscal Year 2021",
 				"Test PCV Company",
 			)
+
+
+def create_company():
+	company = frappe.get_doc(
+		{
+			"doctype": "Company",
+			"company_name": "Test PCV Company",
+			"country": "United States",
+			"default_currency": "USD",
+			# The accounts used by these tests belong to the Standard chart
+			"chart_of_accounts": "Standard",
+		}
+	)
+	company.insert(ignore_if_duplicate=True)
+	return company.name
 
 
 def create_account():

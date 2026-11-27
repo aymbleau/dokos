@@ -242,7 +242,14 @@ def update_maintenance_log(asset_maintenance, item_code, item_name, task):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_team_members(doctype, txt, searchfield, start, page_len, filters):
+def get_team_members(
+	doctype: str,
+	txt: str,
+	searchfield: str,
+	start: int,
+	page_len: int,
+	filters: dict[str, Any],
+) -> list[tuple[str]]:
 	team = filters.get("maintenance_team")
 	frappe.has_permission("Asset Maintenance Team", "select", team, throw=True)
 	return frappe.get_all(

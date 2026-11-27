@@ -816,7 +816,12 @@ def apply_pricing_rule_margin(pricing_rule, item_details, args):
 
 
 @frappe.whitelist()
-def remove_pricing_rule_for_item(pricing_rules, item_details, item_code=None, rate=None):
+def remove_pricing_rule_for_item(
+	pricing_rules: str | None,
+	item_details: str | dict,
+	item_code: str | None = None,
+	rate: float | None = None,
+):
 	item_details = frappe._dict(frappe.parse_json(item_details))
 	validate_pricing_context(frappe._dict(doctype=item_details.parenttype, name=item_details.parent))
 
@@ -864,7 +869,7 @@ def reset_pricing_rule_details(pricing_rules, item_details, item_code=None, rate
 
 
 @frappe.whitelist()
-def remove_pricing_rules(item_list):
+def remove_pricing_rules(item_list: str | list):
 	item_list = [frappe._dict(item) for item in frappe.parse_json(item_list)]
 	for doctype, name in {(item.parenttype, item.parent) for item in item_list}:
 		validate_pricing_context(frappe._dict(doctype=doctype, name=name))

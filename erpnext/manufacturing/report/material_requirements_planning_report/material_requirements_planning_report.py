@@ -22,6 +22,7 @@ from frappe.utils import (
 from frappe.utils.nestedset import get_descendants_of
 
 from erpnext.accounts.report.utils import validate_date_range
+from erpnext.manufacturing.doctype.sales_forecast.sales_forecast import get_forecast_period
 from erpnext.stock.get_item_details import get_conversion_factor
 
 
@@ -856,11 +857,11 @@ class MaterialRequirementsPlanningReport:
 			.orderby(child_doctype.delivery_date)
 		)
 
-		if self.filters.get("from_date"):
-			query = query.where(child_doctype.delivery_date >= self.filters.from_date)
+		if from_date:
+			query = query.where(child_doctype.delivery_date >= from_date)
 
-		if self.filters.get("to_date"):
-			query = query.where(child_doctype.delivery_date <= self.filters.to_date)
+		if to_date:
+			query = query.where(child_doctype.delivery_date <= to_date)
 
 		fields = {
 			"parent_warehouse": self.filters.get("warehouse"),

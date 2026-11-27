@@ -84,6 +84,9 @@ class StockSettings(Document):
 			"set_serial_and_batch_bundle_naming_based_on_naming_series",
 		]:
 			value = self.get(key)
+			# @dokos: Keep boolean defaults numeric for Frappe default consumers.
+			if isinstance(value, bool):
+				value = cint(value)
 			frappe.db.set_default(key, "" if value is None else value)
 
 		from erpnext.utilities.naming import set_by_naming_series

@@ -20119,36 +20119,6 @@ msgstr "Design Vy"
 msgid "Design file: {0}"
 msgstr "Design fil: {0}"
 
-#. Label of the design_tab (Tab Break) field in DocType 'BOM Creator'
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.json:62
-msgid "Design"
-msgstr "Design"
-
-#. Label of the design_file (Attach) field in DocType 'BOM Creator'
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.json:95
-msgid "Design File"
-msgstr "Design Fil"
-
-#. Label of the design_name (Data) field in DocType 'BOM Creator'
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.json:68
-msgid "Design Name"
-msgstr "Design Namn"
-
-#. Label of the design_quantity (Float) field in DocType 'BOM Creator Item'
-#: erpnext/manufacturing/doctype/bom_creator_item/bom_creator_item.json:78
-msgid "Design Quantity"
-msgstr "Design Kvantitet"
-
-#. Label of the design_view (HTML) field in DocType 'BOM Creator'
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.json:128
-msgid "Design View"
-msgstr "Design Vy"
-
-#: erpnext/public/js/bom_creator/bom_tree.js:474
-#, python-brace-format
-msgid "Design file: {0}"
-msgstr "Design fil: {0}"
-
 #: erpnext/setup/setup_wizard/data/designation.txt:14
 msgid "Designer"
 msgstr "Designer"
@@ -21581,7 +21551,7 @@ msgstr "Kopiera Bokslut Register"
 
 #: erpnext/accounts/doctype/pos_profile/pos_profile.py:186
 msgid "Duplicate Item Group"
-msgstr "Duplicera Artikel Grupp"
+msgstr "Kopiera Artikel Grupp"
 
 #: erpnext/manufacturing/doctype/workstation/workstation.py:80
 #: erpnext/manufacturing/doctype/workstation_type/workstation_type.py:37
@@ -23224,10 +23194,6 @@ msgstr "Valutaväxling Resultat"
 #, python-brace-format
 msgid "Exchange Gain/Loss amount has been booked through {0}"
 msgstr "Valutaväxling Resultat Belopp har bokförts genom {0}"
-
-#: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py:137
-msgid "Exchange Journal Mismatch"
-msgstr "Växling Journal stämmer inte"
 
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py:137
 msgid "Exchange Journal Mismatch"
@@ -30652,7 +30618,7 @@ msgstr "Är Rabatterad"
 #. Deduction'
 #: erpnext/accounts/doctype/payment_entry_deduction/payment_entry_deduction.json:57
 msgid "Is Exchange Gain / Loss?"
-msgstr "Är Växelkurs Resultat?"
+msgstr "Är Valutaväxling Resultat?"
 
 #. Label of the is_finished_item (Check) field in DocType 'Stock Entry Detail'
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json:578
@@ -32543,12 +32509,6 @@ msgstr "Artikel och Garanti Information"
 #, python-brace-format
 msgid "Item for row {0} does not match Material Request"
 msgstr "Artikel för rad {0} matchar inte Material Begäran"
-
-#. Description of the 'Item Group for New Items' (Link) field in DocType 'BOM
-#. Creator'
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.json:263
-msgid "Item group of the items created from design parts."
-msgstr "Artikel grupp av artiklar som är skapade från design delar."
 
 #. Description of the 'Item Group for New Items' (Link) field in DocType 'BOM
 #. Creator'
@@ -38816,29 +38776,6 @@ msgstr "Ej Auktoriserad eftersom {0} överskrider gränserna"
 #, python-brace-format
 msgid "Not authorized to edit frozen Account {0}"
 msgstr "Ej Tillåtet redigera stängd konto {0}"
-
-#: erpnext/public/js/party_overview.js:446
-msgid "Not available"
-msgstr "Ej tillgängligt"
-
-#: erpnext/public/js/customer_overview.js:96
-#: erpnext/public/js/supplier_overview.js:98
-msgid "Not available with your permissions"
-msgstr "Ej tillgänglig med dina behörigheter"
-
-#: islands/src/project_costing/components/BillingCard.vue:144
-msgid "Not billed yet"
-msgstr "Inte fakturerad än"
-
-#: erpnext/selling/doctype/party_specific_item/party_specific_item.py:270
-msgid "Not bought from this supplier yet"
-msgstr "Inte köpt från denna leverantör ännu"
-
-#: erpnext/buying/doctype/supplier/supplier_overview.py:466
-#: erpnext/public/js/customer_overview.js:192
-#: erpnext/selling/doctype/customer/customer_overview.py:239
-msgid "Not due"
-msgstr "Ej förfallen"
 
 #: erpnext/public/js/party_overview.js:446
 msgid "Not available"
@@ -46523,12 +46460,6 @@ msgstr "Förhandsgranska Transaktioner"
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Preview mode"
 msgstr "Förhandsgranskning läge"
-
-#. Label of the previous_depreciation_schedule (Link) field in DocType 'Asset
-#. Shift Allocation'
-#: erpnext/assets/doctype/asset_shift_allocation/asset_shift_allocation.json:58
-msgid "Previous Depreciation Schedule"
-msgstr "Tidigare Avskrivning Schema"
 
 #. Label of the previous_depreciation_schedule (Link) field in DocType 'Asset
 #. Shift Allocation'
@@ -62237,6 +62168,12 @@ msgstr "Inventering"
 msgid "Stock Reconciliation Item"
 msgstr "Inventering Post"
 
+#. Description of the 'Revaluation Entry' (Link) field in DocType 'Item
+#. Standard Cost'
+#: erpnext/stock/doctype/item_standard_cost/item_standard_cost.json
+msgid "Stock Reconciliation that revalues on-hand stock to this standard rate: auto-created when the rate is changed here, or the reconciliation that captured this rate (opening entry or rate change)."
+msgstr "Lager Avstämning som omvärderar lager bestånd till denna standard pris: skapas automatiskt när pris ändras här, eller den avstämning som registrerade denna pris (initial post eller pris ändring)."
+
 #: erpnext/stock/doctype/item/item.py:769
 msgid "Stock Reconciliations"
 msgstr "Lager Inventeringar"
@@ -73743,6 +73680,10 @@ msgstr "Du kan också ange standard Kapital Arbete Pågår konto i Bolag {}"
 msgid "You can change the parent account to a Balance Sheet account or select a different account."
 msgstr "Du kan ändra Överordnad Konto till Balans Rapport Konto eller välja annat konto."
 
+#: erpnext/assets/doctype/asset_category/asset_category.py:187
+msgid "You can either configure default depreciation accounts in the Company or set the required accounts in the following rows: <br><br>"
+msgstr "Du kan antingen konfigurera standardkonton för avskrivningar för bolag eller ange de konton som erfordras på följande rader: <br><br>"
+
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:741
 msgid "You can not enter current voucher in 'Against Journal Entry' column"
 msgstr "Du kan inte ange aktuell verifikat i 'Mot Journal Post' kolumn"
@@ -75071,11 +75012,6 @@ msgstr "{0} är erfordrad. Kanske Valutaväxling Post är inte skapad för {1} t
 #, python-brace-format
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}."
 msgstr "{0} är erfordrad. Kanske Valutaväxling Post är inte skapad för {1} till {2}."
-
-#: erpnext/public/js/customer_overview.js:122
-#, python-brace-format
-msgid "{0} is month to date"
-msgstr "{0} hittills denna månad"
 
 #: erpnext/public/js/customer_overview.js:122
 #, python-brace-format

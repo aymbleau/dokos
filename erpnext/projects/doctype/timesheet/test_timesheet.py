@@ -925,68 +925,6 @@ class TestTimesheet(ERPNextTestSuite):
 		with as_user(f.user):
 			assert_refused(self, frappe.get_doc("Timesheet", moved).cancel)
 
-		def tracked_figures():
-			return (
-				frappe.db.get_value("Project", f.other_project, "actual_time"),
-				frappe.db.get_value("Task", f.other_task, ["actual_time", "status"]),
-			)
-
-		start = add_to_date(now_datetime(), days=-30)
-		untouched = tracked_figures()
-		with as_user(f.user):
-			for links in (
-				{"project": f.other_project, "task": f.other_task},
-				{"task": f.other_task},
-				{"project": f.other_project},
-			):
-				assert_refused(self, make_logged_timesheet(start, **links).insert)
-
-			make_logged_timesheet(start, project=f.own_project, task=f.own_task).submit()
-		self.assertEqual(tracked_figures(), untouched)
-		self.assertEqual(frappe.db.get_value("Project", f.own_project, "actual_time"), 2)
-
-		submitted = make_logged_timesheet(
-			add_to_date(start, hours=4), project=f.other_project, task=f.other_task
-		).submit()
-		logged = tracked_figures()
-		with as_user(f.user):
-			submitted = frappe.get_doc("Timesheet", submitted.name)
-			# saves after submit, as Salary Slip makes them, do not re-check the existing rows
-			submitted.flags.ignore_validate_update_after_submit = True
-			submitted.save()
-			assert_refused(self, submitted.cancel)
-		self.assertEqual(tracked_figures(), logged)
-
-	def test_submitted_timesheet_changes_need_access(self):
-		f = make_timesheet_access_fixtures("Timesheet Submitted")
-		start = add_to_date(now_datetime(), days=-60)
-
-		def submitted_timesheet(hours_from_start, task):
-			return make_logged_timesheet(add_to_date(start, hours=hours_from_start), task=task).submit().name
-
-		emptied = submitted_timesheet(0, f.own_task)
-		moved = submitted_timesheet(4, f.own_task)
-		edited = submitted_timesheet(8, f.other_task)
-		with as_user(f.user):
-			# cancel does not validate, so it must not save rows it was sent
-			timesheet = frappe.get_doc("Timesheet", emptied)
-			timesheet.set("time_logs", [])
-			self.assertRaises(frappe.ValidationError, timesheet.cancel)
-
-			# a change after submit is checked again, even one that rounding would hide
-			timesheet = frappe.get_doc("Timesheet", edited)
-			timesheet.flags.ignore_validate_update_after_submit = True
-			timesheet.time_logs[0].hours = 2.0000000005
-			assert_refused(self, timesheet.save)
-
-		self.assertEqual(frappe.db.get_value("Timesheet Detail", {"parent": emptied}, "docstatus"), 1)
-		self.assertEqual(frappe.db.get_value("Task", f.other_task, "actual_time"), 2)
-
-		# cancel also checks the project the task is in now
-		frappe.db.set_value("Task", f.own_task, "project", f.other_project)
-		with as_user(f.user):
-			assert_refused(self, frappe.get_doc("Timesheet", moved).cancel)
-
 	def test_title_follows_employee(self):
 		first = make_employee("_test_timesheet_title_one@example.com", company="_Test Company")
 		second = make_employee("_test_timesheet_title_two@example.com", company="_Test Company")

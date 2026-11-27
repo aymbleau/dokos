@@ -66,7 +66,7 @@ class ItemManufacturer(Document):
 
 # @dokos: keep argument types for whitelist validation.
 @frappe.whitelist()
-def get_item_manufacturer_part_no(item_code, manufacturer):
+def get_item_manufacturer_part_no(item_code: str, manufacturer: str):
 	erpnext.require_permission("Item", item_code)
 	return _get_item_manufacturer_part_no(item_code, manufacturer)
 

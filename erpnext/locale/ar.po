@@ -42735,10 +42735,6 @@ msgstr ""
 msgid "Party query filters must be a dictionary"
 msgstr "يجب أن تكون مرشحات استعلام الطرف قاموسًا"
 
-#: erpnext/controllers/queries.py:197
-msgid "Party query filters must be a dictionary"
-msgstr "يجب أن تكون مرشحات استعلام الطرف قاموسًا"
-
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py:108
 msgid "Party type is required to create a payment entry."
 msgstr "نوع الطرف مطلوب لإنشاء قيد دفع."

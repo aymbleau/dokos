@@ -75,6 +75,7 @@ class TestPaymentOrder(ERPNextTestSuite):
 		self.assertRaisesRegex(frappe.ValidationError, "is already in Payment Order", second_order.insert)
 
 		draft_payment_request = self.make_payment_request(submit_doc=0)
+		draft_payment_request.insert()  # @dokos: make_payment_request only saves what it submits
 		payment_order = make_payment_order_from_payment_request(draft_payment_request.name)
 		payment_order.company_bank_account = self.bank_account
 		self.assertRaisesRegex(frappe.ValidationError, "must be submitted", payment_order.insert)
@@ -284,6 +285,390 @@ class TestPaymentOrder(ERPNextTestSuite):
 		payment_entry.insert()
 		payment_entry.submit()
 		return payment_entry
+
+
+class TestPaymentOrderStatus(ERPNextTestSuite):
+	"""Tests for PaymentOrder.check_execution_status()"""
+
+	def setUp(self):
+		uniq_identifier = frappe.generate_hash(length=10)
+		self.gl_account = create_gl_account("_Test Bank " + uniq_identifier)
+		self.bank_account = create_company_bank_account(
+			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
+		)
+
+	def test_status_is_payment_ordered_on_submit(self):
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+		self.assertEqual(po.status, "Payment Ordered")
+
+	def test_check_execution_status_pe_path_not_reconciled(self):
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+
+		# Create PE but do not reconcile with bank transaction
+		pe = get_payment_entry("Purchase Invoice", invoice.name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
+		pe.payment_order = po.name
+		pe.insert()
+		pe.submit()
+
+		po.reload()
+		status = po.check_execution_status()
+		self.assertEqual(status, "Payment Ordered")
+
+	def test_check_execution_status_pe_path_executed(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+			reconcile_vouchers,
+		)
+
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+
+		pe = get_payment_entry("Purchase Invoice", invoice.name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
+		pe.payment_order = po.name
+		pe.insert()
+		pe.submit()
+
+		bt = create_test_bank_transaction(self.bank_account, 250)
+		reconcile_vouchers(
+			bt.name,
+			json.dumps([{"payment_doctype": "Payment Entry", "payment_name": pe.name, "amount": 250}]),
+		)
+
+		po.reload()
+		status = po.check_execution_status()
+		self.assertEqual(status, "Executed")
+
+	def test_check_execution_status_partially_executed(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+			reconcile_vouchers,
+		)
+
+		invoice1 = make_purchase_invoice()
+		invoice2 = make_purchase_invoice()
+
+		po = create_payment_order_with_multiple_invoices([invoice1.name, invoice2.name], self.bank_account)
+
+		# Create and reconcile only the first PE
+		pe1 = get_payment_entry("Purchase Invoice", invoice1.name, bank_account=self.gl_account)
+		pe1.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe1.reference_date = nowdate()
+		pe1.payment_order = po.name
+		pe1.insert()
+		pe1.submit()
+
+		pe2 = get_payment_entry("Purchase Invoice", invoice2.name, bank_account=self.gl_account)
+		pe2.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe2.reference_date = nowdate()
+		pe2.payment_order = po.name
+		pe2.insert()
+		pe2.submit()
+
+		bt = create_test_bank_transaction(self.bank_account, 250)
+		reconcile_vouchers(
+			bt.name,
+			json.dumps([{"payment_doctype": "Payment Entry", "payment_name": pe1.name, "amount": 250}]),
+		)
+
+		po.reload()
+		status = po.check_execution_status()
+		self.assertEqual(status, "Partially Executed")
+
+
+class TestReconcileFromPaymentOrder(ERPNextTestSuite):
+	"""Tests for PaymentOrderReconciliation and reconcile_from_payment_order()"""
+
+	def setUp(self):
+		uniq_identifier = frappe.generate_hash(length=10)
+		self.gl_account = create_gl_account("_Test Bank " + uniq_identifier)
+		self.bank_account = create_company_bank_account(
+			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
+		)
+
+	def test_reconcile_from_payment_order_pe_path(self):
+		"""When PEs already exist, reconcile them with the bank transaction."""
+		from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
+			reconcile_from_payment_order,
+		)
+
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+
+		pe = get_payment_entry("Purchase Invoice", invoice.name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
+		pe.payment_order = po.name
+		pe.insert()
+		pe.submit()
+
+		bt = create_test_bank_transaction(self.bank_account, 250)
+
+		reconcile_from_payment_order(bt.name, po.name)
+
+		bt.reload()
+		self.assertEqual(bt.unallocated_amount, 0)
+		self.assertEqual(bt.status, "Reconciled")
+
+		po.reload()
+		self.assertEqual(po.status, "Executed")
+
+	def test_reconcile_from_payment_order_creates_pe_when_missing(self):
+		"""When no PEs exist, create them per supplier then reconcile."""
+		from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
+			reconcile_from_payment_order,
+		)
+
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+
+		bt = create_test_bank_transaction(self.bank_account, 250)
+
+		reconcile_from_payment_order(bt.name, po.name)
+
+		bt.reload()
+		self.assertEqual(bt.unallocated_amount, 0)
+
+		# A Payment Entry must have been created
+		created_pes = frappe.get_all(
+			"Payment Entry", filters={"payment_order": po.name, "docstatus": 1}, pluck="name"
+		)
+		self.assertEqual(len(created_pes), 1)
+
+		po.reload()
+		self.assertEqual(po.status, "Executed")
+
+	def test_reconcile_from_payment_order_validates_draft_order(self):
+		"""Should throw if payment order is not submitted."""
+		from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
+			reconcile_from_payment_order,
+		)
+
+		invoice = make_purchase_invoice()
+		inv = frappe.get_doc("Purchase Invoice", invoice.name)
+		po = frappe.new_doc("Payment Order")
+		po.company = "_Test Company"
+		po.payment_order_type = "Purchase Invoice"
+		po.company_bank_account = self.bank_account
+		po.posting_date = nowdate()
+		po.append(
+			"references",
+			{
+				"reference_doctype": "Purchase Invoice",
+				"reference_name": invoice.name,
+				"supplier": inv.supplier,
+				"amount": inv.outstanding_amount,
+				"bank_account": self.bank_account,
+			},
+		)
+		po.insert()  # Saved but NOT submitted
+
+		bt = create_test_bank_transaction(self.bank_account, 250)
+
+		with self.assertRaises(frappe.ValidationError):
+			reconcile_from_payment_order(bt.name, po.name)
+
+	def test_reconcile_from_payment_order_validates_insufficient_amount(self):
+		"""Should throw if bank transaction has less unallocated amount than needed."""
+		from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
+			reconcile_from_payment_order,
+		)
+
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+		bt = create_test_bank_transaction(self.bank_account, 100)  # Less than 250
+
+		with self.assertRaises(frappe.ValidationError):
+			reconcile_from_payment_order(bt.name, po.name)
+
+	def test_reconcile_from_payment_order_warns_on_already_reconciled(self):
+		"""Warn (msgprint) when PEs are already fully reconciled; throw on double-allocation."""
+		from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+			reconcile_vouchers,
+		)
+		from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
+			reconcile_from_payment_order,
+		)
+
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+
+		pe = get_payment_entry("Purchase Invoice", invoice.name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
+		pe.payment_order = po.name
+		pe.insert()
+		pe.submit()
+
+		bt = create_test_bank_transaction(self.bank_account, 250)
+		reconcile_vouchers(
+			bt.name,
+			json.dumps([{"payment_doctype": "Payment Entry", "payment_name": pe.name, "amount": 250}]),
+		)
+
+		# Trying to reconcile again with the same bank transaction must raise (double-allocation)
+		with self.assertRaises(frappe.ValidationError):
+			reconcile_from_payment_order(bt.name, po.name)
+
+	def test_bank_transaction_cancellation_reverts_payment_order_status(self):
+		"""Cancelling the bank transaction must revert the Payment Order to 'Payment Ordered'."""
+		from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
+			reconcile_from_payment_order,
+		)
+
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+
+		pe = get_payment_entry("Purchase Invoice", invoice.name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
+		pe.payment_order = po.name
+		pe.insert()
+		pe.submit()
+
+		bt = create_test_bank_transaction(self.bank_account, 250)
+		reconcile_from_payment_order(bt.name, po.name)
+
+		po.reload()
+		self.assertEqual(po.status, "Executed")
+
+		# Cancel the bank transaction
+		bt.reload()
+		bt.cancel()
+
+		po.reload()
+		self.assertEqual(po.status, "Payment Ordered")
+
+
+class TestPaymentOrderStatusFromInvoiceReconciliation(ERPNextTestSuite):
+	"""The order status follows its invoices even when they are paid and reconciled one by one,
+	with Payment Entries that aren't linked to the order."""
+
+	def setUp(self):
+		uniq_identifier = frappe.generate_hash(length=10)
+		self.gl_account = create_gl_account("_Test Bank " + uniq_identifier)
+		self.bank_account = create_company_bank_account(
+			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
+		)
+
+	def make_unlinked_payment(self, invoice_name: str):
+		pe = get_payment_entry("Purchase Invoice", invoice_name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
+		pe.party_bank_account = self.bank_account
+		pe.insert()
+		pe.submit()
+		return pe
+
+	def reconcile(self, bank_transaction: str, payment_entries: list):
+		from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+			reconcile_vouchers,
+		)
+
+		reconcile_vouchers(
+			bank_transaction,
+			json.dumps(
+				[
+					{"payment_doctype": "Payment Entry", "payment_name": pe.name, "amount": pe.paid_amount}
+					for pe in payment_entries
+				]
+			),
+		)
+
+	def test_unpaid_order_stays_payment_ordered(self):
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+
+		self.assertEqual(po.check_execution_status(), "Payment Ordered")
+
+	def test_paid_but_unreconciled_invoice_stays_payment_ordered(self):
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+		self.make_unlinked_payment(invoice.name)
+
+		self.assertEqual(po.check_execution_status(), "Payment Ordered")
+
+	def test_invoice_by_invoice_reconciliation_executes_the_order(self):
+		invoice1 = make_purchase_invoice()
+		invoice2 = make_purchase_invoice()
+		po = create_payment_order_with_multiple_invoices([invoice1.name, invoice2.name], self.bank_account)
+		pe1 = self.make_unlinked_payment(invoice1.name)
+		pe2 = self.make_unlinked_payment(invoice2.name)
+		bt = create_test_bank_transaction(self.bank_account, 500)
+
+		self.reconcile(bt.name, [pe1])
+		po.reload()
+		self.assertEqual(po.status, "Partially Executed")
+
+		self.reconcile(bt.name, [pe2])
+		po.reload()
+		self.assertEqual(po.status, "Executed")
+
+		bt.reload()
+		bt.cancel()
+		po.reload()
+		self.assertEqual(po.status, "Payment Ordered")
+
+	def test_payment_entry_order_is_executed_on_reconciliation(self):
+		invoice = make_purchase_invoice()
+		pe = self.make_unlinked_payment(invoice.name)
+		po = create_payment_order_against_payment_entry(pe, "Payment Entry", self.bank_account)
+		bt = create_test_bank_transaction(self.bank_account, 250)
+
+		self.reconcile(bt.name, [pe])
+
+		po.reload()
+		self.assertEqual(po.status, "Executed")
+
+	def test_matching_payment_order_is_suggested_for_its_withdrawal(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
+			get_matching_payment_order,
+		)
+
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+
+		self.assertEqual(
+			get_matching_payment_order(create_test_bank_transaction(self.bank_account, 250).name), po.name
+		)
+		self.assertIsNone(
+			get_matching_payment_order(create_test_bank_transaction(self.bank_account, 100).name)
+		)
+
+		po.db_set("status", "Executed")
+		self.assertIsNone(
+			get_matching_payment_order(create_test_bank_transaction(self.bank_account, 250).name)
+		)
+
+	def test_patch_refreshes_existing_orders(self):
+		from erpnext.patches.dokos.v5_0.refresh_payment_order_execution_status import execute
+
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+		pe = self.make_unlinked_payment(invoice.name)
+		bt = create_test_bank_transaction(self.bank_account, 250)
+		self.reconcile(bt.name, [pe])
+		po.db_set("status", "")
+
+		execute()
+
+		po.reload()
+		self.assertEqual(po.status, "Executed")
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Test helpers
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+def create_company_bank_account(gl_account, bank_account_name):
+	# Payment Order now requires a company bank account of its own company (#61602)
+	bank_account = create_bank_account(gl_account=gl_account, bank_account_name=bank_account_name)
+	frappe.db.set_value("Bank Account", bank_account, {"is_company_account": 1, "company": "_Test Company"})
+	return bank_account
 
 
 def create_payment_order_against_payment_entry(ref_doc, order_type, bank_account):

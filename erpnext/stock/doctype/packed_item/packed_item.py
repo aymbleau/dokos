@@ -6,6 +6,7 @@
 
 import json
 from collections import Counter
+from typing import TYPE_CHECKING
 
 import frappe
 import frappe.defaults
@@ -102,12 +103,19 @@ def make_packing_list(doc, order_packed_items=None):
 	reset = reset_packing_list(doc)
 
 	for item_row in doc.get("items"):
-		if is_product_bundle(item_row.item_code):
+		# @dokos: resolve the bundle through the row-selected product_bundle_name (several
+		# bundles per item); upstream's is_product_bundle/item_code lookup ignores it.
+		product_bundle_name = item_row.get("product_bundle_name")
+		product_bundle_name = get_product_bundle_name(
+			item_row.item_code, product_bundle_name=product_bundle_name
+		)
+		if product_bundle_name:
+			bundle: "ProductBundle" = frappe.get_cached_doc("Product Bundle", product_bundle_name)  # type: ignore
 			order_row = item_row.name if doc.doctype == "Sales Order" else get_order_row(doc, item_row)
 			so_packed_items = list(order_packed_items.get(order_row, []))
-			component_rows = get_component_order_rows(
-				doc, item_row.item_code, get_product_bundle_items(item_row.item_code), so_packed_items
-			)
+			# @dokos: each row can select a different bundle for the same item, so pack the
+			# components of the row's bundle, not those of the item's first active bundle.
+			component_rows = get_component_order_rows(doc, item_row.item_code, bundle.items, so_packed_items)
 			return_qty = get_return_qty(doc, item_row, component_rows, returned_packed_qty)
 			for bundle_item, so_packed_item in component_rows:
 				item_data = get_packed_item_details(bundle_item.item_code, doc.company)
@@ -137,7 +145,9 @@ def make_packing_list(doc, order_packed_items=None):
 						update_packed_item_with_pick_list_info(item_row, pi_row, location)
 
 					# a zero qty row has no component amount to price it from
-					if set_price_from_children and item_row.qty:
+					# @dokos: per-bundle setting, not Selling Settings
+					# a return keeps its original's rates (upstream #67449)
+					if not doc.get("return_against") and bundle.editable_bundle_item_rates and item_row.qty:
 						update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if not reset:
@@ -187,8 +197,10 @@ def get_indexed_packed_items_table(doc):
 	need exactly these rows, e.g. no item row was removed after mapping. Rows made from a
 	Sales Order are matched by that order's packed row instead.
 	"""
+	from collections import defaultdict
+
 	link_field = get_packed_item_link_field(doc)
-	indexed_table = {}
+	indexed_table = defaultdict(list)  # @dokos
 	for packed_item in doc.get("packed_items"):
 		parent_row = None if doc.is_new() else packed_item.parent_detail_docname
 		if doc.is_new() and packed_item.get(link_field):
@@ -196,13 +208,17 @@ def get_indexed_packed_items_table(doc):
 
 		key = (packed_item.parent_item, packed_item.item_code, parent_row)
 
-		indexed_table.setdefault(key, []).append(packed_item)
+		indexed_table[key].append(packed_item)  # @dokos: indexed_table is a defaultdict(list)
 
 	if doc.is_new():
 		needed_counts = Counter(
 			(item_row.item_code, bundle_item.item_code, None)
 			for item_row in doc.get("items")
-			for bundle_item in get_product_bundle_items(item_row.item_code)
+			# @dokos: count the bundle selected on the row (product_bundle_name), which is the
+			# one make_packing_list packs, not the item's default bundle.
+			for bundle_item in get_product_bundle_items(
+				item_row.item_code, product_bundle_name=item_row.get("product_bundle_name") or ""
+			)
 		)
 		indexed_table = {
 			key: rows for key, rows in indexed_table.items() if key[2] or len(rows) == needed_counts[key]

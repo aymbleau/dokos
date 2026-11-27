@@ -310,7 +310,9 @@ def get_cashiers(doctype: str, txt: str, searchfield: str, start: int, page_len:
 
 
 @frappe.whitelist()
-def get_invoices(start, end, pos_profile, user):
+# @dokos: keep the type hints. v5-dev enforces typed whitelisted arguments, an untyped
+# signature makes every desk call raise FrappeTypeError (upstream #63418 dropped them).
+def get_invoices(start: str | datetime, end: str | datetime, pos_profile: str, user: str):
 	frappe.has_permission("POS Profile", doc=pos_profile, throw=True)
 	frappe.has_permission("Sales Invoice", throw=True)
 	if frappe.db.get_single_value("POS Settings", "invoice_type") == "POS Invoice":

@@ -28,7 +28,9 @@ class TestAuthorizationRule(ERPNextTestSuite):
 	def test_rules_with_distinct_scope_or_limit_are_allowed(self):
 		self.make_rule().insert(ignore_permissions=True)
 		self.make_rule(value=50000).insert(ignore_permissions=True)
-		self.make_rule(company="_Test Company").insert(ignore_permissions=True)
+		# @dokos: company is remember_last_selected_value, so the rules above already get the user
+		# default (_Test Company on dokos test sites); scope this one to another company.
+		self.make_rule(company="_Test Company 1").insert(ignore_permissions=True)
 
 		for based_on, master_type, first, second in (
 			("Customerwise Discount", "Customer", "_Test Customer", "_Test Customer 2"),

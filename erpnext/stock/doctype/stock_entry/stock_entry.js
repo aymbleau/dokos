@@ -1149,6 +1149,81 @@ frappe.ui.form.on("Stock Entry", {
 			refresh_field("process_loss_qty");
 		}
 	},
+
+	get_items_from_warehouse: function (frm) {
+		// @dokos: backs the "Get Items From > Warehouse" button in refresh (upstream has no such handler);
+		// conflict resolutions that keep the upstream side delete it and leave the button raising a TypeError.
+		let fields = [
+			{
+				label: "Warehouse",
+				fieldname: "warehouse",
+				fieldtype: "Link",
+				options: "Warehouse",
+				default:
+					frm.doc.purpose == "Material Receipt" ? frm.doc.to_warehouse : frm.doc.from_warehouse,
+				reqd: 1,
+				get_query: function () {
+					return {
+						filters: {
+							company: frm.doc.company,
+						},
+					};
+				},
+			},
+			{
+				label: "Item Code",
+				fieldname: "item_code",
+				fieldtype: "Link",
+				options: "Item",
+			},
+			{
+				label: __("Ignore Empty Stock"),
+				fieldname: "ignore_empty_stock",
+				fieldtype: "Check",
+				default: 1,
+			},
+		];
+
+		frappe.prompt(
+			fields,
+			function (data) {
+				frappe
+					.call({
+						method: "erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_items",
+						args: {
+							warehouse: data.warehouse,
+							posting_date: frm.doc.posting_date,
+							posting_time: frm.doc.posting_time,
+							company: frm.doc.company,
+							item_code: data.item_code,
+							ignore_empty_stock: data.ignore_empty_stock,
+						},
+					})
+					.then((r) => {
+						if (r.exc || !r.message || !r.message.length) return;
+
+						frm.clear_table("items");
+
+						r.message.forEach((row) => {
+							let item = frm.add_child("items", row);
+
+							item.qty = item.qty || 0;
+							item.valuation_rate = item.valuation_rate || 0;
+							item.conversion_factor = 1;
+							item.uom = item.stock_uom;
+							item.transfer_qty = item.qty || 0;
+						});
+						frm.refresh_field("items");
+						frm.set_value(
+							frm.doc.purpose == "Material Receipt" ? "to_warehouse" : "from_warehouse",
+							data.warehouse
+						);
+					});
+			},
+			__("Get Items"),
+			__("Update")
+		);
+	},
 });
 
 frappe.ui.form.on("Stock Entry Detail", {
@@ -1787,8 +1862,8 @@ erpnext.stock.StockEntry = class StockEntry extends erpnext.stock.StockControlle
 			this.frm.script_manager.copy_from_first_row("items", row, ["expense_account", "cost_center"]);
 		}
 
-		// a duplicated row keeps its own warehouses
-		if (!row.s_warehouse && !row.t_warehouse) {
+		// a duplicated row keeps its own warehouses; defaults can fill stock_uom, never item_name
+		if (!row.item_name) {
 			if (this.frm.doc.from_warehouse) row.s_warehouse = this.frm.doc.from_warehouse;
 			if (this.frm.doc.to_warehouse) row.t_warehouse = this.frm.doc.to_warehouse;
 		}

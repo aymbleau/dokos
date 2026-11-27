@@ -704,6 +704,7 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		invoice.credit_to = "_Test Payable USD - TCP1"
 		invoice.conversion_rate = 80
 		invoice.insert().submit()
+		invoice.reload()
 		invoice.cancel()
 
 		receipts = []
@@ -746,7 +747,7 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		self.assertEqual(sum(row.debit - row.credit for row in gl_entries), 0)
 
 		for invoice in reversed(invoices):
-			invoice.cancel()
+			invoice.reload().cancel()
 		for receipt in reversed(receipts):
 			self.assertEqual(receipt.reload().per_billed, 0)
 			receipt.cancel()
@@ -2012,6 +2013,7 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 			is_internal_supplier = 0
 			return_against = None
 			project = None
+			accounting_journal = None  # @dokos
 			get_transit_stock_value = PurchaseInvoice.get_transit_stock_value
 
 			def __init__(self, is_return, defaults):
@@ -3176,9 +3178,6 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 			filters={"voucher_no": pi.name, "is_cancelled": 0},
 			fields=["warehouse", "actual_qty", "stock_value_difference"],
 		)
-		si.items[0].target_warehouse = transit_warehouse
-		si.insert()
-		si.submit()
 
 		stock_qty = {d.warehouse: d.actual_qty for d in sl_entries}
 		self.assertEqual(stock_qty[transit_warehouse], -10)
@@ -3227,7 +3226,6 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		make_purchase_receipt(
 			item_code=item.name, company=company, warehouse=from_warehouse, qty=10, rate=100
 		)
-		from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 
 		si = create_sales_invoice(
 			company=company,
@@ -3296,10 +3294,6 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		from erpnext.stock.doctype.landed_cost_voucher.test_landed_cost_voucher import (
 			create_landed_cost_voucher,
 		)
-
-		si.items[0].target_warehouse = transit_warehouse
-		si.insert()
-		si.submit()
 
 		pi = make_internal_transfer_invoice()
 		create_landed_cost_voucher("Purchase Invoice", pi.name, pi.company, charges=50)
@@ -4778,6 +4772,21 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		pr.items[0].qty = pr.items[0].received_qty = 4
 		pr.submit()
 		self.assertFalse(make_purchase_receipt_from_pi(pi.name).items)
+
+	def test_purchase_receipt_from_invoice_after_update_stock_turned_off(self):
+		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import (
+			make_purchase_receipt as make_purchase_receipt_from_pi,
+		)
+
+		pi = make_purchase_invoice(update_stock=1, qty=5, do_not_submit=True)
+		self.assertEqual(pi.items[0].received_qty, 5)
+
+		pi.update_stock = 0
+		pi.save()
+		pi.submit()
+
+		pr = make_purchase_receipt_from_pi(pi.name)
+		self.assertEqual(pr.items[0].qty, 5)
 
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_common_party_accounting": True})
 	def test_purchase_invoice_return_common_party_je_has_no_negative_amounts(self):

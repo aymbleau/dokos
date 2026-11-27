@@ -66,6 +66,8 @@ class Campaign(Document):
 			self.name = self.campaign_name
 		elif campaign_naming == "Naming Series":
 			set_name_by_naming_series(self)
+		else:
+			self.name = set_name_from_naming_options(frappe.get_meta(self.doctype).autoname, self)
 
 
 @frappe.whitelist()

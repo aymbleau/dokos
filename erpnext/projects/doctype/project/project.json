@@ -47,6 +47,9 @@
   "notes",
   "costing_tab",
   "costing_dashboard",
+  "cost_estimate_section",
+  "cost_estimate",
+  "cost_by_type_html",
   "project_details",
   "total_costing_amount",
   "total_purchase_cost",
@@ -559,24 +562,6 @@
    "label": "Budgets"
   },
   {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "costing_dashboard",
-   "fieldtype": "Vue Component",
-   "label": "Costing Dashboard",
-   "options": "erpnext.project_costing"
-  },
-  {
-   "fieldname": "budgets_tab",
-   "fieldtype": "Tab Break",
-   "label": "Budgets"
-  },
-  {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "budgets_html",
-   "fieldtype": "HTML",
-   "label": "Budgets"
-  },
-  {
    "fieldname": "monitor_progress_tab",
    "fieldtype": "Tab Break",
    "label": "Progress updates"
@@ -625,7 +610,7 @@
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2026-11-19 12:00:00.000000",
+ "modified": "2026-11-22 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",

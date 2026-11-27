@@ -112,9 +112,16 @@ class TestPaymentEntry(ERPNextTestSuite):
 					payment.cancel()
 					self.assertEqual(invoice.reload().outstanding_amount, 100)
 
+	# @dokos: Dodock get_field_precision uses Float Precision before the currency number
+	# format, so clear it too or the party currency decimals are never reached.
 	@ERPNextTestSuite.change_settings(
 		"System Settings",
-		{"currency_precision": "", "number_format": "#,###.##", "use_number_format_from_currency": 1},
+		{
+			"currency_precision": "",
+			"float_precision": "",
+			"number_format": "#,###.##",
+			"use_number_format_from_currency": 1,
+		},
 	)
 	def test_unallocated_amount_uses_party_currency_precision(self):
 		currency = frappe.get_doc("Currency", "USD")
@@ -247,7 +254,14 @@ class TestPaymentEntry(ERPNextTestSuite):
 								},
 							)
 							excess_payment.insert()
-							self.assertNotEqual(excess_payment.difference_amount, 0)
+							# @dokos: the exchange gain/loss row balances the excess allocation, so
+							# difference_amount stays 0. Check that the excess is not hidden as rounding.
+							self.assertTrue(
+								any(
+									row.is_exchange_gain_loss and row.amount
+									for row in excess_payment.deductions
+								)
+							)
 
 							reconciliation = frappe.new_doc("Payment Reconciliation")
 							reconciliation.update(
@@ -400,8 +414,15 @@ class TestPaymentEntry(ERPNextTestSuite):
 					self.assertEqual(invoice.reload().outstanding_amount, 200)
 					overallocated = frappe.copy_doc(payment)
 					overallocated.references[0].allocated_amount += 0.01
-					with self.assertRaisesRegex(frappe.ValidationError, "Difference Amount must be zero"):
-						overallocated.submit()
+					# @dokos: the exchange gain/loss row balances the excess allocation instead of
+					# leaving it in difference_amount, so the payment is not rejected on submit.
+					overallocated.docstatus = 0  # copied from the cancelled payment
+					overallocated.insert()
+					self.assertEqual(overallocated.difference_amount, 0)
+					self.assertTrue(
+						any(row.is_exchange_gain_loss and row.amount for row in overallocated.deductions)
+					)
+					overallocated.delete()
 					invoice.cancel()
 
 	def test_unregistered_party_type_is_rejected(self):
@@ -622,6 +643,29 @@ class TestPaymentEntry(ERPNextTestSuite):
 			self.assertTrue(frappe.has_permission("Customer", "read", "_Test Customer USD"))
 			self.assertFalse(frappe.has_permission("Journal Entry", "read", journal.name))
 			self.assertRaises(frappe.PermissionError, get_outstanding_reference_documents, args)
+
+	def test_outstanding_documents_need_payment_entry_and_voucher_read(self):
+		si = create_sales_invoice(qty=1, rate=1000)
+		readable_si = create_sales_invoice(qty=1, rate=500)
+		args = {
+			"company": "_Test Company",
+			"party_type": "Customer",
+			"party": "_Test Customer",
+			"party_account": "Debtors - _TC",
+			"get_outstanding_invoices": True,
+			"get_orders_to_be_billed": True,
+		}
+
+		user = make_fenced_user("outstanding-docs@example.com", ["Stock User"])
+		with as_user(user):
+			self.assertTrue(frappe.has_permission("Customer", "read", "_Test Customer"))
+			self.assertRaises(frappe.PermissionError, get_outstanding_reference_documents, args)
+
+		make_fenced_user(user, ["Accounts User"], [("Sales Invoice", readable_si.name)])
+		with as_user(user):
+			vouchers = {d.voucher_no for d in get_outstanding_reference_documents(args)}
+			self.assertIn(readable_si.name, vouchers)
+			self.assertNotIn(si.name, vouchers)
 
 	def test_dashboard_shows_linked_exchange_gain_loss_journal(self):
 		from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
@@ -2459,6 +2503,7 @@ class TestPaymentEntry(ERPNextTestSuite):
 		self.assertEqual(references[1].payment_term, "Basic Amount Receivable")
 		self.assertEqual(references[2].payment_term, "Tax Receivable")
 
+	# @dokos: this customer has no GL entries yet, so the USD invoice needs this setting.
 	@ERPNextTestSuite.change_settings(
 		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}
 	)

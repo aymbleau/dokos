@@ -10,6 +10,11 @@ from erpnext.accounts.report.utils import validate_date_range
 
 
 def execute(filters=None):
+	# @dokos: never trust a client-supplied invoice allow-list for report permissions.
+	filters = frappe._dict(filters or {})
+	filters.pop("permitted_invoices", None)
+	if is_restricted_user():
+		filters.permitted_invoices = get_permitted_invoices(filters)
 	validate_date_range(filters)
 
 	columns, data = [], []

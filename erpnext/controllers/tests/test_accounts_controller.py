@@ -2642,7 +2642,7 @@ class TestAccountsController(ERPNextTestSuite):
 	def test_document_naming_rule_based_on_posting_date(self):
 		frappe.new_doc(
 			"Document Naming Rule", document_type="Sales Invoice", prefix="SI-.MM.-.YYYY.-"
-		).submit()
+		).insert()  # @dokos: Document Naming Rule is not submittable; insert() as on v5-dev and develop
 		self.addCleanup(clear_doctype_map, "Document Naming Rule", "Sales Invoice")
 
 		si = create_sales_invoice(do_not_save=True)

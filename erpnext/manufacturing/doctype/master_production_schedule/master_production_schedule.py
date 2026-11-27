@@ -10,7 +10,10 @@ from frappe.query_builder.functions import IfNull
 from frappe.utils import add_days, cint, flt, get_link_to_form, getdate, parse_json
 
 from erpnext.manufacturing.doctype.bom.bom import validate_production_bom
-from erpnext.manufacturing.doctype.sales_forecast.sales_forecast import update_sales_forecast_status
+from erpnext.manufacturing.doctype.sales_forecast.sales_forecast import (
+	get_forecast_period,
+	update_sales_forecast_status,
+)
 from erpnext.stock.get_item_details import get_conversion_factor
 
 
@@ -540,24 +543,6 @@ class MasterProductionSchedule(Document):
 
 	def after_delete(self):
 		update_sales_forecast_status(self.sales_forecast)
-
-	def on_submit(self):
-		self.enqueue_mrp_creation()
-
-	def enqueue_mrp_creation(self):
-		frappe.enqueue_doc(
-			"Master Production Schedule",
-			self.name,
-			"make_mrp",
-			queue="long",
-			timeout=1800,
-			enqueue_after_commit=True,
-		)
-
-		frappe.msgprint(
-			_("MRP Log documents are being created in the background."),
-			alert=True,
-		)
 
 
 def get_own_lead_time(lead_time, qty, is_manufactured):

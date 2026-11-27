@@ -327,6 +327,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		duplicate = frappe.get_doc(doctype="Process Period Closing Voucher", parent_pcv=pcv.name)
 		# Allocate the name before the snapshot so naming-series locks cannot mask the duplicate check.
 		duplicate.set_new_name()
+		# the race needs data visible to a second connection, so this test commits for real
 		frappe.db.commit()  # nosemgrep
 		primary_connection = frappe.local.db
 		frappe.connect()

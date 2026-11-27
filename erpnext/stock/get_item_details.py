@@ -197,11 +197,8 @@ def _get_item_details(
 	for_validate = parse_json(for_validate)
 	overwrite_warehouse = parse_json(overwrite_warehouse)
 	item = frappe.get_cached_doc("Item", ctx.item_code)
-	# the supplier portal saves a Supplier Quotation with ignore_permissions
-	is_portal_quotation = (
-		isinstance(doc, Document) and doc.doctype == "Supplier Quotation" and doc.flags.ignore_permissions
-	)
-	if not is_portal_quotation:
+	# @dokos: trusted server-side saves include webshop and payment flows as well as supplier quotations.
+	if not is_privileged_item_details_call(doc):
 		item.check_permission()
 	validate_item_details(ctx, item)
 
@@ -445,6 +442,8 @@ def update_stock(ctx, out, doc=None, has_locked_rate=False):
 		elif ctx.get("doctype") == "Sales Invoice":
 			kwargs["against_sales_order"] = ctx.get("sales_order")
 
+		kwargs["sales_order_item"] = ctx.get("so_detail")
+
 		if ctx.get("ignore_serial_nos"):
 			kwargs["ignore_serial_nos"] = ctx.get("ignore_serial_nos")
 
@@ -454,7 +453,11 @@ def update_stock(ctx, out, doc=None, has_locked_rate=False):
 				out.update({"batch_no": batch_no, "actual_batch_qty": out.stock_qty})
 				if not has_locked_rate:
 					rate = _get_batch_based_item_price(
-						{"price_list": doc.get("selling_price_list"), "uom": out.uom, "batch_no": batch_no},
+						{
+							"price_list": doc.get("selling_price_list") if doc else ctx.price_list,
+							"uom": out.uom,
+							"batch_no": batch_no,
+						},
 						out.item_code,
 					)
 					if rate:
@@ -481,7 +484,8 @@ def set_serial_nos_for_outward(ctx, out, kwargs, doc):
 	if out.has_batch_no and batch_no:
 		kwargs["batches"] = [batch_no]
 
-	kwargs["ignore_serial_nos"] = [*(kwargs.get("ignore_serial_nos") or []), *get_used_serial_nos(doc)]
+	used_serial_nos = get_used_serial_nos(doc) if doc else []
+	kwargs["ignore_serial_nos"] = [*(kwargs.get("ignore_serial_nos") or []), *used_serial_nos]
 	serial_nos = get_serial_nos_for_outward(kwargs)
 	out["serial_no"] = "\n".join(serial_nos[: cint(out.stock_qty)])
 
@@ -1120,6 +1124,11 @@ def _get_item_tax_template(
 	if for_validate:
 		return category_templates
 
+	# @dokos: only rows of the transaction's tax category are candidates
+	taxes = [tax for tax in taxes if cstr(tax.tax_category) == cstr(ctx.get("tax_category"))]
+	if not taxes:
+		return None
+
 	# do not change if already a valid template
 	if ctx.get("item_tax_template") in (category_templates or {t.item_tax_template for t in taxes}):
 		out.item_tax_template = ctx.get("item_tax_template")
@@ -1129,44 +1138,6 @@ def _get_item_tax_template(
 		out.item_tax_template = category_templates[0]
 		return category_templates[0]
 	return None
-
-
-def get_applicable_item_taxes(ctx, taxes) -> list:
-	validation_date = getdate(ctx.get("bill_date") or ctx.get("posting_date") or ctx.get("transaction_date"))
-	applicable_taxes = []
-	for tax in taxes:
-		disabled, tax_company = frappe.get_cached_value(
-			"Item Tax Template", tax.item_tax_template, ["disabled", "company"]
-		)
-		if (
-			not disabled
-			and tax_company == ctx["company"]
-			and get_item_tax_valid_from(tax) <= validation_date
-			and is_within_valid_range(ctx, tax)
-		):
-			applicable_taxes.append(tax)
-
-	return applicable_taxes
-
-
-def get_latest_item_taxes(taxes) -> list:
-	latest_priority = {}
-	latest_taxes = []
-	for tax in sorted(taxes, key=get_item_tax_priority, reverse=True):
-		priority = get_item_tax_priority(tax)
-		key = (tax.get("parenttype"), tax.get("parent"), cstr(tax.tax_category))
-		if latest_priority.setdefault(key, priority) == priority:
-			latest_taxes.append(tax)
-
-	return latest_taxes
-
-
-def get_item_tax_priority(tax) -> tuple:
-	return get_item_tax_valid_from(tax), flt(tax.maximum_net_rate) > 0
-
-
-def get_item_tax_valid_from(tax) -> datetime.date:
-	return getdate(tax.valid_from) if tax.valid_from else datetime.date.min
 
 
 def get_applicable_item_taxes(ctx, taxes) -> list:
@@ -1235,14 +1206,15 @@ def is_within_valid_range(ctx: ItemDetailsCtx, tax) -> bool:
 
 
 @frappe.whitelist()
-def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = None, as_json=True):
+def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = None, as_json: bool = True):
 	if tax_template:
 		erpnext.require_permission("Item Tax Template", tax_template, "select")
 
 	return _get_item_tax_map(doc=doc, tax_template=tax_template, as_json=as_json)
 
 
-def _get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = None, as_json=True):
+def _get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = None, as_json: bool = True):
+	# @dokos: tax maps carry row metadata in a list, not an account-to-rate dict.
 	doc = parse_json(doc)
 	item_tax_map = []
 	added_tax_accounts = set()
@@ -2032,7 +2004,8 @@ def get_pos_profile(company: str, pos_profile: str | None = None, user: str | No
 
 
 @frappe.whitelist()
-def get_conversion_factor(item_code, uom, throw_if_missing: bool = False):
+# @dokos: keep the annotations, require_type_annotated_api_methods rejects untyped endpoints
+def get_conversion_factor(item_code: str | None, uom: str, throw_if_missing: bool = False):
 	item = frappe.get_cached_value(
 		"Item", item_code, ["variant_of", "stock_uom", "is_stock_item"], as_dict=True
 	)

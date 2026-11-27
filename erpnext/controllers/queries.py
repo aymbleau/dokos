@@ -772,7 +772,7 @@ def get_account_list(
 # @dokos: retain whitelisted argument validation.
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_blanket_orders(doctype, txt, searchfield, start, page_len, filters):
+def get_blanket_orders(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
 	from erpnext.selling.doctype.quotation.quotation import get_existing_customer_name
 
 	party = filters.get("party")
@@ -1024,7 +1024,9 @@ def get_batch_numbers(doctype: str, txt: str, searchfield: str, start: int, page
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def item_manufacturer_query(doctype, txt, searchfield, start, page_len, filters):
+def item_manufacturer_query(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict
+):
 	item_code = filters.get("item_code")
 	if not item_code or not isinstance(item_code, str):
 		return []
@@ -1129,7 +1131,7 @@ def get_doctypes_for_closing(
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_tax_template(doctype, txt, searchfield, start, page_len, filters):
+def get_tax_template(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
 	item_code = filters.get("item_code")
 	item_group = filters.get("item_group")
 	if not isinstance(item_code, str) or not isinstance(item_group, str | None):

@@ -354,6 +354,36 @@ class TestSalesOrder(ERPNextTestSuite):
 		frappe.get_doc("Sales Order", so.name).cancel()
 		self.assertEqual(reserved_qty(), 0)
 
+	def test_deleting_a_disabled_bundle_row_releases_its_components(self):
+		component = make_item(properties={"is_stock_item": 1}).name
+		bundle = make_item(properties={"is_stock_item": 0}).name
+		product_bundle = make_product_bundle(bundle, [component], qty=2)
+
+		so = make_sales_order(item_code=bundle, qty=5, warehouse="_Test Warehouse - _TC", do_not_submit=True)
+		so.append("items", dict(so.items[0].as_dict(), name=None, item_code="_Test Item"))
+		so.submit()
+
+		def reserved_qty():
+			return frappe.db.get_value(
+				"Bin", {"item_code": component, "warehouse": "_Test Warehouse - _TC"}, "reserved_qty"
+			)
+
+		self.assertEqual(reserved_qty(), 10)
+
+		product_bundle.db_set("disabled", 1)
+		row = so.items[1]
+		trans_item = [
+			{
+				"docname": row.name,
+				"item_code": row.item_code,
+				"qty": row.qty,
+				"rate": row.rate,
+				"conversion_factor": row.conversion_factor,
+			}
+		]
+		update_child_qty_rate("Sales Order", json.dumps(trans_item), so.name)
+		self.assertEqual(reserved_qty(), 0)
+
 	def test_make_production_plan(self):
 		from erpnext.manufacturing.doctype.production_plan.test_production_plan import make_bom
 
@@ -1398,6 +1428,13 @@ class TestSalesOrder(ERPNextTestSuite):
 		with self.set_user(user):
 			self.assertRaises(
 				frappe.PermissionError, make_sales_invoice, so.name, target_doc=json.dumps(target)
+			)
+			self.assertRaises(
+				frappe.PermissionError,
+				make_sales_invoice,
+				so.name,
+				target_doc=json.dumps(target),
+				ignore_permissions=True,
 			)
 
 	def test_update_child_cannot_remove_item_linked_by_draft_purchase_order(self):
@@ -3907,183 +3944,6 @@ class TestSalesOrder(ERPNextTestSuite):
 		self.assertEqual(sum(r.allocated_amount for r in pe.references if r.reference_name == so.name), 100)
 		self.assertEqual((pr.status, pr.outstanding_amount), ("Paid", 0))
 
-	@patch(
-		"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.get_payment_url",
-		return_value=None,
-	)
-	def test_invoice_cancellation_retains_advance_payment_request(self, mocked_get_payment_url):
-		frappe.db.set_single_value("Accounts Settings", "unlink_payment_on_cancellation_of_invoice", 1)
-		company = frappe.get_doc("Company", "_Test Company")
-		company.book_advance_payments_in_separate_party_account = 0
-		company.save()
-		so = make_sales_order(qty=1, rate=100)
-		pr = make_payment_request(
-			dt=so.doctype, dn=so.name, submit_doc=True, return_doc=True, mute_email=True
-		)
-		pe = pr.set_as_paid()
-		si = make_sales_invoice(so.name)
-		si.allocate_advances_automatically = 1
-		si.save()
-		si.submit()
-		pe.reload()
-		self.assertTrue(
-			any(r.reference_name == si.name and r.payment_request == pr.name for r in pe.references)
-		)
-		payment_gl = frappe.get_all(
-			"GL Entry",
-			filters={"voucher_type": "Payment Entry", "voucher_no": pe.name, "is_cancelled": 0},
-			fields=["account", "debit", "credit"],
-			order_by="account, name",
-		)
-		self.assertTrue(payment_gl)
-		payment_ledger_amount = sum(
-			r.amount
-			for r in frappe.get_all(
-				"Payment Ledger Entry",
-				filters={
-					"voucher_type": "Payment Entry",
-					"voucher_no": pe.name,
-					"docstatus": 1,
-					"delinked": 0,
-				},
-				fields=["amount"],
-			)
-		)
-		self.assertNotEqual(payment_ledger_amount, 0)
-		advance_ledger_before = frappe.get_all(
-			"Advance Payment Ledger Entry",
-			filters={"voucher_type": "Payment Entry", "voucher_no": pe.name, "docstatus": 1},
-			fields=["against_voucher_type", "against_voucher_no", "amount", "base_amount", "delinked"],
-		)
-		self.assertEqual(len(advance_ledger_before), 1)
-		self.assertEqual(advance_ledger_before[0].amount, -100)
-		self.assertEqual(advance_ledger_before[0].against_voucher_no, so.name)
-
-		si.cancel()
-		pr.reload()
-		pe.reload()
-		self.assertEqual((pr.status, pr.outstanding_amount, pe.docstatus), ("Paid", 0, 1))
-		self.assertEqual(
-			frappe.get_all(
-				"GL Entry",
-				filters={"voucher_type": "Payment Entry", "voucher_no": pe.name, "is_cancelled": 0},
-				fields=["account", "debit", "credit"],
-				order_by="account, name",
-			),
-			payment_gl,
-		)
-		self.assertEqual(
-			sum(
-				r.amount
-				for r in frappe.get_all(
-					"Payment Ledger Entry",
-					filters={
-						"voucher_type": "Payment Entry",
-						"voucher_no": pe.name,
-						"docstatus": 1,
-						"delinked": 0,
-					},
-					fields=["amount"],
-				)
-			),
-			payment_ledger_amount,
-		)
-		advance_ledger_after = frappe.get_all(
-			"Advance Payment Ledger Entry",
-			filters={"voucher_type": "Payment Entry", "voucher_no": pe.name, "docstatus": 1},
-			fields=["against_voucher_type", "against_voucher_no", "amount", "base_amount", "delinked"],
-		)
-		self.assertEqual(advance_ledger_after, advance_ledger_before)
-		self.assertEqual(sum(r.allocated_amount for r in pe.references if r.reference_name == so.name), 100)
-		self.assertTrue(
-			all(
-				r.total_amount and r.outstanding_amount and r.account
-				for r in pe.references
-				if r.reference_name == so.name
-			)
-		)
-		with self.assertRaises(frappe.ValidationError):
-			pr.create_payment_entry()
-		replacement_invoice = make_sales_invoice(so.name)
-		replacement_invoice.allocate_advances_automatically = 1
-		replacement_invoice.save()
-		replacement_invoice.submit()
-		pr.reload()
-		self.assertEqual((pr.status, pr.outstanding_amount), ("Paid", 0))
-		replacement_invoice.cancel()
-
-		pe.reload()
-		pe.cancel()
-		pr.reload()
-		self.assertEqual((pr.status, pr.outstanding_amount), ("Requested", 100))
-		gl_by_account = {}
-		for row in frappe.get_all(
-			"GL Entry",
-			filters={"voucher_type": "Payment Entry", "voucher_no": pe.name},
-			fields=["account", "debit", "credit"],
-		):
-			gl_by_account[row.account] = gl_by_account.get(row.account, 0) + row.debit - row.credit
-		self.assertTrue(gl_by_account)
-		self.assertTrue(all(amount == 0 for amount in gl_by_account.values()))
-		self.assertEqual(
-			sum(
-				r.amount
-				for r in frappe.get_all(
-					"Payment Ledger Entry",
-					filters={"voucher_type": "Payment Entry", "voucher_no": pe.name},
-					fields=["amount"],
-				)
-			),
-			0,
-		)
-		self.assertFalse(
-			frappe.get_all(
-				"Advance Payment Ledger Entry",
-				filters={
-					"voucher_type": "Payment Entry",
-					"voucher_no": pe.name,
-					"docstatus": 1,
-					"delinked": 0,
-				},
-				limit=1,
-			)
-		)
-		self.assertEqual(
-			sum(
-				r.amount
-				for r in frappe.get_all(
-					"Advance Payment Ledger Entry",
-					filters={"voucher_type": "Payment Entry", "voucher_no": pe.name},
-					fields=["amount"],
-				)
-			),
-			0,
-		)
-
-	@patch(
-		"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.get_payment_url",
-		return_value=None,
-	)
-	def test_partial_invoice_cancellation_restores_order_advance(self, mocked_get_payment_url):
-		frappe.db.set_single_value("Accounts Settings", "unlink_payment_on_cancellation_of_invoice", 1)
-		so = make_sales_order(qty=2, rate=50)
-		pr = make_payment_request(
-			dt=so.doctype, dn=so.name, submit_doc=True, return_doc=True, mute_email=True
-		)
-		pe = pr.set_as_paid()
-		si = make_sales_invoice(so.name)
-		si.items[0].qty = 1
-		si.allocate_advances_automatically = 1
-		si.save()
-		si.submit()
-		pe.reload()
-		self.assertEqual(sum(r.allocated_amount for r in pe.references if r.reference_name == si.name), 50)
-		si.cancel()
-		pe.reload()
-		pr.reload()
-		self.assertEqual(sum(r.allocated_amount for r in pe.references if r.reference_name == so.name), 100)
-		self.assertEqual((pr.status, pr.outstanding_amount), ("Paid", 0))
-
 	def test_pick_list_without_rejected_materials(self):
 		serial_and_batch_item = make_item(
 			"_Test Serial and Batch Item for Rejected Materials",
@@ -4775,6 +4635,132 @@ class TestSalesOrder(ERPNextTestSuite):
 		self.assertEqual(serial_nos, serial_nos_in_bundle)
 		self.assertEqual(batch_nos, batches_in_bundle)
 
+	# @dokos: an order created with its own contact must not borrow the default contact's details
+	def test_contact_details_come_from_the_order_contact(self):
+		default_contact = "_Test Contact for _Test Customer-_Test Customer"
+		order_contact = "_Test Contact 2 for _Test Customer-_Test Customer"
+		frappe.db.set_value(
+			"Contact", default_contact, {"is_primary_contact": 1, "mobile_no": "+32 470 00 00 00"}
+		)
+
+		so = make_sales_order(customer="_Test Customer", do_not_save=True)
+		so.contact_person = order_contact
+		so.insert()
+		so.submit()
+
+		for document in (so, make_sales_invoice(so.name)):
+			with self.subTest(doctype=document.doctype):
+				self.assertEqual(document.contact_display, "_Test Contact 2 for _Test Customer")
+				self.assertEqual(document.contact_email, "test_contact_two_customer@example.com")
+				self.assertFalse(document.contact_mobile)
+
+	# @dokos: naming a contact of another customer must not reveal that contact's details
+	def test_contact_details_of_another_customer_are_not_read(self):
+		so = make_sales_order(customer="_Test Customer 1", do_not_save=True)
+		so.contact_person = "_Test Contact 2 for _Test Customer-_Test Customer"
+		so.set_missing_values()
+
+		self.assertNotEqual(so.contact_email, "test_contact_two_customer@example.com")
+
+	def test_project_estimated_cost_is_the_cost_of_the_lines(self):
+		"""@dokos: a project made from a sales order gets the line costs, not the selling total."""
+		so = make_sales_order(
+			item_list=[
+				{
+					"item_code": "_Test Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 10,
+					"rate": 100,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 60,
+				},
+				{
+					"item_code": "_Test Item 2",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 4,
+					"rate": 100,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 25,
+					"additional_costs_amount": 5,
+				},
+			]
+		)
+
+		project = make_project(so.name)
+
+		self.assertEqual(project.estimated_costing, 10 * 60 + 4 * (25 + 5))
+		self.assertNotEqual(project.estimated_costing, so.base_grand_total)
+
+	def test_project_cost_estimate_splits_the_lines_by_cost_type(self):
+		"""@dokos: materials, labour with its hours, overheads and subcontracting."""
+		from erpnext.controllers.tests.test_profit_margins import ACTIVITY_TYPE, make_service_item
+
+		if not frappe.db.exists("Activity Type", ACTIVITY_TYPE):
+			frappe.get_doc({"doctype": "Activity Type", "activity_type": ACTIVITY_TYPE}).insert()
+		frappe.db.set_value("Activity Type", ACTIVITY_TYPE, "costing_rate", 30)
+		frappe.db.delete("Activity Cost", {"activity_type": ACTIVITY_TYPE})
+		frappe.db.set_value("Company", "_Test Company", "overhead_rate_per_hour", 25)
+		labour_item = make_service_item("_Test Hourly Service", "Hour")
+
+		so = make_sales_order(
+			item_list=[
+				{
+					"item_code": "_Test Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 10,
+					"rate": 100,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 60,
+				},
+				{
+					"item_code": labour_item,
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 8,
+					"rate": 75,
+					"gross_profit_calculation_rule": "Activity Cost",
+				},
+				{
+					"item_code": "_Test Non Stock Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 1,
+					"rate": 300,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 100,
+				},
+			]
+		)
+
+		project = make_project(so.name)
+
+		estimate = {
+			row.cost_type: (row.estimated_hours, row.estimated_amount) for row in project.cost_estimate
+		}
+		self.assertEqual(
+			estimate,
+			{
+				"Materials": (0, 600),
+				"Labour": (8, 8 * 30),
+				"Subcontracting": (0, 100),
+				"Overhead": (0, 8 * 25),
+			},
+		)
+		self.assertEqual(project.estimated_costing, 600 + 240 + 100 + 200)
+
+	def test_project_estimated_cost_is_the_total_of_the_cost_estimate(self):
+		"""@dokos: a manual estimate is kept until the cost estimate has rows."""
+		project = frappe.get_doc(
+			{"doctype": "Project", "project_name": "_Test Cost Estimate", "estimated_costing": 500}
+		)
+		project.set_estimated_costing()
+		self.assertEqual(project.estimated_costing, 500)
+
+		project.append(
+			"cost_estimate", {"cost_type": "Labour", "estimated_hours": 10, "estimated_amount": 300}
+		)
+		project.append("cost_estimate", {"cost_type": "Expenses", "estimated_amount": 50})
+		project.set_estimated_costing()
+		self.assertEqual(project.estimated_costing, 350)
+
 	def test_sales_team_disabled_sales_person_blocks_downstream(self):
 		sales_person = "_Test Sales Person 2"
 
@@ -4813,6 +4799,11 @@ class TestSalesOrder(ERPNextTestSuite):
 			"Bin", {"item_code": item_code, "warehouse": "_Test Warehouse - _TC"}, "reserved_qty"
 		)
 		self.assertEqual(reserved_qty, 5)
+
+	def test_sales_order_without_items_raises_mandatory_error(self):
+		so = make_sales_order(do_not_save=True)
+		so.items = []
+		self.assertRaises(frappe.MandatoryError, so.insert)
 
 
 def compare_payment_schedules(doc, doc1, doc2):

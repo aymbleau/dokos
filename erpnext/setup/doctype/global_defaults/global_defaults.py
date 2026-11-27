@@ -77,6 +77,8 @@ class GlobalDefaults(Document):
 
 		self.toggle_rounded_total()
 		self.toggle_in_words()
+		if self.has_value_changed("disable_rounded_total"):
+			self.set_disable_rounded_total_on_pos_profiles()
 
 	@frappe.whitelist()
 	def get_defaults(self):
@@ -125,18 +127,7 @@ class GlobalDefaults(Document):
 		self.disable_in_words = cint(self.disable_in_words)
 
 		# Make property setters to hide in words fields
-		for doctype in (
-			"Quotation",
-			"Sales Order",
-			"Sales Invoice",
-			"Delivery Note",
-			"Supplier Quotation",
-			"Purchase Order",
-			"Purchase Invoice",
-			"Purchase Receipt",
-			"Payment Entry",
-			"Subcontracting Receipt",
-		):
+		for doctype in IN_WORDS_DOCTYPES:
 			make_property_setter(
 				doctype,
 				"in_words",
@@ -146,8 +137,8 @@ class GlobalDefaults(Document):
 				validate_fields_for_doctype=False,
 			)
 
-			# Payment Entry and Subcontracting Receipt keep their standard print visibility
-			if doctype in ("Payment Entry", "Subcontracting Receipt"):
+			# @dokos: Only rounded-total doctypes have their print visibility controlled here.
+			if doctype not in ROUNDED_TOTAL_DOCTYPES:
 				continue
 
 			make_property_setter(

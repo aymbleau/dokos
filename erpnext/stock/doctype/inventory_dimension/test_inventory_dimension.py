@@ -341,7 +341,7 @@ class TestInventoryDimension(ERPNextTestSuite):
 			frappe.db.get_value("Stock Entry", stock_entry.name, "remarks"), "Changed by condition"
 		)
 
-	def test_check_mandatory_depends_on_backend(self):
+	def test_check_mandatory_depends_on_dimensions(self):
 		doc = create_inventory_dimension(
 			reference_document="Pallet",
 			type_of_transaction="Outward",

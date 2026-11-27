@@ -218,6 +218,8 @@ class TestSalesInvoice(ERPNextTestSuite):
 		terms.save()
 		invoice.before_print(frappe._dict())
 		self.assertFalse(invoice.terms)
+		# @dokos: submit writes the invoice again (rename on submit), so the in-memory copy is stale
+		invoice.reload()
 		invoice.cancel()
 		invoice.before_print(frappe._dict())
 		self.assertFalse(invoice.terms)
@@ -3434,6 +3436,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 							self.assertEqual(
 								get_deferred_revenue_returns(invoice)[invoice.items[0].name].amount, 100
 							)
+							second_credit_note.reload()  # renamed on submit
 							second_credit_note.cancel()
 
 						process = (
@@ -3464,6 +3467,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 							with self.assertRaisesRegex(
 								frappe.ValidationError, "before cancelling this credit note"
 							):
+								credit_note.reload()  # renamed on submit
 								credit_note.cancel()
 							credit_note.reload()
 
@@ -3476,6 +3480,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 							else:
 								journal.delete()
 						process.cancel()
+						credit_note.reload()  # renamed on submit
 						credit_note.cancel()
 						self.assertEqual(get_deferred_revenue_returns(invoice), {})
 						book_deferred_income_or_expense(invoice, None, "2019-03-31")
@@ -3524,6 +3529,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 					[invoice.items[0].income_account],
 				)
 				self.assertEqual(get_deferred_revenue_returns(invoice), {})
+				credit_note.reload()  # renamed on submit
 				credit_note.cancel()
 
 	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
@@ -3583,6 +3589,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 		self.assertEqual(
 			set(get_deferred_revenue_returns(invoice)), {item.name for item in invoice.items[5:]}
 		)
+		credit_note.reload()  # renamed on submit
 		credit_note.cancel()
 
 	def test_deferred_revenue_missing_account(self):
@@ -5026,6 +5033,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 		self.assertEqual(frappe.db.get_value("Sales Order Item", so_detail, "billed_amt"), 1350)
 
 		# cancelling a return adds the billing back, so it is still checked
+		return_si.reload()
 		with self.assertRaises(OverAllowanceError):
 			return_si.cancel()
 
@@ -5079,6 +5087,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 		return_si.submit()
 		self.assertEqual(frappe.db.get_value("Sales Order Item", so_detail, "billed_amt"), 1500)
 
+		return_si.reload()
 		return_si.cancel()
 		self.assertEqual(return_si.docstatus, 2)
 		self.assertEqual(frappe.db.get_value("Sales Order Item", so_detail, "billed_amt"), 1500)

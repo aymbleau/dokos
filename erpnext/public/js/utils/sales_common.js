@@ -69,6 +69,13 @@ erpnext.sales_common = {
 					});
 				}
 
+				// @dokos: only the company's own bank accounts can be printed on the document
+				if (this.frm.fields_dict.bank_account) {
+					this.frm.set_query("bank_account", (doc) => {
+						return { filters: { company: doc.company, is_company_account: 1, disabled: 0 } };
+					});
+				}
+
 				if (!this.frm.fields_dict["items"]) {
 					return;
 				}
@@ -808,7 +815,7 @@ erpnext.sales_common = {
 					) {
 						const rate = this.row_rate_from_stock_uom_cost_rate(
 							item,
-							item.unit_cost_price * (1 + item.gross_profit_percentage / 100)
+							item.unit_cost_price * (1 + item.gross_profit_percentage / 100),
 						);
 
 						if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
@@ -842,7 +849,7 @@ erpnext.sales_common = {
 					) {
 						const rate = this.row_rate_from_stock_uom_cost_rate(
 							item,
-							(item.unit_cost_price / (100 - item.markup_percentage)) * 100
+							(item.unit_cost_price / (100 - item.markup_percentage)) * 100,
 						);
 						if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
 							erpnext.selling.do_not_update_rate = true;

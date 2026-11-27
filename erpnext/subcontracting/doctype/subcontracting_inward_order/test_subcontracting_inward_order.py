@@ -70,6 +70,22 @@ class IntegrationTestSubcontractingInwardOrder(ERPNextTestSuite):
 
 		self.assertFalse(frappe.db.exists("Stock Reservation Entry", reservation))
 
+	def test_delivery_cancel_reopens_only_its_own_reservation(self):
+		self.assertEqual(cancel_one_of_two_deliveries(-1), [(3, 3), (2, 0)])
+
+	def test_first_delivery_cancel_reopens_only_its_own_reservation(self):
+		self.assertEqual(cancel_one_of_two_deliveries(0), [(3, 0), (2, 2)])
+
+	def test_delivery_cancel_replays_an_earlier_cancelled_delivery(self):
+		scio = make_scio_with_two_manufactures()
+		first = make_delivery_of_qty(scio, 3)
+		second = make_delivery_of_qty(scio, 2)
+		first.cancel()
+		make_delivery_of_qty(scio, 3)
+		second.cancel()
+
+		self.assertEqual(get_delivered_reservations(scio), [(3, 3), (2, 0)])
+
 	def test_customer_provided_item_cost_field(self):
 		so, scio = create_so_scio()
 
@@ -2100,22 +2116,6 @@ class IntegrationTestSubcontractingInwardOrder(ERPNextTestSuite):
 				[list(row) for row in get_fg_reference_names(*args, {"parent": scio.name})], expected
 			)
 
-		so, scio = create_so_scio()
-		args = ("Subcontracting Inward Order Item", "", "name", 0, 20)
-		expected = [[scio.items[0].name, scio.items[0].item_code, scio.items[0].delivery_warehouse]]
-		outside = make_company_fenced_user("scio-fg-outside@example.com", ["Stock User"], OTHER_COMPANY)
-		inside = make_company_fenced_user("scio-fg-inside@example.com", ["Stock User"], "_Test Company")
-
-		with as_user(outside):
-			with self.assertRaises(frappe.PermissionError):
-				get_fg_reference_names(*args, {"parent": scio.name})
-			self.assertEqual(get_fg_reference_names(*args, {"parent": ["like", "%"]}), [])
-
-		with as_user(inside):
-			self.assertEqual(
-				[list(row) for row in get_fg_reference_names(*args, {"parent": scio.name})], expected
-			)
-
 
 def create_manufactured_so_scio():
 	so, scio = create_so_scio()
@@ -2202,6 +2202,20 @@ def receive_customer_material(scio, rm_item, qty, rate):
 	rm_in.submit()
 	scio.reload()
 	return rm_in
+
+
+def make_work_order_with_extra_material():
+	"""Receive 7 Basic RM for an order that needs 5 and make one Work Order for all of it."""
+	so, scio = create_so_scio()
+	rm_in = frappe.new_doc("Stock Entry").update(scio.make_rm_stock_entry_inward())
+	next(row for row in rm_in.items if row.item_code == "Basic RM").qty = 7
+	rm_in.submit()
+	scio.reload()
+	wo = frappe.get_doc("Work Order", scio.make_work_order()[0])
+	wo.skip_transfer = 1
+	wo.required_items[-1].source_warehouse = "Stores - _TC"
+	wo.submit()
+	return scio, wo
 
 
 def create_so_scio(service_item="Service Item 1", fg_item="Basic FG Item"):

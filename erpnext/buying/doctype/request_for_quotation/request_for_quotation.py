@@ -450,7 +450,7 @@ class RequestforQuotation(BuyingController):
 
 
 @frappe.whitelist(methods=["POST"])
-def send_supplier_emails(rfq_name):
+def send_supplier_emails(rfq_name: str):  # @dokos: typed API validation
 	check_portal_enabled("Request for Quotation")
 	rfq = frappe.get_doc("Request for Quotation", rfq_name, check_permission="write")
 	if rfq.docstatus == 1:
