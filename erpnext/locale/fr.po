@@ -91215,6 +91215,7 @@ msgid "Tesla"
 msgstr "Tesla"
 
 #: erpnext/regional/doctype/myunisoft_connection/myunisoft_connection.js:8
+#: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
 msgid "Test connection"
 msgstr "Tester la connexion"
 
@@ -107924,10 +107925,6 @@ msgstr "Société {0}"
 #, python-format
 msgid "checked {0}"
 msgstr "vérifié {0}"
-
-#: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
-msgid "Test connection"
-msgstr "Tester la connexion"
 
 #: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
 msgid "View settings"
