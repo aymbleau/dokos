@@ -522,6 +522,11 @@ Subcontracting (Purchase Order)
 
 Payment Entry extras
 - get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
+- "Get Outstanding" warns on a reversed payment type over an invoice balance; the PR #69626
+  port dropped the call from the rewritten fetch callback
+                                                            -> HERE (TestDokosReversedPaymentTypeWarning)
+- unreconciled_from/to_amount and unreconciled_amount stay in field_order (PR #69626 port
+  dropped them again)                                      -> HERE (TestDokosPaymentEntryOverviewUX)
 - mode of payment priority (documents paid > party > company incoming/outgoing default) and
   the block on references using different modes of payment (#613)
                                                             -> HERE (TestDokosDefaultModeOfPayment)
