@@ -16,6 +16,7 @@ BOOT_COMPANY_FIELDS = (
 	"default_currency",
 	"country",
 	"default_letter_head",
+	"default_letter_head_report",  # @dokos: fork-only field
 	"enable_perpetual_inventory",
 )
 READABLE_COMPANY_FIELDS = (
@@ -74,7 +75,16 @@ def boot_session(bootinfo):
 			frappe.get_single_value("Selling Settings", "allow_sales_order_creation_for_expired_quotation")
 		)
 
-		bootinfo.docs += get_boot_companies()
+		# @dokos: still read client-side (sales_invoice.js, bank_reconciliation_statement.js) on v5
+		bootinfo.sysdefaults.default_payment_days = cint(
+			frappe.db.get_single_value("Accounts Settings", "default_payment_days")
+		)
+
+		bootinfo.sysdefaults.default_bank_account_name = frappe.db.get_value(
+			"Bank Account",
+			{"is_default": 1, "is_company_account": 1, "company": get_default_company()},
+			"name",
+		)
 
 		bootinfo.docs += get_boot_companies()
 
@@ -93,6 +103,17 @@ def boot_session(bootinfo):
 			"Accounts Settings", "default_ageing_range"
 		)
 		bootinfo.sysdefaults.repost_allowed_doctypes = frappe.get_hooks("repost_allowed_doctypes")
+
+
+# @dokos: tells the linked transaction cards (erpnext.utils.timeline_amounts) to show the amount incl. taxes
+def set_linked_transaction_amounts(bootinfo):
+	for settings, key in (
+		("Selling Settings", "show_amount_with_tax_in_linked_sales_transactions"),
+		("Buying Settings", "show_amount_with_tax_in_linked_purchase_transactions"),
+	):
+		bootinfo.sysdefaults[key] = cint(
+			frappe.get_single_value(settings, "show_amount_with_tax_in_linked_transactions")
+		)
 
 
 def get_boot_companies():
