@@ -452,13 +452,18 @@ Stock / product bundle
   / MR !14846 added the Delivery Note button under upstream's "Get Items From" -> second dropdown)
   -> inline // @dokos in stock/doctype/purchase_receipt/purchase_receipt.js
 - Serial and Batch Bundle follows a name_after_submit voucher's submit rename (db_set link
-  never evicts the dynamic-link cache; MR !12249 CI)      -> HERE (TestDokosBundleFollowsSubmitRename)
+  never evicts the dynamic-link cache; MR !12249 CI; PR #69703 / MR !16202 dropped the eviction
+  and rename_serial_and_batch_entries when splitting the controller)
+  -> HERE (TestDokosBundleFollowsSubmitRename)
 - Serial and Batch Entry.voucher_no (Data) of an already-submitted bundle follows the same rename
   through the after_rename hook rename_serial_and_batch_entries (POS closing; PR #65322 / MR !14856
   copies the draft voucher_no to the entries)            -> HERE (TestDokosBundleFollowsSubmitRename)
 - Serial and Batch Bundle "Total quantity ... in the {4} # {5}" error translates the voucher type
-  (PR #65497 / MR !14955 took the upstream raw DocType name) -> HERE
-  (TestDokosBundleQtyMismatchTranslatesVoucherType)
+  (PR #65497 / MR !14955 took the upstream raw DocType name; PR #69703 / MR !16202 moved it to
+  services/voucher_link.py and dropped it again)  -> HERE (TestDokosBundleQtyMismatchTranslatesVoucherType)
+- Serial and Batch Bundle submitted by the stock ledger is refused when its entries stay in draft
+  (dokos-only check; PR #69703 / MR !16202 moved submit_serial_and_batch_bundle to
+  serial_batch_bundle/ledger_posting.py without it) -> HERE (TestDokosBundleSubmitChecksEntries)
 - Stock exceptions live in erpnext.stock.exceptions, not the app-wide erpnext.exceptions
   upstream keeps them in (service extraction 980205dfd5) -- every port of an upstream file
   that raises/catches them lands an unresolvable import; hit again by PR #60147 / MR !13057
@@ -1797,6 +1802,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosBundleFollowsSubmitRename,
 	TestDokosBundleQtyMismatchTranslatesVoucherType,
 	TestDokosBundleReservation,  # @dokos
+	TestDokosBundleSubmitChecksEntries,
 	TestDokosGetItemDetailsPermission,
 	TestDokosItemFormLayout,
 	TestDokosMaterialRequestSalesOrderQty,
@@ -1885,6 +1891,7 @@ __all__ = [
 	"TestDokosBomStockAnalysis",
 	"TestDokosBundleFollowsSubmitRename",
 	"TestDokosBundleQtyMismatchTranslatesVoucherType",
+	"TestDokosBundleSubmitChecksEntries",
 	"TestDokosCallSummaryWithoutCallType",
 	"TestDokosCashFlowForecastWiring",
 	"TestDokosChequePrintFormat",
