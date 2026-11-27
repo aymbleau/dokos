@@ -1,3 +1,10 @@
+{%
+	/* Show the description as plain text. A space after each line break or block end keeps
+	paragraphs and list items apart. No backslashes: the bundler drops them from templates. */
+	const task_text = (html) => frappe.utils.escape_html(
+		frappe.utils.html2text(cstr(html).replace(/<br *[/]?>|<[/](p|div|li|h[1-6])>/gi, "$& "))
+	);
+%}
 <div class="open-activities">
 	<div class="new-btn pb-3">
 		<span>
@@ -20,6 +27,7 @@
 			<div class="open-section-head">
 				<span>{{ __("Open Tasks") }}</span>
 			</div>
+			<!-- @dokos: keep the task history layout and assignee avatars when porting upstream changes. -->
 			{% if (tasks.length) { %}
 			{% for(var i=0, l=tasks.length; i<l; i++) { %} <div class="single-activity">
 				{% if(tasks[i].date || tasks[i].allocated_to) { %}
@@ -43,7 +51,7 @@
 				<div class="pl-2 mb-2 mt-2">
 					<div class="label-area font-md">
 						<a href="/app/todo/{{ frappe.utils.escape_html(tasks[i].name) }}" title="{{ __('Open Task') }}">
-							{%= tasks[i].description %}
+							{%= task_text(tasks[i].description) %}
 						</a>
 					</div>
 				</div>
@@ -87,7 +95,7 @@
 				<div class="pl-2 mb-2 mt-2">
 					<div class="label-area font-md">
 						<a href="/app/todo/{{ frappe.utils.escape_html(t.name) }}" title="{{ __('Open Task') }}">
-							{%= t.description %}
+							{%= task_text(t.description) %}
 						</a>
 					</div>
 				</div>
