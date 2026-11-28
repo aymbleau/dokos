@@ -16,6 +16,7 @@ from .manufacturing import (
 	ceil_qty_if_uom_has_whole_number,
 	get_bom_items,
 	get_production_item_details,
+	get_secondary_item_qty,
 	get_secondary_items,
 )
 
@@ -368,8 +369,12 @@ class DisassembleStockEntry(BaseStockEntry):
 	def add_secondary_items(self):
 		# Secondary items will be removed from source warehouse
 
-		secondary_items = get_secondary_items(self.doc.bom_no, self.doc.work_order)
+		secondary_items = get_secondary_items(self.doc.bom_no, self.doc.work_order, self.doc.company)
 		for row in secondary_items:
+			row.qty = get_secondary_item_qty(row, self.doc.fg_completed_qty)
+			if row.qty <= 0:
+				continue
+
 			item_args = {}
 			fields = [
 				"item_code",
@@ -389,9 +394,6 @@ class DisassembleStockEntry(BaseStockEntry):
 			item_args["uom"] = item_args.get("uom") or item_args.get("stock_uom")
 			item_args["bom_secondary_item"] = row.get("name")
 
-			row.qty = row.qty * self.doc.fg_completed_qty
-			if row.get("process_loss_per"):
-				row.qty -= flt(row.qty * row.get("process_loss_per") / 100)
 			item_args["qty"] = ceil_qty_if_uom_has_whole_number(row.qty, item_args["uom"])
 
 			self.doc.append("items", item_args)

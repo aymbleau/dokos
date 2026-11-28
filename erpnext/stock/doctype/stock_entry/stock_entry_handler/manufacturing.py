@@ -8,6 +8,9 @@ from frappe.query_builder.functions import Coalesce, Max, NullIf, Sum
 from frappe.utils import ceil, cint, flt, get_link_to_form
 
 from erpnext.manufacturing.doctype.bom.bom import add_additional_cost
+from erpnext.manufacturing.doctype.bom.bom import (
+	get_secondary_items_from_sub_assemblies as get_bom_secondary_items_from_sub_assemblies,
+)
 from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import get_auto_batch_nos
 from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
 from erpnext.stock.get_item_details import get_conversion_factor
@@ -86,8 +89,12 @@ class BaseManufactureStockEntry(BaseStockEntry):
 		return item_args
 
 	def add_secondary_items(self):
-		secondary_items = get_secondary_items(self.doc.bom_no, self.doc.work_order)
+		secondary_items = get_secondary_items(self.doc.bom_no, self.doc.work_order, self.doc.company)
 		for row in secondary_items:
+			row.qty = get_secondary_item_qty(row, self.doc.fg_completed_qty)
+			if row.qty <= 0:
+				continue
+
 			item_args = self.get_item_dict(row)
 			item_args["valuation_type"] = row.get("valuation_type")
 			item_args["secondary_item_type"] = row.secondary_item_type
@@ -104,12 +111,6 @@ class BaseManufactureStockEntry(BaseStockEntry):
 			if not item_args.get("t_warehouse"):
 				item_args["t_warehouse"] = frappe.get_cached_value(
 					"BOM", self.doc.bom_no, "default_target_warehouse"
-				)
-
-			row.qty = row.qty * self.doc.fg_completed_qty
-			if row.get("process_loss_per"):
-				row.qty -= flt(
-					row.qty * row.get("process_loss_per") / 100, self.doc.precision("fg_completed_qty")
 				)
 
 			item_args["qty"] = ceil_qty_if_uom_has_whole_number(row.qty, row.stock_uom)
@@ -1313,13 +1314,15 @@ def _run_bom_items_query(bom_no, table_name, qty):
 		.where((bom_doc.name == bom_no) & (bom_doc.docstatus == 1))
 		.orderby(doctype.idx)
 	)
-	return _add_bom_table_specific_fields(query, doctype, table_name).run(as_dict=1)
+	return _add_bom_table_specific_fields(query, doctype, table_name, bom_doc, qty).run(as_dict=1)
 
 
-def _add_bom_table_specific_fields(query, doctype, table_name):
+def _add_bom_table_specific_fields(query, doctype, table_name, bom_doc, qty):
 	if table_name == "BOM Secondary Item":
 		return query.select(
 			doctype.name,
+			# upstream #69017: a secondary item's loss is the BOM's rounded loss qty, as BOM costing counts it
+			(doctype.process_loss_qty / bom_doc.quantity * qty).as_("process_loss_qty"),
 			doctype.cost_allocation_per,
 			doctype.process_loss_per,
 			doctype.secondary_item_type,
@@ -1342,12 +1345,15 @@ def _deduplicate_bom_items(items, by_type=False):
 		key = (item.item_code, item.get("secondary_item_type") or "") if by_type else item.item_code
 		if key in item_dict:
 			item_dict[key].qty += item.qty
+			if "process_loss_qty" in item:
+				item_dict[key].process_loss_qty += flt(item.process_loss_qty)
 		else:
 			item_dict[key] = item
 	return list(item_dict.values())
 
 
-def get_secondary_items(bom_no, work_order=None):
+def get_secondary_items(bom_no, work_order=None, company=None):
+	"""Secondary items of the BOM, or of its sub-assemblies, per finished good."""
 	if (
 		frappe.db.get_single_value(
 			"Manufacturing Settings", "set_op_cost_and_secondary_items_from_sub_assemblies"
@@ -1355,22 +1361,22 @@ def get_secondary_items(bom_no, work_order=None):
 		and work_order
 		and frappe.get_cached_value("Work Order", work_order, "use_multi_level_bom")
 	):
-		return get_secondary_items_from_sub_assemblies(bom_no)
-	else:
-		return get_bom_items(bom_no, fetch_secondary_items=True)
+		# @dokos: the handler used its own sub-assembly walk, which missed each BOM's qty and yield.
+		# Upstream #69017 fixed that walk in bom.py, and StockEntry.get_sub_assembly_component_cost
+		# values these rows on it, so the qty and the cost must both come from bom.py.
+		company = company or frappe.get_cached_value("BOM", bom_no, "company")
+		return list(get_bom_secondary_items_from_sub_assemblies(bom_no, company, 1).values())
+
+	return get_bom_items(bom_no, fetch_secondary_items=True)
 
 
-def get_secondary_items_from_sub_assemblies(bom_no):
-	items = []
-	bom_items = get_bom_items(bom_no)
-	for row in bom_items:
-		if not row.bom_no:
-			continue
-
-		items.extend(get_bom_items(row.bom_no, qty=row.qty, fetch_secondary_items=True))
-		items.extend(get_secondary_items_from_sub_assemblies(row.bom_no))
-
-	return items
+def get_secondary_item_qty(row, fg_completed_qty) -> float:
+	"""Qty of a secondary item for the finished qty, net of the BOM's rounded loss qty
+	(upstream #69017). The loss can take the whole qty: the row then has no qty."""
+	return flt(
+		(flt(row.qty) - flt(row.get("process_loss_qty"))) * flt(fg_completed_qty),
+		frappe.get_precision("Stock Entry Detail", "qty"),
+	)
 
 
 def get_secondary_item_key(row):
