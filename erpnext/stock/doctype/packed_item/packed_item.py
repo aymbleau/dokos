@@ -103,8 +103,11 @@ def make_packing_list(doc, order_packed_items=None):
 	reset = reset_packing_list(doc)
 
 	for item_row in doc.get("items"):
-		if is_product_bundle(item_row.item_code):
-			component_rows = get_bundle_components(doc, item_row, order_packed_items)
+		# @dokos: resolve the bundle through the row-selected product_bundle_name (several
+		# bundles per item); upstream's is_product_bundle/item_code lookup ignores it.
+		if product_bundle_name := get_row_product_bundle_name(item_row):
+			bundle: "ProductBundle" = frappe.get_cached_doc("Product Bundle", product_bundle_name)  # type: ignore
+			component_rows = get_bundle_components(doc, item_row, order_packed_items, bundle.items)
 			return_qty = get_return_qty(doc, item_row, component_rows, returned_packed_qty)
 			for bundle_item, so_packed_item in component_rows:
 				item_data = get_packed_item_details(bundle_item.item_code, doc.company)
@@ -147,13 +150,17 @@ def make_packing_list(doc, order_packed_items=None):
 		doc.calculate_taxes_and_totals()
 
 
-def get_bundle_components(doc, item_row, order_packed_items):
+def get_bundle_components(doc, item_row, order_packed_items, bundle_items=None):
 	"""Components of ``item_row``'s bundle, each with the order's packed row it delivers."""
 	order_row = item_row.name if doc.doctype == "Sales Order" else get_order_row(doc, item_row)
 	so_packed_items = list(order_packed_items.get(order_row, []))
-	return get_component_order_rows(
-		doc, item_row.item_code, get_product_bundle_items(item_row.item_code), so_packed_items
-	)
+	# @dokos: each row can select a different bundle for the same item, so pack the
+	# components of the row's bundle, not those of the item's first active bundle.
+	if bundle_items is None:
+		bundle_items = get_product_bundle_items(
+			item_row.item_code, product_bundle_name=item_row.get("product_bundle_name")
+		)
+	return get_component_order_rows(doc, item_row.item_code, bundle_items, so_packed_items)
 
 
 def get_kept_packed_items(doc):
@@ -184,8 +191,35 @@ def get_kept_packed_items(doc):
 				)
 
 
-def is_product_bundle(item_code: str) -> bool:
-	return bool(frappe.db.exists("Product Bundle", {"new_item_code": item_code, "disabled": 0}))
+def get_row_product_bundle_name(item_row) -> str:
+	return get_product_bundle_name(
+		item_row.item_code, product_bundle_name=item_row.get("product_bundle_name")
+	)
+
+
+def get_product_bundle_name(item_code="", *, product_bundle_name="") -> str:
+	if item_code and product_bundle_name:
+		if name := frappe.db.exists(
+			"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "disabled": 0}
+		):
+			return name  # type: ignore
+	elif item_code:
+		if name := frappe.db.exists("Product Bundle", {"new_item_code": item_code, "disabled": 0}):
+			return name  # type: ignore
+	return ""
+
+
+def get_product_bundle(item_code="", *, product_bundle_name="") -> "ProductBundle | None":
+	try:
+		if item_code and product_bundle_name:
+			return frappe.get_last_doc(
+				"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "disabled": 0}
+			)  # type: ignore
+		elif item_code:
+			return frappe.get_last_doc("Product Bundle", {"new_item_code": item_code, "disabled": 0})  # type: ignore
+	except frappe.exceptions.DoesNotExistError:
+		frappe.clear_last_message()
+		return None
 
 
 def get_indexed_packed_items_table(doc):
