@@ -1186,6 +1186,10 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
   qty and yield) and are net of the BOM row's loss qty (upstream #69017 port, MR !16230: upstream
   fixed StockEntry.get_secondary_items, dokos builds the rows in stock_entry_handler.manufacturing)
                                                                 -> HERE (TestDokosSecondaryItemsHandler)
+- a Job Card return of components reads only that Job Card's transfers, consumptions and returns
+  (upstream #68917 port, MR !16226: upstream filters get_stock_entry_data in stock_entry.py; on
+  dokos the fill and the returnable qty come from the ManufactureStockEntry handler queries)
+                                                                -> HERE (TestDokosJobCardReturnHandler)
 - a Material to Supplier entry whose material was consumed cannot be cancelled (upstream #68795
   port, MR !15967): the check lives on SendToSubcontractorStockEntry.on_cancel; -Xtheirs pasted it
   with upstream's monolith update_subcontract_order_supplied_items / update_transferred_qty /
@@ -17902,3 +17906,38 @@ class TestDokosSecondaryItemsHandler(ERPNextTestSuite):
 
 		walk.assert_called_once_with("_Test BOM", "_Test Company", 1)
 		self.assertEqual(rows, [walked["row"]])
+
+
+class TestDokosJobCardReturnHandler(ERPNextTestSuite):
+	"""@dokos: upstream #68917 scopes a Job Card return by passing job_card to
+	get_available_materials / get_stock_entry_data in stock_entry.py. On dokos the return entry is
+	filled, and its returnable qty computed, by the ManufactureStockEntry handler
+	(stock_entry_handler/manufacturing.py), so its transfer and consumption queries take the filter.
+	Without it a Job Card returns the components other Job Cards of the Work Order moved."""
+
+	def get_handler_sql(self, job_card):
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ManufactureStockEntry,
+		)
+
+		doc = frappe._dict(work_order="_Test WO", job_card="_Test JC", is_return=1)
+		handler = ManufactureStockEntry(doc, job_card=job_card)
+		with patch.object(frappe.db, "sql", return_value=[]) as sql:
+			handler.get_transfer_entries()
+			handler.get_consumption_entries()
+
+		return [(str(call.args[0]), call.args[1] or {}) for call in sql.call_args_list]
+
+	def test_job_card_return_filters_transfers_and_consumptions(self):
+		queries = self.get_handler_sql("_Test JC")
+		self.assertEqual(len(queries), 2)
+		for query, params in queries:
+			self.assertIn("`tabStock Entry`.`job_card`=", query)
+			self.assertIn("_Test JC", params.values())
+
+	def test_work_order_return_reads_every_job_card(self):
+		for query, params in self.get_handler_sql(None):
+			self.assertNotIn("`job_card`", query)
+			self.assertNotIn("_Test JC", params.values())
