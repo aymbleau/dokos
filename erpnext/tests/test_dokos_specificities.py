@@ -43,6 +43,8 @@ Purchase Order: preserve drop-ship allowance import and regression cases -> HERE
 Item manufacturer: preserve whitelisted lookup argument annotations -> HERE (TestDokosItemManufacturerAnnotations)
 Asset item details: preserve whitelisted argument annotations -> HERE (TestDokosAssetItemDetailsAnnotations)
 Journal Entry: preserve exchange rate argument annotations -> HERE (TestDokosJournalExchangeRateAnnotations)
+Sales Invoice: get_bank_cash_account keeps its whitelist argument annotations; the Mode of Payment
+  check in get_default_bank_cash_account honours ignore_permissions -> HERE (TestDokosBankCashAccountAnnotations)
 Sales Invoice: create_invoice_discounting keeps its argument annotations -> HERE (TestDokosInvoiceDiscountingAnnotations)
 Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
@@ -16886,6 +16888,47 @@ class TestDokosJournalExchangeRateAnnotations(ERPNextTestSuite):
 				"exchange_rate": str | float | None,
 			},
 		)
+
+
+class TestDokosBankCashAccountAnnotations(ERPNextTestSuite):
+	"""get_bank_cash_account stays a typed endpoint (the #68604 port dropped the hints).
+
+	Dodock's require_type_annotated_api_methods makes an untyped whitelisted method raise on
+	every request, so the mode-of-payment account fetch in accounts.js would die silently.
+	"""
+
+	def test_bank_cash_account_annotations(self):
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_bank_cash_account
+
+		self.assertEqual(
+			get_bank_cash_account.__annotations__,
+			{"mode_of_payment": str, "company": str},
+		)
+
+	def test_mode_of_payment_check_honours_ignore_permissions(self):
+		"""The #68604 Mode of Payment check must keep the payments#29 webhook exemption."""
+		from erpnext.accounts.doctype.journal_entry.journal_entry import get_default_bank_cash_account
+
+		mop = frappe.get_doc(
+			{
+				"doctype": "Mode of Payment",
+				"mode_of_payment": "_Test Dokos Webhook MoP",
+				"type": "Cash",
+				"accounts": [{"company": "_Test Company", "default_account": "Cash - _TC"}],
+			}
+		).insert(ignore_if_duplicate=True)
+
+		previous_flag = frappe.flags.ignore_permissions
+		frappe.set_user("Guest")
+		try:
+			frappe.flags.ignore_permissions = True
+			result = get_default_bank_cash_account(
+				"_Test Company", "Cash", mode_of_payment=mop.name, fetch_balance=False
+			)
+			self.assertEqual(result.get("account"), "Cash - _TC")
+		finally:
+			frappe.flags.ignore_permissions = previous_flag
+			frappe.set_user("Administrator")
 
 
 class TestDokosVersion1660Port(ERPNextTestSuite):
