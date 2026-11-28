@@ -33,10 +33,6 @@ from erpnext.manufacturing.doctype.bom.bom import (
 	get_secondary_items_from_sub_assemblies,
 	validate_bom_no,
 )
-from erpnext.manufacturing.doctype.production_plan.work_order_quantities import (
-	ProductionPlanWorkOrderQuantities,
-)
-from erpnext.manufacturing.doctype.work_order.work_order import get_allowed_transfer_qty
 from erpnext.setup.doctype.brand.brand import get_brand_defaults
 from erpnext.setup.doctype.item_group.item_group import get_item_group_defaults
 from erpnext.stock.get_item_details import (
@@ -2335,6 +2331,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 		return item_dict
 
 	def validate_against_pick_list(self):
+		# @dokos: imported here like stock_entry_handler.material_transfer does (no module-level
+		# work_order import in stock_entry.py).
+		from erpnext.manufacturing.doctype.work_order.work_order import get_allowed_transfer_qty
+
 		pick_list_items = {d.pick_list_item for d in self.items if d.pick_list_item}
 		if not pick_list_items or self.is_return:
 			return
