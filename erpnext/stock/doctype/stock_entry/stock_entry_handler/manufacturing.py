@@ -263,6 +263,13 @@ class BaseManufactureStockEntry(BaseStockEntry):
 
 
 class ManufactureStockEntry(BaseManufactureStockEntry):
+	def __init__(self, se_doc, job_card=None):
+		super().__init__(se_doc)
+		# @dokos: upstream #68917 passes job_card to get_available_materials / get_stock_entry_data;
+		# here the transfer and consumption queries below take it, so a Job Card return only
+		# takes back what moved through that Job Card.
+		self.job_card = job_card
+
 	def before_validate(self):
 		self.set_default_warehouse()
 		self.set_job_card_data()
@@ -765,7 +772,7 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 		stock_entry = frappe.qb.DocType("Stock Entry")
 		stock_entry_detail = frappe.qb.DocType("Stock Entry Detail")
 
-		return (
+		query = (
 			frappe.qb.from_(stock_entry)
 			.inner_join(stock_entry_detail)
 			.on(stock_entry.name == stock_entry_detail.parent)
@@ -777,7 +784,14 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 				& (stock_entry.docstatus == 1)
 			)
 			.orderby(stock_entry_detail.idx)
-		).run(as_dict=1)
+		)
+		return self.filter_job_card(query, stock_entry).run(as_dict=1)
+
+	def filter_job_card(self, query, stock_entry):
+		if self.job_card:
+			query = query.where(stock_entry.job_card == self.job_card)
+
+		return query
 
 	def add_materials_from_transfer(self):
 		for row in self._transfer_entries:
@@ -801,7 +815,7 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 		stock_entry = frappe.qb.DocType("Stock Entry")
 		stock_entry_detail = frappe.qb.DocType("Stock Entry Detail")
 
-		return (
+		query = (
 			frappe.qb.from_(stock_entry)
 			.inner_join(stock_entry_detail)
 			.on(stock_entry.name == stock_entry_detail.parent)
@@ -820,7 +834,8 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 				& (stock_entry.docstatus == 1)
 			)
 			.orderby(stock_entry_detail.idx)
-		).run(as_dict=1)
+		)
+		return self.filter_job_card(query, stock_entry).run(as_dict=1)
 
 	def remove_consumed_materials_from_available(self):
 		# upstream #58146: consumption is taken from the bucket with the same attribution first,
