@@ -3130,7 +3130,8 @@ def get_list_context(context=None):
 
 
 @frappe.whitelist()
-def get_bank_cash_account(mode_of_payment, company):
+# @dokos: keep the annotations, require_type_annotated_api_methods rejects untyped endpoints
+def get_bank_cash_account(mode_of_payment: str, company: str):
 	frappe.has_permission("Company", "select", company, throw=True)
 	frappe.has_permission("Mode of Payment", "select", mode_of_payment, throw=True)
 	return get_mode_of_payment_account(mode_of_payment, company)
