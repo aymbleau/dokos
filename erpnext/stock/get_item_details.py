@@ -382,7 +382,10 @@ def lock_source_rate(out: frappe._dict, source_row) -> None:
 
 
 def set_valuation_rate(out: ItemDetails | dict, ctx: ItemDetailsCtx):
-	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle, get_product_bundle_name
+	from erpnext.stock.doctype.packed_item.packed_item import (
+		get_component_stock_qty_per_unit,
+		get_product_bundle_name,
+	)
 
 	# @dokos: value the version selected on the row, falling back to the active one
 	bundle_name = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.get("product_bundle") or "")
@@ -395,15 +398,17 @@ def set_valuation_rate(out: ItemDetails | dict, ctx: ItemDetailsCtx):
 		product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)
 
 		for bundle_item in product_bundle.items:
+			# component qty is in its bundle row UOM, both rates are per stock UOM
+			stock_qty_per_unit = get_component_stock_qty_per_unit(bundle_item, None)
 			valuation_rate += flt(
 				_get_valuation_rate(bundle_item.item_code, ctx.company, out.get("warehouse")).get(
 					"valuation_rate"
 				)
-				* bundle_item.qty
+				* stock_qty_per_unit
 			)
 			last_purchase_rate += flt(
 				frappe.get_cached_value("Item", bundle_item.item_code, "last_purchase_rate")
-			) * flt(bundle_item.qty)
+			) * flt(stock_qty_per_unit)  # @dokos
 
 		out.update({"valuation_rate": valuation_rate, "last_purchase_rate": last_purchase_rate})
 
