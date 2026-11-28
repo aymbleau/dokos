@@ -19,8 +19,6 @@ from frappe.utils import (
 	escape_html,
 	flt,
 	format_datetime,
-	format_time,
-	formatdate,
 	get_link_to_form,
 	nowdate,
 )
@@ -368,7 +366,6 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.validate_duplicate_serial_and_batch_bundle("items")
 		self.validate_posting_time()
 		self.validate_posting_datetime_with_outgoing_entry()
-		self.validate_purpose()
 		self.validate_item()
 		self.validate_customer_provided_item()
 		self.set_transfer_qty()
@@ -750,6 +747,33 @@ class StockEntry(StockController, SubcontractingInwardController):
 					).format(self.source_stock_entry, source_wo, self.work_order),
 					title=_("Work Order Mismatch"),
 				)
+
+	def validate_posting_datetime_with_outgoing_entry(self):
+		"""The stock-in takes the cost of the outgoing entry, so it cannot be posted before it."""
+		from erpnext.stock.utils import get_combine_datetime
+
+		if not self.outgoing_stock_entry:
+			return
+
+		outgoing = frappe.db.get_value(
+			"Stock Entry", self.outgoing_stock_entry, ["posting_date", "posting_time"], as_dict=True
+		)
+		outgoing_datetime = get_combine_datetime(outgoing.posting_date, outgoing.posting_time)
+		posting_datetime = get_combine_datetime(self.posting_date, self.posting_time)
+		if posting_datetime >= outgoing_datetime:
+			return
+
+		# @dokos: frappe.bold — this module does not import upstream's bare `bold`.
+		frappe.throw(
+			_(
+				"Posting Date and Time {0} cannot be before {1}, when Stock Entry {2} sent this material."
+			).format(
+				frappe.bold(format_datetime(posting_datetime)),
+				frappe.bold(format_datetime(outgoing_datetime)),
+				get_link_to_form("Stock Entry", self.outgoing_stock_entry),
+			),
+			title=_("Invalid Posting Date and Time"),
+		)
 
 	def validate_warehouses_company(self):
 		warehouses = {d.s_warehouse for d in self.get("items")} | {d.t_warehouse for d in self.get("items")}
@@ -1360,150 +1384,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 				item_code = d.original_item or d.item_code
 				validate_bom_no(item_code, d.bom_no)
 
-	def get_component_stock_qty(self, source_row, progress) -> float:
-		"""Stock qty of a source row this disassembly moves, taken off the running total so the
-		disassembly that completes the source takes the remainder. Whole-number rows are rounded down."""
-		precision = frappe.get_precision("Stock Entry Detail", "transfer_qty")
-		moved_qty = progress.moved_qty.get(source_row.get("name") or source_row.item_code, 0)
-		whole_number_units = get_whole_number_units(source_row)
-		if not whole_number_units:
-			return flt(max(flt(source_row.transfer_qty) * progress.share_to_date - moved_qty, 0), precision)
-
-		units, step = whole_number_units
-		units_to_date = math.floor(flt(units * progress.share_to_date, precision))
-		return max(units_to_date - round(moved_qty / step), 0) * step
-
-	def check_if_operations_completed(self):
-		"""Check if Time Sheets are completed against before manufacturing to capture operating costs."""
-		from erpnext.manufacturing.doctype.work_order.work_order import get_upstream_process_loss
-
-		prod_order = frappe.get_doc("Work Order", self.work_order)
-		allowance_percentage = flt(
-			frappe.db.get_single_value("Manufacturing Settings", "overproduction_percentage_for_work_order")
-		)
-
-		for d in prod_order.get("operations"):
-			total_completed_qty = (
-				flt(self.fg_completed_qty) + flt(prod_order.produced_qty) + flt(prod_order.process_loss_qty)
-			)
-			completed_qty = (
-				d.completed_qty
-				+ d.process_loss_qty
-				+ get_upstream_process_loss(prod_order, d)
-				+ (allowance_percentage / 100 * d.completed_qty)
-			)
-			if flt(total_completed_qty, self.precision("fg_completed_qty")) > flt(
-				completed_qty, self.precision("fg_completed_qty")
-			):
-				job_card = frappe.db.get_value("Job Card", {"operation_id": d.name}, "name")
-				if not job_card:
-					frappe.throw(
-						_("Work Order {0}: Job Card not found for the operation {1}").format(
-							self.work_order, d.operation
-						)
-					)
-
-				work_order_link = get_link_to_form("Work Order", self.work_order)
-				job_card_link = get_link_to_form("Job Card", job_card)
-				frappe.throw(
-					_(
-						"Row #{0}: Operation {1} is not completed for {2} qty of finished goods in Work Order {3}. Please update operation status via Job Card {4}."
-					).format(
-						d.idx,
-						frappe.bold(d.operation),
-						frappe.bold(total_completed_qty),
-						work_order_link,
-						job_card_link,
-					),
-					OperationsNotCompleteError,
-				)
-
-	def check_duplicate_entry_for_work_order(self):
-		other_ste = [
-			t[0]
-			for t in frappe.db.get_values(
-				"Stock Entry",
-				{
-					"work_order": self.work_order,
-					"purpose": self.purpose,
-					"docstatus": ["!=", 2],
-					"name": ["!=", self.name],
-				},
-				"name",
-			)
-		]
-
-		if other_ste:
-			production_item, qty = frappe.db.get_value(
-				"Work Order", self.work_order, ["production_item", "qty"]
-			)
-			args = [*other_ste, production_item]
-			fg_qty_already_entered = frappe.db.sql(
-				"""select sum(transfer_qty)
-				from `tabStock Entry Detail`
-				where parent in ({})
-					and item_code = {}
-					and ifnull(s_warehouse,'')='' """.format(", ".join(["%s" * len(other_ste)]), "%s"),
-				args,
-			)[0][0]
-			allowance_percentage = flt(
-				frappe.db.get_single_value(
-					"Manufacturing Settings", "overproduction_percentage_for_work_order"
-				)
-			)
-			allowed_qty = flt(qty) + (allowance_percentage / 100 * flt(qty))
-			if fg_qty_already_entered and fg_qty_already_entered >= allowed_qty:
-				frappe.throw(
-					_("Stock Entries already created for Work Order {0}: {1}").format(
-						self.work_order, ", ".join(other_ste)
-					),
-					DuplicateEntryForWorkOrderError,
-				)
-
-	def validate_posting_datetime_with_outgoing_entry(self):
-		"""The stock-in takes the cost of the outgoing entry, so it cannot be posted before it."""
-		from erpnext.stock.utils import get_combine_datetime
-
-		if not self.outgoing_stock_entry:
-			return
-
-		outgoing = frappe.db.get_value(
-			"Stock Entry", self.outgoing_stock_entry, ["posting_date", "posting_time"], as_dict=True
-		)
-		outgoing_datetime = get_combine_datetime(outgoing.posting_date, outgoing.posting_time)
-		posting_datetime = get_combine_datetime(self.posting_date, self.posting_time)
-		if posting_datetime >= outgoing_datetime:
-			return
-
-		frappe.throw(
-			_(
-				"Posting Date and Time {0} cannot be before {1}, when Stock Entry {2} sent this material."
-			).format(
-				bold(format_datetime(posting_datetime)),
-				bold(format_datetime(outgoing_datetime)),
-				get_link_to_form("Stock Entry", self.outgoing_stock_entry),
-			),
-			title=_("Invalid Posting Date and Time"),
-		)
-
-	def validate_warehouses_company(self):
-		warehouses = {d.s_warehouse for d in self.get("items")} | {d.t_warehouse for d in self.get("items")}
-		for warehouse in warehouses - {None, ""}:
-			validate_warehouse_company(warehouse, self.company)
-
-	def set_actual_qty(self):
-		from erpnext.stock.stock_ledger import is_negative_stock_allowed
-
-		self.validate_warehouses_company()
-		for d in self.get("items"):
-			allow_negative_stock = is_negative_stock_allowed(item_code=d.item_code)
-			previous_sle = get_previous_sle(
-				{
-					"item_code": d.item_code,
-					"warehouse": d.s_warehouse or d.t_warehouse,
-					"posting_date": self.posting_date,
-					"posting_time": self.posting_time,
-				}
+	def validate_purchase_order(self):
+		if self.purpose == "Send to Subcontractor" and self.get("purchase_order"):
+			is_old_subcontracting_flow = frappe.db.get_value(
+				"Purchase Order", self.purchase_order, "is_old_subcontracting_flow"
 			)
 
 			if not is_old_subcontracting_flow:
