@@ -1919,7 +1919,7 @@ msgstr ""
 
 #: erpnext/accounts/page/payments_hub/components/ConfirmIbanDialog.vue:14
 msgid "A changed IBAN is how most payment frauds start: an email asks to pay new bank details. Before any transfer, call the supplier at a number you already had, not one given with the new details, and read them the new IBAN."
-msgstr ""
+msgstr "La plupart des fraudes au paiement commencent par un changement d'IBAN : un e-mail demande de payer sur de nouvelles coordonnées bancaires. Avant tout virement, appelez le fournisseur à un numéro que vous aviez déjà, pas à celui donné avec les nouvelles coordonnées, et lisez-lui le nouvel IBAN."
 
 #. Description of a DocType
 #: erpnext/communication/doctype/communication_medium/communication_medium.json:4
@@ -2271,7 +2271,7 @@ msgstr "Un nouvel exercice a été créé automatiquement."
 
 #: erpnext/accounts/page/payments_hub/payments_hub.vue:291
 msgid "A new supplier IBAN was confirmed"
-msgstr ""
+msgstr "Un nouvel IBAN fournisseur a été confirmé"
 
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:445
 msgid "A newer revision of this design already exists."
@@ -6592,12 +6592,12 @@ msgstr "Acomptes versés"
 
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:66
 msgid "Advances deducted"
-msgstr ""
+msgstr "Avances déduites"
 
 #: erpnext/accounts/payments_hub/payroll.py:450
 #, python-brace-format
 msgid "Advances deducted from the salaries of {0}"
-msgstr ""
+msgstr "Avances déduites des salaires de {0}"
 
 #: erpnext/setup/setup_wizard/data/marketing_source.txt:3
 msgid "Advertisement"
@@ -13019,7 +13019,7 @@ msgstr "Le compte bancaire {0} existe déjà et ne peut pas être créé une sec
 #: erpnext/accounts/doctype/payment_order/services/safeguards.py:227
 #, python-brace-format
 msgid "Bank account {0} has no IBAN change to confirm"
-msgstr ""
+msgstr "Le compte bancaire {0} n'a pas de changement d'IBAN à confirmer"
 
 #: erpnext/accounts/payments_hub/payments.py:227
 #, python-brace-format
@@ -13116,7 +13116,7 @@ msgstr "Frais et intérêts bancaires"
 
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:68
 msgid "Bank line"
-msgstr ""
+msgstr "Ligne bancaire"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:603
 msgid "Bank or cash account the money is paid from."
@@ -17306,7 +17306,7 @@ msgstr "Modifiez cette date manuellement pour définir la prochaine date de sync
 
 #: erpnext/accounts/page/payments_hub/components/ConfirmIbanDialog.vue:24
 msgid "Changed"
-msgstr ""
+msgstr "Modifié"
 
 #: erpnext/selling/doctype/customer/customer.py:191
 #, python-brace-format
@@ -19606,7 +19606,7 @@ msgstr "Confirmer l'annulation"
 
 #: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue:243
 msgid "Confirm IBAN…"
-msgstr ""
+msgstr "Confirmer l'IBAN…"
 
 #. Title of an Onboarding Step
 #: erpnext/selling/onboarding_step/create_sales_order/create_sales_order.json:20
@@ -19625,13 +19625,13 @@ msgstr "Confirmer le lot"
 
 #: erpnext/accounts/page/payments_hub/components/ConfirmIbanDialog.vue:66
 msgid "Confirm the IBAN"
-msgstr ""
+msgstr "Confirmer l'IBAN"
 
 #: erpnext/accounts/doctype/payment_order/payment_order_dokos.js:116
 #: erpnext/accounts/doctype/payment_order/services/safeguards.py:216
 #: erpnext/accounts/page/payments_hub/components/ConfirmIbanDialog.vue:4
 msgid "Confirm the new IBAN"
-msgstr ""
+msgstr "Confirmer le nouvel IBAN"
 
 #: erpnext/accounts/doctype/payment_order/payment_order_dokos.js:200
 #, python-brace-format
@@ -19640,7 +19640,7 @@ msgstr ""
 
 #: erpnext/accounts/page/payments_hub/components/PreflightChecklist.vue:27
 msgid "Confirm the new IBAN…"
-msgstr ""
+msgstr "Confirmer le nouvel IBAN…"
 
 #. Description of the Onboarding Step 'Confirm a sales order'
 #: erpnext/selling/onboarding_step/create_sales_order/create_sales_order.json:5
@@ -24365,7 +24365,7 @@ msgstr "Le jour du mois suivant, la DGFiP débite la TVA. Le délai légal court
 #. Settings'
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json:72
 msgid "Day of the month the URSSAF contributions are debited (5 for employers under 50 employees paying early, 15 otherwise). Used by the cash flow forecast when nothing can be learned from the bank."
-msgstr "Le jour du mois où les cotisations URSSAF sont prélevées (5 pour les employeurs de moins de 50 salariés payant en avance, 15 sinon). Utilisé par le prévisionnel de trésorerie lorsqu'aucun apprentissage n'est possible à partir du relevé bancaire."
+msgstr "Le jour du mois où les cotisations URSSAF sont prélevées (5 pour les employeurs de moins de 50 employés payant en avance, 15 sinon). Utilisé par le prévisionnel de trésorerie lorsqu'aucun apprentissage n'est possible à partir du relevé bancaire."
 
 #. Description of the 'Instalment Day' (Int) field in DocType 'Tax Obligation'
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json:115
@@ -29627,7 +29627,7 @@ msgstr "Employé"
 #. Account'
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json:195
 msgid "Employee Advance"
-msgstr "Avance aux salariés"
+msgstr "Avance aux employés"
 
 #. Option for the 'Forecast Source' (Select) field in DocType 'Cash Flow
 #. Category'
@@ -34499,7 +34499,7 @@ msgstr "URL du forum"
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:97
 #, python-brace-format
 msgid "Found · {0}"
-msgstr ""
+msgstr "Trouvée · {0}"
 
 #: erpnext/accounts/doctype/payment_order/services/approval.py:79
 msgid "Four-eyes principle"
@@ -37570,7 +37570,7 @@ msgstr "I - K"
 #: erpnext/accounts/doctype/payment_order/payment_order_dokos.js:212
 #: erpnext/accounts/page/payments_hub/components/ConfirmIbanDialog.vue:42
 msgid "I called the supplier at a number I already had, not one given with the new details, and they confirmed this IBAN"
-msgstr ""
+msgstr "J'ai appelé le fournisseur à un numéro que j'avais déjà, pas à celui donné avec les nouvelles coordonnées, et il a confirmé cet IBAN"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:1291
 msgid "I confirm"
@@ -37589,7 +37589,7 @@ msgstr "IBAN"
 
 #: erpnext/accounts/doctype/payment_order/services/safeguards.py:233
 msgid "IBAN changed"
-msgstr ""
+msgstr "IBAN modifié"
 
 #. Label of the iban_confirmation_section (Section Break) field in DocType
 #. 'Bank Account'
@@ -37603,7 +37603,7 @@ msgstr ""
 
 #: erpnext/accounts/page/payments_hub/components/ConfirmIbanDialog.vue:128
 msgid "IBAN confirmed: the files that pay it can go on"
-msgstr ""
+msgstr "IBAN confirmé : les fichiers qui le paient peuvent continuer"
 
 #: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue:93
 msgid "IBAN missing"
@@ -37612,7 +37612,7 @@ msgstr "IBAN manquant"
 #: erpnext/accounts/doctype/payment_order/services/safeguards.py:245
 #, python-brace-format
 msgid "IBAN {0} confirmed with the supplier"
-msgstr ""
+msgstr "IBAN {0} confirmé avec le fournisseur"
 
 #: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue:63
 msgid "IBAN · BIC"
@@ -44707,7 +44707,7 @@ msgstr "L'écriture de journal {0} est annulée"
 #: erpnext/accounts/payments_hub/payroll.py:230
 #, python-brace-format
 msgid "Journal Entry {0} is not submitted"
-msgstr ""
+msgstr "L'écriture comptable {0} n'est pas validée"
 
 #. Label of the journal_mappings (Table) field in DocType 'MyUnisoft
 #. Connection'
@@ -50861,7 +50861,7 @@ msgstr ""
 
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:65
 msgid "Net pay"
-msgstr ""
+msgstr "Net à payer"
 
 #: islands/src/project_costing/kpis.js:48
 msgid "Net result"
@@ -51006,11 +51006,11 @@ msgstr "Nouvel exercice - {0}"
 #: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue:163
 #: erpnext/accounts/page/payments_hub/components/ConfirmIbanDialog.vue:30
 msgid "New IBAN"
-msgstr ""
+msgstr "Nouvel IBAN"
 
 #: erpnext/accounts/page/payments_hub/lib/labels.ts:26
 msgid "New IBAN confirmed with the supplier"
-msgstr ""
+msgstr "Nouvel IBAN confirmé avec le fournisseur"
 
 #. Label of the income (Check) field in DocType 'Email Digest'
 #: erpnext/setup/doctype/email_digest/email_digest.json:117
@@ -53032,7 +53032,7 @@ msgstr "Non expliqué par cette déclaration : {0}. Vérifiez que l'écriture de
 
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:103
 msgid "Not found yet"
-msgstr ""
+msgstr "Pas encore trouvée"
 
 #: erpnext/templates/form_grid/stock_entry_grid.html:26
 msgid "Not in Stock"
@@ -53050,7 +53050,7 @@ msgstr "Non en stock"
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:110
 #, python-brace-format
 msgid "Not included: {0} rows on {1} carry an employee as party. They are owed to an organisation, not to the employee."
-msgstr ""
+msgstr "Non inclus : {0} lignes sur {1} ont un employé comme tiers. Elles sont dues à un organisme, pas à l'employé."
 
 #: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue:238
 msgid "Not linked"
@@ -53336,17 +53336,17 @@ msgstr "Aucun compte défini comme inclus dans la marge brute"
 
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:46
 msgid "Nothing is left to pay on this payroll entry."
-msgstr ""
+msgstr "Il ne reste rien à payer sur cette écriture de paie."
 
 #: erpnext/accounts/payments_hub/payroll.py:327
 #, python-brace-format
 msgid "Nothing is left to pay on {0}"
-msgstr ""
+msgstr "Il ne reste rien à payer sur {0}"
 
 #: erpnext/accounts/payments_hub/payroll.py:324
 #, python-brace-format
 msgid "Nothing is left to pay to {0} on {1}"
-msgstr ""
+msgstr "Il ne reste rien à payer à {0} sur {1}"
 
 #: erpnext/stock/projection.py:969
 msgid "Nothing is waiting on this delivery."
@@ -53420,7 +53420,7 @@ msgstr "Rien à confirmer."
 
 #: erpnext/accounts/page/payments_hub/components/ConfirmIbanDialog.vue:50
 msgid "Nothing to confirm: this IBAN is already confirmed, or did not change recently."
-msgstr ""
+msgstr "Rien à confirmer : cet IBAN est déjà confirmé ou n'a pas changé récemment."
 
 #: erpnext/stock/projection.py:1000
 msgid "Nothing to cover on this document."
@@ -54081,12 +54081,12 @@ msgstr "Le {0}"
 #: erpnext/accounts/doctype/payment_order/services/safeguards.py:281
 #, python-brace-format
 msgid "On {0}, bank account {1} may not cover this file: balance {2}, {3} for the files that leave first, {4} for this one. {5} missing."
-msgstr ""
+msgstr "Le {0}, le compte bancaire {1} risque de ne pas couvrir ce fichier : solde {2}, {3} pour les fichiers qui partent avant, {4} pour celui-ci. Il manque {5}."
 
 #: erpnext/accounts/doctype/payment_order/services/safeguards.py:292
 #, python-brace-format
 msgid "On {0}, bank account {1} may not cover this file: balance {2}, {3} for this file. {4} missing."
-msgstr ""
+msgstr "Le {0}, le compte bancaire {1} risque de ne pas couvrir ce fichier : solde {2}, {3} pour ce fichier. Il manque {4}."
 
 #: erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js:472
 #, python-brace-format
@@ -58784,7 +58784,7 @@ msgstr "Payer maintenant"
 
 #: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue:244
 msgid "Pay salaries…"
-msgstr ""
+msgstr "Payer les salaires…"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list_dokos.js:15
 msgid "Pay selected"
@@ -58804,7 +58804,7 @@ msgstr "Payez les demandes de cet ordre"
 
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:4
 msgid "Pay the salaries"
-msgstr ""
+msgstr "Payer les salaires"
 
 #: erpnext/public/js/accounts/payment_entry_wizard.js:1254
 msgid "Pay to"
@@ -60167,7 +60167,7 @@ msgstr "Ligne de récapitulatif de paie"
 #: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue:219
 #, python-brace-format
 msgid "Payroll of {0}: net pay not recorded as paid"
-msgstr ""
+msgstr "Paie du {0} : net à payer non enregistré comme payé"
 
 #. Option for the 'Tax Type' (Select) field in DocType 'Tax Obligation'
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
@@ -64004,7 +64004,7 @@ msgstr "L'Exercice Financier Précédent n'est pas fermé"
 
 #: erpnext/accounts/page/payments_hub/components/ConfirmIbanDialog.vue:28
 msgid "Previous IBAN"
-msgstr ""
+msgstr "IBAN précédent"
 
 #: banking/src/pages/BankStatementImporter.tsx:242
 msgid "Previous Imports"
@@ -70078,7 +70078,7 @@ msgstr ""
 
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:125
 msgid "Reconcile with the bank lines found"
-msgstr ""
+msgstr "Rapprocher avec les lignes bancaires trouvées"
 
 #: erpnext/public/js/supplier_overview.js:7
 #, python-brace-format
@@ -70437,7 +70437,7 @@ msgstr "Enregistrer {0}"
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:159
 #, python-brace-format
 msgid "Record {0} payments"
-msgstr ""
+msgstr "Enregistrer {0} paiements"
 
 #. Label of the recording_html (HTML) field in DocType 'Call Log'
 #: erpnext/telephony/doctype/call_log/call_log.json:91
@@ -75825,7 +75825,7 @@ msgstr "Ligne #{0} : {1} sur {2} devrait être {3}. Veuillez modifier {1} ou sé
 #: erpnext/accounts/doctype/payment_order/payment_order.py:138
 #, python-brace-format
 msgid "Row #{0}: {1} {2} belongs to Company {3}, not {4}"
-msgstr ""
+msgstr "Ligne n°{0} : {1} {2} appartient à la société {3}, pas à {4}"
 
 #: erpnext/stock/doctype/item/item.py:1971
 #, python-brace-format
@@ -75855,7 +75855,7 @@ msgstr ""
 #: erpnext/accounts/doctype/payment_order/payment_order.py:131
 #, python-brace-format
 msgid "Row #{0}: {1} {2} must be submitted"
-msgstr ""
+msgstr "Ligne n°{0} : {1} {2} doit être validé(e)"
 
 #: erpnext/accounts/services/child_item_update.py:485
 #, python-brace-format
@@ -77354,21 +77354,21 @@ msgstr "Salaires"
 
 #: erpnext/accounts/page/payments_hub/lib/labels.ts:27
 msgid "Salaries recorded as paid"
-msgstr ""
+msgstr "Salaires enregistrés comme payés"
 
 #: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue:164
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:52
 msgid "Salaries to pay"
-msgstr ""
+msgstr "Salaires à payer"
 
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:12
 msgid "Salaries transferred from the bank's website or by the payroll provider. Dokos records one payment per employee against the payroll entry, deducts their advances and matches the bank lines it finds."
-msgstr ""
+msgstr "Salaires virés depuis le site de la banque ou par le prestataire de paie. Dokos enregistre un paiement par employé sur l'écriture de paie, déduit leurs avances et rapproche les lignes bancaires trouvées."
 
 #: erpnext/accounts/payments_hub/needs_action.py:338
 #, python-brace-format
 msgid "Salaries · {0} employees"
-msgstr ""
+msgstr "Salaires · {0} employés"
 
 #. Label of the salary_information (Tab Break) field in DocType 'Employee'
 #. Label of the salary (Currency) field in DocType 'Employee External Work
@@ -79834,7 +79834,7 @@ msgstr ""
 
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:60
 msgid "Select all employees"
-msgstr ""
+msgstr "Sélectionner tous les employés"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:46
 msgid "Select all on this page"
@@ -87533,7 +87533,7 @@ msgstr "Fournisseur {0} : le compte bancaire {1} n'a pas d'IBAN"
 #: erpnext/accounts/doctype/payment_order/services/safeguards.py:198
 #, python-brace-format
 msgid "Supplier {0}: the IBAN of bank account {1} changed on {2} ({3} → {4}). Call the supplier at a number you already had, not one given with the new details, then confirm it."
-msgstr ""
+msgstr "Fournisseur {0} : l'IBAN du compte bancaire {1} a changé le {2} ({3} → {4}). Appelez le fournisseur à un numéro que vous aviez déjà, pas à celui donné avec les nouvelles coordonnées, puis confirmez-le."
 
 #: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue:74
 msgid "Supplier · invoice"
@@ -89717,7 +89717,7 @@ msgstr "Les écritures de grand livre seront annulées en tâche de fond, cela p
 #: erpnext/accounts/doctype/payment_order/services/safeguards.py:230
 #, python-brace-format
 msgid "The IBAN of bank account {0} changed again: check the new one"
-msgstr ""
+msgstr "L'IBAN du compte bancaire {0} a encore changé : vérifiez le nouveau"
 
 #. Description of the 'Confirmed IBAN' (Data) field in DocType 'Bank Account'
 #: erpnext/accounts/doctype/bank_account/bank_account.json:185
@@ -93731,7 +93731,7 @@ msgstr "Heure de fin"
 
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:67
 msgid "To transfer"
-msgstr ""
+msgstr "À virer"
 
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:110
 #: erpnext/assets/report/fixed_asset_register/fixed_asset_register.py:271
@@ -99654,7 +99654,7 @@ msgstr "En attente d'un avoir"
 
 #: erpnext/accounts/page/payments_hub/components/ConfirmIbanDialog.vue:35
 msgid "Waiting for it"
-msgstr ""
+msgstr "En attente"
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.js:425
 msgid "Waiting for payment..."
@@ -103880,7 +103880,7 @@ msgstr "{0} bloquant(s)"
 #: erpnext/accounts/page/payments_hub/components/ConfirmIbanDialog.vue:26
 #, python-brace-format
 msgid "{0} by {1}"
-msgstr ""
+msgstr "{0} par {1}"
 
 #: erpnext/controllers/trends.py:79
 #, python-brace-format
@@ -105431,12 +105431,12 @@ msgstr "{0} écritures de paiement ne peuvent pas être filtrées par {1}"
 #: erpnext/accounts/payments_hub/api.py:348
 #, python-brace-format
 msgid "{0} payments"
-msgstr ""
+msgstr "{0} paiements"
 
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:151
 #, python-brace-format
 msgid "{0} payments have no bank line yet: they are recorded now and matched when the line arrives."
-msgstr ""
+msgstr "{0} paiements n'ont pas encore de ligne bancaire : ils sont enregistrés maintenant et rapprochés à l'arrivée de la ligne."
 
 #: erpnext/accounts/page/payments_hub/screens/pay/PayOverview.vue:49
 #, python-brace-format
@@ -105651,7 +105651,7 @@ msgstr "{0} lignes sans article"
 #: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue:281
 #, python-brace-format
 msgid "{0} salary payments recorded"
-msgstr ""
+msgstr "{0} paiements de salaires enregistrés"
 
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:32
 #, python-brace-format
@@ -106434,7 +106434,7 @@ msgstr ""
 #: erpnext/accounts/payments_hub/api.py:391
 #, python-brace-format
 msgid "{0}, was {1}"
-msgstr ""
+msgstr "{0}, auparavant {1}"
 
 #: erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js:1210
 #, python-brace-format
@@ -106669,7 +106669,7 @@ msgstr "{0} : le montant {1} est supérieur au montant restant à payer sur {2} 
 #: erpnext/accounts/payments_hub/payroll.py:405
 #, python-brace-format
 msgid "{0}: the net pay of {1} is booked on several accounts"
-msgstr ""
+msgstr "{0} : le net à payer de {1} est comptabilisé sur plusieurs comptes"
 
 #: erpnext/manufacturing/doctype/bom_creator/operation_plan.py:72
 #, python-brace-format
@@ -106837,3 +106837,310 @@ msgstr "État récapitulatif TVA actif"
 #, python-brace-format
 msgid "{0} was added to the portal users of {1}."
 msgstr "{0} a été ajouté aux utilisateurs du portail de {1}."
+
+#: erpnext/accounts/page/payments_hub/payments_hub.vue
+msgid "Company"
+msgstr "Société"
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "Reimburse expense claims"
+msgstr "Rembourser les notes de frais"
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "Approved expense claims not reimbursed yet. Dokos puts them in a SEPA file: one transfer per employee, paid like supplier invoices."
+msgstr "Notes de frais approuvées et pas encore remboursées. Dokos les met dans un fichier SEPA : un virement par employé, payé comme les factures fournisseurs."
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "No expense claim to reimburse."
+msgstr "Aucune note de frais à rembourser."
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "Expense claims to reimburse"
+msgstr "Notes de frais à rembourser"
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "Select all expense claims"
+msgstr "Sélectionner toutes les notes de frais"
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "Expense claim"
+msgstr "Note de frais"
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "Approved on"
+msgstr "Approuvée le"
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "To reimburse"
+msgstr "À rembourser"
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "Reimburse {0}"
+msgstr "Rembourser {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "{0} employees have no bank account: add it on the employee before you submit the file."
+msgstr "{0} employés n'ont pas de compte bancaire : ajoutez-le sur la fiche de l'employé avant de valider le fichier."
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "Prepare the SEPA file"
+msgstr "Préparer le fichier SEPA"
+
+#: erpnext/accounts/page/payments_hub/components/ExpenseClaimsDialog.vue
+msgid "SEPA file {0} prepared"
+msgstr "Fichier SEPA {0} préparé"
+
+#: erpnext/accounts/page/payments_hub/components/ReadinessCell.vue
+msgid "{0} % off if paid by {1} · {2}"
+msgstr "{0} % d'escompte si payé avant le {1} · {2}"
+
+#: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue
+msgid "How are the salaries paid?"
+msgstr "Comment les salaires sont-ils payés ?"
+
+#: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue
+msgid "Prepare a SEPA salary file"
+msgstr "Préparer un fichier SEPA de salaires"
+
+#: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue
+msgid "Record transfers already made"
+msgstr "Enregistrer des virements déjà faits"
+
+#: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue
+msgid "Dokos prepares a SEPA file with one transfer per employee, marked as salaries for the bank. The advances are deducted now; each payment is recorded when the file is released or its bank line arrives."
+msgstr "Dokos prépare un fichier SEPA avec un virement par employé, signalé comme salaire à la banque. Les avances sont déduites maintenant ; chaque paiement est enregistré à la remise du fichier ou à l'arrivée de sa ligne bancaire."
+
+#: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue
+msgid "In file {0}"
+msgstr "Dans le fichier {0}"
+
+#: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue
+msgid "Prepare the salary file"
+msgstr "Préparer le fichier de salaires"
+
+#: erpnext/accounts/page/payments_hub/components/PayrollDialog.vue
+msgid "Salary file {0} prepared"
+msgstr "Fichier de salaires {0} préparé"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Searching…"
+msgstr "Recherche…"
+
+#: erpnext/accounts/page/payments_hub/components/FollowUpForm.vue
+msgid "Snoozed until {0}: {1}"
+msgstr "Reporté au {0} : {1}"
+
+#: erpnext/accounts/page/payments_hub/components/AsyncState.vue
+msgid "Try again"
+msgstr "Réessayer"
+
+#: erpnext/accounts/page/payments_hub/components/PayDialog.vue
+msgid "{0} left on {1}. What is it?"
+msgstr "Il reste {0} sur {1}. À quoi correspond-il ?"
+
+#: erpnext/accounts/page/payments_hub/components/BalanceChart.vue
+msgid "Projected bank balance from {0} ({1}) to {2} ({3}); lowest {4}"
+msgstr "Solde bancaire prévisionnel du {0} ({1}) au {2} ({3}) ; point bas {4}"
+
+#: erpnext/accounts/page/payments_hub/components/AddToRunDialog.vue
+msgid "{0} · {1} · {2}"
+msgstr "{0} · {1} · {2}"
+
+#: erpnext/accounts/page/payments_hub/components/CustomerPanel.vue
+msgid "Payment retried automatically on {0}"
+msgstr "Paiement relancé automatiquement le {0}"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Expenses to reimburse"
+msgstr "Frais à rembourser"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Pay by {0} to save {1}"
+msgstr "Payez avant le {0} pour économiser {1}"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Changed {0} ({1} → {2}): confirm it with the supplier"
+msgstr "Modifié le {0} ({1} → {2}) : confirmez-le avec le fournisseur"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Expense claim {0}, approved {1}"
+msgstr "Note de frais {0}, approuvée le {1}"
+
+#: erpnext/accounts/page/payments_hub/components/ActionItemTable.vue
+msgid "Reimburse…"
+msgstr "Rembourser…"
+
+#: erpnext/accounts/page/payments_hub/lib/groups.ts
+msgid "Later"
+msgstr "Plus tard"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectOverview.vue
+msgid "{0} invoices ({1}) can be collected by SEPA direct debit."
+msgstr "{0} factures ({1}) peuvent être encaissées par prélèvement SEPA."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectOverview.vue
+msgid "{0} invoices ({1}) are overdue: send a payment link or a reminder."
+msgstr "{0} factures ({1}) sont en retard : envoyez un lien de paiement ou une relance."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectRuns.vue
+msgid "A direct debit run is a SEPA direct debit file (pain.008) under your customers' mandates."
+msgstr "Un lot de prélèvements est un fichier de prélèvement SEPA (pain.008) émis sous les mandats de vos clients."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "Collect {0} {1} by direct debit"
+msgstr "Encaisser {0} {1} par prélèvement"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "{0} to debit · {1}"
+msgstr "{0} à prélever · {1}"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgid "{0} invoices · {1}. Each customer is debited under their active mandate."
+msgstr "{0} factures · {1}. Chaque client est prélevé sous son mandat actif."
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectRunDetail.vue
+msgid "pain.008 · version {0} · {1} debits · {2} · message {3}"
+msgstr "pain.008 · version {0} · {1} prélèvements · {2} · message {3}"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayRunDetail.vue
+msgid "{0} invoices · {1} suppliers · one transfer per supplier"
+msgstr "{0} factures · {1} fournisseurs · un virement par fournisseur"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayRunDetail.vue
+msgid "version {0} · {1} transfers · {2} · message {3}"
+msgstr "version {0} · {1} virements · {2} · message {3}"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayRunDetail.vue
+msgid "version {0} · message {1}"
+msgstr "version {0} · message {1}"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayRunDetail.vue
+msgid "Approve"
+msgstr "Approuver"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Group by"
+msgstr "Grouper par"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "Select {0} {1}"
+msgstr "Sélectionner {0} {1}"
+
+#: erpnext/accounts/page/payments_hub/screens/pay/PayInbox.vue
+msgid "{0} selected · {1}"
+msgstr "{0} sélectionné(s) · {1}"
+
+#: erpnext/accounts/payments_hub/payroll.py
+#, python-brace-format
+msgid "{0} is already in Payment Order {1}"
+msgstr "{0} est déjà dans l'ordre de paiement {1}"
+
+#: erpnext/accounts/payments_hub/runs.py
+#, python-brace-format
+msgid "Payment Order {0} pays employees: put supplier invoices in another file"
+msgstr "L'ordre de paiement {0} paie des employés : mettez les factures fournisseurs dans un autre fichier"
+
+#: erpnext/accounts/payments_hub/api.py
+msgid "The selected expense claims belong to another company"
+msgstr "Les notes de frais sélectionnées appartiennent à une autre société"
+
+#: erpnext/accounts/doctype/payment_order/services/release.py
+msgid "Only Payment Orders of Purchase Invoices, Payment Entries or employees can be released to the bank"
+msgstr "Seuls les ordres de paiement de factures d'achat, d'écritures de paiement ou d'employés peuvent être remis à la banque"
+
+#: erpnext/accounts/doctype/payment_order/services/safeguards.py
+#, python-brace-format
+msgid "Employee {0}: the IBAN of bank account {1} changed on {2} ({3} → {4}). Check it with the employee in person or at a number you already had, then confirm it."
+msgstr "Employé {0} : l'IBAN du compte bancaire {1} a changé le {2} ({3} → {4}). Vérifiez-le avec l'employé en personne ou à un numéro que vous aviez déjà, puis confirmez-le."
+
+#: erpnext/accounts/doctype/payment_order/services/employees.py
+#, python-brace-format
+msgid "Row #{0}: an employee Payment Order only pays payroll entries and expense claims"
+msgstr "Ligne n°{0} : un ordre de paiement d'employés ne paie que des écritures de paie et des notes de frais"
+
+#: erpnext/accounts/doctype/payment_order/services/employees.py
+#, python-brace-format
+msgid "Nothing is left to transfer on {0}"
+msgstr "Il ne reste rien à virer sur {0}"
+
+#: erpnext/accounts/doctype/payment_order/services/employees.py
+msgid "Select at least one expense claim"
+msgstr "Sélectionnez au moins une note de frais"
+
+#: erpnext/accounts/doctype/payment_order/services/employees.py
+#, python-brace-format
+msgid "Expense Claim {0} is not submitted"
+msgstr "La note de frais {0} n'est pas validée"
+
+#: erpnext/accounts/doctype/payment_order/services/employees.py
+#, python-brace-format
+msgid "Expense Claim {0} is not approved"
+msgstr "La note de frais {0} n'est pas approuvée"
+
+#: erpnext/accounts/doctype/payment_order/services/employees.py
+#, python-brace-format
+msgid "Expense Claim {0} has nothing left to reimburse"
+msgstr "La note de frais {0} n'a plus rien à rembourser"
+
+#: erpnext/accounts/doctype/payment_order/services/employees.py
+msgid "The selected expense claims belong to several companies"
+msgstr "Les notes de frais sélectionnées appartiennent à plusieurs sociétés"
+
+#: erpnext/accounts/doctype/payment_order/services/validation.py
+#, python-brace-format
+msgid "{0}: the amount {1} is greater than the amount left to pay to {2} on {3} {4} ({5})"
+msgstr "{0} : le montant {1} est supérieur au reste à payer à {2} sur {3} {4} ({5})"
+
+#: erpnext/accounts/doctype/payment_order/services/validation.py
+msgid "Unknown employee"
+msgstr "Employé inconnu"
+
+#: erpnext/accounts/doctype/payment_order/services/validation.py
+#, python-brace-format
+msgid "{0}: employee {1} has no bank account"
+msgstr "{0} : l'employé {1} n'a pas de compte bancaire"
+
+#: erpnext/accounts/doctype/payment_order/services/validation.py
+#, python-brace-format
+msgid "{0}: bank account {1} belongs to {2} {3}, not to employee {4}"
+msgstr "{0} : le compte bancaire {1} appartient à {2} {3}, pas à l'employé {4}"
+
+#: erpnext/accounts/doctype/payment_order/services/validation.py
+#, python-brace-format
+msgid "Employee {0}: bank account {1} has no IBAN"
+msgstr "Employé {0} : le compte bancaire {1} n'a pas d'IBAN"
+
+#: erpnext/accounts/doctype/payment_order/services/validation.py
+#, python-brace-format
+msgid "Employee {0}: bank account {1} has no BIC"
+msgstr "Employé {0} : le compte bancaire {1} n'a pas de BIC"
+
+#: erpnext/accounts/sepa/file_builder.py
+#, python-brace-format
+msgid "Salary {0}"
+msgstr "Salaire {0}"
+
+#: erpnext/accounts/sepa/file_builder.py
+#, python-brace-format
+msgid "Expenses {0}"
+msgstr "Frais {0}"
+
+#: erpnext/accounts/sepa/file_builder.py
+#, python-brace-format
+msgid "Please add a bank account to employee {0}"
+msgstr "Veuillez ajouter un compte bancaire à l'employé {0}"
+
+#: erpnext/accounts/page/payments_hub/components/RunsTable.vue
+msgctxt "Payments Hub"
+msgid "Run"
+msgstr "Lot"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectRunDetail.vue
+msgctxt "Payments Hub"
+msgid "Release"
+msgstr "Remise à la banque"
+
+#: erpnext/accounts/page/payments_hub/screens/collect/CollectInbox.vue
+msgctxt "Payments Hub"
+msgid "Pending"
+msgstr "En attente"

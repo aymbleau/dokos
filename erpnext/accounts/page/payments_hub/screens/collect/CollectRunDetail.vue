@@ -323,7 +323,11 @@ function isReturnable(line: DirectDebitLine): boolean {
 
 const steps = [
 	{ key: "review", label: __("Review"), hint: __("Mandates and pre-flight checks") },
-	{ key: "release", label: __("Release"), hint: __("SEPA pain.008 file, booked on the collection date") },
+	{
+		key: "release",
+		label: __("Release", undefined, "Payments Hub"),
+		hint: __("SEPA pain.008 file, booked on the collection date"),
+	},
 	{ key: "track", label: __("Track"), hint: __("Bank credit and reconciliation") },
 ];
 

@@ -147,7 +147,7 @@ function whyLabel(item: ActionItem): string {
 			returned: __("Returned"),
 			at_risk: __("At risk"),
 			no_follow_up: __("No follow-up"),
-			stale: __("Pending"),
+			stale: __("Pending", undefined, "Payments Hub"),
 			waiting: __("Requested"),
 		}[item.kind];
 	}

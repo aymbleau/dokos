@@ -370,7 +370,10 @@ const viewOptions = computed(() => {
 		},
 		{ value: "failed", label: __("Failed") + count(issues.value?.counts.failed) },
 		{ value: "risk", label: __("At risk") + count(issuesForView(issueItems.value, "risk").length) },
-		{ value: "pending", label: __("Pending") + count(issues.value?.counts.pending) },
+		{
+			value: "pending",
+			label: __("Pending", undefined, "Payments Hub") + count(issues.value?.counts.pending),
+		},
 		{ value: "open", label: __("All open") + (data.value ? ` (${rows.value.length})` : "") },
 	];
 });
