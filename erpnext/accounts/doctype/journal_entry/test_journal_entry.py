@@ -860,23 +860,26 @@ class TestJournalEntry(ERPNextTestSuite):
 
 		self.assertEqual(jv.reference_types[invoice.name], "Sales Invoice")
 
-	def test_get_payment_entry_against_invoice_copies_bill_details(self):
-		"""The payment JE built from a Purchase Invoice keeps its supplier bill number and dates."""
-		from erpnext.accounts.doctype.journal_entry.journal_entry import get_payment_entry_against_invoice
-		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+	def test_get_outstanding_requires_read_on_referenced_invoice(self):
+		from erpnext.accounts.doctype.journal_entry.journal_entry import get_outstanding
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 
-		invoice = make_purchase_invoice(do_not_submit=True)
-		invoice.bill_no = "SUP-BILL-" + frappe.generate_hash(length=6)
-		invoice.bill_date = add_days(nowdate(), -2)
-		invoice.payment_schedule = []
-		invoice.due_date = add_days(nowdate(), 20)
-		invoice.submit()
+		invoice = create_sales_invoice(rate=500)
+		args = {"doctype": "Sales Invoice", "docname": invoice.name, "company": "_Test Company"}
+		self.assertEqual(get_outstanding(args)["party"], invoice.customer)
 
-		je = get_payment_entry_against_invoice("Purchase Invoice", invoice.name, journal_entry=True)
+		# Sales User reads Account but not Sales Invoice
+		user = "test_je_outstanding_sales_user@example.com"
+		if not frappe.db.exists("User", user):
+			sales_user = frappe.new_doc("User")
+			sales_user.email = user
+			sales_user.first_name = "JE Outstanding"
+			sales_user.append("roles", {"role": "Sales User"})
+			sales_user.insert(ignore_permissions=True)
 
-		self.assertEqual(je.bill_no, invoice.bill_no)
-		self.assertEqual(str(je.bill_date), str(invoice.bill_date))
-		self.assertEqual(str(je.due_date), str(invoice.due_date))
+		frappe.set_user(user)
+		self.addCleanup(frappe.set_user, "Administrator")
+		self.assertRaises(frappe.PermissionError, get_outstanding, args)
 
 
 def make_journal_entry(
