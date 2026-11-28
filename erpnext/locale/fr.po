@@ -107144,3 +107144,234 @@ msgstr "Remise à la banque"
 msgctxt "Payments Hub"
 msgid "Pending"
 msgstr "En attente"
+
+msgid "(done)"
+msgstr "(terminée)"
+
+msgid "(not available yet)"
+msgstr "(pas encore disponible)"
+
+msgid "A .txt or .csv file named <SIREN>FEC<closing date>, for example 812345678FEC20231231.txt. The company and the period are read from its name."
+msgstr "Un fichier .txt ou .csv nommé <SIREN>FEC<date de clôture>, par exemple 812345678FEC20231231.txt. La société et la période sont lues dans son nom."
+
+msgid "Accounting journals"
+msgstr "Journaux comptables"
+
+msgid "All journals"
+msgstr "Tous les journaux"
+
+#, python-brace-format
+msgid "All {0} accounts in the file exist."
+msgstr "Les {0} comptes du fichier existent tous."
+
+#, python-brace-format
+msgid "All {0} journals in the file exist or are mapped."
+msgstr "Les {0} journaux du fichier existent tous ou sont associés."
+
+msgid "Bring a company's accounting history from another software: Dokos creates the missing accounts and journals, then one invoice or journal entry per voucher."
+msgstr "Reprenez l'historique comptable d'une société depuis un autre logiciel : Dokos crée les comptes et journaux manquants, puis une facture ou une écriture par pièce."
+
+msgid "Change the filter or the search."
+msgstr "Modifiez le filtre ou la recherche."
+
+msgid "Checking the file…"
+msgstr "Vérification du fichier…"
+
+msgid "Choose a .txt or .csv file."
+msgstr "Choisissez un fichier .txt ou .csv."
+
+msgid "Create accounts"
+msgstr "Créer les comptes"
+
+msgid "Create journals"
+msgstr "Créer les journaux"
+
+msgid "Creates one invoice or journal entry per voucher. Vouchers already imported are skipped."
+msgstr "Crée une facture ou une écriture par pièce. Les pièces déjà importées sont ignorées."
+
+msgid "Creating accounts"
+msgstr "Création des comptes"
+
+msgid "Creating journals"
+msgstr "Création des journaux"
+
+msgid "Creating vouchers"
+msgstr "Création des pièces"
+
+msgid "Drop your FEC file here"
+msgstr "Déposez votre fichier FEC ici"
+
+msgid "Every voucher of the file was already imported."
+msgstr "Toutes les pièces du fichier ont déjà été importées."
+
+msgid "Every voucher of the file was created. You can now reconcile the open entries."
+msgstr "Toutes les pièces du fichier ont été créées. Vous pouvez maintenant lettrer les écritures ouvertes."
+
+msgid "FEC lines"
+msgstr "Lignes FEC"
+
+msgid "Fix the cause (account, journal mapping, fiscal year…), then retry this voucher."
+msgstr "Corrigez la cause (compte, correspondance de journal, exercice…), puis relancez cette pièce."
+
+msgid "Import Dashboard"
+msgstr "Tableau de bord de l'import"
+
+msgid "Import Settings"
+msgstr "Paramètres d'import"
+
+msgid "Import Status"
+msgstr "Statut de l'import"
+
+msgid "Import a FEC file"
+msgstr "Importer un fichier FEC"
+
+msgid "Import again"
+msgstr "Importer à nouveau"
+
+msgid "Import in progress."
+msgstr "Import en cours."
+
+msgid "Import the entries"
+msgstr "Importer les écritures"
+
+msgid "Importing…"
+msgstr "Import en cours…"
+
+msgid "Lines Read"
+msgstr "Lignes lues"
+
+msgid "Matches invoices and payments that share a lettering code in the file."
+msgstr "Lettre les factures et les règlements qui partagent un code de lettrage dans le fichier."
+
+msgid "No voucher yet"
+msgstr "Aucune pièce pour l'instant"
+
+msgid "Nothing matches"
+msgstr "Aucun résultat"
+
+msgid "Nothing new to import"
+msgstr "Rien de nouveau à importer"
+
+msgid "Nothing was created. Open the details to see why. A wrong field delimiter or date format in the Details tab is the usual cause."
+msgstr "Rien n'a été créé. Ouvrez le détail pour en voir la raison. Un mauvais séparateur de champs ou format de date dans l'onglet Détails en est souvent la cause."
+
+msgid "One line per voucher read from the file, with the document it created."
+msgstr "Une ligne par pièce lue dans le fichier, avec le document créé."
+
+msgid "Open the voucher"
+msgstr "Ouvrir la pièce"
+
+msgid "Private file"
+msgstr "Fichier privé"
+
+msgid "Processing vouchers"
+msgstr "Traitement des pièces"
+
+msgid "Reading lines"
+msgstr "Lecture des lignes"
+
+msgid "Reconcile open entries"
+msgstr "Lettrer les écritures ouvertes"
+
+msgid "Reconciled Lettering Codes"
+msgstr "Codes de lettrage lettrés"
+
+msgid "Reconciled On"
+msgstr "Lettré le"
+
+msgid "Reconciliation started."
+msgstr "Lettrage lancé."
+
+msgid "Reconciling parties"
+msgstr "Lettrage des tiers"
+
+msgid "Set a company and import settings in the Details tab first."
+msgstr "Renseignez d'abord une société et des paramètres d'import dans l'onglet Détails."
+
+msgid "Show details"
+msgstr "Afficher le détail"
+
+msgid "Show errors"
+msgstr "Afficher les erreurs"
+
+msgid "Starting the import"
+msgstr "Démarrage de l'import"
+
+msgid "Status and actions"
+msgstr "Statut et actions"
+
+msgid "The file could not be imported"
+msgstr "Le fichier n'a pas pu être importé"
+
+msgid "The file could not be uploaded."
+msgstr "Le fichier n'a pas pu être envoyé."
+
+msgid "The last import failed. Fix the cause, then start again."
+msgstr "Le dernier import a échoué. Corrigez la cause, puis relancez-le."
+
+msgid "The others are in your books. Open the errors, fix their cause, then retry them."
+msgstr "Les autres sont dans votre comptabilité. Ouvrez les erreurs, corrigez leur cause, puis relancez-les."
+
+msgid "This import is already running."
+msgstr "Cet import est déjà en cours."
+
+msgid "Vouchers Already Imported"
+msgstr "Pièces déjà importées"
+
+msgid "Vouchers appear here as soon as the import starts."
+msgstr "Les pièces apparaissent ici dès le début de l'import."
+
+msgid "Vouchers found in an earlier import and skipped"
+msgstr "Pièces trouvées dans un import précédent et ignorées"
+
+msgid "Waiting for a background worker"
+msgstr "En attente d'un processus d'arrière-plan"
+
+msgid "Waiting for a background worker."
+msgstr "En attente d'un processus d'arrière-plan."
+
+msgid "Waiting to be processed"
+msgstr "En attente de traitement"
+
+msgid "You can leave this page: the import goes on in the background and this tab updates when you come back."
+msgstr "Vous pouvez quitter cette page : l'import continue en arrière-plan et cet onglet se met à jour à votre retour."
+
+#, python-brace-format
+msgid "{0} accounts created. Set their account type, mainly for class 4."
+msgstr "{0} comptes créés. Renseignez leur type de compte, surtout pour la classe 4."
+
+#, python-brace-format
+msgid "{0} journals created. Check the Bank and Cash ones."
+msgstr "{0} journaux créés. Vérifiez ceux de banque et de caisse."
+
+#, python-brace-format
+msgid "{0} journals of the file are missing. Check the Bank and Cash ones after creating them."
+msgstr "{0} journaux du fichier sont manquants. Vérifiez ceux de banque et de caisse après leur création."
+
+#, python-brace-format
+msgid "{0} lettering codes reconciled."
+msgstr "{0} codes de lettrage lettrés."
+
+#, python-brace-format
+msgid "{0} lines"
+msgstr "{0} lignes"
+
+#, python-brace-format
+msgid "{0} of the {1} accounts in the file are not in your chart of accounts yet."
+msgstr "{0} des {1} comptes du fichier ne sont pas encore dans votre plan comptable."
+
+#, python-brace-format
+msgid "{0} of {1} vouchers could not be created"
+msgstr "{0} pièces sur {1} n'ont pas pu être créées"
+
+#, python-brace-format
+msgid "{0} shown"
+msgstr "{0} affichées"
+
+#, python-brace-format
+msgid "{0} vouchers created from {1} lines."
+msgstr "{0} pièces créées à partir de {1} lignes."
+
+#, python-brace-format
+msgid "{0} vouchers imported"
+msgstr "{0} pièces importées"

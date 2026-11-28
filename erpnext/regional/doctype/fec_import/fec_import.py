@@ -10,10 +10,16 @@ from typing import TYPE_CHECKING
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, flt, get_year_start, getdate
+from frappe.utils import cint, flt, get_year_start, getdate, now_datetime
 from frappe.utils.csvutils import read_csv_content
 
 from erpnext.accounts.doctype.account.account import Account
+from erpnext.regional.doctype.fec_import.fec_import_summary import (
+	RUNNING_STATUSES,
+	FECImportPreparation,
+	FECImportSummary,
+	status_from_counts,
+)
 
 FIELD_DELIMITERS = {"Semicolon": ";", "Comma": ",", "Tab": "\t", "Space": " ", "Pipe": "|"}
 
@@ -35,24 +41,31 @@ class FECImport(Document):
 		date_format: DF.Data | None
 		error: DF.SmallText | None
 		fec_file: DF.Attach | None
-		field_delimiter: DF.Literal["Tab", "Comma", "Semicolon", "Space"]
+		field_delimiter: DF.Literal["Tab", "Comma", "Semicolon", "Space", "Pipe"]
 		from_date: DF.Date | None
+		import_dashboard: DF.VueComponent | None
 		import_journal: DF.Link | None
 		import_settings: DF.Link | None
+		lines_read: DF.Int
 		naming_series: DF.Literal["FEC-.YYYY.-.#####"]
+		reconciled_entries: DF.Int
+		reconciled_on: DF.Datetime | None
+		skipped_duplicates: DF.Int
+		status: DF.Literal["Draft", "Queued", "In Progress", "Completed", "Partially Completed", "Failed"]
 		to_date: DF.Date | None
 	# end: auto-generated types
 
 	def validate(self):
 		company_and_dates = self.get_company_and_dates()
-		if not self.company:
-			self.company = company_and_dates.company
+		# @dokos: a new file names its own company and period, over the user's default company
+		new_file = self.has_value_changed("fec_file")
+		for field in ("company", "from_date", "to_date"):
+			if company_and_dates[field] and (new_file or not self.get(field)):
+				self.set(field, company_and_dates[field])
 
-		if not self.from_date:
-			self.from_date = company_and_dates.from_date
-
-		if not self.to_date:
-			self.to_date = company_and_dates.to_date
+		if not self.is_new() and self.has_value_changed("company") and self.import_settings:
+			if frappe.db.get_value("FEC Import Settings", self.import_settings, "company") != self.company:
+				self.import_settings = None
 
 		if self.company and not self.import_settings:
 			if (
@@ -87,26 +100,104 @@ class FECImport(Document):
 				if siren := file_name.split("FEC")[0]:
 					company_and_dates["company"] = frappe.db.get_value("Company", dict(siren_number=siren))
 			except Exception:
-				company_and_dates
+				# a file not named <SIREN>FEC<date> leaves the fields for the user to fill
+				pass
 
 		return company_and_dates
 
+	# @dokos: the import runs in a background job and keeps a status the Import tab shows
 	@frappe.whitelist()
 	def upload_fec(self):
+		"""Queue the import. The Import tab follows it through realtime events."""
+		self.check_permission("write")
 		if not self.company:
 			frappe.throw(_("Please select a company"))
 
 		if not self.import_settings:
 			frappe.throw(_("Please select an import settings document"))
 
-		self.db_set("error", "")
+		if self.status in RUNNING_STATUSES:
+			frappe.throw(_("This import is already running."))
+
+		self.db_set({"status": "Queued", "error": ""})
+		frappe.enqueue_doc(
+			self.doctype,
+			self.name,
+			"run_import",
+			queue="long",
+			timeout=4 * 3600,
+			job_id=f"fec_import::{self.name}",
+			deduplicate=True,
+			enqueue_after_commit=True,
+		)
+
+	def run_import(self):
+		self.db_set("status", "In Progress")
+		if not frappe.in_test:
+			# let the Import tab see the status while the file is read
+			frappe.db.commit()
+		self.notify()
+		frappe.db.savepoint("fec_import")
 		try:
 			data = self.get_data()
-
-			import_in_progress = FECImportDocumentCreator(settings=self, data=data)
-			import_in_progress.import_data()
+			self.db_set("lines_read", len(data))
+			creator = FECImportDocumentCreator(settings=self, data=data)
+			creator.import_data()
+			self.db_set("skipped_duplicates", creator.skipped)
 		except Exception:
-			self.db_set("error", frappe.get_traceback())
+			# drop the vouchers of a half-read file, keep the status set above
+			frappe.db.rollback(save_point="fec_import")
+			self.db_set({"status": "Failed", "error": frappe.get_traceback()})
+		else:
+			self.update_status()
+		self.notify()
+
+	def update_status(self):
+		"""Derive the status from the documents. Each processed document calls this."""
+		counts = FECImportSummary(self).get_counts()
+		status = status_from_counts(counts, self.status)
+		if status != self.status:
+			self.db_set("status", status, update_modified=False)
+
+	def notify(self, **payload):
+		frappe.publish_realtime(
+			"fec_import_update",
+			{"fec_import": self.name, "status": self.status, **payload},
+			doctype=self.doctype,
+			docname=self.name,
+		)
+
+	@frappe.whitelist()
+	def get_import_summary(
+		self, status: str | None = None, search: str | None = None, start: int = 0, page_length: int = 50
+	):
+		self.check_permission("read")
+		return FECImportSummary(self).get(status, search, start, page_length)
+
+	@frappe.whitelist()
+	def get_preparation(self):
+		"""Accounts and journals of the file that the company does not have yet."""
+		self.check_permission("read")
+		if not self.fec_file or not self.company:
+			return None
+		return FECImportPreparation(self, self.get_data()).check()
+
+	@frappe.whitelist()
+	def retry_documents(self, names: str | list | None = None):
+		"""Process again the failed documents of this import, or only the given ones."""
+		self.check_permission("write")
+		filters = {"fec_import": self.name, "status": "Error"}
+		if names:
+			filters["name"] = ("in", frappe.parse_json(names))
+
+		documents = frappe.get_all("FEC Import Document", filters=filters, pluck="name")
+		for name in documents:
+			frappe.get_doc("FEC Import Document", name).process_document_in_background()
+
+		if documents:
+			self.db_set("status", "In Progress")
+			self.notify()
+		return len(documents)
 
 	def get_data(self):
 		fileid = frappe.db.get_value(
@@ -135,26 +226,20 @@ class FECImport(Document):
 
 		return output
 
+	# @dokos: journals and accounts are created from one parse and report how many were created
 	@frappe.whitelist()
 	def create_journals(self):
-		journals = {l["JournalCode"]: l["JournalLib"] for l in self.get_data()}
-		bank_journals = list({l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("512")})
-		cash_journals = list({l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("53")})
-		sales_journals = list({l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("7")})
-		purchase_journals = list(
-			{l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("6")}
-		)
+		self.check_permission("write")
+		data = self.get_data()
+		journals = {l["JournalCode"]: l["JournalLib"] for l in data}
+		bank_journals = list({l["JournalCode"] for l in data if l["CompteNum"].startswith("512")})
+		cash_journals = list({l["JournalCode"] for l in data if l["CompteNum"].startswith("53")})
+		sales_journals = list({l["JournalCode"] for l in data if l["CompteNum"].startswith("7")})
+		purchase_journals = list({l["JournalCode"] for l in data if l["CompteNum"].startswith("6")})
 
+		existing = frappe.db.count("Accounting Journal", {"company": self.company})
 		for index, journal in enumerate(journals):
-			frappe.publish_realtime(
-				"fec_doc_update",
-				{
-					"fec_import": self.name,
-					"current": index + 1,
-					"total": len(journals),
-					"type": _("accounting journals created"),
-				},
-			)
+			publish_progress(self.name, "Creating journals", index + 1, len(journals))
 			journal_type = "Miscellaneous"
 			account = None
 
@@ -164,7 +249,7 @@ class FECImport(Document):
 					iter(
 						{
 							l["CompteNum"]
-							for l in self.get_data()
+							for l in data
 							if l["JournalCode"] == journal and l["CompteNum"].startswith("512")
 						}
 					)
@@ -178,7 +263,7 @@ class FECImport(Document):
 					iter(
 						{
 							l["CompteNum"]
-							for l in self.get_data()
+							for l in data
 							if l["JournalCode"] == journal and l["CompteNum"].startswith("53")
 						}
 					)
@@ -199,9 +284,14 @@ class FECImport(Document):
 			doc.account = account
 			doc.insert(ignore_if_duplicate=True)
 
+		created = frappe.db.count("Accounting Journal", {"company": self.company}) - existing
+		return {"created": created, "total": len(journals)}
+
 	@frappe.whitelist()
 	def create_accounts(self):
+		self.check_permission("write")
 		accounts = {l["CompteNum"]: l["CompteLib"] for l in self.get_data()}
+		existing = frappe.db.count("Account", {"company": self.company})
 		account_groups = frappe.get_all(
 			"Account",
 			filters={
@@ -222,15 +312,7 @@ class FECImport(Document):
 			account_groups_with_numbers.update({group.account_number: group.name})
 
 		for index, account in enumerate(accounts):
-			frappe.publish_realtime(
-				"fec_doc_update",
-				{
-					"fec_import": self.name,
-					"current": index + 1,
-					"total": len(accounts),
-					"type": _("accounts created"),
-				},
-			)
+			publish_progress(self.name, "Creating accounts", index + 1, len(accounts))
 			if not frappe.db.exists("Account", dict(account_number=account, company=self.company)):
 				doc: Account = frappe.new_doc("Account")  # type: ignore
 				doc.company = self.company  # type: ignore
@@ -239,6 +321,9 @@ class FECImport(Document):
 				doc.parent_account = self.get_parent_account(account_groups_with_numbers, account)  # type: ignore
 				doc.account_type = self.get_account_type(account)  # type: ignore
 				doc.insert(ignore_if_duplicate=True)
+
+		created = frappe.db.count("Account", {"company": self.company}) - existing
+		return {"created": created, "total": len(accounts)}
 
 	def get_parent_account(self, account_groups, account) -> str | None:
 		if frappe.db.exists(
@@ -277,12 +362,34 @@ class FECImport(Document):
 	def get_account_type(self, account_number) -> str | None:
 		return get_account_type_from_number(account_number)
 
+	# @dokos: reconciliation runs in a background job and records its result
 	@frappe.whitelist()
 	def auto_reconcile_entries(self):
+		"""Queue the reconciliation of the open entries that share a FEC lettering code."""
+		self.check_permission("write")
+		frappe.enqueue_doc(
+			self.doctype,
+			self.name,
+			"run_reconciliation",
+			queue="long",
+			timeout=4 * 3600,
+			job_id=f"fec_import_reconciliation::{self.name}",
+			deduplicate=True,
+			enqueue_after_commit=True,
+		)
+
+	def run_reconciliation(self):
+		reconciled = self.reconcile_open_entries()
+		self.db_set({"reconciled_entries": reconciled, "reconciled_on": now_datetime()})
+		self.notify(reconciled=reconciled)
+
+	def reconcile_open_entries(self) -> int:
+		"""Reconcile each lettering code's invoices with its payments. Returns how many codes were."""
 		from erpnext.accounts.report.accounts_receivable.accounts_receivable import (
 			ReceivablePayableReport,
 		)
 
+		reconciled = 0
 		for party_type in ["Customer", "Supplier"]:
 			args = {
 				"account_type": "Payable" if party_type == "Supplier" else "Receivable",
@@ -306,15 +413,7 @@ class FECImport(Document):
 			)
 
 			for index, data in enumerate(parties):
-				frappe.publish_realtime(
-					"fec_doc_update",
-					{
-						"fec_import": self.name,
-						"current": index + 1,
-						"total": len(parties),
-						"type": _("parties reconciled"),
-					},
-				)
+				publish_progress(self.name, "Reconciling parties", index + 1, len(parties))
 
 				pr = self.create_payment_reconciliation(party_type, data[0], data[1])
 				pr.get_unreconciled_entries()
@@ -361,10 +460,13 @@ class FECImport(Document):
 								)
 							)
 							pr.reconcile()
+							reconciled += 1
 							if not frappe.in_test:
 								frappe.db.commit()
 						except Exception:
 							frappe.log_error(_("FEC reconciliation error"))
+
+		return reconciled
 
 	def create_payment_reconciliation(self, party_type, party, party_account):
 		pr = frappe.new_doc("Payment Reconciliation")
@@ -388,6 +490,9 @@ class FECImportDocumentCreator:
 			)
 
 		self.data = data
+		# @dokos: count the vouchers skipped as duplicates
+		# vouchers found in an earlier import and not created again
+		self.skipped = 0
 
 	def import_data(self):
 		self.group_data()
@@ -399,15 +504,7 @@ class FECImportDocumentCreator:
 		accounting_journals = self.get_accounting_journals_mapping()
 
 		for index, d in enumerate(self.data):
-			frappe.publish_realtime(
-				"fec_doc_update",
-				{
-					"fec_import": self.settings.name,
-					"current": index + 1,
-					"total": len(self.data),
-					"type": _("line processed"),
-				},
-			)
+			publish_progress(self.settings.name, "Reading lines", index + 1, len(self.data))  # @dokos
 			if not self.is_within_date_range(d):
 				continue
 
@@ -433,16 +530,9 @@ class FECImportDocumentCreator:
 		for date in self.grouped_data:
 			for piece in self.grouped_data[date]:
 				current_index += 1
-				frappe.publish_realtime(
-					"fec_doc_update",
-					{
-						"fec_import": self.settings.name,
-						"current": current_index,
-						"total": total_elements,
-						"type": _("voucher creation initiated"),
-					},
-				)
-				print(f"{current_index}/{total_elements}")
+				publish_progress(
+					self.settings.name, "Creating vouchers", current_index, total_elements
+				)  # @dokos
 
 				iter_next = False
 				doc = frappe.new_doc("FEC Import Document")
@@ -466,6 +556,7 @@ class FECImportDocumentCreator:
 					doc.append("gl_entries", row)
 
 				if iter_next:
+					self.skipped += 1  # @dokos
 					continue
 
 				doc.insert()
@@ -518,6 +609,20 @@ class FECImportDocumentCreator:
 			dokos_journals = dict(dokos_journals, **custom_journals)
 
 		return dokos_journals
+
+
+# @dokos: progress goes to the import's form only, throttled
+def publish_progress(fec_import: str, phase: str, current: int, total: int):
+	"""Send progress to the import's form, about a hundred times per phase at most."""
+	step = max(1, total // 100)
+	if current != total and current % step:
+		return
+	frappe.publish_realtime(
+		"fec_doc_update",
+		{"fec_import": fec_import, "phase": phase, "current": current, "total": total},
+		doctype="FEC Import",
+		docname=fec_import,
+	)
 
 
 def hash_line(data):

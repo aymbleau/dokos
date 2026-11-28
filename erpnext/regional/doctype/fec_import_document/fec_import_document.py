@@ -277,7 +277,19 @@ class FECImportDocument(Document):
 			self.db_set("error", frappe.get_traceback())
 
 			if defer_payments:
+				self.notify_import()  # @dokos
 				return True
+
+		self.notify_import()  # @dokos
+
+	# @dokos: each processed voucher refreshes its import's status and Import tab
+	def notify_import(self):
+		"""Refresh the import's status and tell its Import tab that this voucher changed."""
+		if not self.fec_import or not frappe.db.exists("FEC Import", self.fec_import):
+			return
+		fec_import = frappe.get_doc("FEC Import", self.fec_import)
+		fec_import.update_status()
+		fec_import.notify(document=self.name, document_status=self.status)
 
 	def create_journal_entry(self, payment_entry=False):
 		journal_entry = frappe.get_doc(
@@ -424,7 +436,6 @@ class FECImportDocument(Document):
 				self.db_set("linked_document", sales_invoice.name)
 				self.db_set("status", "Completed")
 			except frappe.DuplicateEntryError:
-				print("Duplicate Invoice", sales_invoice.name)
 				self.db_set("linked_document_type", "Sales Invoice")
 				self.db_set("linked_document", sales_invoice.name)
 				self.db_set("status", "Completed")
@@ -468,7 +479,6 @@ class FECImportDocument(Document):
 				self.db_set("linked_document", purchase_invoice.name)
 				self.db_set("status", "Completed")
 			except frappe.DuplicateEntryError:
-				print("Duplicate Invoice", purchase_invoice.name)
 				self.db_set("linked_document_type", "Purchase Invoice")
 				self.db_set("linked_document", purchase_invoice.name)
 				self.db_set("status", "Completed")
