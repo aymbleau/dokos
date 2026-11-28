@@ -367,6 +367,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.validate_item()
 		self.validate_customer_provided_item()
 		self.set_transfer_qty()
+		# @dokos: the purpose handler's validate() runs before validate_item() resets a stock UOM
+		# row's conversion factor, so the BOM component check (upstream #68974) runs here instead.
+		if self.purpose in ("Manufacture", "Material Transfer for Manufacture") and self.purpose_cls:
+			self.purpose_cls(self).validate_component_and_quantities()
 		self.validate_warehouse_of_sabb()
 		self.validate_source_stock_entry()
 		self.validate_bom()
