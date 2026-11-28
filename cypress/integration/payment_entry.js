@@ -21,11 +21,10 @@ context("Payment Entry", () => {
 		cy.await_form_idle();
 		cy.window().its("cur_frm.doc.outstanding_amount").should("be.gt", 0);
 
-		// erpnext's "Payment" entry point is the @dokos QuickPaymentPanel overlay; its
-		// "Open Full Form" button drops to the native make_payment_entry mapper.
-		cy.findByRole("button", { name: "Create" }).click();
-		cy.get('[data-label="Payment"]:visible').first().click();
-		cy.get(".qpp-full-form-btn", { timeout: 20000 }).should("be.visible").click();
+		// "Record Payment" opens the record payment dialog; its "Edit Full Form" button drops to
+		// the Payment Entry form.
+		cy.findByRole("button", { name: "Record Payment" }).click();
+		cy.get(".modal:visible").findByRole("button", { name: "Edit Full Form" }).click();
 
 		cy.assert_desk_route("payment-entry/", { exact: false });
 		cy.await_form_idle();

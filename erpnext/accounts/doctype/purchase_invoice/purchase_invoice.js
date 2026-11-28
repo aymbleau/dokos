@@ -15,8 +15,10 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 		this.setup_posting_date_time_check();
 		super.setup(doc);
 		this.frm.make_methods = {
+			"Payment Entry": () => this.make_payment_entry(),
 			"Journal Entry": this.make_journal_entry_against_invoice.bind(this), // @dokos
 		};
+		this.frm.can_make_methods = { "Payment Entry": () => this.can_record_payment() };
 
 		// formatter for purchase invoice item
 		if (this.frm.doc.update_stock) {
@@ -44,6 +46,23 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 				},
 			};
 		});
+	}
+
+	can_record_payment() {
+		const doc = this.frm.doc;
+		return (
+			doc.docstatus == 1 &&
+			doc.outstanding_amount != 0 &&
+			!doc.on_hold &&
+			frappe.model.can_create("Payment Entry")
+		);
+	}
+
+	add_record_payment_button() {
+		if (!this.can_record_payment()) return;
+		const label = this.frm.doc.outstanding_amount < 0 ? __("Record Refund") : __("Record Payment");
+		this.frm.add_custom_button(label, () => this.make_payment_entry());
+		this.frm.change_custom_button_type(label, null, "primary");
 	}
 
 	onload() {
@@ -78,11 +97,6 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 
 	refresh(doc) {
 		const me = this;
-		// @dokos – destroy the cached panel so it is rebuilt fresh for each document
-		if (this._quick_payment_panel) {
-			this._quick_payment_panel.destroy();
-			this._quick_payment_panel = null;
-		}
 		super.refresh();
 
 		hide_fields(this.frm);
@@ -127,20 +141,6 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 					__("Create")
 				);
 			}
-		}
-
-		if (
-			doc.docstatus == 1 &&
-			doc.outstanding_amount != 0 &&
-			!doc.on_hold &&
-			frappe.model.can_create("Payment Entry")
-		) {
-			// @dokos
-			// Quick panel handles both normal payments and debit-note receipts
-			// (negative outstanding); the full form stays accessible from inside the panel.
-			const label = doc.outstanding_amount < 0 ? __("Record Receipt") : __("Payment");
-			this.frm.add_custom_button(label, () => this.open_quick_payment_panel(), __("Create"));
-			this.frm.page.set_inner_btn_group_as_primary(__("Create"));
 		}
 
 		if (!doc.is_return && doc.docstatus == 1 && frappe.model.can_create("Purchase Invoice")) {
@@ -257,7 +257,9 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 			});
 		}
 
-		erpnext.accounts.unreconcile_payment.add_unreconcile_btn(me.frm);
+		Promise.resolve(erpnext.accounts.unreconcile_payment.add_unreconcile_btn(me.frm)).then(() =>
+			this.add_record_payment_button()
+		);
 
 		// @dokos
 		if (this.frm.doc.docstatus === 1) {
@@ -525,17 +527,6 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 			frm: this.frm,
 		});
 	}
-
-	open_quick_payment_panel() {
-		// @dokos
-		if (!this._quick_payment_panel) {
-			this._quick_payment_panel = new erpnext.accounts.QuickPaymentPanel({
-				frm: this.frm,
-				make_payment_entry_fn: this.make_payment_entry.bind(this),
-			});
-		}
-		this._quick_payment_panel.show();
-	}
 };
 
 frappe.ui.form.set_controller("Purchase Invoice", erpnext.accounts.PurchaseInvoice);
@@ -583,7 +574,6 @@ frappe.ui.form.on("Purchase Invoice", {
 
 		frm.custom_make_buttons = {
 			"Purchase Invoice": "Return / Debit Note",
-			"Payment Entry": "Payment",
 		};
 
 		if (frm.doc.update_stock) {
