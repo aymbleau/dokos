@@ -14,7 +14,9 @@ from erpnext.setup.doctype.employee.test_employee import make_employee
 EXPENSE = "_Test Account Cost for Goods Sold - _TC"
 
 
-class TestPayroll(PaymentOrderReleaseTestCase):
+class PayrollTestCase(PaymentOrderReleaseTestCase):
+	"""A payroll entry paying Alice and Bruno on a 421 account, and a 425 advance account."""
+
 	def setUp(self):
 		super().setUp()
 		uniq = frappe.generate_hash(length=6)
@@ -112,6 +114,8 @@ class TestPayroll(PaymentOrderReleaseTestCase):
 	def line(self, payment: dict, employee: str) -> dict:
 		return next(line for line in payment["employees"] if line["employee"] == employee)
 
+
+class TestPayroll(PayrollTestCase):
 	def test_accounts_by_number(self):
 		net, advance = payroll.get_payroll_accounts(COMPANY)
 		self.assertIn(self.net, net)

@@ -65,7 +65,9 @@ def get_matching_payment_order(bank_transaction_name: str) -> str | None:  # @do
 		.where(PaymentOrderReference.parenttype == "Payment Order")
 		.where(PaymentOrder.docstatus == 1)
 		.where(PaymentOrder.company_bank_account == bank_transaction.bank_account)
-		.where(PaymentOrder.payment_order_type.isin(["Purchase Invoice", "Payment Entry"]))
+		.where(
+			PaymentOrder.payment_order_type.isin(["Purchase Invoice", "Payment Entry", "Employee"])
+		)  # @dokos
 		.where(PaymentOrder.status.isnull() | (PaymentOrder.status != "Executed"))
 		# a Released order is matched too, unless its transit account is already cleared
 		.where(PaymentOrder.clearing_journal_entry.isnull() | (PaymentOrder.clearing_journal_entry == ""))
@@ -105,7 +107,11 @@ class PaymentOrderReconciliation:  # @dokos
 					frappe.bold(self.payment_order.name)
 				)
 			)
-		if self.payment_order.payment_order_type not in ("Purchase Invoice", "Payment Entry"):
+		if self.payment_order.payment_order_type not in (
+			"Purchase Invoice",
+			"Payment Entry",
+			"Employee",
+		):  # @dokos
 			frappe.throw(
 				_(
 					"Reconciliation from Payment Order is only supported for Purchase Invoice and Payment Entry types"

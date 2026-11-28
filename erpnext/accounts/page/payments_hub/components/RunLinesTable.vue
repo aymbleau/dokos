@@ -8,8 +8,8 @@
 			</caption>
 			<thead>
 				<tr>
-					<th scope="col">{{ __("Supplier") }}</th>
-					<th scope="col">{{ __("Invoice") }}</th>
+					<th scope="col">{{ employees ? __("Employee") : __("Supplier") }}</th>
+					<th scope="col">{{ employees ? __("Document") : __("Invoice") }}</th>
 					<th v-if="mode !== 'track'" scope="col">{{ __("Pays to") }}</th>
 					<th scope="col" class="ph-r">{{ __("Amount") }}</th>
 					<template v-if="mode === 'track'">
@@ -22,7 +22,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				<template v-for="group in groups" :key="group.supplier">
+				<template v-for="group in groups" :key="`${group.supplier}:${group.bank_account}`">
 					<tr v-for="(line, index) in group.lines" :key="line.row">
 						<th
 							v-if="index === 0"
@@ -42,7 +42,7 @@
 							<button
 								type="button"
 								class="ph-focus rounded-4 text-left text-sm underline-offset-2 hover:underline"
-								@click="openForm('Purchase Invoice', line.invoice)"
+								@click="openForm(line.reference_doctype || 'Purchase Invoice', line.invoice)"
 							>
 								{{ line.bill_no || line.invoice }}
 							</button>
@@ -116,6 +116,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { Button } from "frappe-ui";
 import StatusPill from "./StatusPill.vue";
 import { __ } from "../translation";
@@ -123,7 +124,7 @@ import { formatDate, formatMoney } from "../lib/format";
 import { openForm } from "../lib/desk";
 import type { RunGroup, RunLine } from "../types";
 
-defineProps<{
+const props = defineProps<{
 	groups: RunGroup[];
 	total: number;
 	currency: string;
@@ -135,4 +136,7 @@ const emit = defineEmits<{
 	(e: "remove", line: RunLine): void;
 	(e: "return", line: RunLine, group: RunGroup): void;
 }>();
+
+/** a salary or expense claim file pays employees */
+const employees = computed(() => props.groups.some((group) => group.party_type === "Employee"));
 </script>

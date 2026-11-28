@@ -18,6 +18,15 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from erpnext.accounts.doctype.payment_order.services.employees import (
+	EMPLOYEE,
+	EMPLOYEE_DOCTYPES,
+	get_ceilings,
+	is_employee_order,
+	row_key,
+	row_party,
+)
+
 ERROR = "error"
 WARNING = "warning"
 
@@ -50,7 +59,7 @@ def collect_payment_order_issues(doc, for_submit: bool = False) -> list[dict]:
 	issues += _check_order_type(doc, rows)
 	issues += _check_duplicates(doc, rows)
 	issues += _check_other_open_orders(doc, rows)
-	issues += _check_amounts(rows)
+	issues += _check_amounts(rows) if not is_employee_order(doc) else _check_employee_amounts(doc, rows)
 	issues += _check_row_bank_accounts(doc, rows, for_submit)
 	return issues
 
@@ -68,8 +77,11 @@ def _row_label(row) -> str:
 	return _("Row {0}").format(row.idx)
 
 
-def _reference_key(doc, row) -> tuple[str, str] | None:
-	"""The document a row pays: the Payment Request for a "Payment Request" order."""
+def _reference_key(doc, row) -> tuple | None:
+	"""The document a row pays: the Payment Request for a "Payment Request" order. A payroll entry
+	pays several employees: the key of an employee row is its document and employee."""
+	if is_employee_order(doc):
+		return row_key(row)
 	if doc.payment_order_type == "Payment Request":
 		return ("Payment Request", row.payment_request) if row.payment_request else None
 	return (row.reference_doctype, row.reference_name)
@@ -103,7 +115,9 @@ def _check_order_type(doc, rows) -> list[dict]:
 
 	issues = []
 	for row in rows:
-		if doc.payment_order_type in SAME_DOCTYPE_ORDER_TYPES:
+		if is_employee_order(doc):
+			mismatch = row.reference_doctype not in EMPLOYEE_DOCTYPES or row_party(row)[0] != EMPLOYEE
+		elif doc.payment_order_type in SAME_DOCTYPE_ORDER_TYPES:
 			mismatch = row.reference_doctype != doc.payment_order_type
 		else:
 			mismatch = not row.payment_request
@@ -166,6 +180,7 @@ def _check_other_open_orders(doc, rows) -> list[dict]:
 			PaymentOrderReference.reference_doctype,
 			PaymentOrderReference.reference_name,
 			PaymentOrderReference.payment_request,
+			PaymentOrderReference.party,
 		)
 		.where(PaymentOrderReference.parenttype == "Payment Order")
 		.where(PaymentOrder.docstatus == 1)
@@ -179,8 +194,8 @@ def _check_other_open_orders(doc, rows) -> list[dict]:
 	if doc.name:
 		query = query.where(PaymentOrder.name != doc.name)
 
-	payment_requests = [name for doctype, name in keys if doctype == "Payment Request"]
-	references = [name for doctype, name in keys if doctype != "Payment Request"]
+	payment_requests = [key[1] for key in keys if key[0] == "Payment Request"]
+	references = [key[1] for key in keys if key[0] != "Payment Request"]
 	condition = None
 	if payment_requests:
 		condition = PaymentOrderReference.payment_request.isin(payment_requests)
@@ -193,6 +208,8 @@ def _check_other_open_orders(doc, rows) -> list[dict]:
 	for order in query.run(as_dict=True):
 		if order.payment_order_type == "Payment Request":
 			open_orders[("Payment Request", order.payment_request)].add(order.name)
+		elif is_employee_order(doc):
+			open_orders[(order.reference_doctype, order.reference_name, order.party)].add(order.name)
 		else:
 			open_orders[(order.reference_doctype, order.reference_name)].add(order.name)
 
@@ -273,6 +290,38 @@ def _check_amounts(rows) -> list[dict]:
 	return issues
 
 
+def _check_employee_amounts(doc, rows) -> list[dict]:
+	"""An employee row can't pay more than what is left to pay to the employee on its document."""
+	ceilings = get_ceilings(doc, rows)
+	issues = []
+	for row in rows:
+		label = _row_label(row)
+		amount = flt(row.amount, row.precision("amount"))
+		if amount <= 0:
+			issues.append(_issue(ERROR, _("{0}: the amount must be greater than zero").format(label), row))
+			continue
+		ceiling = flt(ceilings.get(row_key(row), 0), row.precision("amount"))
+		# a submitted order already paid part of it: only a draft is checked against what is left
+		if doc.docstatus == 0 and amount > ceiling:
+			issues.append(
+				_issue(
+					ERROR,
+					_(
+						"{0}: the amount {1} is greater than the amount left to pay to {2} on {3} {4} ({5})"
+					).format(
+						label,
+						amount,
+						frappe.bold(row_party(row)[1]),
+						_(row.reference_doctype),
+						frappe.bold(row.reference_name),
+						ceiling,
+					),
+					row,
+				)
+			)
+	return issues
+
+
 def _check_row_bank_accounts(doc, rows, for_submit: bool) -> list[dict]:
 	"""The beneficiary account of each row: its owner, its company and, to be paid, its IBAN."""
 	names = list({row.bank_account for row in rows if row.bank_account})
@@ -299,13 +348,17 @@ def _check_row_bank_accounts(doc, rows, for_submit: bool) -> list[dict]:
 	reported = set()
 	for row in rows:
 		label = _row_label(row)
-		supplier = frappe.bold(row.supplier or _("Unknown supplier"))
+		party_type, party = row_party(row)
+		is_employee = party_type == EMPLOYEE
+		supplier = frappe.bold(party or (_("Unknown employee") if is_employee else _("Unknown supplier")))
 		if not row.bank_account:
 			if for_submit:
 				issues.append(
 					_issue(
 						ERROR,
-						_("{0}: supplier {1} has no bank account").format(label, supplier),
+						_("{0}: employee {1} has no bank account").format(label, supplier)
+						if is_employee
+						else _("{0}: supplier {1} has no bank account").format(label, supplier),
 						row,
 						code=MISSING_BANK_ACCOUNT,
 					)
@@ -328,11 +381,15 @@ def _check_row_bank_accounts(doc, rows, for_submit: bool) -> list[dict]:
 				)
 			)
 
-		if account.party and (account.party_type != "Supplier" or account.party != row.supplier):
+		if account.party and (account.party_type != party_type or account.party != party):
 			issues.append(
 				_issue(
 					ERROR,
-					_("{0}: bank account {1} belongs to {2} {3}, not to supplier {4}").format(
+					(
+						_("{0}: bank account {1} belongs to {2} {3}, not to employee {4}")
+						if is_employee
+						else _("{0}: bank account {1} belongs to {2} {3}, not to supplier {4}")
+					).format(
 						label,
 						bank_account,
 						_(account.party_type),
@@ -353,16 +410,18 @@ def _check_row_bank_accounts(doc, rows, for_submit: bool) -> list[dict]:
 				)
 			)
 
-		# Report a missing IBAN/BIC once per supplier account, not once per invoice.
-		if (row.supplier, row.bank_account) in reported:
+		# Report a missing IBAN/BIC once per party account, not once per invoice.
+		if (party, row.bank_account) in reported:
 			continue
-		reported.add((row.supplier, row.bank_account))
+		reported.add((party, row.bank_account))
 
 		if not account.iban:
 			issues.append(
 				_issue(
 					ERROR if for_submit else WARNING,
-					_("Supplier {0}: bank account {1} has no IBAN").format(supplier, bank_account),
+					_("Employee {0}: bank account {1} has no IBAN").format(supplier, bank_account)
+					if is_employee
+					else _("Supplier {0}: bank account {1} has no IBAN").format(supplier, bank_account),
 					row,
 					code=MISSING_IBAN,
 				)
@@ -371,7 +430,9 @@ def _check_row_bank_accounts(doc, rows, for_submit: bool) -> list[dict]:
 			issues.append(
 				_issue(
 					WARNING,
-					_("Supplier {0}: bank account {1} has no BIC").format(supplier, bank_account),
+					_("Employee {0}: bank account {1} has no BIC").format(supplier, bank_account)
+					if is_employee
+					else _("Supplier {0}: bank account {1} has no BIC").format(supplier, bank_account),
 					row,
 				)
 			)

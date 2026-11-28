@@ -310,6 +310,53 @@ def approve_run(name: str) -> dict:
 	return _runs.get_run(name)
 
 
+@frappe.whitelist(methods=["POST"])
+def create_salary_run(
+	journal_entry: str,
+	company_bank_account: str,
+	execution_date: str | None = None,
+	employees: list | str | None = None,
+) -> dict:
+	"""A draft SEPA salary file (Payment Order of type Employee) for the net pay of a payroll entry.
+	The advances deducted are offset now, logged on the payroll entry."""
+	from erpnext.accounts.doctype.payment_order.services.employees import create_salary_payment_order
+
+	validate_company(frappe.db.get_value("Journal Entry", journal_entry, "company"))
+	name = create_salary_payment_order(
+		journal_entry, company_bank_account, execution_date, parse_list(employees) or None
+	)
+	log("Journal Entry", journal_entry, _follow_up.ADDED_TO_FILE, None, ("Payment Order", name))
+	return {"name": name}
+
+
+@frappe.whitelist()
+def get_expense_claims(company: str) -> list[dict]:
+	"""Approved Expense Claims to reimburse (HRMS only)."""
+	from erpnext.accounts.payments_hub.expense_claims import get_claims_to_reimburse
+
+	validate_company(company)
+	return get_claims_to_reimburse(company)
+
+
+@frappe.whitelist(methods=["POST"])
+def create_expense_claim_run(
+	company: str, claims: list | str, company_bank_account: str, execution_date: str | None = None
+) -> dict:
+	"""A draft SEPA file (Payment Order of type Employee) reimbursing the given Expense Claims."""
+	from erpnext.accounts.doctype.payment_order.services.employees import (
+		create_expense_claim_payment_order,
+	)
+
+	validate_company(company)
+	claims = parse_list(claims)
+	name = create_expense_claim_payment_order(claims, company_bank_account, execution_date)
+	if frappe.db.get_value("Payment Order", name, "company") != company:
+		frappe.throw(_("The selected expense claims belong to another company"))
+	for claim in claims:
+		log("Expense Claim", claim, _follow_up.ADDED_TO_FILE, None, ("Payment Order", name))
+	return {"name": name}
+
+
 @frappe.whitelist()
 def get_payroll_payment(journal_entry: str, bank_account: str | None = None) -> dict:
 	"""What the "Pay the salaries" dialog shows for a payroll journal entry."""

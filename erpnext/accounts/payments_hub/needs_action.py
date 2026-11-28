@@ -58,6 +58,9 @@ IBAN_CHANGED = "iban_changed"
 PAYROLL_UNPAID = "payroll_unpaid"
 #: a payroll entry is usually paid within a few days: then it needs someone
 PAYROLL_GRACE_DAYS = 3
+# @dokos: an approved Expense Claim not reimbursed (HRMS), see expense_claims.py
+EXPENSE_CLAIM_UNPAID = "expense_claim_unpaid"
+EXPENSE_CLAIM_GRACE_DAYS = 15
 
 PAY_FILE_STATUSES = ("Draft", "Payment Ordered", "Released", "Partially Executed")
 COLLECT_FILE_STATUSES = ("Draft", "Released", "Partially Executed")
@@ -79,6 +82,8 @@ def get_action_items(company: str) -> dict:
 	)
 	if can_pay and frappe.has_permission("Journal Entry", "read"):
 		file_items += _payroll_items(company)
+	if can_pay:
+		file_items += _expense_claim_items(company)
 
 	items = customer_items + supplier_items
 	states = _follow_up.get_states([(item["reference_doctype"], item["reference_name"]) for item in items])
@@ -343,6 +348,30 @@ def _payroll_items(company: str) -> list[dict]:
 			payroll={"employees": entry["employees"], "title": entry["title"]},
 		)
 		for entry in get_open_payrolls(company)
+	]
+
+
+def _expense_claim_items(company: str) -> list[dict]:
+	"""Approved Expense Claims to reimburse (HRMS only), see ``expense_claims.py``."""
+	from erpnext.accounts.payments_hub.expense_claims import get_claims_to_reimburse
+
+	currency = get_company_currency(company)
+	return [
+		_item(
+			"supplier",
+			EXPENSE_CLAIM_UNPAID,
+			"high" if claim["days_since"] > EXPENSE_CLAIM_GRACE_DAYS else "watch",
+			reference_doctype="Expense Claim",
+			reference_name=claim["name"],
+			party_type="Employee",
+			party=claim["employee"],
+			party_name=claim["employee_name"],
+			amount=claim["amount"],
+			currency=currency,
+			due_date=claim["posting_date"],
+			days_late=claim["days_since"],
+		)
+		for claim in get_claims_to_reimburse(company)
 	]
 
 

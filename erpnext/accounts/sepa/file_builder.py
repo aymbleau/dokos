@@ -140,6 +140,30 @@ def get_credit_transfer_settings(company: str, bank_account: str | None = None) 
 	)
 
 
+def add_category_purpose(xml: bytes, purpose: str) -> bytes:
+	"""Add ``<CtgyPurp><Cd>purpose</Cd></CtgyPurp>`` to each payment information block.
+
+	``CtgyPurp`` is the last element of ``PmtTpInf`` in pain.001.001.03 and later."""
+	from lxml import etree
+
+	root = etree.fromstring(xml)
+	namespace = root.nsmap.get(None)
+	tag = (lambda name: f"{{{namespace}}}{name}") if namespace else (lambda name: name)
+	for payment_information in root.iter(tag("PmtInf")):
+		payment_type = payment_information.find(tag("PmtTpInf"))
+		if payment_type is None:
+			payment_type = etree.Element(tag("PmtTpInf"))
+			# PmtTpInf comes after PmtMtd, BtchBookg, NbOfTxs and CtrlSum
+			for name in ("CtrlSum", "NbOfTxs", "BtchBookg", "PmtMtd"):
+				if (node := payment_information.find(tag(name))) is not None:
+					node.addnext(payment_type)
+					break
+		if payment_type.find(tag("CtgyPurp")) is None:
+			category = etree.SubElement(payment_type, tag("CtgyPurp"))
+			etree.SubElement(category, tag("Cd")).text = purpose
+	return etree.tostring(root, xml_declaration=True, encoding="UTF-8")
+
+
 class CreditTransferFileBuilder:
 	"""Build the pain.001 file of a Payment Order from its reference rows."""
 
@@ -160,6 +184,7 @@ class CreditTransferFileBuilder:
 		self.batch_booking = bool(cint(batch_booking))
 		self.execution_date = get_execution_date(self.order.posting_date)
 		self.currency = self._get_currency()
+		self.purpose = self._get_purpose()
 
 	# ------------------------------------------------------------------
 	# public API
@@ -179,7 +204,13 @@ class CreditTransferFileBuilder:
 			sepa.add_payment(self._get_payment(transaction))
 
 		try:
-			xml = sepa.export(validate=validate)
+			xml = sepa.export(validate=validate and not self.purpose)
+			if self.purpose:  # @dokos: sepaxml cannot write a category purpose
+				xml = add_category_purpose(xml, self.purpose)
+				if validate:
+					from sepaxml.validation import try_valid_xml
+
+					try_valid_xml(xml, self.settings.schema)
 		except Exception as e:
 			frappe.throw(
 				_("The SEPA file of Payment Order {0} is not valid: {1}").format(
@@ -202,7 +233,9 @@ class CreditTransferFileBuilder:
 		transactions = transactions if transactions is not None else self.get_transactions()
 		return content_fingerprint(
 			self.settings.schema,
-			self._get_debtor_config(),
+			{**self._get_debtor_config(), "purpose": self.purpose}
+			if self.purpose
+			else self._get_debtor_config(),
 			[self._get_payment(transaction) for transaction in transactions],
 			transactions,
 		)
@@ -216,13 +249,16 @@ class CreditTransferFileBuilder:
 		references = self._get_document_references(rows)
 		groups = OrderedDict()
 		for row in rows:
-			supplier = row.supplier or references.get(row.name, frappe._dict()).party
-			bank_account = self._get_beneficiary_bank_account(row, supplier, references.get(row.name))
-			groups.setdefault((supplier, bank_account), []).append(row)
+			party_type = row.get("party_type") or "Supplier"  # @dokos: employees too
+			supplier = row.get("party") or row.supplier or references.get(row.name, frappe._dict()).party
+			bank_account = self._get_beneficiary_bank_account(
+				row, supplier, references.get(row.name), party_type
+			)
+			groups.setdefault((party_type, supplier, bank_account), []).append(row)
 
 		transactions = []
-		for (supplier, bank_account), group_rows in groups.items():
-			beneficiary = self._get_beneficiary(supplier, bank_account)
+		for (party_type, supplier, bank_account), group_rows in groups.items():
+			beneficiary = self._get_beneficiary(supplier, bank_account, party_type)
 			for chunk in self._split_remittance(group_rows, references):
 				cents = sum(self._cents(row.amount) for row in chunk["rows"])
 				transactions.append(
@@ -244,6 +280,12 @@ class CreditTransferFileBuilder:
 	# ------------------------------------------------------------------
 	# debtor
 	# ------------------------------------------------------------------
+
+	def _get_purpose(self) -> str | None:
+		"""@dokos: ``SALA`` for an order of salaries (``payment_order/services/employees.py``)."""
+		from erpnext.accounts.doctype.payment_order.services.employees import salary_purpose
+
+		return salary_purpose(self.order)
 
 	def _get_currency(self) -> str:
 		currency = None
@@ -280,7 +322,11 @@ class CreditTransferFileBuilder:
 	def _get_document_references(self, rows) -> dict[str, frappe._dict]:
 		"""``{row name: {party, reference, party_bank_account}}`` read from the paid documents."""
 		by_doctype = {}
+		from erpnext.accounts.doctype.payment_order.services.employees import EMPLOYEE_DOCTYPES
+
 		for row in rows:
+			if row.reference_doctype in EMPLOYEE_DOCTYPES and row.get("party_type") == "Employee":
+				continue  # @dokos: net pay and expense claims; the row names the employee
 			if row.reference_doctype not in ("Purchase Invoice", "Payment Entry"):
 				frappe.throw(
 					_(
@@ -306,22 +352,40 @@ class CreditTransferFileBuilder:
 				documents[("Payment Entry", doc.name)] = doc
 
 		return {
-			row.name: documents.get((row.reference_doctype, row.reference_name), frappe._dict())
+			row.name: documents.get((row.reference_doctype, row.reference_name))
+			or self._employee_reference(row)
 			for row in rows
 		}
 
 	@staticmethod
-	def _get_beneficiary_bank_account(row, supplier, document) -> str:
+	def _employee_reference(row) -> frappe._dict:
+		"""@dokos: the remittance information of an employee row: the payroll month or the claim."""
+		if row.reference_doctype == "Journal Entry":
+			posting_date = frappe.db.get_value("Journal Entry", row.reference_name, "posting_date")
+			month = frappe.utils.formatdate(posting_date, "MM/yyyy") if posting_date else ""
+			return frappe._dict(reference=_("Salary {0}").format(month).strip())
+		if row.reference_doctype == "Expense Claim":
+			return frappe._dict(reference=_("Expenses {0}").format(row.reference_name))
+		return frappe._dict()
+
+	@staticmethod
+	def _get_beneficiary_bank_account(row, supplier, document, party_type: str = "Supplier") -> str:
+		from erpnext.accounts.doctype.payment_order.services.employees import default_bank_account
+
 		bank_account = (
 			row.bank_account
 			or (document or {}).get("party_bank_account")
-			or (supplier and frappe.db.get_value("Supplier", supplier, "default_bank_account"))
+			or default_bank_account(party_type, supplier)
 		)
 		if not bank_account:
+			if party_type == "Employee":
+				frappe.throw(_("Please add a bank account to employee {0}").format(frappe.bold(supplier)))
 			frappe.throw(_("Please add a bank account to supplier {0}").format(frappe.bold(supplier)))
 		return bank_account
 
-	def _get_beneficiary(self, supplier, bank_account) -> frappe._dict:
+	def _get_beneficiary(self, supplier, bank_account, party_type: str = "Supplier") -> frappe._dict:
+		from erpnext.accounts.doctype.payment_order.services.employees import party_name
+
 		iban, bic = frappe.db.get_value("Bank Account", bank_account, ["iban", "swift_number"]) or (
 			None,
 			None,
@@ -329,7 +393,7 @@ class CreditTransferFileBuilder:
 		if not normalize_iban(iban):
 			frappe.throw(_("Please add an IBAN to bank account {0}").format(frappe.bold(bank_account)))
 
-		name = frappe.db.get_value("Supplier", supplier, "supplier_name") if supplier else None
+		name = party_name(party_type, supplier)
 		return frappe._dict(
 			name=sepa_text(name or supplier or bank_account, MAX_NAME_LENGTH),
 			iban=normalize_iban(iban),
