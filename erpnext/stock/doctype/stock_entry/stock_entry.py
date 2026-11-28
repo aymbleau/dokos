@@ -2390,6 +2390,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 		return item_dict
 
 	def validate_against_pick_list(self):
+		# @dokos: imported here like stock_entry_handler.material_transfer does (no module-level
+		# work_order import in stock_entry.py).
+		from erpnext.manufacturing.doctype.work_order.work_order import get_allowed_transfer_qty
+
 		pick_list_items = {d.pick_list_item for d in self.items if d.pick_list_item}
 		if not pick_list_items or self.is_return:
 			return
@@ -2434,10 +2438,14 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 			transfer_qty[d.pick_list_item] += flt(d.transfer_qty)
 			transferred_qty = flt(flt(picked_row.transferred_qty) + transfer_qty[d.pick_list_item], precision)
-			if transferred_qty > flt(picked_row.picked_qty):
+			allowed_qty = flt(
+				get_allowed_transfer_qty(picked_row.picked_qty) if self.work_order else picked_row.picked_qty,
+				precision,
+			)
+			if transferred_qty > allowed_qty:
 				frappe.throw(
-					_("Row #{0}: Item {1} is transferred more than the {2} picked in {3}.").format(
-						d.idx, frappe.bold(d.item_code), flt(picked_row.picked_qty), self.pick_list
+					_("Row #{0}: Item {1} is transferred more than the {2} allowed in {3}.").format(
+						d.idx, frappe.bold(d.item_code), allowed_qty, self.pick_list
 					)
 				)
 
