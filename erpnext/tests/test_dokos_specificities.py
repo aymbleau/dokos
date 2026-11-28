@@ -2500,6 +2500,23 @@ class TestDokosProductBundle(ERPNextTestSuite):
 			["_Test Dokos Two Bundles Comp B", "_Test Dokos Two Bundles Comp A"],
 		)
 
+	def test_get_bundle_components_uses_the_row_selected_bundle(self):
+		"""@dokos: ``get_bundle_components`` (shared by make_packing_list and
+		``get_kept_packed_items``, PR#67263 port) must read the components of the row's
+		``product_bundle_name``, not those of the item's first active bundle."""
+		from erpnext.stock.doctype.packed_item.packed_item import get_bundle_components
+
+		self.test_make_packing_list_packs_the_row_selected_bundle()
+		bundle_item = "_Test Dokos Two Bundles Item"
+		for component in ("_Test Dokos Two Bundles Comp B", "_Test Dokos Two Bundles Comp A"):
+			bundle = frappe.db.get_value(
+				"Product Bundle Item", {"parenttype": "Product Bundle", "item_code": component}, "parent"
+			)
+			doc = frappe._dict(doctype="Sales Order")
+			row = frappe._dict(name="_dokos_row", item_code=bundle_item, product_bundle_name=bundle)
+			rows = get_bundle_components(doc, row, {})
+			self.assertEqual([b.item_code for b, _ in rows], [component])
+
 	def test_delivery_note_packing_list_keyed_by_item_code(self):
 		"""@dokos: DeliveryNote.get_product_bundle_list must return new_item_code values,
 		not Product Bundle names. Dokos allows several bundles per new_item_code; the 2nd+
