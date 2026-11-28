@@ -8,7 +8,7 @@
 			</caption>
 			<thead>
 				<tr>
-					<th scope="col">{{ __("Run") }}</th>
+					<th scope="col">{{ __("Run", undefined, "Payments Hub") }}</th>
 					<th scope="col">{{ dateLabel }}</th>
 					<th scope="col" class="ph-r">{{ __("Lines") }}</th>
 					<th scope="col" class="ph-r">{{ __("Total") }}</th>
