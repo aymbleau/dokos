@@ -16,7 +16,7 @@ from erpnext.controllers.stock_controller import StockController, add_picked_bat
 from erpnext.selling.doctype.customer.customer import is_customer_blocked
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import validate_terms_and_conditions
 from erpnext.stock.doctype.item.item import set_item_default
-from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle
+from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle, get_product_bundle_name
 from erpnext.stock.get_item_details import (  # @dokos: gross-profit calculation rules
 	ACTIVITY_COST_RULE,
 	GROSS_PROFIT_CALCULATION_RULES,
@@ -545,7 +545,8 @@ class SellingController(StockController):
 			if flt(item.base_net_rate) < flt(last_purchase_rate_in_sales_uom):
 				throw_message(item.idx, item.item_name, last_purchase_rate_in_sales_uom, "last purchase rate")
 
-			if is_internal_customer or not is_stock_item:
+			is_bundle = not is_stock_item and self.is_bundle_priced_from_its_own_rate(item)
+			if is_internal_customer or not (is_stock_item or is_bundle):
 				continue
 
 			rate_field = "valuation_rate" if self.doctype in ["Sales Order", "Quotation"] else "incoming_rate"
@@ -560,6 +561,18 @@ class SellingController(StockController):
 					valuation_rate,
 					"valuation rate",
 				)
+
+	@staticmethod
+	def is_bundle_priced_from_its_own_rate(item) -> bool:
+		"""A Product Bundle row whose rate is not summed from its components once packed."""
+		# @dokos: resolve the bundle version selected on the row, falling back to the active one
+		bundle = get_product_bundle_name(
+			item.item_code, product_bundle_name=item.get("product_bundle_name") or ""
+		) or get_product_bundle_name(item.item_code)
+		# @dokos: editable_bundle_item_rates is set per Product Bundle, not in Selling Settings
+		return bool(bundle) and not frappe.get_cached_value(
+			"Product Bundle", bundle, "editable_bundle_item_rates"
+		)
 
 	def make_packed_item_bundles(self):
 		"""Make the missing bundles of packed rows. Only from submit on, once their qty is final."""
