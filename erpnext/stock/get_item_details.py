@@ -382,22 +382,33 @@ def lock_source_rate(out: frappe._dict, source_row) -> None:
 
 
 def set_valuation_rate(out: ItemDetails | dict, ctx: ItemDetailsCtx):
-	from erpnext.stock.doctype.packed_item.packed_item import get_component_stock_qty_per_unit
+	from erpnext.stock.doctype.packed_item.packed_item import (
+		get_component_stock_qty_per_unit,
+		get_product_bundle_name,
+	)
 
-	if frappe.db.exists("Product Bundle", {"name": ctx.item_code, "disabled": 0}, cache=True):
+	# @dokos: value the version selected on the row, falling back to the active one
+	bundle_name = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.get("product_bundle") or "")
+	if bundle_name:
+		# @dokos: a bundle parent is not stocked, so its cost is the sum of its components
+		# valued with the same basis. Aggregate every cost basis (not only valuation rate)
+		# so the gross profit works whatever gross_profit_calculation_rule is chosen (#666).
 		valuation_rate = 0.0
-		bundled_items = frappe.get_doc("Product Bundle", ctx.item_code)
+		last_purchase_rate = 0.0
+		product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)
 
 		for bundle_item in product_bundle.items:
+			# component qty is in its bundle row UOM, both rates are per stock UOM
+			stock_qty_per_unit = get_component_stock_qty_per_unit(bundle_item, None)
 			valuation_rate += flt(
 				_get_valuation_rate(bundle_item.item_code, ctx.company, out.get("warehouse")).get(
 					"valuation_rate"
 				)
-				* get_component_stock_qty_per_unit(bundle_item, None)
+				* stock_qty_per_unit
 			)
 			last_purchase_rate += flt(
 				frappe.get_cached_value("Item", bundle_item.item_code, "last_purchase_rate")
-			) * flt(bundle_item.qty)
+			) * flt(stock_qty_per_unit)  # @dokos
 
 		out.update({"valuation_rate": valuation_rate, "last_purchase_rate": last_purchase_rate})
 
@@ -1798,14 +1809,24 @@ def get_party_price_in_stock_uom(ctx, pctx, item_code):
 		return None
 
 	prices = get_item_price(frappe._dict(pctx, uom=ctx.get("stock_uom")), item_code, limit=None)
-	# apply_price_list passes the row doctype, get_item_details the parent
-	precision = None  # @dokos
-	if ctx.get("doctype"):  # @dokos
-		row_doctype = ctx.doctype if frappe.get_meta(ctx.doctype).istable else f"{ctx.doctype} Item"
-		precision = frappe.get_precision(row_doctype, "stock_qty")  # @dokos
-	stock_qty = flt(flt(ctx.get("qty")) * flt(ctx.get("conversion_factor", 1)), precision)  # @dokos
+	stock_qty = flt(flt(ctx.get("qty")) * flt(ctx.get("conversion_factor", 1)), get_stock_qty_precision(ctx))
 	prices = get_prices_fitting_packing_unit(prices, stock_qty)
 	return prices if is_party_price(prices) else None
+
+
+def get_stock_qty_precision(ctx) -> int:
+	# apply_price_list passes the row doctype, get_item_details the parent
+	doctype = ctx.get("doctype")
+	if doctype and not frappe.get_meta(doctype).istable:
+		doctype = f"{doctype} Item"
+
+	if (
+		doctype
+		and frappe.db.exists("DocType", doctype, cache=True)
+		and frappe.get_meta(doctype).has_field("stock_qty")
+	):
+		return frappe.get_precision(doctype, "stock_qty")
+	return frappe.get_precision("Item Price", "packing_unit")
 
 
 def is_party_price(item_prices):
@@ -1814,7 +1835,10 @@ def is_party_price(item_prices):
 
 def get_prices_fitting_packing_unit(item_prices, desired_qty):
 	for item_price in item_prices:
-		if not item_price.packing_unit or flt(desired_qty) % flt(item_price.packing_unit) == 0:
+		# a qty that rounds to 0 fits no packing unit
+		if not item_price.packing_unit or (
+			flt(desired_qty) and flt(desired_qty) % flt(item_price.packing_unit) == 0
+		):
 			return [item_price]
 
 	return []

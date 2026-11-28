@@ -385,6 +385,9 @@ Stock / product bundle
 - make_packing_list packs the row-selected product_bundle_name, not the item's first active
   bundle (-Xtheirs in the ports of PR#63185, !14718, and
   PR#65094, !14789; PR#66348, !15099)                      -> HERE (TestDokosProductBundle)
+- validate_selling_price skips a bundle row by the editable_bundle_item_rates of the row's
+  bundle version, not the Selling Settings flag; set_valuation_rate sums the components' last
+  purchase rates in their stock UOM (port of PR#69066, !16243) -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
@@ -2645,6 +2648,60 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		doc.append("items", {"item_code": inner_item, "qty": 1})
 		with self.assertRaisesRegex(frappe.ValidationError, "Child Item should not be a Product Bundle"):
 			doc.validate_child_items()
+
+
+	def test_selling_price_check_reads_row_bundle_editable_rates(self):
+		"""@dokos: validate_selling_price checks a bundle row against its valuation rate
+		unless its rate is summed from its components. That is decided by the
+		``editable_bundle_item_rates`` of the bundle version on the row
+		(product_bundle_name), not by upstream's Selling Settings flag. The port of
+		PR#69066 (!16243) read the Selling Settings flag and the item's active bundle."""
+		from erpnext.controllers.selling_controller import SellingController
+
+		component = _ensure_item("_Test Dokos Price Check Bundle Component")
+		bundle_item, second_name = self._hash_named_bundle("_Test Dokos Price Check Bundle", component)
+		for name, editable in ((bundle_item, 0), (second_name, 1)):
+			frappe.db.set_value("Product Bundle", name, "editable_bundle_item_rates", editable)
+			self.addCleanup(frappe.db.set_value, "Product Bundle", name, "editable_bundle_item_rates", 0)
+
+		with self.change_settings("Selling Settings", {"editable_bundle_item_rates": 0}):
+			check = SellingController.is_bundle_priced_from_its_own_rate
+			self.assertTrue(check(frappe._dict(item_code=bundle_item, product_bundle_name=bundle_item)))
+			self.assertFalse(check(frappe._dict(item_code=bundle_item, product_bundle_name=second_name)))
+		with self.change_settings("Selling Settings", {"editable_bundle_item_rates": 1}):
+			self.assertTrue(check(frappe._dict(item_code=bundle_item, product_bundle_name=bundle_item)))
+
+	def test_bundle_last_purchase_rate_in_component_stock_uom(self):
+		"""@dokos: set_valuation_rate also sums the components' last purchase rates, for the
+		gross-profit rules (#666). Like the valuation rate (PR#69066), it must count each
+		component in its stock UOM, not in the UOM of its bundle row."""
+		from erpnext.stock.get_item_details import set_valuation_rate
+
+		component = "_Test Dokos Bundle LPR Component"
+		if not frappe.db.exists("Item", component):
+			frappe.get_doc(
+				{
+					"doctype": "Item",
+					"item_code": component,
+					"item_group": "_Test Item Group",
+					"stock_uom": "Kg",
+					"uoms": [
+						{"uom": "Kg", "conversion_factor": 1},
+						{"uom": "Gram", "conversion_factor": 0.001},
+					],
+				}
+			).insert(ignore_permissions=True)
+		frappe.db.set_value("Item", component, "last_purchase_rate", 100)
+		bundle_item = _ensure_item("_Test Dokos Bundle LPR", is_stock_item=0)
+		_ensure(
+			"Product Bundle",
+			{"new_item_code": bundle_item},
+			defaults={"items": [{"item_code": component, "qty": 100, "uom": "Gram"}]},
+		)
+
+		out = frappe._dict()
+		set_valuation_rate(out, frappe._dict(item_code=bundle_item, company="_Test Company"))
+		self.assertEqual(out.last_purchase_rate, 10)
 
 
 class TestDokosSubcontractingService(ERPNextTestSuite):

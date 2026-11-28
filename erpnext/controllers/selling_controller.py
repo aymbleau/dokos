@@ -16,8 +16,14 @@ from erpnext.controllers.stock_controller import StockController, add_picked_bat
 from erpnext.selling.doctype.customer.customer import is_customer_blocked
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import validate_terms_and_conditions
 from erpnext.stock.doctype.item.item import set_item_default
-from erpnext.stock.doctype.packed_item.packed_item import is_product_bundle
-from erpnext.stock.get_item_details import _get_bin_details, get_conversion_factor
+from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle, get_product_bundle_name
+from erpnext.stock.get_item_details import (  # @dokos: gross-profit calculation rules
+	ACTIVITY_COST_RULE,
+	GROSS_PROFIT_CALCULATION_RULES,
+	MANUAL_COST_PRICE_RULE,
+	_get_bin_details,
+	get_conversion_factor,
+)
 from erpnext.stock.utils import _get_incoming_rate, get_combine_datetime, get_valuation_method
 
 
@@ -523,8 +529,6 @@ class SellingController(StockController):
 			return
 
 		is_internal_customer = self.get("is_internal_customer")
-		# bundle rows priced from their components get their final rate only once packed
-		check_bundles = not frappe.get_single_value("Selling Settings", "editable_bundle_item_rates")
 
 		for item in self.items:
 			if not item.item_code or item.is_free_item:
@@ -541,7 +545,7 @@ class SellingController(StockController):
 			if flt(item.base_net_rate) < flt(last_purchase_rate_in_sales_uom):
 				throw_message(item.idx, item.item_name, last_purchase_rate_in_sales_uom, "last purchase rate")
 
-			is_bundle = check_bundles and not is_stock_item and is_product_bundle(item.item_code)
+			is_bundle = not is_stock_item and self.is_bundle_priced_from_its_own_rate(item)
 			if is_internal_customer or not (is_stock_item or is_bundle):
 				continue
 
@@ -557,6 +561,18 @@ class SellingController(StockController):
 					valuation_rate,
 					"valuation rate",
 				)
+
+	@staticmethod
+	def is_bundle_priced_from_its_own_rate(item) -> bool:
+		"""A Product Bundle row whose rate is not summed from its components once packed."""
+		# @dokos: resolve the bundle version selected on the row, falling back to the active one
+		bundle = get_product_bundle_name(
+			item.item_code, product_bundle_name=item.get("product_bundle_name") or ""
+		) or get_product_bundle_name(item.item_code)
+		# @dokos: editable_bundle_item_rates is set per Product Bundle, not in Selling Settings
+		return bool(bundle) and not frappe.get_cached_value(
+			"Product Bundle", bundle, "editable_bundle_item_rates"
+		)
 
 	def make_packed_item_bundles(self):
 		"""Make the missing bundles of packed rows. Only from submit on, once their qty is final."""
