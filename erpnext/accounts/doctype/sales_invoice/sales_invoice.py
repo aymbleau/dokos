@@ -1492,32 +1492,3 @@ def check_if_return_invoice_linked_with_payment_entry(self):
 			message += " " + ", ".join(payment_entries_link) + " "
 			message += _("to unallocate the amount of this Return Invoice before cancelling it.")
 			frappe.throw(message)
-
-
-@frappe.whitelist()
-def make_quick_payment_entry(  # @dokos
-	sales_invoice: str,
-	posting_date: str,
-	paid_amount: float | None = None,
-	mode_of_payment: str | None = None,
-	reference_no: str | None = None,
-	bank_amount: float | None = None,
-	exchange_rate: float | None = None,
-	bank_charges_amount: float | None = None,
-	bank_charges_account: str | None = None,
-) -> dict:
-	"""Create and submit a Payment Entry for a Sales Invoice from the quick payment panel."""
-	from erpnext.accounts.utils import make_quick_payment_entry as _make
-
-	return _make(
-		"Sales Invoice",
-		sales_invoice,
-		posting_date,
-		paid_amount,
-		mode_of_payment,
-		reference_no,
-		bank_amount,
-		exchange_rate,
-		bank_charges_amount,
-		bank_charges_account,
-	)

@@ -20,6 +20,7 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 			Dunning: this.make_dunning.bind(this),
 			"Invoice Discounting": this.make_invoice_discounting.bind(this),
 			"Payment Entry": () => this.make_payment_entry(),
+			"Journal Entry": this.make_journal_entry_against_invoice.bind(this), // @dokos
 		};
 		this.frm.can_make_methods = { "Payment Entry": () => this.can_record_payment() };
 	}
@@ -85,11 +86,6 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 
 	refresh(doc, dt, dn) {
 		const me = this;
-		// @dokos – destroy the cached panel so it is rebuilt fresh for each document
-		if (this._quick_payment_panel) {
-			this._quick_payment_panel.destroy();
-			this._quick_payment_panel = null;
-		}
 		super.refresh();
 		if (this.frm?.msgbox && this.frm.msgbox.$wrapper.is(":visible")) {
 			// hide new msgbox
@@ -756,17 +752,6 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 
 	is_return() {
 		this.toggle_get_items();
-	}
-
-	open_quick_payment_panel() {
-		// @dokos
-		if (!this._quick_payment_panel) {
-			this._quick_payment_panel = new erpnext.accounts.QuickPaymentPanel({
-				frm: this.frm,
-				make_payment_entry_fn: this.make_payment_entry.bind(this),
-			});
-		}
-		this._quick_payment_panel.show();
 	}
 
 	make_delivery_note() {

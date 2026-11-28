@@ -14,7 +14,10 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 		this.setup_accounting_dimension_triggers();
 		this.setup_posting_date_time_check();
 		super.setup(doc);
-		this.frm.make_methods = { "Payment Entry": () => this.make_payment_entry() };
+		this.frm.make_methods = {
+			"Payment Entry": () => this.make_payment_entry(),
+			"Journal Entry": this.make_journal_entry_against_invoice.bind(this), // @dokos
+		};
 		this.frm.can_make_methods = { "Payment Entry": () => this.can_record_payment() };
 
 		// formatter for purchase invoice item
@@ -94,11 +97,6 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 
 	refresh(doc) {
 		const me = this;
-		// @dokos – destroy the cached panel so it is rebuilt fresh for each document
-		if (this._quick_payment_panel) {
-			this._quick_payment_panel.destroy();
-			this._quick_payment_panel = null;
-		}
 		super.refresh();
 
 		hide_fields(this.frm);
@@ -262,6 +260,34 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 		Promise.resolve(erpnext.accounts.unreconcile_payment.add_unreconcile_btn(me.frm)).then(() =>
 			this.add_record_payment_button()
 		);
+
+		// @dokos
+		if (this.frm.doc.docstatus === 1) {
+			if (
+				doc.is_return &&
+				doc.status == "Return" &&
+				doc.return_against &&
+				flt(doc.outstanding_amount) != 0
+			) {
+				frappe.db.get_value("Purchase Invoice", doc.return_against, "status", (r) => {
+					if (r.status !== "Debit Note Issued") {
+						frappe.route_options = { party_type: "Supplier", party: doc.supplier };
+						const pr_dashboard = frappe.utils.get_form_link(
+							"Payment Reconciliation",
+							"Payment Reconciliation",
+							true,
+							__("Payment Reconciliation")
+						);
+						const msg = __(
+							"To reconcile this debit note with purchase invoice {0}, use the {1} dashboard",
+							[doc.return_against, pr_dashboard]
+						);
+						me.frm.dashboard.set_headline(msg, "blue");
+					}
+				});
+			}
+		}
+		// @dokos
 	}
 
 	unblock_invoice() {
@@ -500,17 +526,6 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 			method: "erpnext.accounts.doctype.purchase_invoice.mapper.make_debit_note",
 			frm: this.frm,
 		});
-	}
-
-	open_quick_payment_panel() {
-		// @dokos
-		if (!this._quick_payment_panel) {
-			this._quick_payment_panel = new erpnext.accounts.QuickPaymentPanel({
-				frm: this.frm,
-				make_payment_entry_fn: this.make_payment_entry.bind(this),
-			});
-		}
-		this._quick_payment_panel.show();
 	}
 };
 

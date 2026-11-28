@@ -1,5 +1,5 @@
 // @dokos: Bank Reconciliation Manager overlay (Bank Transaction list, rows checked). The overlay is
-// the list's dodock_drawer hosting the shared panel scaffold (see quick_payment_panel.scss for
+// the list's dodock_drawer hosting the shared panel scaffold (see drawer_panel.scss for
 // `.dokos-drawer-panel`); only the layout specific to this panel lives here.
 
 // Every dodock_drawer gets its surface from here — frappe's drawer has none, and the payments app's

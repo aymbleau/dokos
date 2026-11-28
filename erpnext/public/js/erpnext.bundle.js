@@ -61,7 +61,7 @@ import "./controllers/taxes_table_ui.js"; // @dokos
 import "./utils/item_pricing_dashboard.js"; // @dokos
 import "./utils/party_item_manager.js"; // @dokos
 import "./controllers/down_payments.js"; // @dokos
-import "./accounts/quick_payment_panel.js"; // @dokos
+import "./accounts/drawer_panel.js"; // @dokos
 // @dokos: keep these 5 entry-point imports — PR #56309 (naming series → framework) dropped them
 // alongside the legitimate removal of the naming_series entry, orphaning the bundled features.
 import "./accounts/payment_request_panel.js"; // @dokos
