@@ -49,6 +49,8 @@ Sales Invoice: create_invoice_discounting keeps its argument annotations -> HERE
 Party: get_address_tax_category keeps its argument annotations and test_party keeps the
   disabled-contact test (#69621 port, -Xtheirs) -> HERE (TestDokosAddressTaxCategoryPort)
 Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
+Transaction: refresh_item_tax_rates (#69615 port) sends the dokos tax-map row fields and adds
+  the item tax rows back after a template replaces the table -> HERE (TestDokosRefreshItemTaxRatesJS)
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
 
 Item: preserve stock reconciliation merge error title and exception -> HERE (TestDokosItemMergeError)
@@ -17789,6 +17791,29 @@ class TestDokosItemSelectionGuard(ERPNextTestSuite):
 		names = [node.name for node in case.body if isinstance(node, ast.FunctionDef)]
 		self.assertEqual(names.count("test_item_selection_with_unknown_item_code_is_a_validation_error"), 1)
 		self.assertEqual(names.count("make_batched_item_with_stock"), 1)
+
+
+class TestDokosRefreshItemTaxRatesJS(ERPNextTestSuite):
+	"""@dokos: the #69615 port (-Xtheirs) rebuilt item_tax_rate on the client from
+	account_head/rate only, while the dokos _get_item_tax_map list also reads charge_type,
+	add_deduct_tax, description and included_in_print_rate; and it dropped the step that adds
+	the item tax rows back after a tax template replaces the taxes table."""
+
+	def method_body(self):
+		from pathlib import Path
+
+		path = Path(frappe.get_app_path("erpnext", "public", "js", "controllers", "transaction.js"))
+		source = path.read_text()
+		start = source.index("\trefresh_item_tax_rates() {")
+		return source[start : source.index("\n\t}\n", start)]
+
+	def test_tax_rows_carry_the_dokos_tax_map_fields(self):
+		body = self.method_body()
+		for field in ("charge_type", "add_deduct_tax", "description", "included_in_print_rate"):
+			self.assertIn(field, body)
+
+	def test_item_tax_rows_are_added_back(self):
+		self.assertIn("this.add_taxes_from_item_tax_template(item.item_tax_rate)", self.method_body())
 
 
 class TestDokosStockEntryBatchSplit(ERPNextTestSuite):
