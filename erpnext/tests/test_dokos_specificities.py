@@ -1217,6 +1217,9 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
   !16287): the check sits on the fork's validate, not after upstream's validate_purpose (which
   v5-dev does not have); -Xtheirs deleted validate_purchase_order and re-added the monolith, and
   upstream's bare `bold` is not imported here               -> HERE (TestDokosStockEntryOutgoingPostingPort)
+- a Disassemble entry cannot be posted before its source Manufacture entry (upstream #69644
+  port, MR !16290): same shape, -Xtheirs pasted the method into the middle of
+  mark_finished_and_secondary_items' body                   -> HERE (TestDokosStockEntryOutgoingPostingPort)
 - Gross Profit "Invoice" grouping: header rows take the summed child buying amount without a
   valuation lookup (upstream #66724 port, MR !15417); the header branch heads the chain and the
   fork is_debit_note branch survives behind it
@@ -17478,6 +17481,7 @@ class TestDokosStockEntryOutgoingPostingPort(ERPNextTestSuite):
 			if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
 		}
 		self.assertIn("validate_posting_datetime_with_outgoing_entry", calls)
+		self.assertIn("validate_posting_datetime_with_source_entry", calls)
 		self.assertNotIn("validate_purpose", calls, "@dokos: purpose checks run in purpose_cls.")
 		self.assertTrue(hasattr(StockEntry, "validate_purchase_order"))
 
@@ -17493,6 +17497,19 @@ class TestDokosStockEntryOutgoingPostingPort(ERPNextTestSuite):
 				StockEntry.validate_posting_datetime_with_outgoing_entry(doc)
 			doc.posting_time = "10:30:00"
 			StockEntry.validate_posting_datetime_with_outgoing_entry(doc)
+
+	def test_disassembly_before_source_manufacture_raises_validation_error(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		doc = types.SimpleNamespace(
+			source_stock_entry="STE-MFG", posting_date="2026-01-02", posting_time="10:29:59"
+		)
+		source = frappe._dict(posting_date="2026-01-02", posting_time="10:30:00")
+		with patch("frappe.db.get_value", return_value=source):
+			with self.assertRaisesRegex(frappe.ValidationError, "cannot be before"):
+				StockEntry.validate_posting_datetime_with_source_entry(doc)
+			doc.posting_time = "10:30:00"
+			StockEntry.validate_posting_datetime_with_source_entry(doc)
 
 
 class TestDokosStockEntryGetItemsPermissionPort(ERPNextTestSuite):
