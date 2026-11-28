@@ -13683,10 +13683,11 @@ class TestDokosValuationRateEntryPoint(ERPNextTestSuite):
 	def test_set_valuation_rate_skips_the_guarded_endpoint(self):
 		from erpnext.stock import get_item_details as gid
 
+		# rows are dicts like real Product Bundle Item rows: the component helper reads .get("uom")
 		bundle = types.SimpleNamespace(
 			items=[
-				types.SimpleNamespace(item_code="COMP-A", qty=2),
-				types.SimpleNamespace(item_code="COMP-B", qty=1),
+				frappe._dict(item_code="COMP-A", qty=2),
+				frappe._dict(item_code="COMP-B", qty=1),
 			]
 		)
 		out = frappe._dict(warehouse="_Test Warehouse - _TC")
