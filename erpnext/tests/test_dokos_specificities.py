@@ -225,6 +225,11 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   still gets its finished good row: the fix (upstream #62461) lives in
   stock_entry_handler.manufacturing, not on a re-added StockEntry monolith -> HERE
   (TestDokosStockEntryBatchwiseFinishedGood)
+- the Job Card secondary items replacing the BOM estimate (upstream #69110) live in
+  stock_entry_handler.manufacturing, not on a re-added StockEntry monolith, and the Job Card
+  deducts the BOM process loss once (process_loss_qty, #69017), not again by percentage
+                                                                        -> HERE
+  (TestDokosJobCardSecondaryItemsPort)
 - a transfer-based Manufacture of a Job Card work order consumes the item's moved share of its
   required qty, not the work order's transferred qty (upstream #67460); the share lives in
   stock_entry_handler.manufacturing. The port pasted it as a monolith copy over
@@ -7775,6 +7780,42 @@ class TestDokosStockEntryTransferBundle(ERPNextTestSuite):
 
 		doc.make_package_for_transfer.assert_called_once_with("OLD", "Source", "Outward", do_not_submit=True)
 		self.assertEqual(row.serial_and_batch_bundle, "NEW")
+
+
+class TestDokosJobCardSecondaryItemsPort(ERPNextTestSuite):
+	"""@dokos: the #69110 port pasted its Stock Entry hunks into the monolith (MR !16282)."""
+
+	def test_job_card_secondary_items_live_in_the_handler(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ManufactureStockEntry,
+		)
+
+		for method in ("get_bom_secondary_items", "get_secondary_item_warehouse", "get_job_card_secondary_items"):
+			self.assertFalse(hasattr(StockEntry, method), method)
+			self.assertTrue(hasattr(ManufactureStockEntry, method), method)
+
+	def test_job_card_deducts_process_loss_once(self):
+		from unittest.mock import patch
+
+		job_card = frappe.new_doc("Job Card", company="_Test Company", bom_no="BOM-DUMMY", for_quantity=10)
+		row = {
+			"item_code": "_Test Item",
+			"qty": 10,
+			"process_loss_qty": 1,
+			"process_loss_per": 10,
+			"item_name": "_Test Item",
+			"stock_uom": "Nos",
+			"secondary_item_type": "Scrap",
+			"name": "BOM-ROW",
+		}
+		with patch(
+			"erpnext.manufacturing.doctype.job_card.job_card.get_bom_items_as_dict",
+			return_value={"_Test Item": row},
+		):
+			job_card.set_secondary_items()
+
+		self.assertEqual([r.stock_qty for r in job_card.secondary_items], [9])
 
 
 class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
