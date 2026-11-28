@@ -1359,6 +1359,7 @@ Peppol participant identifier schemes (erpnext/edi, upstream PR #62162 port, MR 
 Plaid scheduled sync (plaid_settings.automatic_synchronization, upstream PR #62162 port, MR !13841)
 - flags read through cint(); the port took upstream's frappe.utils import line and
   dropped cint (NameError on every scheduled run)                             -> HERE (TestDokosPlaidAutomaticSync)
+  (dropped again by the upstream #69692 port, MR !16293: Plaid access token as a Password)
 
 Bulk transaction result dialog (utilities/bulk_transaction.show_job_status, MR !13841)
 - partial/failed results translate the target doctype and the dialog title    -> bulk_transaction_log_detail/test_bulk_transaction_log_detail.py
