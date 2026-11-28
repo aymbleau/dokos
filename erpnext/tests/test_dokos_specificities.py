@@ -52,6 +52,8 @@ Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashb
 Transaction: refresh_item_tax_rates (#69615 port) sends the dokos tax-map row fields and adds
   the item tax rows back after a template replaces the table -> HERE (TestDokosRefreshItemTaxRatesJS)
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
+Subcontracting Receipt: the #69721 port (-Xtheirs) keeps the rejected-qty return test
+  (dfb00a08fca) -> HERE (TestDokosSCRRejectedReturnTestKept)
 
 Item: preserve stock reconciliation merge error title and exception -> HERE (TestDokosItemMergeError)
 
@@ -18186,6 +18188,33 @@ class TestDokosCrmActivitiesTaskLayout(ERPNextTestSuite):
 			1,
 			"open task row duplicated by a botched merge",
 		)
+
+
+class TestDokosSCRRejectedReturnTestKept(ERPNextTestSuite):
+	"""@dokos: the #69721 port (-Xtheirs) replaced the dokos rejected-qty return test of
+	test_subcontracting_receipt with upstream's new divisional-loss test."""
+
+	def test_rejected_qty_return_test_is_preserved(self):
+		import ast
+		from pathlib import Path
+
+		path = Path(
+			frappe.get_app_path(
+				"erpnext",
+				"subcontracting",
+				"doctype",
+				"subcontracting_receipt",
+				"test_subcontracting_receipt.py",
+			)
+		)
+		tree = ast.parse(path.read_text())
+		case = next(
+			node
+			for node in tree.body
+			if isinstance(node, ast.ClassDef) and node.name == "TestSubcontractingReceipt"
+		)
+		names = [node.name for node in case.body if isinstance(node, ast.FunctionDef)]
+		self.assertEqual(names.count("test_return_of_a_row_with_rejected_qty_takes_the_accepted_rate"), 1)
 
 
 class TestDokosSecondaryItemsHandler(ERPNextTestSuite):
