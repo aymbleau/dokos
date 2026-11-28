@@ -135,7 +135,7 @@ class FECImport(Document):
 		self.db_set("status", "In Progress")
 		if not frappe.in_test:
 			# let the Import tab see the status while the file is read
-			frappe.db.commit()
+			frappe.db.commit()  # nosemgrep
 		self.notify()
 		frappe.db.savepoint("fec_import")
 		try:
