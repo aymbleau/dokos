@@ -155,6 +155,9 @@ class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
 	add_to_date, formatdate and get_first_day_of_week.
 
 	Recurrence 4: the start-date exchange rate port (PR #69398) did the same -Xtheirs
+	import-block swap and dropped the same names again.
+
+	Recurrence 5: the missing exchange rate port (PR #69399, MR !16252) did the same -Xtheirs
 	import-block swap and dropped the same names again."""
 
 	def test_fork_imports_are_bound(self):
