@@ -10,6 +10,7 @@ import type {
   HubContext,
   HubException,
   IbanChange,
+  ExpenseClaim,
   PayrollPayment,
   RecordedPayroll,
   OpenInvoice,
@@ -265,6 +266,31 @@ export const api = {
       employees: JSON.stringify(values.employees),
       mode_of_payment: values.modeOfPayment,
       reconcile: values.reconcile ? 1 : 0,
+    }),
+  createSalaryRun: (values: {
+    journalEntry: string;
+    companyBankAccount: string;
+    executionDate: string;
+    employees: string[];
+  }) =>
+    call<{ name: string }>("create_salary_run", {
+      journal_entry: values.journalEntry,
+      company_bank_account: values.companyBankAccount,
+      execution_date: values.executionDate,
+      employees: JSON.stringify(values.employees),
+    }),
+  getExpenseClaims: (company: string) => call<ExpenseClaim[]>("get_expense_claims", { company }),
+  createExpenseClaimRun: (values: {
+    company: string;
+    claims: string[];
+    companyBankAccount: string;
+    executionDate: string;
+  }) =>
+    call<{ name: string }>("create_expense_claim_run", {
+      company: values.company,
+      claims: JSON.stringify(values.claims),
+      company_bank_account: values.companyBankAccount,
+      execution_date: values.executionDate,
     }),
   getIbanChange: (bankAccount: string) =>
     call<IbanChange | null>("get_iban_change", { bank_account: bankAccount }),

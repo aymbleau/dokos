@@ -58,8 +58,9 @@ def get_iban_changes(bank_accounts: list[str]) -> dict[str, frappe._dict]:
 
 	accounts = frappe.get_all(
 		"Bank Account",
-		filters={"name": ["in", names], "party_type": "Supplier"},
-		fields=["name", "party", "iban", "creation", "owner", "iban_confirmed_for"],
+		# @dokos: employees too, a salary diverted to "my new bank account" is the same fraud
+		filters={"name": ["in", names], "party_type": ["in", ["Supplier", "Employee"]]},
+		fields=["name", "party_type", "party", "iban", "creation", "owner", "iban_confirmed_for"],
 	)
 	pending = [
 		account
@@ -76,7 +77,11 @@ def get_iban_changes(bank_accounts: list[str]) -> dict[str, frappe._dict]:
 		change = edits.get(account.name) or _replaced_account(account, since)
 		if change:
 			changes[account.name] = frappe._dict(
-				bank_account=account.name, supplier=account.party, iban=account.iban, **change
+				bank_account=account.name,
+				party_type=account.party_type,
+				supplier=account.party,
+				iban=account.iban,
+				**change,
 			)
 	return changes
 
@@ -139,7 +144,7 @@ def _replaced_account(account, since) -> dict | None:
 	older = frappe.get_all(
 		"Bank Account",
 		filters={
-			"party_type": "Supplier",
+			"party_type": account.party_type,
 			"party": account.party,
 			"name": ["!=", account.name],
 			"creation": ["<", account.creation],
@@ -148,7 +153,7 @@ def _replaced_account(account, since) -> dict | None:
 		fields=["iban", "creation"],
 		order_by="creation desc",
 	)
-	older += _deleted_accounts(account.party, account.creation)
+	older += _deleted_accounts(account.party, account.creation, account.party_type)
 	older = [other for other in older if _normalize(other.iban) != _normalize(account.iban)]
 	if not older:
 		return None
@@ -156,8 +161,8 @@ def _replaced_account(account, since) -> dict | None:
 	return {"previous_iban": previous.iban, "changed_by": account.owner, "changed_on": account.creation}
 
 
-def _deleted_accounts(supplier: str, before) -> list[frappe._dict]:
-	"""The deleted bank accounts of a supplier created before ``before`` (Deleted Document)."""
+def _deleted_accounts(supplier: str, before, party_type: str = "Supplier") -> list[frappe._dict]:
+	"""The deleted bank accounts of a party created before ``before`` (Deleted Document)."""
 	accounts = []
 	for deleted in frappe.get_all(
 		"Deleted Document",
@@ -169,7 +174,7 @@ def _deleted_accounts(supplier: str, before) -> list[frappe._dict]:
 		except ValueError:
 			continue
 		if (
-			data.party_type == "Supplier"
+			data.party_type == party_type
 			and data.party == supplier
 			and data.iban
 			and data.creation
@@ -194,10 +199,16 @@ def check_iban_changes(doc) -> list[dict]:
 				"code": IBAN_CHANGED,
 				"reference_row": row.idx,
 				"bank_account": row.bank_account,
-				"message": _(
-					"Supplier {0}: the IBAN of bank account {1} changed on {2} ({3} → {4}). Call the supplier at a number you already had, not one given with the new details, then confirm it."
+				"message": (
+					_(
+						"Employee {0}: the IBAN of bank account {1} changed on {2} ({3} → {4}). Check it with the employee in person or at a number you already had, then confirm it."
+					)
+					if change.party_type == "Employee"
+					else _(
+						"Supplier {0}: the IBAN of bank account {1} changed on {2} ({3} → {4}). Call the supplier at a number you already had, not one given with the new details, then confirm it."
+					)
 				).format(
-					frappe.bold(row.supplier or change.supplier),
+					frappe.bold(row.get("party") or row.supplier or change.supplier),
 					frappe.bold(row.bank_account),
 					format_date(change.changed_on),
 					mask_iban(change.previous_iban),

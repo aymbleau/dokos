@@ -14,7 +14,8 @@ export type ItemAction =
   | "open_file"
   | "match_bank"
   | "confirm_iban"
-  | "pay_salaries";
+  | "pay_salaries"
+  | "reimburse";
 
 export function itemAction(item: ActionItem): ItemAction {
   if (item.side === "customer") return item.customer.next_step.action;
@@ -31,6 +32,8 @@ export function itemAction(item: ActionItem): ItemAction {
       return "confirm_iban";
     case "payroll_unpaid":
       return "pay_salaries";
+    case "expense_claim_unpaid":
+      return "reimburse";
     default:
       // overdue, due soon, discount ending, transfer returned
       return "pay";

@@ -23,12 +23,17 @@ def get_row_execution_statuses(order) -> dict[str, str]:
 	from erpnext.accounts.doctype.payment_order.payment_order import get_executed_references
 
 	released = is_released(order)
+	executed_rows = set()
 	if order.transit_account:
 		executed = (
 			{(row.reference_doctype, row.reference_name) for row in order.references}
 			if is_cleared(order)
 			else set()
 		)
+	elif order.payment_order_type == "Employee":
+		# a payroll entry pays several employees: each row is executed by its own Payment Entry
+		executed = set()
+		executed_rows = _rows_with_reconciled_payment(order.references)
 	else:
 		executed = get_executed_references(order.references)
 
@@ -36,13 +41,27 @@ def get_row_execution_statuses(order) -> dict[str, str]:
 	for row in order.references:
 		if row.execution_status == "Returned" or row.return_journal_entry:
 			statuses[row.name] = "Returned"
-		elif (row.reference_doctype, row.reference_name) in executed:
+		elif (row.reference_doctype, row.reference_name) in executed or row.name in executed_rows:
 			statuses[row.name] = "Executed"
 		elif released:
 			statuses[row.name] = "Released"
 		else:
 			statuses[row.name] = "Ordered"
 	return statuses
+
+
+def _rows_with_reconciled_payment(rows) -> set[str]:
+	payment_entries = {row.payment_entry for row in rows if row.payment_entry}
+	if not payment_entries:
+		return set()
+	reconciled = set(
+		frappe.get_all(
+			"Payment Entry",
+			filters={"name": ["in", list(payment_entries)], "docstatus": 1, "unreconciled_amount": ["<=", 0]},
+			pluck="name",
+		)
+	)
+	return {row.name for row in rows if row.payment_entry in reconciled}
 
 
 def get_order_status(order, statuses: dict[str, str]) -> str:

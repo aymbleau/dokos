@@ -7,11 +7,26 @@
 	>
 		<template #default>
 			<div class="flex flex-col gap-4">
+				<fieldset class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-gray-8">
+					<legend class="sr-only">{{ __("How are the salaries paid?") }}</legend>
+					<label class="flex items-center gap-2">
+						<input v-model="mode" type="radio" value="file" name="payroll-mode" />
+						{{ __("Prepare a SEPA salary file") }}
+					</label>
+					<label class="flex items-center gap-2">
+						<input v-model="mode" type="radio" value="record" name="payroll-mode" />
+						{{ __("Record transfers already made") }}
+					</label>
+				</fieldset>
 				<p class="text-sm text-ink-gray-7">
 					{{
-						__(
-							"Salaries transferred from the bank's website or by the payroll provider. Dokos records one payment per employee against the payroll entry, deducts their advances and matches the bank lines it finds."
-						)
+						mode === "file"
+							? __(
+									"Dokos prepares a SEPA file with one transfer per employee, marked as salaries for the bank. The advances are deducted now; each payment is recorded when the file is released or its bank line arrives."
+							  )
+							: __(
+									"Salaries transferred from the bank's website or by the payroll provider. Dokos records one payment per employee against the payroll entry, deducts their advances and matches the bank lines it finds."
+							  )
 					}}
 					<a
 						v-if="journalEntry"
@@ -23,7 +38,12 @@
 				</p>
 
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-					<TextInput v-model="postingDate" type="date" :label="__('Paid on')" required />
+					<TextInput
+						v-model="postingDate"
+						type="date"
+						:label="mode === 'file' ? __('Execution date') : __('Paid on')"
+						required
+					/>
 					<Select
 						v-model="bankAccount"
 						:label="__('Paid from')"
@@ -32,6 +52,7 @@
 						required
 					/>
 					<Select
+						v-if="mode === 'record'"
 						v-model="modeOfPayment"
 						:label="__('Mode of payment')"
 						:options="modeOptions"
@@ -65,7 +86,7 @@
 								<th scope="col" class="ph-r">{{ __("Net pay") }}</th>
 								<th scope="col" class="ph-r">{{ __("Advances deducted") }}</th>
 								<th scope="col" class="ph-r">{{ __("To transfer") }}</th>
-								<th scope="col">{{ __("Bank line") }}</th>
+								<th v-if="mode === 'record'" scope="col">{{ __("Bank line") }}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -73,11 +94,26 @@
 								<td>
 									<Checkbox
 										:model-value="selected.has(line.employee)"
+										:disabled="Boolean(line.payment_order)"
 										:aria-label="__('Pay {0}', [line.employee_name])"
 										@update:model-value="(value) => toggle(line.employee, value)"
 									/>
 								</td>
-								<td class="font-medium text-ink-gray-9">{{ line.employee_name }}</td>
+								<td class="font-medium text-ink-gray-9">
+									{{ line.employee_name }}
+									<a
+										v-if="line.payment_order"
+										href="#"
+										class="ml-1"
+										@click.prevent="openRun(line.payment_order)"
+									>
+										<Badge
+											theme="blue"
+											variant="subtle"
+											:label="__('In file {0}', [line.payment_order])"
+										/>
+									</a>
+								</td>
 								<td class="ph-r ph-num">{{ money(line.net_pay) }}</td>
 								<td class="ph-r ph-num">
 									<template v-if="line.deduction">
@@ -89,7 +125,7 @@
 									<span v-else class="text-ink-gray-5">—</span>
 								</td>
 								<td class="ph-r ph-num font-medium">{{ money(line.to_transfer) }}</td>
-								<td>
+								<td v-if="mode === 'record'">
 									<Badge
 										v-if="line.bank_transaction"
 										theme="green"
@@ -122,14 +158,23 @@
 					v-if="payment && payment.employees.length"
 					class="flex flex-wrap items-center justify-between gap-3 text-sm"
 				>
-					<Checkbox v-model="reconcile" :label="__('Reconcile with the bank lines found')" />
+					<Checkbox
+						v-if="mode === 'record'"
+						v-model="reconcile"
+						:label="__('Reconcile with the bank lines found')"
+					/>
+					<span v-else />
 					<span>
 						<span class="text-ink-gray-5">{{ __("Total") }}</span>
 						<strong class="ml-1 font-semibold">{{ money(total) }}</strong>
 						<span class="text-ink-gray-5">
 							·
 							{{
-								__("{0} Payment Entries", [chosen.filter((l) => l.to_transfer > 0).length])
+								mode === "file"
+									? __("{0} transfers", [chosen.filter((l) => l.to_transfer > 0).length])
+									: __("{0} Payment Entries", [
+											chosen.filter((l) => l.to_transfer > 0).length,
+									  ])
 							}}</span
 						>
 					</span>
@@ -146,7 +191,7 @@
 		</template>
 		<template #actions>
 			<div class="flex flex-wrap items-center justify-end gap-2">
-				<span v-if="missingLines" class="mr-auto text-sm text-ink-gray-5">
+				<span v-if="mode === 'record' && missingLines" class="mr-auto text-sm text-ink-gray-5">
 					{{
 						__(
 							"{0} payments have no bank line yet: they are recorded now and matched when the line arrives.",
@@ -155,7 +200,16 @@
 					}}
 				</span>
 				<Button variant="ghost" @click="emit('update:open', false)">{{ __("Cancel") }}</Button>
-				<Button variant="solid" :disabled="!canRecord" :loading="saving" @click="record">
+				<Button
+					v-if="mode === 'file'"
+					variant="solid"
+					:disabled="!canRecord"
+					:loading="saving"
+					@click="prepareFile"
+				>
+					{{ __("Prepare the salary file") }}
+				</Button>
+				<Button v-else variant="solid" :disabled="!canRecord" :loading="saving" @click="record">
 					{{ __("Record {0} payments", [chosen.length]) }}
 				</Button>
 			</div>
@@ -187,6 +241,8 @@ const postingDate = ref(todayISO());
 const bankAccount = ref<string | null>(null);
 const modeOfPayment = ref<string | null>(null);
 const reconcile = ref(true);
+/** a SEPA salary file (employees.py), or transfers already made outside Dokos (payroll.py) */
+const mode = ref<"file" | "record">("file");
 const loading = ref(false);
 const saving = ref(false);
 const error = ref<string | null>(null);
@@ -203,12 +259,12 @@ const modeOptions = computed(() =>
 		.map((mode) => ({ label: mode.name, value: mode.name }))
 );
 
-const chosen = computed(() =>
-	(payment.value?.employees || []).filter((line) => selected.value.has(line.employee))
-);
+/** the employees no salary file pays yet */
+const payable = computed(() => (payment.value?.employees || []).filter((line) => !line.payment_order));
+const chosen = computed(() => payable.value.filter((line) => selected.value.has(line.employee)));
 const total = computed(() => chosen.value.reduce((amount, line) => amount + line.to_transfer, 0));
 const allSelected = computed(
-	() => Boolean(payment.value?.employees.length) && chosen.value.length === payment.value?.employees.length
+	() => Boolean(payable.value.length) && chosen.value.length === payable.value.length
 );
 const missingLines = computed(
 	() => chosen.value.filter((line) => line.to_transfer > 0 && !line.bank_transaction).length
@@ -229,7 +285,7 @@ function toggle(employee: string, value: boolean) {
 }
 
 function selectAll(value: boolean) {
-	selected.value = new Set(value ? (payment.value?.employees || []).map((line) => line.employee) : []);
+	selected.value = new Set(value ? payable.value.map((line) => line.employee) : []);
 }
 
 async function load() {
@@ -239,7 +295,7 @@ async function load() {
 	try {
 		payment.value = await api.getPayrollPayment(props.journalEntry, bankAccount.value);
 		// a new read (another bank account) keeps the choice of employees still on the entry
-		const employees = payment.value.employees.map((line) => line.employee);
+		const employees = payable.value.map((line) => line.employee);
 		const kept = employees.filter((employee) => selected.value.has(employee));
 		selected.value = new Set(kept.length ? kept : employees);
 	} catch (e) {
@@ -258,12 +314,39 @@ watch(
 		postingDate.value = todayISO();
 		bankAccount.value = hub.context.value?.default_bank_account || hub.bankAccount.value;
 		reconcile.value = true;
+		mode.value = "file";
 		load();
 	}
 );
 watch(bankAccount, (value, previous) => {
 	if (props.open && previous !== undefined && value !== previous) load();
 });
+
+function openRun(name: string) {
+	emit("update:open", false);
+	hub.go({ lane: "pay", screen: "runs", id: name });
+}
+
+async function prepareFile() {
+	if (!props.journalEntry || !bankAccount.value || !canRecord.value) return;
+	saving.value = true;
+	error.value = null;
+	try {
+		const result = await api.createSalaryRun({
+			journalEntry: props.journalEntry,
+			companyBankAccount: bankAccount.value,
+			executionDate: postingDate.value,
+			employees: chosen.value.map((line) => line.employee),
+		});
+		toast(__("Salary file {0} prepared", [result.name]));
+		emit("recorded");
+		openRun(result.name);
+	} catch (e) {
+		error.value = errorMessage(e);
+	} finally {
+		saving.value = false;
+	}
+}
 
 async function record() {
 	if (!props.journalEntry || !bankAccount.value || !canRecord.value) return;

@@ -29,6 +29,16 @@ def make_supplier_payment_entries(
 	- ``company_bank_account``: the company Bank Account set on the entries (none for transit
 	  entries: they never reach the bank and must not be offered in the bank reconciliation).
 	"""
+	from erpnext.accounts.doctype.payment_order.services.employees import (
+		is_employee_order,
+		make_employee_payment_entries,
+	)
+
+	if is_employee_order(payment_order):
+		return make_employee_payment_entries(
+			payment_order, rows, paid_from, posting_date, company_bank_account
+		)
+
 	payment_entries = []
 	for _supplier, group in groupby(
 		sorted(rows, key=lambda row: row.supplier or ""), lambda row: row.supplier
@@ -118,7 +128,10 @@ def get_unpaid_references(payment_order) -> list:
 	paid_by = _get_linked_payment_entries(payment_order.name)
 	unpaid = []
 	for row in rows:
-		payment_entry = paid_by.get((row.reference_doctype, row.reference_name))
+		# a payroll entry pays several employees: the party tells their Payment Entries apart
+		payment_entry = paid_by.get(
+			(row.reference_doctype, row.reference_name, row.party or row.supplier)
+		) or paid_by.get((row.reference_doctype, row.reference_name))
 		if payment_entry:
 			link_payment_entry([row], payment_entry)
 		else:
@@ -143,9 +156,14 @@ def _get_linked_payment_entries(payment_order: str) -> dict[tuple[str, str], str
 			PaymentEntryReference.reference_doctype,
 			PaymentEntryReference.reference_name,
 			PaymentEntry.name,
+			PaymentEntry.party,
 		)
 		.where(PaymentEntryReference.parenttype == "Payment Entry")
 		.where(PaymentEntry.payment_order == payment_order)
 		.where(PaymentEntry.docstatus == 1)
 	).run(as_dict=True)
-	return {(entry.reference_doctype, entry.reference_name): entry.name for entry in entries}
+	paid_by = {}
+	for entry in entries:
+		paid_by[(entry.reference_doctype, entry.reference_name, entry.party)] = entry.name
+		paid_by.setdefault((entry.reference_doctype, entry.reference_name), entry.name)
+	return paid_by

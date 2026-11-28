@@ -10,8 +10,10 @@ from collections import Counter, defaultdict
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import Coalesce
 from frappe.utils import flt, getdate
 
+from erpnext.accounts.doctype.payment_order.services.employees import row_party
 from erpnext.accounts.payments_hub.common import (
 	date_str,
 	get_company_currency,
@@ -45,8 +47,20 @@ def list_runs(company: str, lane: str, limit: int = 20) -> list[dict]:
 def _list_pay_runs(company: str, limit: int) -> list[dict]:
 	orders = frappe.get_list(
 		"Payment Order",
-		filters={"company": company, "payment_order_type": "Purchase Invoice", "docstatus": ["<", 2]},
-		fields=["name", "posting_date", "total_amount", "status", "docstatus", "approval_status"],
+		filters={
+			"company": company,
+			"payment_order_type": ["in", ["Purchase Invoice", "Employee"]],  # salaries too
+			"docstatus": ["<", 2],
+		},
+		fields=[
+			"name",
+			"posting_date",
+			"total_amount",
+			"status",
+			"docstatus",
+			"approval_status",
+			"payment_order_type",
+		],
 		order_by="creation desc",
 		limit=int(limit or 20),
 	)
@@ -62,6 +76,7 @@ def _list_pay_runs(company: str, limit: int) -> list[dict]:
 			"status": "Draft" if order.docstatus == 0 else order.status,
 			"approval_status": order.approval_status or None,
 			"exceptions": exceptions.get(order.name, 0),
+			"kind": "employees" if order.payment_order_type == "Employee" else "suppliers",
 		}
 		for order in orders
 	]
@@ -156,6 +171,12 @@ def create_or_extend_run(
 	order = _get_draft_order(payment_order)
 	if order.company != company:
 		frappe.throw(_("Payment Order {0} belongs to another company").format(frappe.bold(order.name)))
+	if order.payment_order_type == "Employee" and invoices:
+		frappe.throw(
+			_("Payment Order {0} pays employees: put supplier invoices in another file").format(
+				frappe.bold(order.name)
+			)
+		)
 
 	existing = {row.reference_name for row in order.references if row.reference_doctype == "Purchase Invoice"}
 	to_add = [name for name in invoices if name not in existing]
@@ -240,6 +261,7 @@ def get_run(name: str) -> dict:
 		"currency": get_company_currency(order.company),
 		"total": flt(order.total_amount),
 		"number_of_transfers": order.number_of_transfers,
+		"kind": "employees" if order.payment_order_type == "Employee" else "suppliers",
 		"transit_account": order.transit_account or preflight.get("transit_account"),
 		"file": {
 			"url": get_file_url(file_record.name),
@@ -270,29 +292,20 @@ def _get_groups(order) -> list[dict]:
 		if invoices
 		else {}
 	)
-	suppliers = list({row.supplier for row in rows if row.supplier})
-	supplier_names = (
-		dict(
-			frappe.get_all(
-				"Supplier",
-				filters={"name": ["in", suppliers]},
-				fields=["name", "supplier_name"],
-				as_list=True,
-			)
-		)
-		if suppliers
-		else {}
-	)
+	names = _party_names(rows)
 	bank_details = get_party_bank_details([row.bank_account for row in rows])
 
 	groups = {}
 	for row in rows:
-		key = (row.supplier, row.bank_account)
+		party_type, party = row_party(row)
+		key = (party_type, party, row.bank_account)
 		if key not in groups:
 			details = bank_details.get(row.bank_account) or frappe._dict()
 			groups[key] = {
-				"supplier": row.supplier,
-				"supplier_name": supplier_names.get(row.supplier) or row.supplier,
+				# "supplier" names the party of the group, an employee in a salary run
+				"party_type": party_type,
+				"supplier": party,
+				"supplier_name": names.get((party_type, party)) or party,
 				"bank_account": row.bank_account,
 				"iban_masked": mask_iban(details.iban),
 				"total": 0.0,
@@ -304,7 +317,10 @@ def _get_groups(order) -> list[dict]:
 			{
 				"row": row.name,
 				"invoice": row.reference_name,
-				"bill_no": bill_nos.get(row.reference_name),
+				"reference_doctype": row.reference_doctype,
+				"bill_no": bill_nos.get(row.reference_name)
+				if row.reference_doctype == "Purchase Invoice"
+				else None,
 				"due_date": date_str(row.due_date),
 				"amount": flt(row.amount),
 				"execution_status": row.execution_status or None,
@@ -313,6 +329,27 @@ def _get_groups(order) -> list[dict]:
 			}
 		)
 	return list(groups.values())
+
+
+def _party_names(rows) -> dict[tuple[str, str], str]:
+	parties = {}
+	for row in rows:
+		party_type, party = row_party(row)
+		if party:
+			parties.setdefault(party_type, set()).add(party)
+	fields = {"Supplier": "supplier_name", "Employee": "employee_name"}
+	names = {}
+	for party_type, party_names in parties.items():
+		if party_type not in fields:
+			continue
+		for name, label in frappe.get_all(
+			party_type,
+			filters={"name": ["in", list(party_names)]},
+			fields=["name", fields[party_type]],
+			as_list=True,
+		):
+			names[(party_type, name)] = label
+	return names
 
 
 def _get_timeline(order, file_record) -> list[dict]:
@@ -610,7 +647,7 @@ def get_exceptions(company: str, lane: str) -> list[dict]:
 			.select(
 				Order.name.as_("run"),
 				Reference.name.as_("row"),
-				Reference.supplier.as_("party"),
+				Coalesce(Reference.party, Reference.supplier).as_("party"),
 				Reference.amount,
 				Reference.return_reason_code.as_("reason_code"),
 				Reference.return_journal_entry.as_("journal_entry"),
