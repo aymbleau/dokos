@@ -46,6 +46,8 @@ Journal Entry: preserve exchange rate argument annotations -> HERE (TestDokosJou
 Sales Invoice: get_bank_cash_account keeps its whitelist argument annotations; the Mode of Payment
   check in get_default_bank_cash_account honours ignore_permissions -> HERE (TestDokosBankCashAccountAnnotations)
 Sales Invoice: create_invoice_discounting keeps its argument annotations -> HERE (TestDokosInvoiceDiscountingAnnotations)
+Party: get_address_tax_category keeps its argument annotations and test_party keeps the
+  disabled-contact test (#69621 port, -Xtheirs) -> HERE (TestDokosAddressTaxCategoryPort)
 Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
 
@@ -17738,6 +17740,38 @@ class TestDokosBlanketOrderEndpointAnnotations(FrappeTestCase):
 		for name in ("start", "page_len"):
 			self.assertIs(parameters[name].annotation, int)
 		self.assertIs(parameters["filters"].annotation, dict)
+
+
+class TestDokosAddressTaxCategoryPort(ERPNextTestSuite):
+	"""@dokos: the #69621 port (-Xtheirs) took upstream's untyped get_address_tax_category,
+	which require_type_annotated_api_methods rejects on every desk call, and deleted the dokos
+	disabled-contact test of test_party."""
+
+	def test_whitelisted_arguments_are_annotated(self):
+		from erpnext.accounts.party import get_address_tax_category
+
+		parameters = inspect.signature(get_address_tax_category).parameters
+		for name in (
+			"tax_category",
+			"billing_address",
+			"shipping_address",
+			"party_type",
+			"party",
+			"pos_profile",
+		):
+			self.assertEqual(parameters[name].annotation, str | None, name)
+
+	def test_disabled_contact_test_is_preserved(self):
+		import ast
+		from pathlib import Path
+
+		path = Path(__file__).parents[1] / "accounts" / "test_party.py"
+		tree = ast.parse(path.read_text())
+		case = next(
+			node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "PartyTestCase"
+		)
+		names = [node.name for node in case.body if isinstance(node, ast.FunctionDef)]
+		self.assertEqual(names.count("test_disabled_contact_should_not_be_the_default_contact"), 1)
 
 
 class TestDokosItemSelectionGuard(ERPNextTestSuite):
