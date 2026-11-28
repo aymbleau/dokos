@@ -6578,7 +6578,9 @@ class TestStockEntryCoverage(ERPNextTestSuite):
 			self.assertRaises(frappe.PermissionError, entry.get_stock_and_rate)
 
 	def test_ceil_qty_ignores_float_noise(self):
-		from erpnext.stock.doctype.stock_entry.stock_entry import ceil_qty_if_uom_has_whole_number
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ceil_qty_if_uom_has_whole_number,
+		)
 
 		frappe.set_value("UOM", "Nos", "must_be_whole_number", 1)
 		self.assertEqual(ceil_qty_if_uom_has_whole_number(0.07 * 100, "Nos"), 7)

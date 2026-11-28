@@ -367,13 +367,11 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.validate_item()
 		self.validate_customer_provided_item()
 		self.set_transfer_qty()
+		# @dokos: the purpose handler's validate() runs before validate_item() resets a stock UOM
+		# row's conversion factor, so the BOM component check (upstream #68974) runs here instead.
+		if self.purpose in ("Manufacture", "Material Transfer for Manufacture") and self.purpose_cls:
+			self.purpose_cls(self).validate_component_and_quantities()
 		self.validate_warehouse_of_sabb()
-		self.validate_work_order()
-		self.validate_work_order_status_for_return()
-		self.validate_job_card_for_semi_finished_goods()
-		self.validate_returned_qty_within_work_order()
-		self.validate_returned_qty_within_subcontracting_order()
-		self.validate_alternative_items()
 		self.validate_source_stock_entry()
 		self.validate_bom()
 		self.set_process_loss_qty()
@@ -1391,18 +1389,15 @@ class StockEntry(StockController, SubcontractingInwardController):
 			# user must decide and set
 			return
 
-		raw_materials = self.get_bom_raw_materials(self.fg_completed_qty, split_alternative_items=False)
-
-		precision = frappe.get_precision("Stock Entry Detail", "transfer_qty")
-		for item_code, bom_qty in get_bom_stock_qty_by_item(raw_materials).items():
-			matched_items = self.get_matched_items(item_code)
-			if not matched_items:
-				frappe.throw(
-					_("According to the BOM {0}, the Item '{1}' is missing in the stock entry.").format(
-						get_link_to_form("BOM", self.bom_no), frappe.bold(item_code)
-					),
-					title=_("Missing Item"),
-				)
+		for d in self.items:
+			if d.t_warehouse and not d.s_warehouse:
+				if d.secondary_item_type or d.valuation_type:
+					d.is_finished_item = 0
+				elif self.purpose == "Repack" or d.item_code == finished_item:
+					d.is_finished_item = 1
+			else:
+				d.is_finished_item = 0
+				d.secondary_item_type = ""
 
 	def validate_outputs_of_manufacture(self):
 		for d in self.get("items"):
@@ -2689,175 +2684,6 @@ def get_used_alternative_items(
 		used_alternative_items[d.original_item] = d
 
 	return used_alternative_items
-
-
-def get_bom_stock_qty_by_item(raw_materials):
-	stock_qty_by_item = {}
-	stock_uom_by_item = {}
-	for key, details in raw_materials.items():
-		item_code = key[0] if isinstance(key, tuple) else key
-		stock_qty = flt(details.get("qty")) * (flt(details.get("conversion_factor")) or 1)
-		stock_qty_by_item[item_code] = stock_qty_by_item.get(item_code, 0.0) + stock_qty
-		stock_uom_by_item[item_code] = details.get("stock_uom")
-
-	# a whole number stock UOM is consumed in whole units
-	return {
-		item_code: ceil_qty_if_uom_has_whole_number(stock_qty, stock_uom_by_item[item_code])
-		for item_code, stock_qty in stock_qty_by_item.items()
-	}
-
-
-def ceil_qty_if_uom_has_whole_number(qty, stock_uom):
-	if cint(frappe.get_cached_value("UOM", stock_uom, "must_be_whole_number")):
-		# rounding to 9 decimals first keeps float noise (0.07 * 100) from adding a unit
-		qty = frappe.utils.ceil(flt(qty, 9))
-
-	return qty
-
-
-def get_alternative_items_for_work_order(work_order, item_codes, exclude_stock_entry=None):
-	"""Items transferred against each work order item, for the items that had an alternative transferred.
-
-	Returns {original_item: [details]} where each detail carries the qty still available in WIP
-	(transferred - returned - consumed) and the qty transferred, both in stock UOM.
-	"""
-	item_codes = set(item_codes or [])
-	if not work_order or not item_codes:
-		return {}
-
-	ste = frappe.qb.DocType("Stock Entry")
-	sted = frappe.qb.DocType("Stock Entry Detail")
-	transfers = (
-		frappe.qb.from_(sted)
-		.inner_join(ste)
-		.on(sted.parent == ste.name)
-		.select(
-			sted.item_code,
-			sted.original_item,
-			Max(sted.item_name).as_("item_name"),
-			Max(sted.description).as_("description"),
-			Max(sted.stock_uom).as_("stock_uom"),
-			Sum(sted.transfer_qty).as_("transferred_qty"),
-		)
-		.where(
-			(ste.work_order == work_order)
-			& (ste.purpose == "Material Transfer for Manufacture")
-			& (ste.is_return == 0)
-			& (ste.docstatus == 1)
-			& (sted.t_warehouse.isnotnull())
-			& (sted.item_code.isin(list(item_codes)) | sted.original_item.isin(list(item_codes)))
-		)
-		.groupby(sted.item_code, sted.original_item)
-	).run(as_dict=1)
-
-	alternative_items = {}
-	for row in transfers:
-		original_item = row.original_item or row.item_code
-		if original_item not in item_codes:
-			continue
-
-		alternative_items.setdefault(original_item, []).append(
-			frappe._dict(
-				item_code=row.item_code,
-				item_name=row.item_name,
-				description=row.description,
-				stock_uom=row.stock_uom,
-				original_item=original_item if original_item != row.item_code else None,
-				transferred_qty=flt(row.transferred_qty),
-				available_qty=flt(row.transferred_qty),
-			)
-		)
-
-	# keep only the items for which an alternative was actually transferred
-	alternative_items = {
-		original_item: materials
-		for original_item, materials in alternative_items.items()
-		if any(d.original_item for d in materials)
-	}
-	if not alternative_items:
-		return {}
-
-	materials = {
-		(d.item_code, original_item): d for original_item, rows in alternative_items.items() for d in rows
-	}
-	query = (
-		frappe.qb.from_(sted)
-		.inner_join(ste)
-		.on(sted.parent == ste.name)
-		.select(sted.item_code, sted.original_item, Sum(sted.transfer_qty).as_("qty"))
-		.where(
-			(ste.work_order == work_order)
-			& (ste.docstatus == 1)
-			& (sted.s_warehouse.isnotnull())
-			& (
-				ste.purpose.isin(["Manufacture", "Material Consumption for Manufacture"])
-				| ((ste.purpose == "Material Transfer for Manufacture") & (ste.is_return == 1))
-			)
-			& sted.item_code.isin(list({key[0] for key in materials}))
-		)
-		.groupby(sted.item_code, sted.original_item)
-	)
-	if exclude_stock_entry:
-		query = query.where(ste.name != exclude_stock_entry)
-
-	for row in query.run(as_dict=1):
-		if material := materials.get((row.item_code, row.original_item or row.item_code)):
-			material.available_qty -= flt(row.qty)
-
-	return alternative_items
-
-
-def split_qty_by_alternative_items(qty, materials):
-	"""Split the qty of an item across the item and its alternatives in the ratio they were transferred,
-	so each line consumes what actually sits in the WIP warehouse. Returns [(material, qty)]."""
-	available = [max(flt(d.available_qty), 0.0) for d in materials]
-	if not sum(available):
-		# everything transferred is already used up (overproduction), keep the transferred ratio
-		available = [max(flt(d.transferred_qty), 0.0) for d in materials]
-
-	total = sum(available)
-	if not total:
-		return []
-
-	precision = frappe.get_precision("Stock Entry Detail", "qty")
-	pending_qty = flt(qty)
-	last_idx = max(idx for idx, material_qty in enumerate(available) if material_qty)
-	split = []
-	for idx, material in enumerate(materials):
-		if not available[idx]:
-			continue
-
-		material_qty = (
-			pending_qty
-			if idx == last_idx
-			else min(flt(flt(qty) * available[idx] / total, precision), pending_qty)
-		)
-		pending_qty -= material_qty
-		if flt(material_qty, precision) > 0:
-			split.append((material, flt(material_qty, precision)))
-
-	return split
-
-
-def get_valuation_rate_for_finished_good_entry(work_order):
-	work_order_qty = flt(
-		frappe.get_cached_value("Work Order", work_order, "material_transferred_for_manufacturing")
-	)
-
-	field = "(SUM(total_outgoing_value) / %s) as valuation_rate" % (work_order_qty)
-
-	stock_data = frappe.get_all(
-		"Stock Entry",
-		fields=field,
-		filters={
-			"docstatus": 1,
-			"purpose": "Material Transfer for Manufacture",
-			"work_order": work_order,
-		},
-	)
-
-	if stock_data:
-		return stock_data[0].valuation_rate
 
 
 @frappe.whitelist()
