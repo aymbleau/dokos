@@ -7661,11 +7661,14 @@ class TestDokosSplitCoProductCost(ERPNextTestSuite):
 		rows = [row(1), row(1)]
 		doc = types.SimpleNamespace(
 			purpose="Manufacture",
+			bom_no=None,
 			items=rows,
 			get=lambda key: rows,
 			get_costed_out_items_cost=lambda: 0,
 		)
 		doc.get_finished_items_qty = types.MethodType(StockEntry.get_finished_items_qty, doc)
+		# no BOM, so no row is a sub-assembly secondary item (#68909)
+		doc.is_sub_assembly_secondary_item = types.MethodType(StockEntry.is_sub_assembly_secondary_item, doc)
 		doc.get_manually_rated_finished_items = types.MethodType(
 			StockEntry.get_manually_rated_finished_items, doc
 		)
