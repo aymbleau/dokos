@@ -2827,8 +2827,9 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 							refresh_field("taxes");
 						} else {
-							me.frm.set_value("taxes", taxes);
-							me.refresh_item_tax_rates();
+							// @dokos: wait for the table to be replaced before the item tax maps are
+							// rebuilt from it; refresh_item_tax_rates adds the item tax rows back
+							me.frm.set_value("taxes", taxes).then(() => me.refresh_item_tax_rates());
 						}
 					}
 				},
@@ -2928,11 +2929,27 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		const templates = [...new Set(items.map((item) => item.item_tax_template || ""))];
 		const doc = {
 			company: this.frm.doc.company,
-			taxes: (this.frm.doc.taxes || []).map(({ account_head, rate, set_by_item_tax_template }) => ({
-				account_head,
-				rate,
-				set_by_item_tax_template,
-			})),
+			// @dokos: the dokos item tax map is a list of rows that also carries charge_type,
+			// add_deduct_tax, description and included_in_print_rate (see _get_item_tax_map)
+			taxes: (this.frm.doc.taxes || []).map(
+				({
+					account_head,
+					rate,
+					set_by_item_tax_template,
+					charge_type,
+					add_deduct_tax,
+					description,
+					included_in_print_rate,
+				}) => ({
+					account_head,
+					rate,
+					set_by_item_tax_template,
+					charge_type,
+					add_deduct_tax,
+					description,
+					included_in_print_rate,
+				})
+			),
 		};
 		const request = (this.item_tax_rates_request = (this.item_tax_rates_request || 0) + 1);
 
@@ -2952,6 +2969,9 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				items.forEach((item) => {
 					const index = templates.indexOf(item.item_tax_template || "");
 					if (index !== -1) item.item_tax_rate = item_tax_rates[index];
+					// @dokos: a new tax template replaces the table, so add the item tax rows back
+					// (origin 546921e7c8b)
+					this.add_taxes_from_item_tax_template(item.item_tax_rate);
 				});
 			})
 			.finally(() => this.calculate_taxes_and_totals());
