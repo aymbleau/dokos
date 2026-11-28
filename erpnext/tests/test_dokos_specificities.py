@@ -87,6 +87,10 @@ Sales Order: update_status refreshes the payment collection (a closed order owes
 update_child_qty_rate keeps the get_product_bundle_name import (row-selected bundle of a new
   Sales Order row); the #65103 port rewrote the import block without it -> HERE (TestDokosPort65103)
 Selling documents: a named contact_person is completed from that contact, not the customer default; the #64335 port (-Xtheirs) dropped the call -> HERE (TestDokosPort64335)
+Selling documents: validate() still runs the @dokos validate_items_product_bundle check and the module keeps
+  get_product_bundle / get_product_bundle_name and the gross-profit rule imports; the #69672 port (UOM
+  restrictions, -Xtheirs, MR !16294) replaced the call with validate_item_uoms and the import block with
+  upstream's -> HERE (TestDokosPort69672)
 Terms and Conditions: render without tnc.check_permission() (portal users, server-side callers); the #64339 port
   (-Xtheirs) added the check again (!14907) -> HERE (TestDokosPort64339)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
@@ -16314,6 +16318,37 @@ class TestDokosPort64335(ERPNextTestSuite):
 
 		self.assertEqual(so.contact_person, own.name)
 		self.assertEqual(so.contact_email, f"own-{suffix}@example.com")
+
+
+class TestDokosPort69672(ERPNextTestSuite):
+	"""The port of upstream PR #69672 (UOM restrictions, MR !16294) resolved selling_controller.py
+	to the upstream side: SellingController.validate lost the @dokos validate_items_product_bundle
+	call (replaced by validate_item_uoms) and the import block lost get_product_bundle,
+	get_product_bundle_name and the gross-profit rules the module still uses (NameError)."""
+
+	def test_validate_keeps_product_bundle_check_and_uom_check(self):
+		from erpnext.controllers.selling_controller import SellingController
+
+		validate = ast.parse(textwrap.dedent(inspect.getsource(SellingController.validate)))
+		calls = {
+			node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", None)
+			for node in ast.walk(validate)
+			if isinstance(node, ast.Call)
+		}
+		self.assertIn("validate_items_product_bundle", calls)
+		self.assertIn("validate_item_uoms", calls)
+
+	def test_selling_controller_fork_names_are_bound(self):
+		from erpnext.controllers import selling_controller
+
+		for name in (
+			"get_product_bundle",
+			"get_product_bundle_name",
+			"ACTIVITY_COST_RULE",
+			"GROSS_PROFIT_CALCULATION_RULES",
+			"MANUAL_COST_PRICE_RULE",
+		):
+			self.assertTrue(hasattr(selling_controller, name), f"selling_controller must import {name}")
 
 
 class TestDokosPort64332(ERPNextTestSuite):
