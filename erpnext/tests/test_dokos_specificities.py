@@ -1213,6 +1213,10 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
 - StockEntry.validate runs upstream's reference company / row parent checks (#67037) and still
   dispatches to purpose_cls; the MR !15411 port re-added ~280 lines of the upstream monolith and
   deleted remove_fg_completed_qty                                -> HERE (TestDokosStockEntryReferenceCompanyPort)
+- an End Transit entry cannot be posted before its transit entry (upstream #69570 port, MR
+  !16287): the check sits on the fork's validate, not after upstream's validate_purpose (which
+  v5-dev does not have); -Xtheirs deleted validate_purchase_order and re-added the monolith, and
+  upstream's bare `bold` is not imported here               -> HERE (TestDokosStockEntryOutgoingPostingPort)
 - Gross Profit "Invoice" grouping: header rows take the summed child buying amount without a
   valuation lookup (upstream #66724 port, MR !15417); the header branch heads the chain and the
   fork is_debit_note branch survives behind it
@@ -17448,6 +17452,46 @@ class TestDokosStockEntryReferenceCompanyPort(ERPNextTestSuite):
 		self.assertIn(
 			"self.purpose_cls(self).validate()", source, "@dokos: validate lost its purpose_cls dispatch."
 		)
+
+
+class TestDokosStockEntryOutgoingPostingPort(ERPNextTestSuite):
+	"""@dokos: upstream PR #69570 rejects an End Transit entry dated before its transit entry.
+	Its -Xtheirs port (MR !16287) called upstream's validate_purpose (absent on the fork, where
+	purpose_cls validates), deleted validate_purchase_order, re-added monolith methods, and kept
+	upstream's bare ``bold``, which stock_entry.py does not import (NameError instead of the
+	message)."""
+
+	def test_validate_calls_the_check(self):
+		import ast
+		import inspect
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		tree = ast.parse(inspect.getsource(StockEntry))
+		validate = next(
+			n for n in tree.body[0].body if isinstance(n, ast.FunctionDef) and n.name == "validate"
+		)
+		calls = {
+			node.func.attr
+			for node in ast.walk(validate)
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+		}
+		self.assertIn("validate_posting_datetime_with_outgoing_entry", calls)
+		self.assertNotIn("validate_purpose", calls, "@dokos: purpose checks run in purpose_cls.")
+		self.assertTrue(hasattr(StockEntry, "validate_purchase_order"))
+
+	def test_earlier_posting_raises_validation_error(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		doc = types.SimpleNamespace(
+			outgoing_stock_entry="STE-OUT", posting_date="2026-01-02", posting_time="10:29:59"
+		)
+		outgoing = frappe._dict(posting_date="2026-01-02", posting_time="10:30:00")
+		with patch("frappe.db.get_value", return_value=outgoing):
+			with self.assertRaisesRegex(frappe.ValidationError, "cannot be before"):
+				StockEntry.validate_posting_datetime_with_outgoing_entry(doc)
+			doc.posting_time = "10:30:00"
+			StockEntry.validate_posting_datetime_with_outgoing_entry(doc)
 
 
 class TestDokosStockEntryGetItemsPermissionPort(ERPNextTestSuite):
