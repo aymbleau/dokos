@@ -1874,12 +1874,14 @@ class TestDokosBankTransactionCompatibility(FrappeTestCase):
 			set_payment_entries_clearance_date=Mock(),
 			set_status=Mock(),
 			_update_linked_payment_orders=Mock(),
+			_refresh_receipt_status=Mock(),
 			_close_assignments_when_reconciled=Mock(),
 		)
 		BankTransaction.on_update_after_submit(doc)
 		doc.set_payment_entries_clearance_date.assert_called_once_with()
 		doc.set_status.assert_called_once_with(update=True)
 		doc._update_linked_payment_orders.assert_called_once_with(previous)
+		doc._refresh_receipt_status.assert_called_once_with()
 		doc._close_assignments_when_reconciled.assert_called_once_with(previous)
 
 	def test_status_updater_is_not_shadowed(self):
