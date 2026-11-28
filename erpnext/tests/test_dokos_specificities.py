@@ -837,17 +837,17 @@ Projects query-builder port (PR #56142)
 - PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
 
 Other
-- make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - Mode of Payment keeps get_company_default_account (bookings), get_fee_account (whitelisted,
-  quick_payment_panel.js) and get_authorized_modes_of_payment (hooks.py); PR #61257 / MR !13630
+  former quick payment panel) and get_authorized_modes_of_payment (hooks.py); PR #61257 / MR !13630
   -Xtheirs deleted all three; get_fee_account must stay type-annotated (require_type_annotated_api_methods
   rejects the xcall otherwise)                              -> HERE (TestDokosModeOfPaymentHelpers)
-- make_quick_payment_entry exists + keeps its first param name on BOTH sales_invoice.py and
-  purchase_invoice.py (quick_payment_panel.js interpolates the endpoint name, so nothing
-  imports them; PR #57825 dropped the PI one) -> HERE (TestDokosQuickPayment)
 - help_links.js keeps only doc.dokos.io links; the PR #60681 port (MR !13274) restored the
   ~900 upstream "user/manual/en" links and dropped the Asset link
                                                             -> inline // @dokos in public/js/help_links.js
+- Sales / Purchase Invoice keep the "Journal Entry" make method next to upstream's
+  "Payment Entry" one, and the debit note headline pointing to Payment Reconciliation; the
+  PR #69894 port (MR !16253, record payment dialog) replaced the whole make_methods object and
+  dropped the headline block -> inline // @dokos in sales_invoice.js / purchase_invoice.js
 
 Purchase Invoice hold (PR #57825)
 - an amendment does not inherit on_hold, so a held (and sealed, NF203) Purchase Invoice stays
@@ -1708,7 +1708,6 @@ from erpnext.tests.dokos_specificities.payment_entry import (
 	TestDokosPaymentEntryOverviewUX,
 	TestDokosPaymentEntryPermissionSplit,
 	TestDokosPaymentEntryTestModuleIntegrity,
-	TestDokosQuickPayment,
 )
 from erpnext.tests.dokos_specificities.payment_order import (
 	TestDokosPaymentOrderExecutionStatus,
@@ -2009,7 +2008,6 @@ __all__ = [
 	"TestDokosPyprojectDependencies",
 	"TestDokosQualityManagement",
 	"TestDokosQueryPaymentLedgerIsAdvance",
-	"TestDokosQuickPayment",
 	"TestDokosModeOfPaymentHelpers",
 	"TestDokosQuickCompleteIgnoresScheduledTime",
 	"TestDokosQuickStockEntryRollback",

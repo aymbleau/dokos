@@ -58,7 +58,7 @@ class TestDokosEspressoUI(ERPNextTestSuite):
 		"public/scss/supply_coverage.scss",
 		"public/scss/item/item_pricing_dashboard.scss",
 		"public/scss/item/party_item_manager.scss",
-		"public/scss/quick_payment_panel.scss",
+		"public/scss/drawer_panel.scss",
 		"public/js/bank_reconciliation_manager/bank_reconciliation_manager.scss",
 		"accounts/doctype/subscription/subscription.css",
 		"public/scss/manufacturing/work_order_operator_dashboard.scss",
@@ -126,7 +126,7 @@ class TestDokosEspressoUI(ERPNextTestSuite):
 		# the alias layer must precede the component sheets that read --dk-* (custom properties
 		# resolve at use time, so this is about keeping the file readable, not cascade order —
 		# but a port that moves it to the tail usually drops it next)
-		first_component = imports.index("./quick_payment_panel")
+		first_component = imports.index("./drawer_panel")
 		self.assertLess(imports.index("./dokos/espresso"), first_component)
 
 	def test_migrated_stylesheets_stay_on_espresso_tokens(self):

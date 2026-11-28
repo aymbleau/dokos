@@ -1,7 +1,7 @@
-// @dokos: slide-in panels hosted in a frappe.views.dodock_drawer — Quick Payment, Payment Request
-// and the Bank Reconciliation Manager overlay. The drawer (base_overlay.js) only slides; the content
+// @dokos: slide-in panels hosted in a frappe.views.dodock_drawer — Payment Request and the Bank
+// Reconciliation Manager overlay. The drawer (base_overlay.js) only slides; the content
 // is the shared `erpnext.dokos.ui` panel scaffold (dk-panel header / body / sticky footer), mounted
-// by `erpnext.accounts.mount_drawer_panel` (quick_payment_panel.js), which adds `.dokos-drawer-panel`
+// by `erpnext.accounts.mount_drawer_panel` (drawer_panel.js), which adds `.dokos-drawer-panel`
 // to the drawer element.
 
 .list-overlay-sidebar.dokos-drawer-panel {

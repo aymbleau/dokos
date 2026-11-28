@@ -1181,32 +1181,3 @@ def get_list_context(context=None):
 @erpnext.allow_regional
 def make_regional_gl_entries(gl_entries, doc):
 	return gl_entries
-
-
-@frappe.whitelist()
-def make_quick_payment_entry(  # @dokos
-	purchase_invoice: str,
-	posting_date: str,
-	paid_amount: float | None = None,
-	mode_of_payment: str | None = None,
-	reference_no: str | None = None,
-	bank_amount: float | None = None,
-	exchange_rate: float | None = None,
-	bank_charges_amount: float | None = None,
-	bank_charges_account: str | None = None,
-) -> dict:
-	"""Create and submit a Payment Entry for a Purchase Invoice from the quick payment panel."""
-	from erpnext.accounts.utils import make_quick_payment_entry as _make
-
-	return _make(
-		"Purchase Invoice",
-		purchase_invoice,
-		posting_date,
-		paid_amount,
-		mode_of_payment,
-		reference_no,
-		bank_amount,
-		exchange_rate,
-		bank_charges_amount,
-		bank_charges_account,
-	)

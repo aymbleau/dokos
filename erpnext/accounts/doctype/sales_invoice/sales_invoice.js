@@ -19,8 +19,20 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 		this.frm.make_methods = {
 			Dunning: this.make_dunning.bind(this),
 			"Invoice Discounting": this.make_invoice_discounting.bind(this),
+			"Payment Entry": () => this.make_payment_entry(),
 			"Journal Entry": this.make_journal_entry_against_invoice.bind(this), // @dokos
 		};
+		this.frm.can_make_methods = { "Payment Entry": () => this.can_record_payment() };
+	}
+	can_record_payment() {
+		const doc = this.frm.doc;
+		return doc.docstatus == 1 && doc.outstanding_amount != 0 && frappe.model.can_create("Payment Entry");
+	}
+	add_record_payment_button() {
+		if (!this.can_record_payment()) return;
+		const label = this.frm.doc.outstanding_amount < 0 ? __("Record Refund") : __("Record Payment");
+		this.frm.add_custom_button(label, () => this.make_payment_entry());
+		this.frm.change_custom_button_type(label, null, "primary");
 	}
 	company() {
 		super.company();
@@ -74,11 +86,6 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 
 	refresh(doc, dt, dn) {
 		const me = this;
-		// @dokos – destroy the cached panel so it is rebuilt fresh for each document
-		if (this._quick_payment_panel) {
-			this._quick_payment_panel.destroy();
-			this._quick_payment_panel = null;
-		}
 		super.refresh();
 		if (this.frm?.msgbox && this.frm.msgbox.$wrapper.is(":visible")) {
 			// hide new msgbox
@@ -109,14 +116,7 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 			erpnext.accounts.ledger_preview.show_stock_ledger_preview(this.frm);
 		}
 
-		if (doc.docstatus == 1 && doc.outstanding_amount != 0 && frappe.model.can_create("Payment Entry")) {
-			// @dokos
-			// Quick panel handles both normal receipts and credit-note refunds
-			// (negative outstanding); the full form stays accessible from inside the panel.
-			const label = doc.outstanding_amount < 0 ? __("Refund") : __("Payment");
-			this.frm.add_custom_button(label, () => this.open_quick_payment_panel(), __("Create"));
-			this.frm.page.set_inner_btn_group_as_primary(__("Create"));
-		}
+		const can_record_payment = this.can_record_payment();
 
 		if (doc.docstatus == 1 && !doc.is_return) {
 			var is_delivered_by_supplier = false;
@@ -134,7 +134,9 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 					this.make_sales_return.bind(this),
 					__("Create")
 				);
-				this.frm.page.set_inner_btn_group_as_primary(__("Create"));
+				if (!can_record_payment) {
+					this.frm.page.set_inner_btn_group_as_primary(__("Create"));
+				}
 			}
 
 			if (cint(doc.update_stock) != 1 && frappe.model.can_create("Delivery Note")) {
@@ -184,6 +186,7 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 				);
 			}
 		}
+
 		this.toggle_get_items();
 
 		this.set_default_print_format();
@@ -198,7 +201,9 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 			);
 		}
 
-		erpnext.accounts.unreconcile_payment.add_unreconcile_btn(me.frm);
+		Promise.resolve(erpnext.accounts.unreconcile_payment.add_unreconcile_btn(me.frm)).then(() =>
+			this.add_record_payment_button()
+		);
 
 		if (this.frm.doc.is_created_using_pos && !this.frm.doc.is_return) {
 			erpnext.accounts.dimensions.update_dimension(this.frm, this.frm.doctype);
@@ -749,17 +754,6 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 		this.toggle_get_items();
 	}
 
-	open_quick_payment_panel() {
-		// @dokos
-		if (!this._quick_payment_panel) {
-			this._quick_payment_panel = new erpnext.accounts.QuickPaymentPanel({
-				frm: this.frm,
-				make_payment_entry_fn: this.make_payment_entry.bind(this),
-			});
-		}
-		this._quick_payment_panel.show();
-	}
-
 	make_delivery_note() {
 		frappe.model.open_mapped_doc({
 			method: "erpnext.accounts.doctype.sales_invoice.mapper.make_delivery_note",
@@ -906,7 +900,6 @@ frappe.ui.form.on("Sales Invoice", {
 			"Delivery Note": "Delivery",
 			"Sales Invoice": "Return / Credit Note",
 			"Payment Request": "Payment Request",
-			"Payment Entry": "Payment",
 		};
 
 		frm.set_query("time_sheet", "timesheets", function (doc, cdt, cdn) {

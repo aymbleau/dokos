@@ -276,7 +276,7 @@ class TestDokosErpnextBundleImports(ERPNextTestSuite):
 		"./utils/item_pricing_dashboard.js",
 		"./utils/party_item_manager.js",
 		"./controllers/down_payments.js",
-		"./accounts/quick_payment_panel.js",
+		"./accounts/drawer_panel.js",  # shared drawer scaffold (the Quick Payment panel was removed)
 		# @dokos: marker-less dokos-only entry point — PR #58839 pasted its new
 		# `./utils/item_quick_entry` import ON this line instead of appending.
 		"./utils/event_slot_booking_quick_entry",
