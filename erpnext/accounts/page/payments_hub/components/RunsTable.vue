@@ -25,6 +25,9 @@
 						>
 							{{ run.name }}
 						</button>
+						<p v-if="run.kind === 'employees'" class="text-xs text-ink-gray-5">
+							{{ __("Employees") }}
+						</p>
 						<p v-if="run.exceptions" class="text-xs text-ink-red-7">
 							{{ __("{0} returned", [run.exceptions]) }}
 						</p>

@@ -43,7 +43,7 @@ class PaymentOrder(Document):
 		naming_series: DF.Literal["PMO-"]
 		number_of_transfers: DF.Int
 		party: DF.Link | None
-		payment_order_type: DF.Literal["", "Payment Request", "Payment Entry", "Purchase Invoice"]
+		payment_order_type: DF.Literal["", "Payment Request", "Payment Entry", "Purchase Invoice", "Employee"]
 		posting_date: DF.Date | None
 		references: DF.Table[PaymentOrderReference]
 		sepa_file: DF.Link | None
@@ -53,9 +53,11 @@ class PaymentOrder(Document):
 	# end: auto-generated types
 
 	def validate(self):  # @dokos
+		from erpnext.accounts.doctype.payment_order.services.employees import sync_reference_parties
 		from erpnext.accounts.doctype.payment_order.services.summary import set_order_summary
 		from erpnext.accounts.doctype.payment_order.services.validation import validate_payment_order
 
+		sync_reference_parties(self)  # @dokos
 		self.validate_reference_type()
 		self.validate_company_bank_account()
 		self.validate_references()
@@ -77,7 +79,7 @@ class PaymentOrder(Document):
 
 	def validate_reference_type(self, payment_order_type=None):
 		payment_order_type = payment_order_type or self.payment_order_type
-		if not payment_order_type:
+		if not payment_order_type or payment_order_type == "Employee":  # @dokos: services/employees.py
 			return
 
 		for row in self.references:
@@ -105,6 +107,10 @@ class PaymentOrder(Document):
 			)
 
 	def validate_references(self):
+		if self.payment_order_type == "Employee":  # @dokos
+			from erpnext.accounts.doctype.payment_order.services.employees import validate_references
+
+			return validate_references(self)
 		references = self.get_reference_names()
 		if not self.payment_order_type or not references:
 			return
@@ -156,7 +162,9 @@ class PaymentOrder(Document):
 
 	def validate_references_not_in_other_orders(self):
 		references = self.get_reference_names()
-		if not self.payment_order_type or not references:
+		# @dokos: a payroll entry has one row per employee: services/validation.py checks the
+		# other open orders per document and employee
+		if not self.payment_order_type or not references or self.payment_order_type == "Employee":
 			return
 
 		order = frappe.qb.DocType("Payment Order")
@@ -223,7 +231,7 @@ class PaymentOrder(Document):
 				self.reset_payment_request_status()
 			else:
 				set_payment_requests_as_ordered(self.get_reference_names())
-		else:
+		elif self.payment_order_type != "Employee":  # @dokos: payroll entries have no such status
 			status = "Initiated" if cancel else "Payment Ordered"
 			for d in self.references:
 				frappe.db.set_value(self.payment_order_type, d.reference_name, "payment_order_status", status)
@@ -270,7 +278,7 @@ class PaymentOrder(Document):
 			get_row_execution_statuses,
 		)
 
-		if self.payment_order_type not in ("Purchase Invoice", "Payment Entry"):
+		if self.payment_order_type not in ("Purchase Invoice", "Payment Entry", "Employee"):  # @dokos
 			return None
 
 		if not self.references:

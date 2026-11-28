@@ -31,6 +31,8 @@ class PaymentOrderReference(Document):
 		reference_name: DF.DynamicLink
 		return_journal_entry: DF.Link | None
 		return_reason_code: DF.Data | None
+		party: DF.DynamicLink | None
+		party_type: DF.Link | None
 		supplier: DF.Link | None
 	# end: auto-generated types
 

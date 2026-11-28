@@ -240,6 +240,7 @@
 			@recorded="reload"
 		/>
 		<PayrollDialog v-model:open="payroll.open" :journal-entry="payroll.journalEntry" @recorded="reload" />
+		<ExpenseClaimsDialog v-model:open="reimbursing.open" :claim="reimbursing.claim" />
 		<ConfirmIbanDialog
 			v-model:open="confirming.open"
 			:bank-account="confirming.change?.bank_account || null"
@@ -268,6 +269,7 @@ import CustomerPanel from "../components/CustomerPanel.vue";
 import PayDialog from "../components/PayDialog.vue";
 import FollowUpDialog from "../components/FollowUpDialog.vue";
 import ConfirmIbanDialog from "../components/ConfirmIbanDialog.vue";
+import ExpenseClaimsDialog from "../components/ExpenseClaimsDialog.vue";
 import PayrollDialog from "../components/PayrollDialog.vue";
 import { api } from "../api";
 import { __ } from "../translation";
@@ -389,8 +391,14 @@ async function act(item: ActionItem) {
 	} else if (action === "pay_salaries") {
 		payroll.journalEntry = item.reference_name;
 		payroll.open = true;
+	} else if (action === "reimburse") {
+		reimbursing.claim = item.reference_name;
+		reimbursing.open = true;
 	}
 }
+
+// ---- approved expense claims, reimbursed by a SEPA file
+const reimbursing = reactive({ open: false, claim: null as string | null });
 
 // ---- salaries of a payroll journal entry, transferred outside Dokos
 const payroll = reactive({ open: false, journalEntry: null as string | null });

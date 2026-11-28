@@ -39,7 +39,7 @@ from erpnext.accounts.sepa.file_builder import (
 	sepa_text,
 )
 
-RELEASABLE_ORDER_TYPES = ("Purchase Invoice", "Payment Entry")
+RELEASABLE_ORDER_TYPES = ("Purchase Invoice", "Payment Entry", "Employee")  # Employee: services/employees.py
 
 
 # ----------------------------------------------------------------------
@@ -92,7 +92,7 @@ def _set_file_rows(file_record, order) -> None:
 			{
 				"payment_document": reference.reference_doctype,
 				"payment_entry": reference.reference_name,
-				"against_account": reference.supplier,
+				"against_account": reference.party or reference.supplier,  # @dokos: an employee too
 				"amount": reference.amount,
 				"posting_date": order.posting_date,
 			},
@@ -200,7 +200,7 @@ def release_payment_order(payment_order: str) -> dict:
 	execution_date = get_execution_date(order.posting_date)
 	payment_entries = []
 	if rows:
-		payment_entries = make_supplier_payment_entries(
+		payment_entries = make_supplier_payment_entries(  # @dokos: employees too (services/employees.py)
 			order, rows, paid_from=transit_account, posting_date=execution_date
 		)
 		order.db_set("transit_account", transit_account, update_modified=False)
@@ -221,7 +221,7 @@ def release_payment_order(payment_order: str) -> dict:
 
 
 def _get_rows_to_pay_from_transit(order) -> list:
-	if order.payment_order_type != "Purchase Invoice":
+	if order.payment_order_type not in ("Purchase Invoice", "Employee"):
 		return []
 
 	rows = get_unpaid_references(order)
@@ -240,7 +240,9 @@ def _validate_can_release(order) -> None:
 		frappe.throw(_("Payment Order {0} must be submitted first").format(frappe.bold(order.name)))
 	if order.payment_order_type not in RELEASABLE_ORDER_TYPES:
 		frappe.throw(
-			_("Only Payment Orders of Purchase Invoices or Payment Entries can be released to the bank")
+			_(
+				"Only Payment Orders of Purchase Invoices, Payment Entries or employees can be released to the bank"
+			)
 		)
 	released = order.status in ("Released", "Partially Executed", "Executed") or (
 		order.sepa_file and frappe.db.get_value("Sepa Direct Debit", order.sepa_file, "docstatus") == 1

@@ -189,10 +189,16 @@ export interface RunSummary {
   status: string;
   approval_status: string | null;
   exceptions: number;
+  /** pay runs: a file of supplier invoices, or of salaries and expense claims */
+  kind?: RunKind;
 }
+
+export type RunKind = "suppliers" | "employees";
 
 export interface RunLine {
   row: string;
+  /** the paid document: a Purchase Invoice, a payroll Journal Entry or an Expense Claim */
+  reference_doctype: string;
   invoice: string;
   bill_no: string | null;
   due_date: string | null;
@@ -203,6 +209,8 @@ export interface RunLine {
 }
 
 export interface RunGroup {
+  party_type: "Supplier" | "Employee";
+  /** the party of the group: an employee in a salary file */
   supplier: string;
   supplier_name: string;
   bank_account: string | null;
@@ -261,6 +269,7 @@ export interface Run {
   currency: string;
   total: number;
   number_of_transfers: number;
+  kind: RunKind;
   transit_account: string | null;
   file: { url: string; version: number; message_id: string } | null;
   clearing_journal_entry: string | null;
@@ -488,7 +497,8 @@ export type SupplierActionKind =
   | "needs_approval"
   | "not_on_statement"
   | "iban_changed"
-  | "payroll_unpaid";
+  | "payroll_unpaid"
+  | "expense_claim_unpaid";
 
 export type Severity = "critical" | "high" | "watch";
 
@@ -566,6 +576,8 @@ export interface PayrollLine {
   to_transfer: number;
   /** the bank line of that amount, when one was found */
   bank_transaction: { name: string; date: string } | null;
+  /** the salary file (Payment Order) that already pays it, if any */
+  payment_order: string | null;
 }
 
 export interface PayrollPayment {
@@ -589,6 +601,19 @@ export interface RecordedPayroll {
     bank_transaction: string | null;
   }[];
   offset_entry: string | null;
+}
+
+// ---- expense claims to reimburse (HRMS, expense_claims.py)
+
+export interface ExpenseClaim {
+  name: string;
+  employee: string;
+  employee_name: string;
+  posting_date: string;
+  amount: number;
+  /** the employee's bank account; null when they have none, or several and no default */
+  bank_account: string | null;
+  days_since: number;
 }
 
 export interface ParkedItem {

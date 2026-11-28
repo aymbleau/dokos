@@ -29,7 +29,7 @@ def count_transfers(rows) -> int:
 
 	The file may split a supplier's transfer when its remittance information exceeds 140
 	characters: this is the number of beneficiaries paid, not a guarantee on the file layout."""
-	return len({(row.supplier, row.bank_account) for row in rows})
+	return len({(row.party or row.supplier, row.bank_account) for row in rows})
 
 
 def set_missing_due_dates(rows) -> None:

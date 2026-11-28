@@ -49,8 +49,10 @@ def record_return(
 		},
 		update_modified=False,
 	)
-	# the invoice is open again: it can be put in another Payment Order
-	frappe.db.set_value(row.reference_doctype, row.reference_name, "payment_order_status", "Initiated")
+	# the invoice is open again: it can be put in another Payment Order (employee documents have no
+	# such status: their open amount tells it)
+	if row.reference_doctype == "Purchase Invoice":
+		frappe.db.set_value(row.reference_doctype, row.reference_name, "payment_order_status", "Initiated")
 
 	if transaction:
 		from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
@@ -80,7 +82,11 @@ def _validate_return(order, row) -> None:
 		frappe.throw(_("Payment Order {0} must be submitted first").format(frappe.bold(order.name)))
 	if not row:
 		frappe.throw(_("This row does not belong to Payment Order {0}").format(frappe.bold(order.name)))
-	if row.reference_doctype != "Purchase Invoice":
+	from erpnext.accounts.doctype.payment_order.services.employees import EMPLOYEE_DOCTYPES, is_employee_order
+
+	if row.reference_doctype != "Purchase Invoice" and not (
+		is_employee_order(order) and row.reference_doctype in EMPLOYEE_DOCTYPES
+	):
 		frappe.throw(_("Row {0}: only the payment of a Purchase Invoice can be returned").format(row.idx))
 	if row.execution_status == "Returned" or row.return_journal_entry:
 		frappe.throw(_("Row {0}: the payment is already returned").format(row.idx))
@@ -106,8 +112,17 @@ def _validate_bank_transaction(order, row, transaction) -> None:
 
 
 def make_return_journal_entry(order, row, posting_date, reason_code: str | None = None):
-	"""Dr bank / Cr supplier payable against the invoice (its outstanding amount reopens)."""
-	credit_to = frappe.db.get_value(row.reference_doctype, row.reference_name, "credit_to")
+	"""Dr bank / Cr supplier payable against the invoice (its outstanding amount reopens).
+
+	An employee row credits the account it was paid on: an Expense Claim reopens; net pay is owed
+	to the employee again (a Journal Entry credit row cannot reference the payroll entry)."""
+	from erpnext.accounts.doctype.payment_order.services.employees import EMPLOYEE, party_account, row_party
+
+	party_type, party = row_party(row)
+	if party_type == EMPLOYEE:
+		credit_to = party_account(row)
+	else:
+		credit_to = frappe.db.get_value(row.reference_doctype, row.reference_name, "credit_to")
 	amount = flt(row.amount)
 
 	journal_entry = frappe.new_doc("Journal Entry")
@@ -136,10 +151,10 @@ def make_return_journal_entry(order, row, posting_date, reason_code: str | None 
 		{
 			"account": credit_to,
 			"credit_in_account_currency": amount,
-			"party_type": "Supplier",
-			"party": row.supplier,
-			"reference_type": row.reference_doctype,
-			"reference_name": row.reference_name,
+			"party_type": party_type,
+			"party": party,
+			"reference_type": None if row.reference_doctype == "Journal Entry" else row.reference_doctype,
+			"reference_name": None if row.reference_doctype == "Journal Entry" else row.reference_name,
 		},
 	)
 	journal_entry.insert()

@@ -26,6 +26,7 @@ from frappe import _
 from frappe.query_builder.functions import Min, Sum
 from frappe.utils import add_days, flt, getdate
 
+from erpnext.accounts.doctype.payment_order.services.employees import get_ordered_rows
 from erpnext.accounts.payments_hub.common import date_str, today
 
 NET_PAY_PREFIX = "421"
@@ -101,9 +102,16 @@ def _open_amounts(company: str, accounts: set[str], against_voucher: str | None 
 def get_open_payrolls(company: str) -> list[dict]:
 	"""Payroll journal entries with net pay still to pay, oldest first."""
 	net_accounts, _advances = get_payroll_accounts(company)
+	rows = [
+		row
+		for row in _open_amounts(company, net_accounts)
+		if row.against_voucher_type == "Journal Entry" and flt(row.amount) > 0
+	]
+	# net pay already in a salary Payment Order is not booked yet, but no longer to pay here
+	ordered = get_ordered_rows("Journal Entry", {row.against_voucher_no for row in rows})
 	by_entry = defaultdict(lambda: {"amount": 0.0, "employees": set()})
-	for row in _open_amounts(company, net_accounts):
-		if row.against_voucher_type != "Journal Entry" or flt(row.amount) <= 0:
+	for row in rows:
+		if ("Journal Entry", row.against_voucher_no, row.party) in ordered:
 			continue
 		by_entry[row.against_voucher_no]["amount"] += flt(row.amount)
 		by_entry[row.against_voucher_no]["employees"].add(row.party)
@@ -134,7 +142,9 @@ def get_open_payrolls(company: str) -> list[dict]:
 # ----------------------------------------------------------------------
 
 
-def get_payroll_payment(journal_entry: str, bank_account: str | None = None) -> dict:
+def get_payroll_payment(
+	journal_entry: str, bank_account: str | None = None, exclude_order: str | None = None
+) -> dict:
 	"""Per employee: net pay still open on ``journal_entry``, the advances deducted from it, the
 	amount to transfer and the bank line of that amount, if found."""
 	entry = _get_entry(journal_entry)
@@ -159,6 +169,7 @@ def get_payroll_payment(journal_entry: str, bank_account: str | None = None) -> 
 			as_list=True,
 		)
 	)
+	ordered = get_ordered_rows("Journal Entry", [journal_entry], exclude_order=exclude_order)
 	lines = []
 	for party in sorted(employees, key=lambda name: names.get(name) or name):
 		rows = [row for row in net_rows if row.party == party]
@@ -187,6 +198,7 @@ def get_payroll_payment(journal_entry: str, bank_account: str | None = None) -> 
 				"deduction": flt(net - left, 2),
 				"to_transfer": left,
 				"bank_transaction": None,
+				"payment_order": ordered.get(("Journal Entry", journal_entry, party)),
 			}
 		)
 
@@ -200,7 +212,7 @@ def get_payroll_payment(journal_entry: str, bank_account: str | None = None) -> 
 		"title": entry.title,
 		"currency": frappe.get_cached_value("Company", entry.company, "default_currency"),
 		"employees": lines,
-		"total": flt(sum(line["to_transfer"] for line in lines), 2),
+		"total": flt(sum(line["to_transfer"] for line in lines if not line["payment_order"]), 2),
 		"excluded": _excluded_rows(entry, net_accounts | advance_accounts),
 	}
 
@@ -319,6 +331,15 @@ def record_payroll_payments(
 
 	selected = set(frappe.parse_json(employees) if isinstance(employees, str) else employees or [])
 	lines = [line for line in payment["employees"] if not selected or line["employee"] in selected]
+	# a salary Payment Order pays those: its release or its bank line records their payment
+	if ordered := [line for line in lines if line["payment_order"]]:
+		if selected:
+			frappe.throw(
+				_("{0} is already in Payment Order {1}").format(
+					ordered[0]["employee_name"], frappe.bold(ordered[0]["payment_order"])
+				)
+			)
+		lines = [line for line in lines if not line["payment_order"]]
 	if unknown := selected - {line["employee"] for line in payment["employees"]}:
 		frappe.throw(
 			_("Nothing is left to pay to {0} on {1}").format(", ".join(sorted(unknown)), journal_entry)

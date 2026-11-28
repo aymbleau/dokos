@@ -162,6 +162,7 @@ function whyLabel(item: ActionItem): string {
 		not_on_statement: __("Not on the statement"),
 		iban_changed: __("New IBAN"),
 		payroll_unpaid: __("Salaries to pay"),
+		expense_claim_unpaid: __("Expenses to reimburse"),
 	}[item.kind];
 }
 
@@ -217,6 +218,8 @@ function whyDetail(item: ActionItem): string {
 				: "";
 		case "payroll_unpaid":
 			return __("Payroll of {0}: net pay not recorded as paid", [formatDate(item.due_date)]);
+		case "expense_claim_unpaid":
+			return __("Expense claim {0}, approved {1}", [item.reference_name, formatDate(item.due_date)]);
 		default:
 			return "";
 	}
@@ -242,6 +245,7 @@ function actionLabel(item: ActionItem): string {
 		match_bank: __("Match bank line"),
 		confirm_iban: __("Confirm IBAN…"),
 		pay_salaries: __("Pay salaries…"),
+		reimburse: __("Reimburse…"),
 	}[action];
 }
 </script>
