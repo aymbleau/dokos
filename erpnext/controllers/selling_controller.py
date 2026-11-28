@@ -15,7 +15,7 @@ from erpnext.controllers.sales_and_purchase_return import get_rate_for_return, i
 from erpnext.controllers.stock_controller import StockController, add_picked_batches
 from erpnext.selling.doctype.customer.customer import is_customer_blocked
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import validate_terms_and_conditions
-from erpnext.stock.doctype.item.item import set_item_default
+from erpnext.stock.doctype.item.item import set_item_default, validate_item_uoms
 from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle, get_product_bundle_name
 from erpnext.stock.get_item_details import (  # @dokos: gross-profit calculation rules
 	ACTIVITY_COST_RULE,
@@ -68,7 +68,8 @@ class SellingController(StockController):
 		super().validate()
 		self.ensure_customer_is_not_blocked()
 		self.validate_items()
-		self.validate_items_product_bundle()
+		self.validate_items_product_bundle()  # @dokos
+		validate_item_uoms(self.get("items"))
 		if not (self.get("is_debit_note") or self.get("is_return")):
 			self.validate_max_discount()
 		self.validate_selling_price()
