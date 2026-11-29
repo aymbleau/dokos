@@ -1,8 +1,9 @@
 import frappe
 
 from erpnext.accounts.doctype.pos_profile.test_pos_profile import make_pos_profile
-from erpnext.accounts.party import (
+from erpnext.accounts.party import (  # @dokos
 	get_address_tax_category,
+	get_default_contact,
 	get_default_price_list,
 	get_party_details,
 	set_price_list,
