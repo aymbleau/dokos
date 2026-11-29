@@ -118,8 +118,8 @@
 						{{ item_name_and_description(d) }}
 					</span>
 
-					<span class="d-s-n col-3">
-						{{ d.get_formatted("qty") }}
+					<span class="d-s-n col-3 pl-10">
+						{% if d.qty is number %}{{ d.get_formatted("qty") }}{% endif %}
 					</span>
 					<span class="order-rate pl-4 col-2">
 						{% if d.rate is number %}{{ d.get_formatted("rate") }}{% endif %}
@@ -184,7 +184,7 @@
 				{{ html2text(d.description or  "") | truncate(140) }}
 			</div>
 			<span class="text-muted mt-2 d-l-n order-qty">
-				{{ _("Qty ") }}({{ d.get_formatted("qty") }})
+				{{ _("Qty ") }}({% if d.qty is number %}{{ d.get_formatted("qty") }}{% endif %})
 			</span>
 		</div>
 	</div>
