@@ -422,6 +422,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.set_purpose_for_stock_entry()
 		self.clean_serial_nos()
 		self.remove_fg_completed_qty()
+		if self.docstatus == 0:
+			# @dokos: a draft takes its reserved serial nos / batch on each save (#69094); the bundles of
+			# a submitted entry are made in before_submit by StockEntrySABB
+			StockEntrySABB(self).get_serial_batch_fields_for_subcontracting_inward()
 		self.validate_serialized_batch()
 		self.calculate_rate_and_amount()
 		self.validate_putaway_capacity()
