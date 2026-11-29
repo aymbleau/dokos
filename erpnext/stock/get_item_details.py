@@ -631,7 +631,9 @@ def update_bin_details(ctx: ItemDetailsCtx, out: ItemDetails, doc):
 
 	elif out.get("warehouse"):
 		company = ctx.company if needs_company_total_stock(ctx) else None
-		bin_details = _get_bin_details(ctx.item_code, out.warehouse, company, include_child_warehouses=True)
+		bin_details = _get_bin_details(  # @dokos: see _get_bin_details
+			ctx.item_code, out.warehouse, company, include_child_warehouses=True
+		)
 
 		out.update(bin_details)
 
