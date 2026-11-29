@@ -1640,17 +1640,8 @@ class StockEntry(StockController, SubcontractingInwardController):
 						"name",
 					)
 
-			# add finished goods item
-			if self.purpose in ("Manufacture", "Repack"):
-				self.set_process_loss_qty()
-				self.load_items_from_bom()
-
-		self.set_serial_batch_from_reserved_entry()
-		self.set_secondary_items()
-		self.set_secondary_items_from_job_card()
-		self.set_actual_qty()
-		self.validate_customer_provided_item()
-		self.calculate_rate_and_amount(raise_error_if_no_rate=False)
+					if bundle_id:
+						sle.serial_and_batch_bundle = bundle_id
 
 				sl_entries.append(sle)
 
@@ -2019,27 +2010,9 @@ class StockEntry(StockController, SubcontractingInwardController):
 			cancel_stock_reservation_entries,
 		)
 
-		item_dict = {}
-		precision = frappe.get_precision("Stock Entry Detail", "qty")
-		rows = [row for row in self.get_secondary_items_from_job_card() if flt(row.stock_qty, precision) > 0]
-		bom_rows = self.get_bom_secondary_item_details(rows)
-		for row in rows:
-			bom_row = bom_rows.get(row.bom_secondary_item, frappe._dict())
-			entry = frappe._dict(
-				{
-					"item_code": row.item_code,
-					"uom": row.stock_uom,
-					"stock_uom": row.stock_uom,
-					"from_warehouse": "",
-					"qty": row.stock_qty,
-					"conversion_factor": 1,
-					"secondary_item_type": row.secondary_item_type,
-					"valuation_type": bom_row.get("valuation_type"),
-					"item_name": row.item_name,
-					"description": row.description,
-					"bom_secondary_item": row.bom_secondary_item,
-					"to_warehouse": self.get_secondary_item_warehouse(row.secondary_item_type),
-				}
+		if self.purpose == "Send to Subcontractor" or self.is_reserved_components_return:
+			cancel_stock_reservation_entries(
+				from_voucher_type="Stock Entry", from_voucher_no=self.name, notify=False
 			)
 
 	def cancel_stock_reserve_for_wip_and_fg(self):
@@ -2083,15 +2056,9 @@ class StockEntry(StockController, SubcontractingInwardController):
 		ret = self._build_item_ret(args, item, item_group_defaults, brand_defaults, for_update)
 		self._apply_account_defaults(ret)
 
-		# overproduction past the Job Card's completed qty has no recorded output left
-		if flt(pending_qty, self.precision("fg_completed_qty")) <= 0:
-			return []
-
-		used_secondary_items = self.get_used_secondary_items()
-		for row in other:
-			key = get_secondary_item_key(row)
-			row.stock_qty -= flt(used_secondary_items.get(key))
-			row.stock_qty = (row.stock_qty) * flt(self.fg_completed_qty) / flt(pending_qty)
+		args["posting_date"] = self.posting_date
+		args["posting_time"] = self.posting_time
+		ret.update(get_warehouse_details(args) if args.get("warehouse") else {})
 
 		if self.purpose == "Send to Subcontractor":
 			self._resolve_subcontract_item(args, ret)
