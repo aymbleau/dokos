@@ -9,9 +9,18 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "import_tab",
+  "import_dashboard",
+  "details_tab",
   "naming_series",
-  "description",
   "fec_file",
+  "status_section",
+  "status",
+  "lines_read",
+  "skipped_duplicates",
+  "column_break_status",
+  "reconciled_entries",
+  "reconciled_on",
   "section_break_rdza",
   "error",
   "section_break_3",
@@ -31,6 +40,22 @@
  ],
  "fields": [
   {
+   "fieldname": "import_tab",
+   "fieldtype": "Tab Break",
+   "label": "Import"
+  },
+  {
+   "fieldname": "import_dashboard",
+   "fieldtype": "Vue Component",
+   "label": "Import Dashboard",
+   "options": "erpnext.fec_import"
+  },
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
    "default": "FEC-.YYYY.-.#####",
    "fieldname": "naming_series",
    "fieldtype": "Select",
@@ -47,6 +72,65 @@
    "no_copy": 1
   },
   {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break",
+   "label": "Import Status"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nQueued\nIn Progress\nCompleted\nPartially Completed\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lines_read",
+   "fieldtype": "Int",
+   "label": "Lines Read",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "skipped_duplicates",
+   "fieldtype": "Int",
+   "label": "Vouchers Already Imported",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reconciled_entries",
+   "fieldtype": "Int",
+   "label": "Reconciled Lettering Codes",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reconciled_on",
+   "fieldtype": "Datetime",
+   "label": "Reconciled On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_rdza",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.error",
+   "fieldname": "error",
+   "fieldtype": "Small Text",
+   "label": "Error",
+   "read_only": 1
+  },
+  {
    "depends_on": "eval:doc.fec_file",
    "fieldname": "section_break_3",
    "fieldtype": "Section Break"
@@ -56,6 +140,16 @@
    "fieldtype": "Link",
    "label": "Company",
    "options": "Company"
+  },
+  {
+   "fieldname": "column_break_lduy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "import_settings",
+   "fieldtype": "Link",
+   "label": "Import Settings",
+   "options": "FEC Import Settings"
   },
   {
    "depends_on": "eval:doc.fec_file && doc.company",
@@ -91,21 +185,6 @@
    "options": "Accounting Journal"
   },
   {
-   "fieldname": "description",
-   "fieldtype": "HTML",
-   "label": "Description"
-  },
-  {
-   "fieldname": "column_break_lduy",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "import_settings",
-   "fieldtype": "Link",
-   "label": "Import Setttings",
-   "options": "FEC Import Settings"
-  },
-  {
    "collapsible": 1,
    "fieldname": "additional_settings_section",
    "fieldtype": "Section Break",
@@ -127,28 +206,11 @@
    "fieldname": "date_format",
    "fieldtype": "Data",
    "label": "Date Format"
-  },
-  {
-   "fieldname": "section_break_rdza",
-   "fieldtype": "Section Break"
-  },
-  {
-   "depends_on": "eval:doc.error",
-   "fieldname": "error",
-   "fieldtype": "Small Text",
-   "label": "Error",
-   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
- "links": [
-  {
-   "group": "Import Details",
-   "link_doctype": "FEC Import Document",
-   "link_fieldname": "fec_import"
-  }
- ],
- "modified": "2026-03-18 22:20:22.136460",
+ "links": [],
+ "modified": "2026-11-28 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "FEC Import",
