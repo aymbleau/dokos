@@ -339,28 +339,31 @@ class TestBlanketOrder(ERPNextTestSuite):
 		self.assertEqual(item.price_list_rate, price_list_rate)
 		self.assertEqual(item.rate, price_list_rate)
 
-	def test_price_list_rates_fetch_item_prices_once(self):
+	def test_price_list_rates_fetch_item_uoms_once(self):
+		# @dokos: prices go through get_price_list_rate_for so the dokos Item Price priority
+		# (party > company > batch > uom > valid_from) applies, as on develop; upstream v16 batches
+		# them through get_item_prices_for_stock_uom with its own ordering.
 		blanket_order = new_blanket_order("Selling")
 		blanket_order.selling_price_list = "_Test Price List"
 		for item_code in ("ITEM-1", "ITEM-2"):
 			blanket_order.append("items", {"item_code": item_code, "qty": 1})
 
-		with patch.object(
-			blanket_order_pricing, "get_item_prices_for_stock_uom", return_value={}
-		) as get_item_prices:
+		with (
+			patch.object(
+				blanket_order_pricing.frappe,
+				"get_all",
+				return_value=[["ITEM-1", "Nos"], ["ITEM-2", "Nos"]],
+			) as get_all,
+			patch.object(blanket_order_pricing, "get_price_list_rate_for", return_value=None),
+		):
 			rates = blanket_order_pricing.get_price_list_rates(blanket_order)
 
 		self.assertEqual(len(rates), 2)
-		get_item_prices.assert_called_once_with(
-			frappe._dict(
-				{
-					"price_list": "_Test Price List",
-					"customer": "_Test Customer",
-					"supplier": None,
-					"transaction_date": blanket_order.from_date,
-				}
-			),
-			["ITEM-1", "ITEM-2"],
+		get_all.assert_called_once_with(
+			"Item",
+			filters={"name": ("in", ["ITEM-1", "ITEM-2"])},
+			fields=["name", "stock_uom"],
+			as_list=True,
 		)
 
 	def test_price_list_conversion_uses_currency_precision(self):
