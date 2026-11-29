@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 import frappe
 from bs4 import BeautifulSoup
+from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 from frappe.utils import get_html_for_route
 from frappe.website.page_renderers.template_page import TemplatePage
 
@@ -151,37 +152,18 @@ class TestOrder(ERPNextTestSuite):
 			},
 		)
 
+	def test_desk_user_does_not_see_fields_above_their_permlevel(self):
+		make_property_setter("Sales Order Item", "rate", "permlevel", 1, "Int")
+		make_property_setter("Sales Order Item", "amount", "permlevel", 1, "Int")
+		make_property_setter("Sales Order", "grand_total", "permlevel", 1, "Int")
+		so = make_sales_order(qty=3, rate=987.65)
+		user = make_fenced_user("_test_portal_sales_user@example.com", ["Sales User"])
 
-def restore_local_request(test_case):  # @dokos
-	"""Put frappe.local.request back as it was: setting it to None breaks later print tests."""
-	had_request = hasattr(frappe.local, "request")
-	previous = getattr(frappe.local, "request", None)
+		self.addCleanup(setattr, frappe.local, "request", None)
+		with as_user(user):
+			html = get_html_for_route(f"/orders/{so.name}")
 
-	def restore():
-		if had_request:
-			frappe.local.request = previous
-		elif hasattr(frappe.local, "request"):
-			del frappe.local.request
-
-	test_case.addCleanup(restore)
-
-
-@contextmanager
-def render_erpnext_order_page():  # @dokos
-	"""Serve erpnext's order page even when webshop, which ships its own order page, is installed.
-
-	The last installed app wins both the page lookup and the template load (by the relative
-	path templates/pages/order.html), so webshop's page would hide erpnext's one.
-	"""
-	page_apps = [app for app in frappe.get_active_apps() if app != "webshop"]
-	set_page_properties = TemplatePage.set_page_properties
-
-	def set_app_template(page):
-		set_page_properties(page)
-		page.context.template = f"{page.app}/{page.template_path}"
-
-	with (
-		patch.object(frappe, "get_active_apps", return_value=page_apps),
-		patch.object(TemplatePage, "set_page_properties", set_app_template),
-	):
-		yield
+		page = BeautifulSoup(html, "html.parser")
+		self.assertEqual(page.select_one(".order-rate").get_text(strip=True), "")
+		self.assertNotIn("987.65", html)
+		self.assertNotIn("2,962.95", html)
