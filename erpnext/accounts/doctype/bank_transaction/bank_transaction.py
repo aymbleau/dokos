@@ -60,6 +60,11 @@ class BankTransaction(StatusUpdater):
 		party: DF.DynamicLink | None
 		party_type: DF.Link | None
 		payment_entries: DF.Table[BankTransactionPayments]
+		receipt_holder: DF.Link | None
+		receipt_reminded_on: DF.Datetime | None
+		receipt_requested_by: DF.Link | None
+		receipt_requested_on: DF.Datetime | None
+		receipt_status: DF.Literal["", "Requested", "Received", "Not needed"]
 		reference_number: DF.SmallText | None
 		status: DF.Literal["", "Pending", "Settled", "Unreconciled", "Reconciled", "Cancelled", "Closed"]
 		total_credit: DF.Currency
@@ -218,7 +223,13 @@ class BankTransaction(StatusUpdater):
 		self.set_payment_entries_clearance_date()
 		self.set_status(update=True)
 		self._update_linked_payment_orders(self._doc_before_save)  # @dokos
+		self._refresh_receipt_status()  # @dokos
 		self._close_assignments_when_reconciled(self._doc_before_save)  # @dokos
+
+	def _refresh_receipt_status(self) -> None:  # @dokos
+		from erpnext.accounts.receipt_status import ReceiptEvidence
+
+		ReceiptEvidence(self).refresh()
 
 	def _close_assignments_when_reconciled(self, doc_before_save=None) -> None:  # @dokos
 		"""Close the open assignments once the transaction is reconciled, and tell who assigned them."""
@@ -226,22 +237,34 @@ class BankTransaction(StatusUpdater):
 			return
 
 		from frappe.desk.doctype.notification_log.notification_log import enqueue_create_notification
-		from frappe.desk.form.assign_to import close_all_assignments
+		from frappe.desk.form.assign_to import set_status as set_assignment_status
 
-		assigners = set(
-			frappe.get_all(
-				"ToDo",
-				filters={
-					"reference_type": self.doctype,
-					"reference_name": self.name,
-					"status": ("not in", ["Cancelled", "Closed"]),
-				},
-				pluck="assigned_by",
-			)
+		todos = frappe.get_all(
+			"ToDo",
+			filters={
+				"reference_type": self.doctype,
+				"reference_name": self.name,
+				"status": ("not in", ["Cancelled", "Closed"]),
+			},
+			fields=["name", "allocated_to", "assigned_by"],
 		)
-		if not close_all_assignments(self.doctype, self.name, ignore_permissions=True):
+		# @dokos: the receipt request stays open until the receipt arrives.
+		if self.get("receipt_status") == "Requested":
+			todos = [todo for todo in todos if todo.allocated_to != self.get("receipt_holder")]
+		if not todos:
 			return
 
+		for todo in todos:
+			set_assignment_status(
+				self.doctype,
+				self.name,
+				todo=todo.name,
+				assign_to=todo.allocated_to,
+				status="Closed",
+				ignore_permissions=True,
+			)
+
+		assigners = {todo.assigned_by for todo in todos}
 		assigners.discard(frappe.session.user)
 		assigners.discard(None)
 		if assigners:

@@ -17,12 +17,15 @@
 			:search-fields="['description', 'reference_number', 'bank_party_name']"
 			:search-placeholder="__('Search description, reference or party')"
 			:placeholder="__('No data available for this period')"
-			:row-filter="direction_filter"
+			:row-filter="row_filter"
 			@update:selection="onSelectionChange"
 		>
-			<!-- @dokos: money in / money out filter -->
+			<!-- @dokos: money in / money out and receipt filters -->
 			<template #toolbar>
-				<div ref="direction_tabs_ref"></div>
+				<div class="rec-toolbar-filters">
+					<div ref="direction_tabs_ref"></div>
+					<div ref="receipt_tabs_ref"></div>
+				</div>
 			</template>
 		</ReconciliationTable>
 
@@ -43,6 +46,23 @@
 				@click="set_cash_flow_category(selected_transactions.map((t) => t.name))"
 			>
 				<span class="es-button__label">{{ __("Set cash flow category") }}</span>
+			</button>
+			<!-- @dokos: receipt requests for the selected lines -->
+			<button
+				v-if="selected_transactions.length"
+				type="button"
+				class="es-button"
+				@click="request_receipts(selected_names())"
+			>
+				<span class="es-button__label">{{ __("Request receipts") }}</span>
+			</button>
+			<button
+				v-if="selected_transactions.length"
+				type="button"
+				class="es-button"
+				@click="mark_receipts_not_needed(selected_names())"
+			>
+				<span class="es-button__label">{{ __("Receipt not needed") }}</span>
 			</button>
 			<button
 				v-if="selected_transactions.length"
@@ -118,10 +138,33 @@ const directions = [
 		css_class: "rec-direction-out",
 	},
 ];
-const direction_filter = computed(() => {
+const direction_test = computed(() => {
 	if (money_direction.value == "In") return (row) => movement(row) > 0;
 	if (money_direction.value == "Out") return (row) => movement(row) < 0;
 	return null;
+});
+
+// @dokos: receipt filter; "Missing" also covers the requested receipts
+const receipt_filter = ref("All");
+const receipt_tabs_ref = ref(null);
+const receipt_filters = [
+	{ value: "All", label: __("All") },
+	{ value: "Missing", label: __("Missing", null, "Receipt"), icon_left: "paperclip" },
+	{ value: "Requested", label: __("Requested", null, "Receipt") },
+];
+const MISSING_RECEIPT_STATUSES = ["", "Requested"];
+const receipt_test = computed(() => {
+	if (receipt_filter.value == "Missing")
+		return (row) => MISSING_RECEIPT_STATUSES.includes(row.receipt_status || "");
+	if (receipt_filter.value == "Requested") return (row) => row.receipt_status == "Requested";
+	return null;
+});
+
+// @dokos: one client-side filter (direction and receipt) for the table and the auto reconciliation
+const row_filter = computed(() => {
+	const tests = [direction_test.value, receipt_test.value].filter(Boolean);
+	if (!tests.length) return null;
+	return (row) => tests.every((test) => test(row));
 });
 
 const formatDate = (value) => (value ? frappe.datetime.str_to_user(value) : "");
@@ -155,6 +198,21 @@ const formatCashFlowCategory = (value, row) => {
 	return `<a href="#" class="cf-category-chip ${
 		value ? "" : "cf-category-chip--empty"
 	}" data-name="${escape(row.name)}" title="${escape(title)}">${label}${suffix}</a>`;
+};
+
+// @dokos: receipt chip; the label carries the state, the click opens the receipts
+const formatReceipt = (value, row) => {
+	const escape = frappe.utils.escape_html;
+	const state =
+		value === "Requested" && row.receipt_holder
+			? __("Requested from {0}", [frappe.user.full_name(row.receipt_holder)])
+			: erpnext.accounts.receipt_status_label(value);
+	const name = __("Receipt: {0} — open", [state]);
+	return `<button type="button" class="rec-receipt-chip" data-name="${escape(
+		row.name
+	)}" aria-label="${escape(name)}" title="${escape(state)}">${erpnext.accounts.receipt_pill_html(
+		value
+	)}</button>`;
 };
 
 const columns = [
@@ -202,6 +260,14 @@ const columns = [
 		noSelect: true,
 		format: formatCashFlowCategory,
 	},
+	// @dokos: receipt status; click the chip to see, upload or request the receipt
+	{
+		field: "receipt_status",
+		label: __("Receipt", null, "Bank Transaction"),
+		html: true,
+		noSelect: true,
+		format: formatReceipt,
+	},
 	{
 		field: "link",
 		label: "",
@@ -247,6 +313,8 @@ function get_transaction_list() {
 					"bank_party_name",
 					"cash_flow_category", // @dokos
 					"cash_flow_provenance", // @dokos
+					"receipt_status", // @dokos
+					"receipt_holder", // @dokos
 				],
 				filters: query_filters,
 				limit_page_length: 500,
@@ -274,11 +342,27 @@ function get_transaction_list() {
 
 // @dokos: categorisation of bank transactions for the cash flow forecast
 function on_table_click(event) {
-	const chip = event.target.closest(".cf-category-chip");
+	const receipt_chip = event.target.closest(".rec-receipt-chip"); // @dokos
+	const chip = receipt_chip || event.target.closest(".cf-category-chip");
 	if (!chip) return;
 	event.preventDefault();
 	event.stopPropagation();
-	set_cash_flow_category([chip.dataset.name]);
+	if (receipt_chip) {
+		erpnext.accounts.show_receipts("Bank Transaction", chip.dataset.name, get_transaction_list);
+	} else {
+		set_cash_flow_category([chip.dataset.name]);
+	}
+}
+
+// @dokos: receipt requests
+const selected_names = () => props.selected_transactions.map((t) => t.name);
+
+function request_receipts(names) {
+	erpnext.accounts.prompt_receipt_request(names, get_transaction_list);
+}
+
+function mark_receipts_not_needed(names) {
+	erpnext.accounts.mark_receipts_not_needed(names, get_transaction_list);
 }
 
 function set_cash_flow_category(names) {
@@ -331,10 +415,10 @@ async function auto_reconciliation() {
 	try {
 		const summary = await frappe.xcall(
 			"erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation.auto_bank_reconciliation",
-			// @dokos: only the transactions the direction filter shows
+			// @dokos: only the transactions the direction and receipt filters show
 			{
-				bank_transactions: direction_filter.value
-					? tableData.value.filter(direction_filter.value)
+				bank_transactions: row_filter.value
+					? tableData.value.filter(row_filter.value)
 					: tableData.value,
 			}
 		);
@@ -595,6 +679,16 @@ onMounted(() => {
 			on_change: (value) => (money_direction.value = value),
 		})
 	);
+	// @dokos: receipt filter
+	$(receipt_tabs_ref.value).append(
+		erpnext.dokos.ui.tab_buttons({
+			label: __("Receipts"),
+			type: "ghost",
+			options: receipt_filters,
+			value: receipt_filter.value,
+			on_change: (value) => (receipt_filter.value = value),
+		})
+	);
 	get_transaction_list();
 });
 
@@ -627,6 +721,31 @@ defineExpose({
 }
 [data-theme="dark"] .transactions-table :deep(.es-pill.rec-direction-out) {
 	color: var(--ink-red-4);
+}
+
+/* @dokos: money in / money out and receipt filters side by side */
+.rec-toolbar-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: calc(var(--dk-space) * 2);
+}
+
+/* @dokos: receipt chip: a bare button around the status pill */
+.transactions-table :deep(.rec-receipt-chip) {
+	display: inline-flex;
+	padding: 0;
+	border: 0;
+	border-radius: var(--dk-radius-full);
+	background: none;
+	cursor: pointer;
+}
+.transactions-table :deep(.rec-receipt-chip:hover .es-badge) {
+	text-decoration: underline;
+}
+.transactions-table :deep(.rec-receipt-chip:focus-visible) {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
 }
 
 /* cash flow category chips rendered inside the child table */

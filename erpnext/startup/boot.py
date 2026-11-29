@@ -62,6 +62,7 @@ def boot_session(bootinfo):
 
 		remove_disabled_price_list_defaults(bootinfo)
 		set_linked_transaction_amounts(bootinfo)  # @dokos
+		bootinfo.receipt_drawer_doctypes = frappe.get_hooks("receipt_drawer_doctypes")  # @dokos
 
 		bootinfo.sysdefaults.quotation_valid_till = max(
 			cint(frappe.db.get_single_value("CRM Settings", "default_valid_till")), 0
