@@ -9,7 +9,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder import CustomFunction
 from frappe.query_builder.functions import Count, Sum
-from frappe.utils import date_diff
+from frappe.utils import date_diff, flt
 
 DateDiff = CustomFunction("DATEDIFF", ["end_date", "start_date"])
 
@@ -158,16 +158,18 @@ def get_total_days_late(scorecard):
 
 
 def get_on_time_shipments(scorecard):
-	"""Gets the number of on time shipments (counting each item) in the period (based on Purchase Receipts vs POs)"""
+	"""Counts PO lines (scheduled in the period) fully received on or before their schedule date.
 
-	from frappe.query_builder.functions import Count
+	Counting in PO-line units keeps this consistent with get_total_shipments so that
+	get_late_shipments (total - on time) stays non-negative even for split deliveries.
+	"""
 
 	PO = frappe.qb.DocType("Purchase Order")
 	PO_Item = frappe.qb.DocType("Purchase Order Item")
 	PR = frappe.qb.DocType("Purchase Receipt")
 	PR_Item = frappe.qb.DocType("Purchase Receipt Item")
 
-	query = (
+	rows = (
 		frappe.qb.from_(PR_Item)
 		.join(PR)
 		.on(PR_Item.parent == PR.name)
@@ -175,17 +177,15 @@ def get_on_time_shipments(scorecard):
 		.on(PR_Item.purchase_order_item == PO_Item.name)
 		.join(PO)
 		.on(PO_Item.parent == PO.name)
-		.select(Count(PR_Item.qty))
+		.select(PO_Item.name, PO_Item.qty, Sum(PR_Item.qty).as_("received_on_time"))
 		.where(PO.supplier == scorecard.supplier)
 		.where(PO_Item.schedule_date[scorecard.start_date : scorecard.end_date])
 		.where(PO_Item.schedule_date >= PR.posting_date)
-		.where(PO_Item.qty == PR_Item.qty)
 		.where(PR_Item.docstatus == 1)
-	)
+		.groupby(PO_Item.name, PO_Item.qty)
+	).run(as_dict=True)
 
-	result = query.run(as_list=True)
-	total_items_delivered_on_time = result[0][0] if result and result[0][0] is not None else 0
-	return total_items_delivered_on_time
+	return sum(1 for row in rows if flt(row.received_on_time) >= flt(row.qty))
 
 
 def get_late_shipments(scorecard):
