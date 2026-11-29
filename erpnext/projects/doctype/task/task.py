@@ -524,7 +524,8 @@ def check_if_child_exists(name: str):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_project(doctype, txt, searchfield, start, page_len, filters):
+# @dokos: keep type annotations (require_type_annotated_api_methods rejects untyped whitelisted endpoints)
+def get_project(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
 	search_fields = list(dict.fromkeys(["name", *frappe.get_meta("Project").get_search_fields()]))
 
 	return frappe.get_list(
