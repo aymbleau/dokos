@@ -6007,6 +6007,7 @@ class TestProductionPlan(ERPNextTestSuite):
 			)
 		)
 
+	# @dokos: keep the hand-off regression alongside the receipt shortfall tests.
 	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
 	def test_hand_off_releases_the_plan_row(self):
 		warehouse = "_Test Warehouse - _TC"
