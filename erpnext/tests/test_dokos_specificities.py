@@ -1580,6 +1580,18 @@ Regional overrides in hooks.py (regional_overrides, a port-clobber hotspot; doko
   extension points whose modules do not exist on v5-*)                      -> HERE (TestDokosRegionalOverridesIntegrity)
 - the France balance_sheet.execute override stays registered                -> HERE (TestDokosRegionalOverridesIntegrity)
 - the France payment gateway placement (517) override stays registered      -> HERE (TestDokosRegionalOverridesIntegrity)
+
+Standard Cost valuation port (upstream PR #69860, MR !16329)
+- PurchaseInvoice.make_item_gl_entries keeps the @dokos gl_dict for non-stock rows (remarks,
+  accounting_journal, Supplier party on down payments); -Xtheirs swapped it for an inline
+  append and left `gl_entries.append(gl_dict)` booking a stale dict    -> HERE (TestDokosPort69860)
+- Item Default keeps its deferred_revenue_account field; the JSON hunk merged it into
+  default_inventory_account                                            -> HERE (TestDokosPort69860)
+- Asset Capitalization _get_warehouse_details checks the company on ctx (v5 signature),
+  not the upstream `args` (NameError)                                  -> HERE (TestDokosPort69860)
+- stock_entry.py stays on the stock_entry_handler dispatch: the port dropped the handler imports
+  (NameError on every purpose) and re-inserted ~1600 lines of the v16 monolith whose later
+  method copies silently override the fork ones                      -> HERE (TestDokosPort69860)
 """
 
 import ast
@@ -18287,3 +18299,79 @@ class TestDokosJobCardReturnHandler(ERPNextTestSuite):
 		for query, params in self.get_handler_sql(None):
 			self.assertNotIn("`job_card`", query)
 			self.assertNotIn("_Test JC", params.values())
+
+
+class TestDokosPort69860(ERPNextTestSuite):
+	"""Standard Cost valuation port (upstream PR #69860, MR !16329): fork code the -Xtheirs
+	conflicts overwrote."""
+
+	def test_purchase_invoice_non_stock_row_keeps_the_dokos_gl_dict(self):
+		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import PurchaseInvoice
+
+		source = inspect.getsource(PurchaseInvoice.make_item_gl_entries)
+		end = source.index('gl_dict.update({"party_type": "Supplier", "party": self.supplier})')
+		start = source.rindex("if not self.is_internal_transfer():", 0, end)
+		block = source[start:end]
+		# the dict the down payment branch updates and appends must be built right here,
+		# otherwise a stale gl_dict from an earlier row is booked a second time
+		self.assertEqual(block.count("gl_dict = self.get_gl_dict("), 1)
+		self.assertNotIn("gl_entries.append(", block)
+		self.assertIn('"accounting_journal": self.accounting_journal', block)
+		self.assertIn('"remarks": item.get("remarks")', block)
+
+	def test_item_default_keeps_the_deferred_revenue_account(self):
+		path = Path(frappe.get_app_path("erpnext", "stock", "doctype", "item_default", "item_default.json"))
+		doctype = json.loads(path.read_text())
+		fields = {field["fieldname"]: field for field in doctype["fields"]}
+
+		self.assertEqual(fields["deferred_revenue_account"]["label"], "Deferred Revenue Account")
+		self.assertEqual(
+			fields["deferred_revenue_account"]["depends_on"], "eval: parent.enable_deferred_revenue"
+		)
+		self.assertEqual(fields["default_inventory_account"]["label"], "Inventory Account")
+		self.assertEqual(set(doctype["field_order"]), set(fields))
+
+	def test_asset_capitalization_warehouse_details_check_the_ctx_company(self):
+		from erpnext.assets.doctype.asset_capitalization import asset_capitalization
+
+		ctx = {"warehouse": "_Test Warehouse - _TC", "item_code": "_Test Item", "company": "_Test Company"}
+		with (
+			patch.object(asset_capitalization, "check_company") as check_company,
+			patch.object(asset_capitalization, "get_previous_sle", return_value={"qty_after_transaction": 3}),
+			patch.object(asset_capitalization, "_get_incoming_rate", return_value=7),
+		):
+			details = asset_capitalization._get_warehouse_details(ctx)
+
+		check_company.assert_called_once_with("_Test Company")
+		self.assertEqual(details, {"actual_qty": 3, "valuation_rate": 7})
+
+	def test_stock_entry_purposes_resolve_to_their_handler(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.base import BaseStockEntry
+
+		# the subcontracting inward purposes run on SubcontractingInwardController, not a handler
+		purposes = (
+			"Manufacture",
+			"Repack",
+			"Material Transfer",
+			"Material Transfer for Manufacture",
+			"Material Consumption for Manufacture",
+			"Disassemble",
+			"Send to Subcontractor",
+			"Material Issue",
+			"Material Receipt",
+		)
+		for purpose in purposes:
+			with self.subTest(purpose=purpose):
+				stock_entry = frappe.get_doc({"doctype": "Stock Entry", "purpose": purpose, "items": []})
+				stock_entry._configure_purpose_class()
+				self.assertTrue(issubclass(stock_entry.purpose_cls, BaseStockEntry))
+
+	def test_stock_entry_defines_each_method_once(self):
+		from erpnext.stock.doctype.stock_entry import stock_entry
+
+		tree = ast.parse(Path(stock_entry.__file__).read_text())
+		controller = next(
+			node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "StockEntry"
+		)
+		names = [node.name for node in controller.body if isinstance(node, ast.FunctionDef)]
+		self.assertEqual(sorted({name for name in names if names.count(name) > 1}), [])
