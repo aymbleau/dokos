@@ -7,7 +7,7 @@ from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry
 from erpnext.selling.doctype.sales_order.sales_order import make_subcontracting_inward_order
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.stock.doctype.item.test_item import make_item
-from erpnext.stock.doctype.stock_entry.stock_entry import take_reserved_entries
+from erpnext.stock.doctype.stock_entry.stock_entry_handler.serial_batch import StockEntrySABB, take_reserved_entries
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 from erpnext.stock.serial_batch_bundle import get_batch_nos
@@ -565,7 +565,7 @@ class IntegrationTestSubcontractingInwardOrder(ERPNextTestSuite):
 
 		fg_return = frappe.new_doc("Stock Entry", purpose="Subcontracting Return")
 		fg_return.append("items", {"scio_detail": "_FG Return Row"})
-		reserved = fg_return.get_reserved_entries_by_scio_detail()
+		reserved = StockEntrySABB(fg_return).get_reserved_entries_by_scio_detail()
 		_, picked = take_reserved_entries(reserved["_FG Return Row"], 3)
 		self.assertEqual(picked, {first: 1, second: 2})
 
@@ -618,7 +618,7 @@ class IntegrationTestSubcontractingInwardOrder(ERPNextTestSuite):
 				},
 			)
 
-		serial_nos, _ = rm_return.set_serial_batch_fields_for_subcontracting_inward()
+		serial_nos, _ = StockEntrySABB(rm_return).get_serial_batch_fields_for_subcontracting_inward()
 		self.assertEqual(serial_nos, {"_batch_row": [second.name], "_serial_row": [first.name]})
 
 	def test_rm_return_rows_of_one_batch_item_share_reserved_batches(self):
@@ -2546,7 +2546,7 @@ def make_manufacture_with_extra_material(extra_qtys):
 def make_outward_bundles(stock_entry):
 	"""Pick the outward bundles of a draft, which this branch does only on submit."""
 	stock_entry.docstatus = 1
-	stock_entry.make_serial_and_batch_bundle_for_outward()
+	StockEntrySABB(stock_entry).make_serial_and_batch_bundle_for_outward()
 	stock_entry.docstatus = 0
 
 
