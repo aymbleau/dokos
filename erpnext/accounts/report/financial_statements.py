@@ -139,7 +139,9 @@ def get_dimension_period_list(filters: frappe._dict, split_on_fiscal_year=False)
 	return period_list
 
 
-def build_period_list(filters: frappe._dict, split_on_fiscal_year=False) -> list[dict]:
+def build_period_list(
+	filters: frappe._dict, split_on_fiscal_year=False, accumulated_values=False
+) -> list[dict]:
 	"""
 	Build the report `period_list` from filters.
 
