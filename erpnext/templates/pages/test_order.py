@@ -2,6 +2,11 @@ from unittest.mock import patch
 
 import frappe
 from bs4 import BeautifulSoup
+<<<<<<< HEAD
+=======
+from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+from frappe.utils import get_html_for_route
+>>>>>>> 75305fc (test: order page hides fields above a Desk user's permlevel)
 
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_invoice
@@ -142,12 +147,18 @@ class TestOrder(ERPNextTestSuite):
 			},
 		)
 
+	def test_desk_user_does_not_see_fields_above_their_permlevel(self):
+		make_property_setter("Sales Order Item", "rate", "permlevel", 1, "Int")
+		make_property_setter("Sales Order Item", "amount", "permlevel", 1, "Int")
+		make_property_setter("Sales Order", "grand_total", "permlevel", 1, "Int")
+		so = make_sales_order(qty=3, rate=987.65)
+		user = make_fenced_user("_test_portal_sales_user@example.com", ["Sales User"])
 
-def make_portal_user(email, customer):  # @dokos
-	"""A website user linked to `customer` as a portal user, without Payment Request permissions."""
-	user = make_fenced_user(email, ["Customer"])
-	customer = frappe.get_doc("Customer", customer)
-	if user not in [row.user for row in customer.portal_users]:
-		customer.append("portal_users", {"user": user})
-		customer.save()
-	return user
+		self.addCleanup(setattr, frappe.local, "request", None)
+		with as_user(user):
+			html = get_html_for_route(f"/orders/{so.name}")
+
+		page = BeautifulSoup(html, "html.parser")
+		self.assertEqual(page.select_one(".order-rate").get_text(strip=True), "")
+		self.assertNotIn("987.65", html)
+		self.assertNotIn("2,962.95", html)
