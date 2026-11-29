@@ -17,6 +17,7 @@ from frappe.utils import cint, cstr, floor, flt, get_link_to_form
 from frappe.utils.nestedset import get_descendants_of
 from pypika.terms import ExistsCriterion
 
+from erpnext import require_party_permission
 from erpnext.selling.doctype.sales_order.sales_order import (
 	make_delivery_note as create_delivery_note_from_sales_order,
 )
@@ -2196,6 +2197,8 @@ def get_pending_work_orders(
 ):
 	# same guard as the sibling get_pick_list_query; a Work Order guard would lose Stock and Manufacturing Manager
 	frappe.has_permission("Pick List", throw=True)
+	check_pick_list_company(filters.get("company") if isinstance(filters, dict) else None)
+
 	wo = frappe.qb.DocType("Work Order")
 	return (
 		frappe.qb.from_(wo)
@@ -2468,6 +2471,7 @@ def get_pick_list_query(doctype: Any, txt: str, searchfield: Any, start: int, pa
 		frappe.throw(_("Please select a Company"))
 
 	check_pick_list_company(filters.get("company"))
+	require_party_permission("Customer", filters.get("customer"))
 
 	PICK_LIST = frappe.qb.DocType("Pick List")
 	PICK_LIST_ITEM = frappe.qb.DocType("Pick List Item")
