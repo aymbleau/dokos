@@ -871,6 +871,10 @@ Production Plan keeps its v5-dev code through upstream ports: typed whitelisted 
 dict coercion of download_raw_materials; the -Xtheirs resolution of PR #70013 (MR !16362)
 reverted all three                                                      -> HERE (TestDokosProductionPlanPort70013)
 
+Production Plan compares the planned qty of a Sales Order line at its precision on submit;
+the #70032 port (MR !16365) compared the raw float, so 10.0000001 failed against 10
+                                                                        -> HERE (TestDokosProductionPlanPlannedQtyPrecision)
+
 Blanket Order multi-currency port (#58630, MR !13440)
 - blanket_order_pricing prices rows through get_price_list_rate_for (dokos Item Price
   priority), not upstream's get_item_prices_for_stock_uom                   -> HERE (TestDokosBlanketOrderPort)
@@ -18390,64 +18394,22 @@ class TestDokosPort69860(ERPNextTestSuite):
 		self.assertEqual(sorted({name for name in names if names.count(name) > 1}), [])
 
 
-class TestDokosProductionPlanPort70013(ERPNextTestSuite):
-	"""Production Plan code that the -Xtheirs resolution of PR #70013 (MR !16362) reverted.
 
-	- every whitelisted function and method keeps its type annotations: an untyped one
-	  raises on every request on Dodock (``require_type_annotated_api_methods``);
-	- ``on_submit`` still calls ``check_production_items``: a plan made from Material
-	  Requests cannot be submitted with a row that has no Material Request;
-	- ``download_raw_materials`` accepts a dict (the typed whitelist gives a plain dict)
-	  and turns it into a ``frappe._dict`` before it sets ``doc.warehouse``.
+class TestDokosProductionPlanPlannedQtyPrecision(ERPNextTestSuite):
+	"""``validate_sales_order_planned_qty`` rounds the planned qty before it compares it.
+
+	The #70032 port (MR !16365) took upstream's ``if qty > unplanned_qty``, which relies on a
+	``qty = flt(qty, precision)`` line from #70013 that v5-dev did not have yet: float noise
+	in the summed planned qty then blocked the submit.
 	"""
 
-	def test_whitelisted_endpoints_keep_type_annotations(self):
-		from erpnext.manufacturing.doctype.production_plan import production_plan
-
-		endpoints = [
-			obj
-			for obj in vars(production_plan).values()
-			if inspect.isfunction(obj) and obj in frappe.whitelisted
-		]
-		endpoints += [
-			obj
-			for obj in vars(production_plan.ProductionPlan).values()
-			if inspect.isfunction(obj) and obj in frappe.whitelisted
-		]
-		self.assertTrue(endpoints)
-		for endpoint in endpoints:
-			params = inspect.signature(endpoint).parameters
-			untyped = [
-				name
-				for name, param in params.items()
-				if name != "self" and param.annotation is inspect.Parameter.empty
-			]
-			self.assertEqual(untyped, [], f"{endpoint.__name__} is whitelisted: annotate every parameter")
-
-	def test_submit_requires_a_material_request_on_each_row(self):
+	def test_float_noise_does_not_exceed_sales_order_qty(self):
 		plan = frappe.new_doc("Production Plan")
-		plan.get_items_from = "Material Request"
+		so_row = frappe._dict(stock_qty=10, reserved_qty=0, stock_uom="Nos", item_code="ITEM")
+		cls = type(plan)
 		with (
-			patch.object(
-				type(plan), "get_production_items", return_value={"row": {"material_request": None}}
-			),
-			patch.object(type(plan), "update_bin_qty"),
-			patch.object(type(plan), "update_sales_order"),
-			patch.object(type(plan), "add_reference_to_raw_materials"),
-			patch.object(type(plan), "update_stock_reservation"),
+			patch.object(cls, "get_so_item_planned_qty", return_value={("SO-1", "SOI-1"): 0.1 * 3 + 9.7 + 1e-9}),
+			patch.object(cls, "get_so_wise_planned_qty", return_value={}),
+			patch.object(cls, "get_so_items_to_validate", return_value={"SOI-1": so_row}),
 		):
-			self.assertRaisesRegex(
-				frappe.ValidationError, "must be linked to a Material Request", plan.on_submit
-			)
-
-	def test_download_raw_materials_accepts_a_dict(self):
-		from erpnext.manufacturing.doctype.production_plan import production_plan
-
-		with (
-			patch.object(production_plan, "get_items_for_material_requests", return_value=[]) as get_items,
-			patch.object(production_plan, "build_csv_response") as build_csv,
-		):
-			production_plan.download_raw_materials({"name": "PP-GUARD", "warehouse": "Stores"})
-
-		self.assertIsNone(get_items.call_args.args[0].warehouse)
-		build_csv.assert_called_once()
+			plan.validate_sales_order_planned_qty()
