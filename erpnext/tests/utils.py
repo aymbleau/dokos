@@ -187,7 +187,7 @@ class BootStrapTestData:
 		self.make_item_attribute()
 		self.make_asset_maintenance_team()
 		self.make_asset_category()
-		self.update_stock_settings()
+		self.update_stock_settings()  # @dokos
 		self.update_manufacturing_settings()
 		self.make_item()
 		self.make_product_bundle()
