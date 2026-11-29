@@ -89,10 +89,12 @@ class Company(NestedSet):
 		default_inventory_account: DF.Link | None
 		default_letter_head: DF.Link | None
 		default_letter_head_report: DF.Link | None
+		default_manufacturing_variance_account: DF.Link | None
 		default_operating_cost_account: DF.Link | None
 		default_outgoing_mode_of_payment: DF.Link | None
 		default_payable_account: DF.Link | None
 		default_provisional_account: DF.Link | None
+		default_purchase_price_variance_account: DF.Link | None
 		default_receivable_account: DF.Link | None
 		default_sales_contact: DF.Link | None
 		default_scrap_warehouse: DF.Link | None
@@ -389,6 +391,8 @@ class Company(NestedSet):
 			"expenses_added_to_stock_account": {"root_type": "Expense"},
 			"expenses_added_to_stock_contra_account": {"root_type": "Expense"},
 			"default_operating_cost_account": {"root_type": "Expense"},
+			"default_purchase_price_variance_account": {},
+			"default_manufacturing_variance_account": {},
 			"default_discount_account": {},
 			"default_deferred_revenue_account": {},
 			"default_deferred_expense_account": {},
