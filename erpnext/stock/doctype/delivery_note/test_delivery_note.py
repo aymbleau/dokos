@@ -2533,7 +2533,7 @@ class TestDeliveryNote(ERPNextTestSuite):
 
 	@ERPNextTestSuite.change_settings("Stock Settings", {"use_serial_batch_fields": 1})
 	def test_packed_row_on_batch_fields_rejects_an_expired_batch(self):
-		from erpnext.exceptions import BatchExpiredError
+		from erpnext.controllers.stock_controller import BatchExpiredError
 
 		component = make_item(
 			properties={
