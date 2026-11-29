@@ -10,7 +10,6 @@ from decimal import ROUND_CEILING, Decimal
 import frappe
 from frappe import _, msgprint
 from frappe.model.document import Document
-from frappe.model.mapper import get_mapped_doc
 from frappe.query_builder import Case
 from frappe.query_builder.functions import IfNull, Max, Sum
 from frappe.utils import (
@@ -206,7 +205,7 @@ class ProductionPlan(Document):
 				row.from_warehouse = ""
 
 	@frappe.whitelist()
-	def validate_sales_orders(self, sales_order=None):
+	def validate_sales_orders(self, sales_order: str | None = None):
 		sales_orders = []
 
 		if sales_order:
@@ -775,6 +774,7 @@ class ProductionPlan(Document):
 		return allocate_reference_qty(self.prod_plan_references, planned_qty)
 
 	def on_submit(self):
+		self.check_production_items()
 		self.update_bin_qty()
 		self.update_sales_order()
 		self.add_reference_to_raw_materials()
@@ -889,7 +889,7 @@ class ProductionPlan(Document):
 			sre_doc.cancel()
 
 	@frappe.whitelist()
-	def set_status(self, close: bool | None = None, update_bin: bool = False):
+	def set_status(self, close: bool | None = None, update_bin: bool = False) -> None:  # @dokos
 		if close is not None:
 			self.reload()
 			if self.docstatus != 1:
@@ -1008,6 +1008,7 @@ class ProductionPlan(Document):
 			if self.sub_assembly_items:
 				item["use_multi_level_bom"] = 0
 
+			self.check_production_items()
 			set_default_warehouses(item, default_warehouses)
 			work_order = self.create_work_order(item)
 			if work_order:
@@ -1451,6 +1452,14 @@ class ProductionPlan(Document):
 		all_work_orders_completed = all(s == "Completed" for s in wo_status)
 		return all_work_orders_completed
 
+	def check_production_items(self):
+		if self.get_items_from != "Material Request":
+			return
+		items_data = self.get_production_items()
+		for idx, item in enumerate(items_data.values(), start=1):
+			if not item["material_request"]:
+				frappe.throw(_("Row #{0}: This item must be linked to a Material Request").format(idx))
+
 
 def _reserved_qty_from_stock(so_item):
 	"""Reserved qty of a Sales Order Item, less the Work Order output that work_order_qty already counts."""
@@ -1586,9 +1595,13 @@ def get_qty_to_request(item, draft_qty):
 
 
 @frappe.whitelist()
-def download_raw_materials(doc, warehouses=None):
+def download_raw_materials(doc: str | dict | Document, warehouses: str | list | None = None):
 	if isinstance(doc, str):
-		doc = frappe._dict(json.loads(doc))
+		doc = json.loads(doc)
+	# @dokos: the typed whitelist coerces a frappe._dict argument to a plain dict; the code below
+	# sets attributes on it (doc.warehouse = None)
+	if isinstance(doc, dict):
+		doc = frappe._dict(doc)
 
 	item_list = [
 		[
@@ -1947,6 +1960,7 @@ def get_material_request_items(
 		"sales_order": sales_order,
 		"description": row.get("description"),
 		"uom": uom,
+		"sales_order_item": row.get("sales_order_item"),  # @dokos
 		"main_item_code": row.get("main_bom_item"),
 		"from_bom": row.get("main_bom"),
 	}
@@ -2214,7 +2228,9 @@ def _adjust_required_qty_for_uom(row, required_qty):
 
 
 @frappe.whitelist()
-def get_bin_details(row, company, for_warehouse=None, all_warehouse=False):
+def get_bin_details(
+	row: str | dict, company: str, for_warehouse: str | None = None, all_warehouse: bool = False
+):
 	frappe.has_permission("Production Plan", "read", throw=True)
 	return _get_bin_details(row, company, for_warehouse, all_warehouse, ignore_permissions=False)
 
@@ -2262,7 +2278,7 @@ def get_pooled_bin_details(row: str | dict, company: str, for_warehouse: str):
 
 
 @frappe.whitelist()
-def get_so_details(sales_order):
+def get_so_details(sales_order: str):
 	# planners pick orders without a Sales Order role, as in sales_order_query
 	frappe.has_permission("Production Plan", throw=True)
 	erpnext.require_user_permission("Sales Order", sales_order)
@@ -2492,6 +2508,9 @@ def get_items_for_material_requests(
 			else:
 				so_item_details[sales_order][key] = details
 
+			if data.get("sales_order_item"):  # @dokos
+				so_item_details[sales_order][key]["sales_order_item"] = data.get("sales_order_item")  # @dokos
+
 	mr_items = []
 	consumed_qty = defaultdict(float)
 	# raw_material_group_warehouse (optional, group) only widens the availability
@@ -2709,7 +2728,7 @@ def _transfer_from_locations(item, locations, new_mr_items, required_qty):
 
 
 @frappe.whitelist()
-def get_item_data(item_code):
+def get_item_data(item_code: str):
 	item_details = get_item_details(item_code)
 
 	return {
@@ -3013,7 +3032,14 @@ def get_raw_materials_of_sub_assembly_items(
 
 
 @frappe.whitelist()
-def sales_order_query(doctype=None, txt=None, searchfield=None, start=None, page_len=None, filters=None):
+def sales_order_query(
+	doctype: str | None = None,
+	txt: str | None = None,
+	searchfield: str | None = None,
+	start: int | None = None,
+	page_len: int | None = None,
+	filters: dict | None = None,
+):
 	frappe.has_permission("Production Plan", throw=True)
 
 	if not filters:
@@ -3069,7 +3095,9 @@ def get_reserved_qty_for_sub_assembly(item_code, warehouse):
 
 
 @frappe.whitelist()
-def make_stock_reservation_entries(doc, items=None, table_name=None, notify=False):
+def make_stock_reservation_entries(
+	doc: str | Document, items: str | list | None = None, table_name: str | None = None, notify: bool = False
+):
 	"""Whitelisted entry point: authorise the caller against the Production Plan, then reserve."""
 	if isinstance(doc, str):
 		doc = parse_json(doc)
@@ -3117,7 +3145,7 @@ def reserve_stock_for_production_plan(doc, items=None, table_name=None, notify=F
 
 
 @frappe.whitelist()
-def cancel_stock_reservation_entries(doc, sre_list):
+def cancel_stock_reservation_entries(doc: str | Document, sre_list: str | list):
 	"""Whitelisted entry point: authorise the caller against the Production Plan, then unreserve."""
 	if isinstance(doc, str):
 		doc = parse_json(doc)
