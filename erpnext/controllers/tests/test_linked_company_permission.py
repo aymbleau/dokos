@@ -7,7 +7,6 @@ from frappe.utils import nowdate
 from erpnext.accounts.doctype.process_payment_reconciliation.process_payment_reconciliation import (
 	get_reconciled_count,
 )
-from erpnext.accounts.doctype.subscription.test_subscription import create_plan, create_subscription
 from erpnext.controllers.linked_company_permission import COMPANY_LINKS
 from erpnext.projects.doctype.project.test_project import make_project
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
@@ -107,22 +106,6 @@ class TestLinkedCompanyPermission(ERPNextTestSuite):
 			self.assertFalse(frappe.has_permission("Bank Guarantee", "read", doc=guarantee.name))
 
 		self.assertNotIn(guarantee.name, names)
-
-	def test_process_subscription_skips_other_company_subscriptions(self):
-		create_plan()
-		create_plan(plan_name="_Test Linked Company USD Plan", currency="USD")
-		own_subscription = create_subscription(company=OWN_COMPANY)
-		other_subscription = create_subscription(
-			company=OTHER_COMPANY,
-			party="_Test Customer 1",
-			plans=[{"plan": "_Test Linked Company USD Plan", "qty": 1}],
-		)
-
-		with self.set_user(self.user):
-			subscriptions = frappe.new_doc("Process Subscription").get_subscriptions()
-
-		self.assertIn(own_subscription.name, subscriptions)
-		self.assertNotIn(other_subscription.name, subscriptions)
 
 	def test_company_links_point_to_company_documents(self):
 		for doctype, links in COMPANY_LINKS.items():
