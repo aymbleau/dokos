@@ -682,3 +682,4 @@ erpnext.patches.v16_0.set_reserved_components_return_cutoff
 erpnext.patches.v16_0.encrypt_bank_plaid_access_token
 # @dokos
 erpnext.patches.dokos.v5_0.set_receipt_status_for_existing_bank_transactions
+erpnext.patches.dokos.v5_0.set_fec_import_status
