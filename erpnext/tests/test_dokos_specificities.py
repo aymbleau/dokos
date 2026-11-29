@@ -7582,7 +7582,7 @@ class TestDokosTimesheetPortIntegrity(ERPNextTestSuite):
 		finally:
 			frappe.set_user("Administrator")
 
-		get_activity_cost.assert_called_once_with(None, "_Test Activity Type", "EUR")
+		get_activity_cost.assert_called_once_with(None, "_Test Activity Type", "EUR", None)
 		self.assertEqual((row.costing_amount, row.billing_amount), (40, 100))
 
 	def test_timesheet_tests_stay_methods_of_the_test_class(self):
