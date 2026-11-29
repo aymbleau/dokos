@@ -11,7 +11,7 @@ from erpnext.accounts.doctype.pricing_rule.pricing_rule import validate_pricing_
 from erpnext.accounts.party import get_default_price_list as get_party_default_price_list
 from erpnext.controllers.accounts_controller import validate_conversion_rate
 from erpnext.setup.utils import get_exchange_rate
-from erpnext.stock.get_item_details import get_item_prices_for_stock_uom
+from erpnext.stock.get_item_details import get_price_list_rate_for
 
 BLANKET_RATE_DOCTYPES = ("Sales Order", "Quotation", "Purchase Order")
 
