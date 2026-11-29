@@ -163,6 +163,7 @@ Tax model (erpnext/controllers/taxes_and_totals.py)
   mention), whatever Accounts Settings says (dokos!14133)                     -> HERE (TestDokosFrenchInclusiveTaxInPrint)
 - calculate_item_rate honours the runtime doc.flags.ignore_pricing_rule (d9091b7dfd)
   next to the field; the #62443 port (-Xtheirs) dropped the flag check         -> HERE (TestDokosItemRateIgnorePricingRuleFlag)
+  and the row-level item.ignore_pricing_rule; the #69521 port dropped both     -> HERE (same class)
 
 Tax model (item_tax_rate list[dict] consumers)
 - get_item_tax_map returns list[dict] with "account"                          -> HERE (TestDokosItemTaxRateModel)
@@ -15096,10 +15097,11 @@ class TestDokosItemRateIgnorePricingRuleFlag(ERPNextTestSuite):
 	``doc.flags.ignore_pricing_rule`` is set (feat d9091b7dfd), not only the doc field. The
 	#62443 port rewrote ``has_pricing_rules`` from upstream and dropped the flag check."""
 
-	def _run(self, flag):
+	def _run(self, flag, row_flag=0):
 		calc = calculate_taxes_and_totals.__new__(calculate_taxes_and_totals)
 		calc.doc = frappe._dict(ignore_pricing_rule=0, flags=frappe._dict(ignore_pricing_rule=flag))
 		item = frappe._dict(
+			ignore_pricing_rule=row_flag,
 			price_list_rate=100.0,
 			rate=120.0,
 			pricing_rules='["_Test Dokos PR"]',
@@ -15121,6 +15123,11 @@ class TestDokosItemRateIgnorePricingRuleFlag(ERPNextTestSuite):
 
 	def test_without_flag_pricing_rule_margin_applies(self):
 		self.assertTrue(self._run(flag=0).called)
+
+	def test_row_level_ignore_skips_pricing_rule_margin(self):
+		# the #69521 port (MR !16344) rebuilt has_pricing_rules from upstream and dropped the
+		# row-level check: a row that forces its price must not get the rules' margin back
+		self.assertFalse(self._run(flag=0, row_flag=1).called)
 
 
 class TestDokosStockEntryStockInPermissionPort(ERPNextTestSuite):
