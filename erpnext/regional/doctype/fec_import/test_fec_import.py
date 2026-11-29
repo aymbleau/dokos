@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import frappe
 
-from erpnext.patches.dokos.v6_0.set_fec_import_status import execute as set_fec_import_status
+from erpnext.patches.dokos.v5_0.set_fec_import_status import execute as set_fec_import_status
 from erpnext.regional.doctype.fec_import.fec_import import FECImport, FECImportDocumentCreator
 from erpnext.regional.doctype.fec_import.fec_import_summary import error_summary, status_from_counts
 from erpnext.regional.doctype.fec_import_document.fec_import_document import FECImportDocument
