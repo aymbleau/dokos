@@ -823,6 +823,8 @@ Timesheet bug review port (upstream PR #60461, backport of #59867, dokos!12927)
 - ft-pr-66209 (backport of #65707, dokos!15061) clobbered the timesheet.py import block a third
   time (IfNull, add_days, add_to_date, formatdate, get_first_day_of_week, _get_leaves), and
   nested test_title_follows_employee under a duplicated make_portal_user  -> HERE (TestDokosTimesheetPortIntegrity)
+- ft-pr-69883 (backport of #69398 / #68311, dokos!16341) clobbered it a fourth time
+  (IfNull, add_days, add_to_date, formatdate, get_first_day_of_week)  -> HERE (TestDokosTimesheetPortIntegrity)
 
 Stock Valuation Comparison port (upstream PR #60059, backport of #59487, dokos!13039)
 - stock_reconciliation.py keeps its v5 imports (StockReconciliationItem, _get_stock_balance,
@@ -7592,7 +7594,7 @@ class TestDokosTimesheetPortIntegrity(ERPNextTestSuite):
 		finally:
 			frappe.set_user("Administrator")
 
-		get_activity_cost.assert_called_once_with(None, "_Test Activity Type", "EUR")
+		get_activity_cost.assert_called_once_with(None, "_Test Activity Type", "EUR", None)
 		self.assertEqual((row.costing_amount, row.billing_amount), (40, 100))
 
 	def test_timesheet_tests_stay_methods_of_the_test_class(self):
