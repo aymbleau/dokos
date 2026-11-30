@@ -287,6 +287,14 @@ class TestReceiptRequest(ReceiptTestCase):
 		self.assertEqual(self.status(), "Requested")
 		self.assertEqual(len(self.open_todos()), 1)
 
+	def test_not_needed_skips_received_transactions(self):
+		missing = add_transaction(self.bank_account, "Bank fee", "2026-10-02", withdrawal=3)
+		self.transaction.db_set("receipt_status", "Received")
+		frappe.set_user(self.accountant)
+		self.assertEqual(mark_receipts_not_needed([self.transaction.name, missing.name]), [missing.name])
+		self.assertEqual(self.status(), "Received")
+		self.assertEqual(self.status(missing.name), "Not needed")
+
 	def test_needed_again_with_a_file_is_received(self):
 		frappe.set_user(self.accountant)
 		mark_receipts_not_needed([self.transaction.name])

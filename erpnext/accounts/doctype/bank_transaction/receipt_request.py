@@ -267,12 +267,14 @@ def get_transaction_holder(transaction: "BankTransaction") -> str | None:
 
 @frappe.whitelist(methods=["POST"])
 def mark_receipts_not_needed(transactions: list[str] | str) -> list[str]:
+	"""Return the transactions changed. One whose receipt is already received keeps its status."""
 	batch = ReceiptTransactions(transactions)
 	batch.check_open()
-	for transaction in batch.docs:
+	marked = [doc for doc in batch.docs if doc.get("receipt_status") not in SKIPPED_STATUSES]
+	for transaction in marked:
 		transaction.db_set("receipt_status", "Not needed")
 		ReceiptToDo(transaction).close()
-	return batch.names
+	return [doc.name for doc in marked]
 
 
 @frappe.whitelist(methods=["POST"])
