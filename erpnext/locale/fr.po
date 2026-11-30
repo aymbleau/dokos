@@ -52303,6 +52303,14 @@ msgstr "Aucune facture en attente ne nécessite de réévaluation de son taux de
 msgid "No outstanding {0} found for the {1} {2} which qualify the filters you have specified."
 msgstr "Aucune {0} en attente n'a été trouvée pour les filtres sélectionnés et le {1} {2}"
 
+#: erpnext/setup/doctype/email_digest/digest_email.py
+msgid "This section is too long for the email. Open the report."
+msgstr "Cette section est trop longue pour l'e-mail. Ouvrez le rapport."
+
+#: erpnext/setup/doctype/email_digest/digest_email.py
+msgid "Only the first {0} lines of the report are counted here."
+msgstr "Seules les {0} premières lignes du rapport sont comptées ici."
+
 #: erpnext/setup/doctype/email_digest/templates/digest_flow_email.html:118
 msgid "No overdue customer invoice."
 msgstr "Aucune facture client en retard."

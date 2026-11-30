@@ -114,6 +114,63 @@ class TestDigestEmail(IntegrationTestCase):
 		self.assertIn("Call Late customer", html)
 		self.assertIn("https://example.com/report", html)
 
+	def test_parties_show_their_name_and_not_their_id(self):
+		output = aged_output(aged_row("cust-0042", range1=100.0))
+		customers = [frappe._dict(name="cust-0042", customer_name="Acme Catering")]
+		with patch.object(digest_email.frappe, "get_all", return_value=customers):
+			receivables = digest_email.get_receivables(output, "EUR")
+
+		self.assertEqual(receivables["rows"][0]["name"], "Acme Catering")
+
+	def test_overdue_is_not_more_than_the_outstanding_amount(self):
+		output = aged_output(aged_row("Netted party", "Supplier", range3=200.0, range4=-120.0))
+		payables = digest_email.get_payables(output, "EUR")
+
+		self.assertEqual(payables["overdue"], payables["total"])
+		self.assertIn("80", payables["overdue"])
+
+	def test_the_age_ignores_rounding_leftovers(self):
+		output = aged_output(aged_row("Rounded party", "Supplier", range1=500.0, range5=0.01))
+		payables = digest_email.get_payables(output, "EUR")
+
+		self.assertEqual(payables["groups"][0]["rows"][0]["badge"]["tone"], "gray")
+
+	def test_a_cut_report_is_flagged(self):
+		complete = {**aged_output(aged_row("A", range1=1.0)), "count": 1}
+		cut = {**complete, "count": digest_email.AGEING_ROW_LIMIT}
+		for get_section in (digest_email.get_receivables, digest_email.get_payables):
+			self.assertIsNone(get_section(complete, "EUR")["incomplete"])
+			self.assertTrue(get_section(cut, "EUR")["incomplete"])
+			self.assertTrue(get_section({"truncated": True}, "EUR")["incomplete"])
+
+	def test_a_cut_report_does_not_say_that_nothing_is_overdue(self):
+		company = frappe.get_all("Company", limit=1, pluck="name")[0]
+		config = {
+			"company": company,
+			"frequency": "Weekly",
+			"receivables": "receivables",
+			"payables": "payables",
+		}
+		steps = {"receivables": {"truncated": True}, "payables": {"truncated": True}}
+		html = digest_email.render_digest_email(steps, config)
+
+		self.assertNotIn("No overdue customer invoice", html)
+		self.assertEqual(html.count("too long for the email"), 2)
+
+	def test_links_and_texts_escape_the_email_skin(self):
+		template = frappe.read_file(frappe.get_app_path("erpnext", *digest_email.TEMPLATE.split("/")[1:]))
+
+		self.assertEqual(template.count("<a "), template.count('<a class="btn" '))
+		self.assertNotIn("<p ", template)
+
+	def test_the_period_ends_yesterday(self):
+		with patch.object(digest_email, "today", return_value="2026-11-30"):
+			period = digest_email.get_period("Weekly")
+
+		self.assertEqual(
+			period, f"{frappe.utils.format_date('2026-11-23')} – {frappe.utils.format_date('2026-11-29')}"
+		)
+
 	def test_format_range(self):
 		self.assertEqual(digest_email.format_range("31-60"), "31–60 days")
 		self.assertEqual(digest_email.format_range("121-Above"), "121+ days")
