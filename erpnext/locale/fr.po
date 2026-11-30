@@ -13162,6 +13162,11 @@ msgstr "La transaction bancaire {0} doit être validée pour recevoir un justifi
 msgid "Bank transactions creation in progress. Please wait..."
 msgstr "Création des transactions bancaire en cours. Veuillez patienter..."
 
+#: erpnext/setup/doctype/email_digest/digest_email.py:359
+#, python-brace-format
+msgid "Bank transactions to reconcile: {0} (net {1}). The bank may show another balance."
+msgstr "Transactions bancaires à rapprocher : {0} (net {1}). Le solde affiché par la banque peut être différent."
+
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.py:373
 #, python-brace-format
 msgid "Bank {0} is not linked with Plaid"

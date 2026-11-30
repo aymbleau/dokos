@@ -192,6 +192,39 @@ class TestDigestEmail(IntegrationTestCase):
 		for raw in ("<table", "range3", "DATA>>>"):
 			self.assertNotIn(raw, facts)
 
+	def test_bank_transactions_to_reconcile_are_flagged(self):
+		company = frappe.get_all("Company", limit=1, pluck="name")[0]
+		config = {"company": company, "frequency": "Weekly", "bank": "bank"}
+		steps = {"bank": {"rows": [{"account": "Main bank - TC", "balance": 200.0, "currency": "EUR"}]}}
+		transactions = [
+			frappe._dict(currency="EUR", credit=0.0, debit=100.0, unallocated_amount=75.0),
+			frappe._dict(currency="EUR", credit=20.0, debit=0.0, unallocated_amount=20.0),
+		]
+		with patch.object(digest_email.frappe, "get_list", return_value=transactions) as get_list:
+			html = digest_email.render_digest_email(steps, config)
+			facts = digest_email.get_digest_facts(steps, config)
+
+		self.assertEqual(get_list.call_args.kwargs["filters"]["company"], company)
+		for text in (html, facts):
+			self.assertRegex(text, r"Bank transactions to reconcile: 2 \(net .*-.*55")
+		self.assertIn("/app/bank-reconciliation", html)
+
+		with patch.object(digest_email.frappe, "get_list", return_value=[]):
+			self.assertNotIn("to reconcile", digest_email.render_digest_email(steps, config))
+
+	def test_bank_transactions_need_read_permission(self):
+		with (
+			patch.object(digest_email.frappe, "has_permission", return_value=False),
+			patch.object(digest_email.frappe, "get_list") as get_list,
+		):
+			self.assertIsNone(digest_email.get_unreconciled_note({"rows": []}, "Any company"))
+		get_list.assert_not_called()
+
+	def test_only_transactions_of_the_listed_accounts_count(self):
+		output = {"rows": [{"account": "No such account"}]}
+		company = frappe.get_all("Company", limit=1, pluck="name")[0]
+		self.assertIsNone(digest_email.get_unreconciled_note(output, company))
+
 	def test_links_and_texts_escape_the_email_skin(self):
 		template = frappe.read_file(frappe.get_app_path("erpnext", *digest_email.TEMPLATE.split("/")[1:]))
 
