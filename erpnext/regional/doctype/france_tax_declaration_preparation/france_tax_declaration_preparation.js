@@ -47,20 +47,39 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 	},
 
 	// The default period is the previous one, according to the company periodicity: the CA3
-	// of a month is filed in the following month.
+	// of a month is filed in the following month, the CA12 of a year in the following year.
 	set_default_period(frm) {
 		const company = frm.doc.company || frappe.defaults.get_user_default("Company");
 		if (!company) return;
 
 		// the settings document is optional: a company without one falls back on Monthly
 		frappe.db.get_value("France Tax Settings", company, ["vat_periodicity", "vat_regime"]).then((res) => {
-			const periodicity = (res.message && res.message.vat_periodicity) || "Monthly";
-			const months = { Monthly: 1, Quarterly: 3, Annual: 12 }[periodicity] || 1;
+			const { vat_periodicity, vat_regime } = res.message || {};
+			if (vat_regime === "Réel simplifié") {
+				frm.events.set_previous_year(frm, company);
+				return;
+			}
+			const months = { Monthly: 1, Quarterly: 3, Annual: 12 }[vat_periodicity] || 1;
 			const end = frappe.datetime.month_start();
-			const start = frappe.datetime.add_months(end, -months);
-			frm.set_value("period_start", start);
+			frm.set_value("period_start", frappe.datetime.add_months(end, -months));
 			frm.set_value("period_end", frappe.datetime.add_days(end, -1));
 		});
+	},
+
+	// the CA12 follows the fiscal year
+	set_previous_year(frm, company) {
+		const last_year = frappe.datetime.add_months(frappe.datetime.get_today(), -12);
+		frappe
+			.call({
+				method: "erpnext.accounts.utils.get_fiscal_year",
+				args: { date: last_year, company, as_dict: 1, raise_on_missing: 0 },
+			})
+			.then(({ message }) => {
+				const year = last_year.slice(0, 4);
+				frm.set_value("declaration_type", "CA12");
+				frm.set_value("period_start", message?.year_start_date || `${year}-01-01`);
+				frm.set_value("period_end", message?.year_end_date || `${year}-12-31`);
+			});
 	},
 
 	period_start(frm) {
@@ -266,7 +285,11 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 
 		if (frm.doc.docstatus === 0) {
 			frm.add_custom_button(__("Prepare"), () => {
-				frappe.call({ method: "prepare", doc: frm.doc, freeze: true }).then(() => frm.save());
+				frappe.call({ method: "prepare", doc: frm.doc, freeze: true }).then(() => {
+					// the recomputed lines are only in the browser: an untouched form would not save
+					frm.dirty();
+					frm.save();
+				});
 			}).addClass("btn-primary");
 		}
 

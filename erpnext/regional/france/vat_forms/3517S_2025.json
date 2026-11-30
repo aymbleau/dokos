@@ -1,0 +1,799 @@
+{
+ "form": "3517S",
+ "title": "TVA et taxes assimilées – régime simplifié (CA12 / CA12E)",
+ "cerfa": "11417*26",
+ "notice": "3517-S-NOT-SD n° 51306#18",
+ "millesime": 2025,
+ "applicable_from": "2024-12-31",
+ "transmitted": false,
+ "sources": [
+  "https://impots.gouv.fr/sites/default/files/formulaires/3517-s-sd/2025/3517-s-sd_4911.pdf",
+  "https://www.impots.gouv.fr/sites/default/files/formulaires/3517-s-sd/2026/3517-s-sd_5424.pdf (notice 2026: same lines)"
+ ],
+ "boxes": [
+  {
+   "key": "0010",
+   "label": "Déclaration néant",
+   "frame": "header",
+   "kind": "flag",
+   "source": "computed",
+   "paper_code": "0010"
+  },
+  {
+   "key": "01",
+   "label": "Achats en franchise",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0037"
+  },
+  {
+   "key": "02",
+   "label": "Exportations hors UE",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0032"
+  },
+  {
+   "key": "03",
+   "label": "Autres opérations non imposables",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0033"
+  },
+  {
+   "key": "3A",
+   "label": "Ventes à distance taxables dans un autre État membre au profit de personnes non assujetties",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0047"
+  },
+  {
+   "key": "3B",
+   "label": "Mises à la consommation de produits pétroliers",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0049"
+  },
+  {
+   "key": "04",
+   "label": "Livraisons intracommunautaires à destination d'une personne assujettie",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0034"
+  },
+  {
+   "key": "4B",
+   "label": "Ventes de biens ou prestations de services réalisées par un assujetti non établi en France (article 283-1 du code général des impôts)",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0043"
+  },
+  {
+   "key": "4D",
+   "label": "Livraisons d'électricité, de gaz naturel, de chaleur ou de froid non imposables en France",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0029"
+  },
+  {
+   "key": "5A-base",
+   "label": "Taux normal 20 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "part": "base",
+   "line": "5A",
+   "line_label": "Taux normal 20 %",
+   "rate": 20.0,
+   "region": "metropole"
+  },
+  {
+   "key": "5A-tax",
+   "label": "Taux normal 20 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0207",
+   "part": "tax",
+   "base_box": "5A-base",
+   "line": "5A",
+   "line_label": "Taux normal 20 %",
+   "rate": 20.0,
+   "region": "metropole"
+  },
+  {
+   "key": "5B-base",
+   "label": "Taux normal 20 % sur les produits pétroliers : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "unsupported",
+   "part": "base",
+   "line": "5B",
+   "line_label": "Taux normal 20 % sur les produits pétroliers"
+  },
+  {
+   "key": "5B-tax",
+   "label": "Taux normal 20 % sur les produits pétroliers : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0208",
+   "part": "tax",
+   "base_box": "5B-base",
+   "line": "5B",
+   "line_label": "Taux normal 20 % sur les produits pétroliers"
+  },
+  {
+   "key": "06-base",
+   "label": "Taux réduit 5,5 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "part": "base",
+   "line": "06",
+   "line_label": "Taux réduit 5,5 %",
+   "rate": 5.5,
+   "region": "metropole"
+  },
+  {
+   "key": "06-tax",
+   "label": "Taux réduit 5,5 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0105",
+   "part": "tax",
+   "base_box": "06-base",
+   "line": "06",
+   "line_label": "Taux réduit 5,5 %",
+   "rate": 5.5,
+   "region": "metropole"
+  },
+  {
+   "key": "6C-base",
+   "label": "Taux réduit 10 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "part": "base",
+   "line": "6C",
+   "line_label": "Taux réduit 10 %",
+   "rate": 10.0,
+   "region": "metropole"
+  },
+  {
+   "key": "6C-tax",
+   "label": "Taux réduit 10 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0151",
+   "part": "tax",
+   "base_box": "6C-base",
+   "line": "6C",
+   "line_label": "Taux réduit 10 %",
+   "rate": 10.0,
+   "region": "metropole"
+  },
+  {
+   "key": "07-base",
+   "label": "DOM – taux normal 8,5 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "part": "base",
+   "line": "07",
+   "line_label": "DOM – taux normal 8,5 %",
+   "rate": 8.5,
+   "region": "dom"
+  },
+  {
+   "key": "07-tax",
+   "label": "DOM – taux normal 8,5 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0201",
+   "part": "tax",
+   "base_box": "07-base",
+   "line": "07",
+   "line_label": "DOM – taux normal 8,5 %",
+   "rate": 8.5,
+   "region": "dom"
+  },
+  {
+   "key": "08-base",
+   "label": "DOM – taux réduit 2,1 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "part": "base",
+   "line": "08",
+   "line_label": "DOM – taux réduit 2,1 %",
+   "rate": 2.1,
+   "region": "dom"
+  },
+  {
+   "key": "08-tax",
+   "label": "DOM – taux réduit 2,1 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0100",
+   "part": "tax",
+   "base_box": "08-base",
+   "line": "08",
+   "line_label": "DOM – taux réduit 2,1 %",
+   "rate": 2.1,
+   "region": "dom"
+  },
+  {
+   "key": "09-base",
+   "label": "Opérations imposables à un taux particulier : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "part": "base",
+   "line": "09",
+   "line_label": "Opérations imposables à un taux particulier"
+  },
+  {
+   "key": "09-tax",
+   "label": "Opérations imposables à un taux particulier : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0950",
+   "part": "tax",
+   "base_box": "09-base",
+   "line": "09",
+   "line_label": "Opérations imposables à un taux particulier"
+  },
+  {
+   "key": "9A-base",
+   "label": "Taux réduit 13 % sur les produits pétroliers : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "unsupported",
+   "part": "base",
+   "line": "9A",
+   "line_label": "Taux réduit 13 % sur les produits pétroliers"
+  },
+  {
+   "key": "9A-tax",
+   "label": "Taux réduit 13 % sur les produits pétroliers : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0152",
+   "part": "tax",
+   "base_box": "9A-base",
+   "line": "9A",
+   "line_label": "Taux réduit 13 % sur les produits pétroliers"
+  },
+  {
+   "key": "10-base",
+   "label": "Anciens taux : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "part": "base",
+   "line": "10",
+   "line_label": "Anciens taux"
+  },
+  {
+   "key": "10-tax",
+   "label": "Anciens taux : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0900",
+   "part": "tax",
+   "base_box": "10-base",
+   "line": "10",
+   "line_label": "Anciens taux"
+  },
+  {
+   "key": "AA-base",
+   "label": "Achats d'électricité, de gaz naturel, de chaleur ou de froid imposables en France : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "part": "base",
+   "line": "AA",
+   "line_label": "Achats d'électricité, de gaz naturel, de chaleur ou de froid imposables en France"
+  },
+  {
+   "key": "AA-tax",
+   "label": "Achats d'électricité, de gaz naturel, de chaleur ou de froid imposables en France : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0030",
+   "part": "tax",
+   "base_box": "AA-base",
+   "line": "AA",
+   "line_label": "Achats d'électricité, de gaz naturel, de chaleur ou de froid imposables en France"
+  },
+  {
+   "key": "AB-base",
+   "label": "Achats de biens ou de prestations de services réalisés auprès d'un assujetti non établi en France (article 283-1 du code général des impôts) : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "part": "base",
+   "line": "AB",
+   "line_label": "Achats de biens ou de prestations de services réalisés auprès d'un assujetti non établi en France (article 283-1 du code général des impôts)"
+  },
+  {
+   "key": "AB-tax",
+   "label": "Achats de biens ou de prestations de services réalisés auprès d'un assujetti non établi en France (article 283-1 du code général des impôts) : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0040",
+   "part": "tax",
+   "base_box": "AB-base",
+   "line": "AB",
+   "line_label": "Achats de biens ou de prestations de services réalisés auprès d'un assujetti non établi en France (article 283-1 du code général des impôts)"
+  },
+  {
+   "key": "AC-base",
+   "label": "Achats de prestations de services auprès d'un assujetti non établi en France (article 283-2 du code général des impôts) : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "part": "base",
+   "line": "AC",
+   "line_label": "Achats de prestations de services auprès d'un assujetti non établi en France (article 283-2 du code général des impôts)"
+  },
+  {
+   "key": "AC-tax",
+   "label": "Achats de prestations de services auprès d'un assujetti non établi en France (article 283-2 du code général des impôts) : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0044",
+   "part": "tax",
+   "base_box": "AC-base",
+   "line": "AC",
+   "line_label": "Achats de prestations de services auprès d'un assujetti non établi en France (article 283-2 du code général des impôts)"
+  },
+  {
+   "key": "11-base",
+   "label": "Cessions d'immobilisations : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "part": "base",
+   "line": "11",
+   "line_label": "Cessions d'immobilisations"
+  },
+  {
+   "key": "11-tax",
+   "label": "Cessions d'immobilisations : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0970",
+   "part": "tax",
+   "base_box": "11-base",
+   "line": "11",
+   "line_label": "Cessions d'immobilisations"
+  },
+  {
+   "key": "12-base",
+   "label": "Livraisons à soi-même : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "part": "base",
+   "line": "12",
+   "line_label": "Livraisons à soi-même"
+  },
+  {
+   "key": "12-tax",
+   "label": "Livraisons à soi-même : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0980",
+   "part": "tax",
+   "base_box": "12-base",
+   "line": "12",
+   "line_label": "Livraisons à soi-même"
+  },
+  {
+   "key": "13-base",
+   "label": "Autres opérations imposables : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "part": "base",
+   "line": "13",
+   "line_label": "Autres opérations imposables"
+  },
+  {
+   "key": "13-tax",
+   "label": "Autres opérations imposables : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0981",
+   "part": "tax",
+   "base_box": "13-base",
+   "line": "13",
+   "line_label": "Autres opérations imposables"
+  },
+  {
+   "key": "16",
+   "label": "Total de la taxe due (lignes 5A à 13)",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "total",
+   "formula": {
+    "add": [
+     "5A-tax",
+     "5B-tax",
+     "06-tax",
+     "6C-tax",
+     "07-tax",
+     "08-tax",
+     "09-tax",
+     "9A-tax",
+     "10-tax",
+     "AA-tax",
+     "AB-tax",
+     "AC-tax",
+     "11-tax",
+     "12-tax",
+     "13-tax"
+    ]
+   }
+  },
+  {
+   "key": "17",
+   "label": "Remboursements provisionnels obtenus en cours d'année ou d'exercice",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0983"
+  },
+  {
+   "key": "18",
+   "label": "TVA antérieurement déduite à reverser",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0600"
+  },
+  {
+   "key": "AD",
+   "label": "Sommes à ajouter",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0602"
+  },
+  {
+   "key": "19",
+   "label": "Total de la TVA brute due (lignes 16 + 17 + 18 + AD)",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "total",
+   "formula": {
+    "add": [
+     "16",
+     "17",
+     "18",
+     "AD"
+    ]
+   }
+  },
+  {
+   "key": "20",
+   "label": "Déductions sur factures",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0702"
+  },
+  {
+   "key": "21",
+   "label": "Déductions forfaitaires",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0704"
+  },
+  {
+   "key": "22",
+   "label": "Total (lignes 20 + 21)",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "total",
+   "formula": {
+    "add": [
+     "20",
+     "21"
+    ]
+   }
+  },
+  {
+   "key": "23",
+   "label": "TVA déductible sur immobilisations",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0703"
+  },
+  {
+   "key": "24",
+   "label": "Crédit antérieur non imputé et non remboursé",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0058",
+   "credit_in": true
+  },
+  {
+   "key": "25",
+   "label": "Omissions ou compléments de déductions",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0059"
+  },
+  {
+   "key": "AE",
+   "label": "Sommes à imputer",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0603"
+  },
+  {
+   "key": "26",
+   "label": "Total de la TVA déductible (lignes 22 + 23 + 24 + 25 + AE)",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "total",
+   "formula": {
+    "add": [
+     "22",
+     "23",
+     "24",
+     "25",
+     "AE"
+    ]
+   }
+  },
+  {
+   "key": "2E",
+   "label": "Dont TVA déductible sur les produits pétroliers",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0711",
+   "part_of": "26"
+  },
+  {
+   "key": "28",
+   "label": "TVA due (ligne 19 – ligne 26)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "8900",
+   "formula": {
+    "add": [
+     "19"
+    ],
+    "subtract": [
+     "26"
+    ],
+    "floor": 0
+   }
+  },
+  {
+   "key": "29",
+   "label": "Crédit (ligne 26 – ligne 19)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "0705",
+   "formula": {
+    "add": [
+     "26"
+    ],
+    "subtract": [
+     "19"
+    ],
+    "floor": 0
+   }
+  },
+  {
+   "key": "30",
+   "label": "Acomptes payés et / ou restant dus",
+   "frame": "result",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0018",
+   "books": "credit"
+  },
+  {
+   "key": "33",
+   "label": "Solde dû (ligne 28 – ligne 30)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "formula": {
+    "add": [
+     "28"
+    ],
+    "subtract": [
+     "29",
+     "30"
+    ],
+    "floor": 0
+   }
+  },
+  {
+   "key": "34",
+   "label": "Excédent de versement (ligne 30 – ligne 28)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "formula": {
+    "add": [
+     "30"
+    ],
+    "subtract": [
+     "28"
+    ],
+    "floor": 0
+   }
+  },
+  {
+   "key": "35",
+   "label": "Solde excédentaire (lignes 29 + 34)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "0020",
+   "formula": {
+    "add": [
+     "29",
+     "34"
+    ]
+   }
+  },
+  {
+   "key": "49",
+   "label": "Solde excédentaire (report de la ligne 35)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "formula": {
+    "add": [
+     "35"
+    ]
+   }
+  },
+  {
+   "key": "50",
+   "label": "Remboursement de crédit de TVA demandé au cadre VII",
+   "frame": "result",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "8002"
+  },
+  {
+   "key": "51",
+   "label": "Crédit à reporter ligne 24 de la prochaine déclaration CA12 / CA12E",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "8003",
+   "formula": {
+    "add": [
+     "49"
+    ],
+    "subtract": [
+     "50",
+     "52"
+    ],
+    "floor": 0
+   }
+  },
+  {
+   "key": "52",
+   "label": "Crédit imputé sur les prochains acomptes",
+   "frame": "result",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "8004",
+   "books": "debit"
+  },
+  {
+   "key": "X5",
+   "label": "Crédit d'accise sur les énergies des consommateurs imputé sur la TVA",
+   "frame": "result",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8103"
+  },
+  {
+   "key": "54",
+   "label": "TVA nette due (ligne 33 – ligne X5)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "8901",
+   "formula": {
+    "add": [
+     "33"
+    ],
+    "subtract": [
+     "X5"
+    ],
+    "floor": 0
+   }
+  },
+  {
+   "key": "55",
+   "label": "Taxes assimilées (total lignes 36 à 94)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "unsupported"
+  },
+  {
+   "key": "Z5",
+   "label": "Total de l'accise sur les énergies dû par les consommateurs",
+   "frame": "result",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8123"
+  },
+  {
+   "key": "56",
+   "label": "Total à payer (lignes 54 + 55 + Z5)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "9992",
+   "formula": {
+    "add": [
+     "54",
+     "55",
+     "Z5"
+    ]
+   }
+  },
+  {
+   "key": "57",
+   "label": "Base de calcul des acomptes dus au titre de l'exercice suivant [ligne 16 – (lignes 11 + 12 + 22)]",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "formula": {
+    "add": [
+     "16"
+    ],
+    "subtract": [
+     "11-tax",
+     "12-tax",
+     "22"
+    ],
+    "floor": 0
+   }
+  }
+ ]
+}

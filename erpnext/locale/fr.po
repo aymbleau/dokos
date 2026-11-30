@@ -1038,8 +1038,8 @@ msgstr "3310CA3"
 
 #. Description of the 'Form' (Select) field in DocType 'VAT Declaration Line'
 #: erpnext/regional/doctype/vat_declaration_line/vat_declaration_line.json
-msgid "3310CA3: a line of the return. 3310A: a tax of the annex (taxes assimilées); their total is line 29 of the return."
-msgstr "3310CA3 : une ligne de la déclaration. 3310A : une taxe de l'annexe (taxes assimilées) ; leur total est la ligne 29 de la déclaration."
+msgid "3310CA3: a line of the CA3. 3517S: a line of the CA12. 3310A: a tax of the annex (taxes assimilées); their total is line 29 of the return."
+msgstr "3310CA3 : une ligne de la CA3. 3517S : une ligne de la CA12. 3310A : une taxe de l'annexe (taxes assimilées) ; leur total est la ligne 29 de la déclaration."
 
 #. Default value of the pcv_job_timeout (Int) field in DocType 'Accounts
 #. Settings'
@@ -48292,27 +48292,68 @@ msgid "Line 21 holds {0} of collected VAT given back, and line B5 is empty."
 msgstr "La ligne 21 porte {0} de TVA collectée régularisée, et la ligne B5 est vide."
 
 #: erpnext/regional/france/vat_controls.py:550
-msgid "Line 22 = balance of the VAT credit account"
-msgstr "Ligne 22 = solde du compte de crédit de TVA"
+msgid "Line {0} = balance of the VAT credit account"
+msgstr "Ligne {0} = solde du compte de crédit de TVA"
 
 #: erpnext/regional/france/vat_controls.py:532
-msgid "Line 22 = line 27 of the previous return"
-msgstr "Ligne 22 = ligne 27 de la déclaration précédente"
+msgid "Line {0} = line {1} of the previous return"
+msgstr "Ligne {0} = ligne {1} de la déclaration précédente"
 
 #: erpnext/regional/france/vat_controls.py:553
 #, python-brace-format
-msgid "Line 22: {0}. Balance of {1} on {2}: {3}. Book the entry of the previous return, or type the credit on a manual line 22."
-msgstr "Ligne 22 : {0}. Solde de {1} au {2} : {3}. Comptabilisez l'écriture de la déclaration précédente, ou saisissez le crédit sur une ligne manuelle 22."
+msgid "Line {4}: {0}. Balance of {1} on {2}: {3}. Book the entry of the previous return, or type the credit on a manual line {4}."
+msgstr "Ligne {4} : {0}. Solde de {1} au {2} : {3}. Comptabilisez l'écriture de la déclaration précédente, ou saisissez le crédit sur une ligne manuelle {4}."
 
 #: erpnext/regional/france/vat_controls.py:534
 #, python-brace-format
-msgid "Line 22: {0}. Line 27 of {1}: {2}."
-msgstr "Ligne 22 : {0}. Ligne 27 de {1} : {2}."
+msgid "Line {0}: {1}. Line {2} of {3}: {4}."
+msgstr "Ligne {0} : {1}. Ligne {2} de {3} : {4}."
+
+#: erpnext/regional/france/vat_controls.py
+#, python-brace-format
+msgid "The VAT is not the net total at the rate of the account: {0}. Check that the amount is VAT and that its rate is right."
+msgstr "La TVA ne correspond pas au montant HT au taux du compte : {0}. Vérifiez qu'il s'agit bien de TVA et que son taux est correct."
+
+#: erpnext/regional/france/vat_controls.py
+msgid "The deductible VAT follows its rate"
+msgstr "La TVA déductible correspond à son taux"
+
+#: erpnext/regional/france/vat_controls.py
+#, python-brace-format
+msgid "Paid before {0} and still on their account: {1}. An instalment due in an earlier year is deducted on the CA12 of that year."
+msgstr "Payés avant le {0} et toujours sur leur compte : {1}. Un acompte exigible au cours d'un exercice antérieur se déduit sur la CA12 de cet exercice."
+
+#: erpnext/regional/france/vat_controls.py
+msgid "The instalments of line 30 are those of the year"
+msgstr "Les acomptes de la ligne 30 sont ceux de l'exercice"
+
+#: erpnext/regional/france/vat_controls.py
+#, python-brace-format
+msgid "{0} was made before Dokos computed the lines of the form: its credit is not known. If it had one, type it on a manual line {1}."
+msgstr "{0} est antérieure au calcul des lignes du formulaire par Dokos : son crédit n'est pas connu. Si elle en avait un, saisissez-le sur une ligne manuelle {1}."
+
+#: erpnext/regional/france/vat_controls.py
+msgid "The credit of the previous return is known"
+msgstr "Le crédit de la déclaration précédente est connu"
+
+#: erpnext/regional/france/vat_controls.py
+#, python-brace-format
+msgid "Lines 50 + 52: {0}. Line 49: {1}."
+msgstr "Lignes 50 + 52 : {0}. Ligne 49 : {1}."
+
+#: erpnext/regional/france/vat_controls.py
+#, python-brace-format
+msgid "{0} of VAT on imports or intra-EU acquisitions of goods is on line 13: the CA12 has no line for them. A company that imports files a CA3."
+msgstr "{0} de TVA sur des importations ou des acquisitions intracommunautaires de biens figurent ligne 13 : la CA12 n'a pas de ligne pour elles. Une entreprise qui importe dépose une CA3."
+
+#: erpnext/regional/france/vat_controls.py
+msgid "The form has a line for every operation"
+msgstr "Le formulaire a une ligne pour chaque opération"
 
 #: erpnext/regional/france/vat_controls.py:277
 #, python-brace-format
-msgid "Line 26: {0}. A refund needs at least {1} on this return. Raise the refund threshold in France Tax Settings to carry the credit forward."
-msgstr "Ligne 26 : {0}. Un remboursement exige au moins {1} sur cette déclaration. Relevez le seuil de remboursement dans les paramètres fiscaux France pour reporter le crédit."
+msgid "Line {2}: {0}. A refund needs at least {1} on this return. Raise the refund threshold in France Tax Settings to carry the credit forward."
+msgstr "Ligne {2} : {0}. Un remboursement exige au moins {1} sur cette déclaration. Relevez le seuil de remboursement dans les paramètres fiscaux France pour reporter le crédit."
 
 #: erpnext/regional/france/vat_controls.py:259
 #, python-brace-format
@@ -48325,8 +48366,8 @@ msgstr "Ligne 27 de la dernière déclaration"
 
 #: erpnext/regional/france/vat_controls.py:459
 #, python-brace-format
-msgid "Line 27 of this return: {0}. Line 22 of {1}: {2}. Rectify {1} too."
-msgstr "Ligne 27 de cette déclaration : {0}. Ligne 22 de {1} : {2}. Rectifiez aussi {1}."
+msgid "Line {3} of this return: {0}. Line {4} of {1}: {2}. Rectify {1} too."
+msgstr "Ligne {3} de cette déclaration : {0}. Ligne {4} de {1} : {2}. Rectifiez aussi {1}."
 
 #: erpnext/regional/france/vat_controls.py:237
 msgid "Line 32 has more than nine digits"
@@ -107049,8 +107090,8 @@ msgstr "{0}, {1} ou {2} sont les seules options autorisées."
 
 #: erpnext/regional/france/vat_controls.py:243
 #, python-brace-format
-msgid "{0}. Declare a decrease on a regularisation line (B5, 15, 21)."
-msgstr "{0}. Déclarez une diminution sur une ligne de régularisation (B5, 15, 21)."
+msgid "{0}. Declare a decrease on a regularisation line ({1})."
+msgstr "{0}. Déclarez une diminution sur une ligne de régularisation ({1})."
 
 #: erpnext/regional/france/intra_eu/controls.py:314
 #, python-brace-format

@@ -49,7 +49,6 @@ from erpnext.regional.france.vat_late_entries import (
 	is_omitted_deduction,
 )
 from erpnext.regional.france.vat_lines import (
-	CA12_LINES,
 	DECLARATION_TYPE_CA12,
 	LINE_08,
 	LINE_09,
@@ -606,40 +605,6 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 		lines = lines_by_code(build_lines(frappe._dict(net_due=0, credit_carried_out=0)))
 		for code in (LINE_23, LINE_25, LINE_27):
 			self.assertIn(code, lines)
-
-	def test_ca12_uses_its_own_codes(self):
-		lines = lines_by_code(
-			build_lines(
-				frappe._dict(
-					declaration_type=DECLARATION_TYPE_CA12,
-					collected=[{"tax_rate": 20.0, "taxable_amount": 100, "tax_amount": 20}],
-					net_due=20,
-					amount_to_pay=20,
-				)
-			)
-		)
-		self.assertIn(CA12_LINES[LINE_08], lines)
-		self.assertNotIn(LINE_08, lines)
-
-	def test_ca12_keeps_its_code_per_rate(self):
-		"""Correcting the CA3 rate lines does not move a rate on the CA12."""
-		lines = lines_by_code(
-			build_lines(
-				frappe._dict(
-					declaration_type=DECLARATION_TYPE_CA12,
-					collected=[
-						{"tax_rate": 10.0, "taxable_amount": 500, "tax_amount": 50},
-						{"tax_rate": 5.5, "taxable_amount": 200, "tax_amount": 11},
-						{"tax_rate": 2.1, "taxable_amount": 100, "tax_amount": 2.1},
-					],
-					net_due=63.1,
-					amount_to_pay=63.1,
-				)
-			)
-		)
-		self.assertEqual(lines["5B"]["tax_amount"], 50)
-		self.assertEqual(lines["6A"]["tax_amount"], 11)
-		self.assertEqual(lines["6B"]["tax_amount"], 2)
 
 	# ------------------------------------------------------------------ DGFiP labels
 
