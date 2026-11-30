@@ -12,8 +12,7 @@ from frappe.core.doctype.user_permission.user_permission import get_user_permiss
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.permissions import get_allowed_docs_for_doctype
-from frappe.query_builder import Case, DocType
-from frappe.query_builder.functions import Coalesce, IfNull, Max, NullIf, Sum
+from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import (
 	cint,
 	cstr,
@@ -43,13 +42,6 @@ from erpnext.stock.get_item_details import (
 	get_barcode_data,
 	get_conversion_factor,
 	get_default_cost_center,
-)
-from erpnext.stock.serial_batch_bundle import (
-	SerialBatchCreation,
-	get_batches_from_bundle,
-	get_empty_batches_based_work_order,
-	get_serial_batch_list_from_item,
-	get_serial_or_batch_items,
 )
 from erpnext.stock.stock_ledger import (
 	get_previous_sle,
@@ -547,8 +539,6 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 		self.delink_asset_repair_sabb()
 		self.validate_closed_subcontracting_order()
-		self.update_subcontract_order_supplied_items()
-		self.update_consumed_qty_in_order()
 		self.update_subcontracting_order_status()
 		self.update_pick_list_status()
 		self.cancel_stock_reserve_for_wip_and_fg()
@@ -2614,209 +2604,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 			"Send to Subcontractor",
 		]:
 			for item in self.get("items"):
-				if item.batch_no:
-					disabled = frappe.db.get_value("Batch", item.batch_no, "disabled")
-					if disabled == 0:
-						expiry_date = frappe.db.get_value("Batch", item.batch_no, "expiry_date")
-						if expiry_date:
-							if getdate(self.posting_date) > getdate(expiry_date):
-								frappe.throw(
-									_("Batch {0} of Item {1} has expired.").format(
-										item.batch_no, item.item_code
-									)
-								)
-					else:
-						frappe.throw(
-							_("Batch {0} of Item {1} is disabled.").format(item.batch_no, item.item_code)
-						)
-
-	def update_consumed_qty_in_order(self):
-		"""Count the order's consumption again on the transfers left, and block a cancel that leaves some unsupplied."""
-		order = self.get(self.subcontract_data.order_field)
-		if not (self.purpose == "Send to Subcontractor" and order):
-			return
-
-		self.validate_reservation_is_not_consumed(order)
-		# one cancel of the order's transfers at a time
-		order_doc = frappe.get_doc(self.subcontract_data.order_doctype, order, for_update=True)
-		order_doc.set_consumed_qty_in_subcontract_order()
-		self.validate_consumed_batches_are_supplied(order_doc)
-
-		item_codes = list({row.item_code for row in self.items})
-		net_qty_sent = self.get_net_qty_sent(order, item_codes)
-		consumed_qty = get_consumed_qty_by_item(order, item_codes)
-		precision = frappe.get_precision(self.subcontract_data.order_supplied_items_field, "consumed_qty")
-		for item_code in item_codes:
-			qty = flt(consumed_qty.get(item_code, 0) - net_qty_sent.get(item_code, 0), precision)
-			if qty > 0:
-				frappe.throw(
-					_(
-						"Cannot cancel: {0} {1} would then supply {2} less of Item {3} than its receipts already consumed and its returns took back."
-					).format(self.subcontract_data.order_doctype, order, qty, item_code)
-				)
-
-	def validate_consumed_batches_are_supplied(self, order_doc):
-		"""The order's other transfers must still supply what its receipts consumed of the batches this entry sent."""
-		batches = self.get_batches_sent()
-		precision = frappe.get_precision(self.subcontract_data.order_supplied_items_field, "consumed_qty")
-		for (item_code, batch_no), qty in order_doc.get("unsupplied_batch_qty", default={}).items():
-			qty = flt(qty, precision)
-			if batch_no in batches and qty > 0:
-				frappe.throw(
-					_(
-						"Cannot cancel: {0} {1} would then supply {2} less of Batch {3} of Item {4} than its receipts already consumed."
-					).format(order_doc.doctype, order_doc.name, qty, batch_no, item_code)
-				)
-
-	def get_batches_sent(self):
-		"""Batches this entry sent to the supplier."""
-		bundles = [row.serial_and_batch_bundle for row in self.items if row.serial_and_batch_bundle]
-		return {row.batch_no for row in self.items if row.batch_no} | set(get_batches_from_bundle(bundles))
-
-	def validate_reservation_is_not_consumed(self, order):
-		"""Receipts keep the supplier warehouse reservation of this entry they consumed; the cancel cannot move it to another."""
-		if frappe.db.exists(
-			"Stock Reservation Entry",
-			{
-				"from_voucher_type": "Stock Entry",
-				"from_voucher_no": self.name,
-				"docstatus": 1,
-				"consumed_qty": (">", 0),
-			},
-		):
-			frappe.throw(
-				_(
-					"Cannot cancel: receipts of {0} {1} already consumed the stock this entry reserved at the supplier. Cancel those receipts first."
-				).format(self.subcontract_data.order_doctype, order)
-			)
-
-	def get_net_qty_sent(self, order, item_codes):
-		"""Net qty of each item the order's transfers and their returns still supply."""
-		se = frappe.qb.DocType("Stock Entry")
-		se_detail = frappe.qb.DocType("Stock Entry Detail")
-		qty = Case().when(se.is_return == 1, -se_detail.transfer_qty).else_(se_detail.transfer_qty)
-		rows = (
-			frappe.qb.from_(se)
-			.inner_join(se_detail)
-			.on(se.name == se_detail.parent)
-			.select(se_detail.item_code, Sum(qty))
-			.where(
-				(se.docstatus == 1)
-				& (se[self.subcontract_data.order_field] == order)
-				& se_detail.item_code.isin(item_codes)
-				& (
-					(se.purpose == "Send to Subcontractor")
-					| ((se.purpose == "Material Transfer") & (se.is_return == 1))
-				)
-			)
-			.groupby(se_detail.item_code)
-		).run()
-
-		return dict(rows)
-
-	def update_subcontract_order_supplied_items(self):
-		if self.get(self.subcontract_data.order_field) and (
-			self.purpose in ["Send to Subcontractor", "Material Transfer"] or self.is_return
-		):
-			# Get Subcontract Order Supplied Items Details
-			order_supplied_items = frappe.db.get_all(
-				self.subcontract_data.order_supplied_items_field,
-				filters={"parent": self.get(self.subcontract_data.order_field)},
-				fields=["name", "rm_item_code", "reserve_warehouse"],
-			)
-
-			# Get Items Supplied in Stock Entries against Subcontract Order
-			supplied_items = get_supplied_items(
-				self.get(self.subcontract_data.order_field),
-				self.subcontract_data.rm_detail_field,
-				self.subcontract_data.order_field,
-			)
-
-			for row in order_supplied_items:
-				key, item = row.name, {}
-				if not supplied_items.get(key):
-					# no stock transferred against Subcontract Order Supplied Items row
-					item = {"supplied_qty": 0, "returned_qty": 0, "total_supplied_qty": 0}
-				else:
-					item = supplied_items.get(key)
-
-				frappe.db.set_value(self.subcontract_data.order_supplied_items_field, row.name, item)
-
-			# RM Item-Reserve Warehouse Dict
-			item_wh = {x.get("rm_item_code"): x.get("reserve_warehouse") for x in order_supplied_items}
-
-			for d in self.get("items"):
-				# Update reserved sub contracted quantity in bin based on Supplied Item Details and
-				item_code = d.get("original_item") or d.get("item_code")
-				reserve_warehouse = item_wh.get(item_code)
-				if not (reserve_warehouse and item_code):
-					continue
-				stock_bin = get_bin(item_code, reserve_warehouse)
-				stock_bin.update_reserved_qty_for_sub_contracting()
-
-	def get_stock_in_transferred_qty(self):
-		rows = [d for d in self.items if d.against_stock_entry and d.ste_detail]
-		if not rows:
-			return {}, []
-
-		ste_details = [d.ste_detail for d in rows]
-		outward_rows = get_outward_rows(ste_details)
-		transferred_qty_map = get_transferred_qty_map(ste_details)
-		stock_entries = {}
-		for d in rows:
-			transferred_qty = flt(transferred_qty_map.get(d.ste_detail))
-			outward_row = outward_rows.get(d.ste_detail, frappe._dict())
-			if d.docstatus == 1 and transferred_qty > flt(outward_row.transfer_qty):
-				frappe.throw(
-					_("Row {0}: Transferred quantity cannot be greater than the requested quantity.").format(
-						d.idx
-					)
-				)
-
-			stock_entries[(d.against_stock_entry, d.ste_detail)] = transferred_qty
-
-		return stock_entries, ste_details
-
-	def update_transferred_qty(self):
-		if self.purpose == "Material Transfer" and self.outgoing_stock_entry:
-			stock_entries, stock_entries_child_list = self.get_stock_in_transferred_qty()
-			if not stock_entries:
-				return None
-
-			cond = ""
-			for data, transferred_qty in stock_entries.items():
-				cond += """ WHEN (parent = {} and name = {}) THEN {}
-					""".format(
-					frappe.db.escape(data[0]),
-					frappe.db.escape(data[1]),
-					transferred_qty,
-				)
-
-			if stock_entries_child_list:
-				frappe.db.sql(
-					""" UPDATE `tabStock Entry Detail`
-					SET
-						transferred_qty = CASE {cond} END
-					WHERE
-						name in ({ste_details}) """.format(
-						cond=cond, ste_details=",".join(["%s"] * len(stock_entries_child_list))
-					),
-					tuple(stock_entries_child_list),
-				)
-
-			args = {
-				"source_dt": "Stock Entry Detail",
-				"target_field": "transferred_qty",
-				"target_ref_field": "transfer_qty",
-				"target_dt": "Stock Entry Detail",
-				"join_field": "ste_detail",
-				"target_parent_dt": "Stock Entry",
-				"target_parent_field": "per_transferred",
-				"source_field": "transfer_qty",
-				"percent_join_field": "against_stock_entry",
-			}
-
-			self._update_percent_field_in_targets(args, update_modified=True)
+				item.validate_batch()
 
 	def update_quality_inspection(self):
 		if self.inspection_required:
@@ -3453,23 +3241,3 @@ def get_raw_material_entries(stock_entry, draft_only=False, for_update=False):
 def get_own_bundle_condition(sabb, stock_entry):
 	"""Bundles of this stock entry; a draft bundle is linked to its voucher only when the voucher is saved."""
 	return (sabb.voucher_type == "Stock Entry") & (Coalesce(sabb.voucher_no, "").isin(["", stock_entry]))
-
-
-def get_consumed_qty_by_item(order, item_codes):
-	"""Qty of each item the order's subcontracting receipts consumed, net of their returns."""
-	supplied_item = frappe.qb.DocType("Subcontracting Receipt Supplied Item")
-	receipt_item = frappe.qb.DocType("Subcontracting Receipt Item")
-	rows = (
-		frappe.qb.from_(supplied_item)
-		.inner_join(receipt_item)
-		.on(receipt_item.name == supplied_item.reference_name)
-		.select(supplied_item.rm_item_code, Sum(supplied_item.consumed_qty))
-		.where(
-			(supplied_item.docstatus == 1)
-			& (receipt_item.subcontracting_order == order)
-			& supplied_item.rm_item_code.isin(item_codes)
-		)
-		.groupby(supplied_item.rm_item_code)
-	).run()
-
-	return dict(rows)
