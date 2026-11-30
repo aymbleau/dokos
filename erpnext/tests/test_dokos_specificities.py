@@ -618,6 +618,9 @@ Expired quotation guidance (#656)
   dangling ref -> NameError on every cancellation)                            -> HERE (TestDokosStructuralGuards)
 - make_reverse_gl_entries balance-checks a caller-supplied gl_map (the cancel path skips
   process_gl_map/save_entries, so nothing else does)                          -> HERE (TestDokosStructuralGuards)
+- make_reverse_gl_entries only books PLE reversals when cancel_payment_ledger_entries is set,
+  and create_payment_ledger_entry submits cancel PLEs with ignore_links (both clobbered by
+  the #69726 port)                                                           -> HERE (TestDokosStructuralGuards)
 - get_item_details keeps the row-selected bundle version (get_product_bundle_name) and the
   configurable gross_profit_calculation_rule (#666; clobbered by PR #56702)   -> HERE (TestDokosStructuralGuards)
 - per-row set_item_gross_profit of PR #67427 (MR !16032) keeps the rule-derived unit_cost_price,
@@ -3845,6 +3848,37 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"@dokos: make_reverse_gl_entries must balance-check a caller-supplied gl_map; "
 			"nothing else validates the cancel path.",
 		)
+
+	def test_make_reverse_gl_entries_gates_payment_ledger_reversal(self):
+		# @dokos: the cancel_payment_ledger_entries kwarg lets a caller reverse GL rows without
+		# touching the payment ledger. An upstream port that rewrites the PLE call (#69726)
+		# drops the `if` and keeps the kwarg, so it is silently ignored.
+		from erpnext.accounts.general_ledger import make_reverse_gl_entries
+
+		source = inspect.getsource(make_reverse_gl_entries)
+		self.assertIn(
+			"if cancel_payment_ledger_entries:",
+			source,
+			"@dokos: make_reverse_gl_entries must skip create_payment_ledger_entry when "
+			"cancel_payment_ledger_entries is False.",
+		)
+
+	def test_cancel_payment_ledger_entries_ignore_links(self):
+		# @dokos: a reversal PLE points at a voucher that is being cancelled. Link validation on
+		# its submit would refuse it, so cancel PLEs are submitted with ignore_links. The #69726
+		# port dropped the flag together with the line above it.
+		from erpnext.accounts import utils
+
+		ple = frappe._dict(flags=frappe._dict(), submit=lambda: None)
+		with (
+			patch.object(utils, "get_payment_ledger_entries", return_value=[{}]),
+			patch.object(utils.frappe, "get_doc", return_value=ple),
+			patch.object(utils, "delink_original_entry"),
+			patch.object(utils, "is_immutable_ledger_enabled", return_value=False),
+		):
+			utils.create_payment_ledger_entry([frappe._dict()], cancel=1)
+
+		self.assertTrue(ple.flags.ignore_links, "@dokos: cancel PLEs must be submitted with ignore_links")
 
 	def test_get_item_details_keeps_dokos_bundle_and_gross_profit(self):
 		# @dokos: get_item_details.py carries two fork customizations that upstream
