@@ -37,8 +37,8 @@ frappe.ui.form.on("Subcontracting Order Item", {
 		const service_item = get_service_item(frm, locals[cdt][cdn]);
 		if (!service_item) return;
 
-		frappe.model.clear_doc(service_item.doctype, service_item.name);
-		frm.refresh_field("service_items");
+		// @dokos: preserve child row events when the read-only service table is hidden.
+		erpnext.utils.remove_child_row(frm, service_item);
 	},
 });
 

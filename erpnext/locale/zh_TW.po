@@ -223,6 +223,30 @@ msgid ""
 "Click here to learn more about how  <b>[Cost Center](https://docs.erpnext.com/docs/v13/user/manual/en/accounts/cost-center)</b> and <b> [Dimensions](https://docs.erpnext.com/docs/v13/user/manual/en/accounts/accounting-dimensions)</b> allow you to get advanced financial analytics reports from ERPNext."
 msgstr ""
 
+#. Description of the Onboarding Step 'Finished Items'
+#: manufacturing/onboarding_step/create_product/create_product.json
+msgid ""
+"# Create Items for Bill of Materials\n"
+"\n"
+"One of the prerequisites of a BOM is the creation of raw materials, sub-assembly, and finished items. Once these items are created, you will be able to proceed to the Bill of Materials master, which is composed of items and routing.\n"
+msgstr ""
+
+#. Description of the Onboarding Step 'Operation'
+#: manufacturing/onboarding_step/operation/operation.json
+msgid ""
+"# Create Operations\n"
+"\n"
+"An Operation refers to any manufacturing operation performed on the raw materials to process it further in the manufacturing path. As an example, if you are into garments manufacturing, you will create Operations like fabric cutting, stitching, and washing as some of the operations."
+msgstr ""
+
+#. Description of the Onboarding Step 'Workstation'
+#: manufacturing/onboarding_step/workstation/workstation.json
+msgid ""
+"# Create Workstations\n"
+"\n"
+"A Workstation stores information regarding the place where the workstation operations are performed. As an example, if you have ten sewing machines doing stitching jobs, each machine will be added as a workstation."
+msgstr ""
+
 #: erpnext/public/js/utils/serial_no_batch_selector.js:281
 msgid "\"SN-01::10\" for \"SN-01\" to \"SN-10\""
 msgstr "以「SN-01::10」表示「SN-01」至「SN-10」"
@@ -691,11 +715,6 @@ msgstr ""
 msgid "0–30 days"
 msgstr "0–30 天"
 
-#: erpnext/buying/doctype/supplier/supplier_overview.py:467
-#: erpnext/selling/doctype/customer/customer_overview.py:240
-msgid "0–30 days"
-msgstr "0–30 天"
-
 #. Description of the 'Conversion Factor' (Float) field in DocType 'Loyalty
 #. Program'
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.json:100
@@ -861,11 +880,6 @@ msgstr ""
 #: erpnext/manufacturing/report/work_order_summary/work_order_summary.py:114
 msgid "30-60 Days"
 msgstr ""
-
-#: erpnext/buying/doctype/supplier/supplier_overview.py:468
-#: erpnext/selling/doctype/customer/customer_overview.py:241
-msgid "31–60 days"
-msgstr "31–60 天"
 
 #: erpnext/buying/doctype/supplier/supplier_overview.py:468
 #: erpnext/selling/doctype/customer/customer_overview.py:241
@@ -6879,11 +6893,6 @@ msgstr ""
 msgctxt "Sales Invoice"
 msgid "Advance payments allocated against orders will only be fetched"
 msgstr ""
-
-#: erpnext/public/js/customer_overview.js:238
-#, python-brace-format
-msgid "Applies to {0}. Set to 0 to use the Customer Group or Company credit limit, if set."
-msgstr "適用於 {0}。設為 0 則使用客戶組或公司的信用額度（如已設定）。"
 
 #: erpnext/public/js/customer_overview.js:238
 #, python-brace-format
@@ -13372,11 +13381,6 @@ msgstr "銀行名稱"
 msgid "Client"
 msgstr "用戶端"
 
-#. Option for the 'Lead Type' (Select) field in DocType 'Lead'
-#: erpnext/crm/doctype/lead/lead.json:242
-msgid "Client"
-msgstr "用戶端"
-
 #. Label of the close_issue_after_days (Int) field in DocType 'Support
 #. Settings'
 #: erpnext/support/doctype/support_settings/support_settings.json:44
@@ -18222,10 +18226,6 @@ msgstr "客戶服務"
 #: accounts/report/account_balance/account_balance.js:43
 msgid "Capital Work in Progress"
 msgstr "資本工作正在進行中"
-
-#: erpnext/selling/doctype/customer/customer.js:264
-msgid "Customer Specific Items"
-msgstr ""
 
 #: erpnext/selling/doctype/customer/customer.js:264
 msgid "Customer Specific Items"
@@ -33580,10 +33580,6 @@ msgstr ""
 msgid "Journal"
 msgstr ""
 
-#: erpnext/templates/print_formats/report_print_macros.html:157
-msgid "Journal"
-msgstr ""
-
 #: erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js:31
 msgid "Journal Entries"
 msgstr "日記帳憑證"
@@ -38542,10 +38538,6 @@ msgstr "金融書籍ID"
 msgid "No invoices in this period"
 msgstr ""
 
-#: erpnext/public/js/customer_overview.js:60
-msgid "No invoices in this period"
-msgstr ""
-
 #: erpnext/controllers/subcontracting_controller.py:1708
 msgid "No item available for transfer."
 msgstr "無可用轉移物料"
@@ -38809,10 +38801,6 @@ msgstr ""
 msgid "No sales orders from this customer yet."
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.js:262
-msgid "No sales orders from this customer yet."
-msgstr ""
-
 #: erpnext/stock/doctype/batch/batch.js:85
 msgid "No stock available for this batch."
 msgstr "此批次無可用庫存。"
@@ -38832,10 +38820,6 @@ msgstr "庫存業務記帳日期不得早於此日期"
 #: crm/report/first_response_time_for_opportunity/first_response_time_for_opportunity.json
 #: crm/workspace/crm/crm.json
 msgid "First Response Time for Opportunity"
-msgstr ""
-
-#: islands/src/project_overview/ProjectOverview.vue:101
-msgid "No tasks yet"
 msgstr ""
 
 #: islands/src/project_overview/ProjectOverview.vue:101
@@ -39643,11 +39627,6 @@ msgstr "基於前一行的總計"
 #: projects/doctype/project/project.json
 msgctxt "Project"
 msgid "Friday"
-msgstr ""
-
-#: islands/src/project_overview/components/StatCards.vue:24
-#: islands/src/project_overview/components/TaskDonut.vue:20
-msgid "On Time"
 msgstr ""
 
 #: islands/src/project_overview/components/StatCards.vue:24
@@ -42331,11 +42310,6 @@ msgstr "付款金額+銷帳金額不能大於總金額"
 #: support/doctype/warranty_claim/warranty_claim.json
 msgctxt "Warranty Claim"
 msgid "Raised By"
-msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:119
-#, python-brace-format
-msgid "Paid {0} of {1} invoiced · {2}%"
 msgstr ""
 
 #: erpnext/public/js/supplier_overview.js:119
@@ -51662,10 +51636,6 @@ msgstr "已接收"
 #: stock/doctype/stock_entry/stock_entry.py:2828
 msgid "Sample quantity {0} cannot be more than received quantity {1}"
 msgstr "採樣數量{0}不能超過接收數量{1}"
-
-#: erpnext/public/js/supplier_overview.js:191
-msgid "Received late"
-msgstr ""
 
 #: erpnext/public/js/supplier_overview.js:191
 msgid "Received late"
@@ -70569,10 +70539,6 @@ msgstr ""
 msgid "Unpaid Invoices"
 msgstr "未付發票"
 
-#: erpnext/public/js/customer_overview.js:322
-msgid "Unpaid Invoices"
-msgstr "未付發票"
-
 #. Option for the 'Status' (Select) field in DocType 'POS Invoice'
 #: accounts/doctype/pos_invoice/pos_invoice.json
 msgctxt "POS Invoice"
@@ -72179,21 +72145,6 @@ msgstr ""
 msgid "View as table"
 msgstr ""
 
-#: islands/src/project_costing/components/BillingCard.vue:74
-#, python-brace-format
-msgid "View all {0} sales invoices"
-msgstr ""
-
-#: islands/src/project_costing/components/BillingCard.vue:68
-#, python-brace-format
-msgid "View all {0} sales orders"
-msgstr ""
-
-#: islands/src/project_costing/components/BudgetChart.vue:72
-#: islands/src/project_costing/components/BudgetChart.vue:77
-msgid "View as table"
-msgstr ""
-
 #. Label of the view_attachments (Check) field in DocType 'Project User'
 #: erpnext/projects/doctype/project_user/project_user.json:66
 msgid "View attachments"
@@ -73548,10 +73499,6 @@ msgstr "工作指示"
 msgctxt "BOM"
 msgid "Work Order"
 msgstr "工作指示"
-
-#: islands/src/project_costing/components/EstimateCard.vue:21
-msgid "Within estimate"
-msgstr ""
 
 #: islands/src/project_costing/components/EstimateCard.vue:21
 msgid "Within estimate"
@@ -74982,14 +74929,6 @@ msgstr ""
 #: stock/doctype/warehouse/warehouse.json
 msgctxt "Warehouse"
 msgid "rgt"
-msgstr ""
-
-#: islands/src/project_costing/access.js:10
-msgid "sales invoices"
-msgstr ""
-
-#: islands/src/project_costing/access.js:11
-msgid "sales orders"
 msgstr ""
 
 #: islands/src/project_costing/access.js:10

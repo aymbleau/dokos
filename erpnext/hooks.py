@@ -77,6 +77,7 @@ doctype_js = {
 	"Customer": [
 		"public/js/party_overview.js",
 		"public/js/customer_overview.js",
+		"public/js/regional/france/customer_vies.js",  # @dokos: retain VIES alongside the overview
 		"public/js/party_items.js",
 	],
 	"Supplier": [
@@ -84,7 +85,14 @@ doctype_js = {
 		"public/js/supplier_overview.js",
 		"public/js/party_items.js",
 	],
-	"Sales Order": "public/js/sales_order_proforma.js",
+	"Sales Order": "public/js/sales_order_proforma.js",  # @dokos
+	# @dokos: the _ui façade must load FIRST — the overlay calls erpnext.dokos.je_ui at render
+	# time. It is a separate file so the overlay stays byte-identical across branches; only the
+	# façade changes when the host framework does (v5-dev ships no Espresso components).
+	"Journal Entry": [
+		"public/js/accounts/journal_entry_ledger_ui.js",
+		"public/js/accounts/journal_entry_ledger.js",
+	],
 	"Communication": "public/js/communication.js",
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
@@ -119,6 +127,8 @@ extend_doctype_class = {"Address": "erpnext.accounts.custom.address.ERPNextAddre
 override_whitelisted_methods = {
 	"frappe.www.contact.send_message": "erpnext.templates.utils.send_message",
 	"erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions": "erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions_for_user",
+	# @dokos: inviting a contact as user makes them a portal user of its customer
+	"frappe.contacts.doctype.contact.contact.invite_user": "erpnext.portal.contact_invitation.invite_user",
 }
 
 welcome_email = "erpnext.setup.utils.welcome_email"
@@ -428,6 +438,7 @@ permission_query_conditions = {
 	"Item": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
 	"Customer": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
 	"Supplier": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
+	"Call Log": "erpnext.telephony.doctype.call_log.call_log.get_permission_query_conditions",
 	"Activity Cost": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 	"Asset Maintenance Log": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 	"Asset Shift Allocation": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
@@ -436,7 +447,6 @@ permission_query_conditions = {
 	"Packing Slip": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 	"Process Payment Reconciliation Log": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 	"Process Period Closing Voucher": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
-	"Process Subscription": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 	"Project Update": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 	"*": "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions",
 }
@@ -448,6 +458,7 @@ has_permission = {
 	"Item": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
 	"Customer": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
 	"Supplier": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
+	"Call Log": "erpnext.telephony.doctype.call_log.call_log.has_permission",
 	"Activity Cost": "erpnext.controllers.linked_company_permission.has_permission",
 	"Asset Maintenance Log": "erpnext.controllers.linked_company_permission.has_permission",
 	"Asset Shift Allocation": "erpnext.controllers.linked_company_permission.has_permission",
@@ -456,7 +467,6 @@ has_permission = {
 	"Packing Slip": "erpnext.controllers.linked_company_permission.has_permission",
 	"Process Payment Reconciliation Log": "erpnext.controllers.linked_company_permission.has_permission",
 	"Process Period Closing Voucher": "erpnext.controllers.linked_company_permission.has_permission",
-	"Process Subscription": "erpnext.controllers.linked_company_permission.has_permission",
 	"Project Update": "erpnext.controllers.linked_company_permission.has_permission",
 	"*": "erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission",
 }
@@ -734,6 +744,8 @@ scheduler_events = {
 	"weekly": [
 		"erpnext.accounts.utils.auto_create_exchange_rate_revaluation_weekly",
 		"erpnext.stock.stock_ledger_audit.audit_stock_ledger_entries",
+		"erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots",  # @dokos
+		"erpnext.accounts.cash_flow_forecast.recurring_patterns.propose_rules_for_all_companies",  # @dokos
 	],
 	"monthly": [  # @dokos
 		"erpnext.regional.france.intra_eu.reminders.send_reminders",  # @dokos

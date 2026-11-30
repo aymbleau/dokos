@@ -533,11 +533,6 @@ msgstr ""
 msgid "0–30 days"
 msgstr "0–30 nap"
 
-#: erpnext/buying/doctype/supplier/supplier_overview.py:467
-#: erpnext/selling/doctype/customer/customer_overview.py:240
-msgid "0–30 days"
-msgstr "0–30 nap"
-
 #. Description of the 'Conversion Factor' (Float) field in DocType 'Loyalty
 #. Program'
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.json:100
@@ -551,27 +546,6 @@ msgstr ""
 #: erpnext/public/js/templates/shop_floor_template.html:860
 msgid "1 draft job card awaiting submission"
 msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:2
-msgid "1 bill"
-msgstr ""
-
-#: islands/src/project_overview/components/AttentionList.vue:64
-msgid "1 day"
-msgstr "1 nap"
-
-#: islands/src/project_overview/format.js:34
-msgid "1 day early"
-msgstr ""
-
-#: islands/src/project_overview/format.js:33
-msgid "1 day late"
-msgstr ""
-
-#: erpnext/public/js/customer_overview.js:10
-#: erpnext/public/js/supplier_overview.js:10
-msgid "1 day to pay"
-msgstr "1 nap fizetendő"
 
 #: erpnext/public/js/supplier_overview.js:2
 msgid "1 bill"
@@ -615,20 +589,6 @@ msgstr ""
 #: erpnext/public/js/templates/shop_floor_template.html:1030
 msgid "1 submitted today"
 msgstr ""
-
-#: erpnext/public/js/party_items.js:308
-msgid "1 item"
-msgstr ""
-
-#: erpnext/public/js/customer_overview.js:5
-#: erpnext/public/js/supplier_overview.js:4
-msgid "1 order"
-msgstr "1 rendelés"
-
-#: erpnext/public/js/customer_overview.js:4
-#: erpnext/public/js/supplier_overview.js:3
-msgid "1 quotation"
-msgstr "1 árajánlat"
 
 #: erpnext/public/js/party_items.js:308
 msgid "1 item"
@@ -724,11 +684,6 @@ msgstr ""
 msgid "31–60 days"
 msgstr "31–60 nap"
 
-#: erpnext/buying/doctype/supplier/supplier_overview.py:468
-#: erpnext/selling/doctype/customer/customer_overview.py:241
-msgid "31–60 days"
-msgstr "31–60 nap"
-
 #. Label of the model_section (Section Break) field in DocType 'BOM Creator
 #. Item'
 #. Label of the model_file (Attach) field in DocType 'BOM Creator Item'
@@ -771,11 +726,6 @@ msgstr ""
 #: erpnext/manufacturing/report/work_order_summary/work_order_summary.py:114
 msgid "60-90 Days"
 msgstr ""
-
-#: erpnext/buying/doctype/supplier/supplier_overview.py:469
-#: erpnext/selling/doctype/customer/customer_overview.py:242
-msgid "61–90 days"
-msgstr "61–90 nap"
 
 #: erpnext/buying/doctype/supplier/supplier_overview.py:469
 #: erpnext/selling/doctype/customer/customer_overview.py:242
@@ -1268,18 +1218,10 @@ msgstr ""
 msgid "A conversion factor already exists between these UOMs."
 msgstr ""
 
-#: erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.py:47
-msgid "A conversion factor already exists between these UOMs."
-msgstr ""
-
 #. Description of the 'Send To Primary Contact' (Check) field in DocType
 #. 'Process Statement Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json:238
 msgid "A customer must have primary contact email."
-msgstr ""
-
-#: erpnext/selling/doctype/party_specific_item/party_specific_item.py:194
-msgid "A customer or supplier is required"
 msgstr ""
 
 #: erpnext/selling/doctype/party_specific_item/party_specific_item.py:194
@@ -3315,11 +3257,6 @@ msgstr ""
 msgid "Actual End date (via Timesheet)"
 msgstr ""
 
-#. Label of the actual_end_date (Date) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:299
-msgid "Actual End date (via Timesheet)"
-msgstr ""
-
 #: erpnext/accounts/report/budget_variance_report/budget_variance_report.py:483
 msgid "Actual Expense"
 msgstr "Tényleges kiadás"
@@ -3415,11 +3352,6 @@ msgstr ""
 msgid "Actual Start date (via Timesheet)"
 msgstr ""
 
-#. Label of the actual_start_date (Date) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:283
-msgid "Actual Start date (via Timesheet)"
-msgstr ""
-
 #. Label of the section_break_13 (Section Break) field in DocType 'Job Card'
 #: erpnext/manufacturing/doctype/job_card/job_card.json:190
 msgid "Actual Time"
@@ -3434,11 +3366,6 @@ msgstr ""
 #. Label of the actual_time (Float) field in DocType 'Task'
 #: erpnext/projects/doctype/task/task.json:271
 msgid "Actual Time in Hours (via Timesheet)"
-msgstr ""
-
-#. Label of the actual_time (Float) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:289
-msgid "Actual Time in hours (via Timesheet)"
 msgstr ""
 
 #. Label of the actual_time (Float) field in DocType 'Project'
@@ -3701,10 +3628,6 @@ msgstr ""
 #: erpnext/public/js/event.js:32
 msgid "Add Suppliers"
 msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:190
-msgid "Add Task"
-msgstr "Feladat hozzáadása"
 
 #: erpnext/projects/doctype/project/project.js:190
 msgid "Add Task"
@@ -4560,10 +4483,6 @@ msgstr ""
 msgid "Advances Paid"
 msgstr ""
 
-#: erpnext/public/js/supplier_overview.js:67
-msgid "Advances Paid"
-msgstr ""
-
 #: erpnext/setup/setup_wizard/data/marketing_source.txt:3
 msgid "Advertisement"
 msgstr ""
@@ -5032,10 +4951,6 @@ msgstr ""
 msgid "All billable time invoiced"
 msgstr ""
 
-#: islands/src/project_overview/components/StatCards.vue:96
-msgid "All billable time invoiced"
-msgstr ""
-
 #: erpnext/support/doctype/issue/issue.js:108
 msgid "All communications including and above this shall be moved into the new Issue"
 msgstr ""
@@ -5075,10 +4990,6 @@ msgstr ""
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1505
 msgid "All linked Sales Orders must be subcontracted."
-msgstr ""
-
-#: islands/src/project_overview/components/OverviewHeader.vue:64
-msgid "All milestones met"
 msgstr ""
 
 #: islands/src/project_overview/components/OverviewHeader.vue:64
@@ -5826,10 +5737,6 @@ msgstr ""
 msgid "Ambiguous Company Field"
 msgstr ""
 
-#: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:227
-msgid "Ambiguous Company Field"
-msgstr ""
-
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py:219
 msgid "Ambiguous Exchange Journal"
 msgstr ""
@@ -6193,10 +6100,6 @@ msgstr ""
 
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:896
 msgid "Amount matches the selected transaction"
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:819
-msgid "Amount per period"
 msgstr ""
 
 #: erpnext/projects/doctype/project/project.js:819
@@ -6594,11 +6497,6 @@ msgstr ""
 #: banking/src/components/features/Settings/Rules/RuleList.tsx:284
 msgid "Applies to withdrawals and deposits"
 msgstr ""
-
-#: erpnext/public/js/customer_overview.js:238
-#, python-brace-format
-msgid "Applies to {0}. Set to 0 to use the Customer Group or Company credit limit, if set."
-msgstr "Erre vonatkozik: {0}. Állítsa 0-ra, ha a vevőcsoport vagy a vállalat hitelkeretét szeretné használni, amennyiben be van állítva."
 
 #: erpnext/public/js/customer_overview.js:238
 #, python-brace-format
@@ -7749,10 +7647,6 @@ msgstr ""
 msgid "Assigned to"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:483
-msgid "Assigned to"
-msgstr ""
-
 #: erpnext/templates/pages/projects.html:48
 msgid "Assignment"
 msgstr "Feladat"
@@ -8473,11 +8367,6 @@ msgstr ""
 #: erpnext/stock/report/stock_ledger/stock_ledger.py:387
 msgid "Avg Rate (Balance Stock)"
 msgstr ""
-
-#: erpnext/public/js/customer_overview.js:121
-#, python-brace-format
-msgid "Avg {0}"
-msgstr "Átl. {0}"
 
 #: erpnext/public/js/customer_overview.js:121
 #, python-brace-format
@@ -9993,10 +9882,6 @@ msgstr ""
 msgid "Batches Exists In Future Transaction(s)"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1170
-msgid "Batches Exists In Future Transaction(s)"
-msgstr ""
-
 #: erpnext/stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py:192
 #: erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py:210
 #: erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.py:84
@@ -10139,22 +10024,6 @@ msgstr ""
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.py:393
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json:164
 msgid "Billed Qty"
-msgstr ""
-
-#: islands/src/project_overview/components/ProfitabilityCard.vue:19
-msgid "Billed is the amount on Sales Invoices for this project. Cost is the time logged at costing rates, plus purchases and consumed material. Gross margin is Billed less Cost."
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:114
-msgid "Billed − cost"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:50
-msgid "Billed − cost incurred"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:115
-msgid "Billed − cost · Planned: sales orders − estimated cost"
 msgstr ""
 
 #: islands/src/project_overview/components/ProfitabilityCard.vue:19
@@ -10530,10 +10399,6 @@ msgstr ""
 msgid "Blocked"
 msgstr "Zárolt"
 
-#: islands/src/project_overview/components/AttentionList.vue:20
-msgid "Blocked"
-msgstr "Zárolt"
-
 #. Description of the 'Is Frozen' (Check) field in DocType 'Customer'
 #: erpnext/selling/doctype/customer/customer.json:458
 msgid "Blocks new transactions and further accounting entries on this customer's account. Only users with the role set in Company's \"Roles Allowed to Set and Edit Frozen Account Entries\" can transact."
@@ -10698,16 +10563,6 @@ msgstr ""
 #: erpnext/utilities/transaction_base.py:311
 #, python-brace-format
 msgid "Both {0} Account: {1} and Advance Account: {2} must be of same currency for company: {3}"
-msgstr ""
-
-#: erpnext/selling/doctype/party_specific_item/party_specific_item.py:272
-#, python-brace-format
-msgid "Bought once, on {0}"
-msgstr ""
-
-#: erpnext/selling/doctype/party_specific_item/party_specific_item.py:273
-#, python-brace-format
-msgid "Bought {0} times, last on {1}"
 msgstr ""
 
 #: erpnext/selling/doctype/party_specific_item/party_specific_item.py:272
@@ -10949,10 +10804,6 @@ msgstr ""
 msgid "Budget added"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:882
-msgid "Budget added"
-msgstr ""
-
 #: erpnext/accounts/doctype/budget/budget.py:158
 #, python-brace-format
 msgid "Budget cannot be assigned against Group Account {0}"
@@ -11188,11 +11039,6 @@ msgstr ""
 
 #: erpnext/buying/doctype/buying_settings/buying_settings.js:62
 msgid "By default, the Supplier Name is set as per the Supplier Name entered. If you want Suppliers to be named by a <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Naming Series</a> choose the 'Naming Series' option."
-msgstr ""
-
-#: islands/src/project_costing/components/CostBreakdown.vue:20
-#: islands/src/project_costing/components/CostTrend.vue:22
-msgid "By month"
 msgstr ""
 
 #: islands/src/project_costing/components/CostBreakdown.vue:20
@@ -11658,17 +11504,6 @@ msgstr ""
 msgid "Cancel task {0}?"
 msgstr ""
 
-#: erpnext/accounts/deferred_revenue.py:386
-#, python-brace-format
-msgid "Cancel or delete the deferred revenue entries for Sales Invoice {0} before cancelling this credit note."
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:333
-#: erpnext/projects/doctype/project/project.js:531
-#, python-brace-format
-msgid "Cancel task {0}?"
-msgstr ""
-
 #: erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py:202
 msgid "Cancel the Process Period Closing Voucher document to stop processing"
 msgstr ""
@@ -11730,10 +11565,6 @@ msgstr ""
 
 #: erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py:71
 msgid "Cannot Resubmit Ledger entries for vouchers in Closed fiscal year."
-msgstr ""
-
-#: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:701
-msgid "Cannot Retry Deletion"
 msgstr ""
 
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:701
@@ -12022,11 +11853,6 @@ msgstr ""
 msgid "Cannot delete {0} while {1} records exist"
 msgstr ""
 
-#: erpnext/setup/doctype/company/company.py:879
-#, python-brace-format
-msgid "Cannot delete {0} while {1} records exist"
-msgstr ""
-
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:226
 #, python-brace-format
 msgid "Cannot determine the owning company field for {0}"
@@ -12138,6 +11964,10 @@ msgstr ""
 #: erpnext/accounts/party.py:1193
 #, python-brace-format
 msgid "Cannot merge {0} '{1}' into '{2}' as both have existing accounting entries in different currencies for company '{3}'."
+msgstr ""
+
+#: erpnext/stock/doctype/delivery_trip/delivery_trip.js:125
+msgid "Cannot optimize route as the driver address is missing."
 msgstr ""
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:702
@@ -12816,10 +12646,6 @@ msgstr ""
 msgid "Check from"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:852
-msgid "Check from"
-msgstr ""
-
 #. Description of the 'Is Container' (Check) field in DocType 'Location'
 #: erpnext/assets/doctype/location/location.json:56
 msgid "Check if it is a hydroponic unit"
@@ -13228,11 +13054,6 @@ msgstr ""
 msgid "Client"
 msgstr "Ügyfél"
 
-#. Option for the 'Lead Type' (Select) field in DocType 'Lead'
-#: erpnext/crm/doctype/lead/lead.json:242
-msgid "Client"
-msgstr "Ügyfél"
-
 #. Label of the close_issue_after_days (Int) field in DocType 'Support
 #. Settings'
 #: erpnext/support/doctype/support_settings/support_settings.json:44
@@ -13476,7 +13297,7 @@ msgstr "Telemarketing"
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.js:281
 msgid "Collect Outstanding Amount"
-msgstr "Fennálló kintlévőség beszedése"
+msgstr ""
 
 #. Label of the collection_factor (Currency) field in DocType 'Loyalty Program
 #. Collection'
@@ -14279,10 +14100,6 @@ msgstr ""
 msgid "Company Field Required"
 msgstr ""
 
-#: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:221
-msgid "Company Field Required"
-msgstr ""
-
 #. Label of the company_logo (Attach Image) field in DocType 'Company'
 #: erpnext/public/js/print.js:72 erpnext/setup/doctype/company/company.json:206
 msgid "Company Logo"
@@ -14443,6 +14260,14 @@ msgstr "Cég {0} többször hozzáadva"
 msgid "Company {0} does not exist"
 msgstr ""
 
+#: erpnext/setup/setup_wizard/operations/taxes_setup.py:14
+msgid "Company {0} does not exist yet. Taxes setup aborted."
+msgstr ""
+
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:579
+msgid "Company {0} does not match with POS Profile Company {1}"
+msgstr ""
+
 #: erpnext/accounts/utils.py:1611
 #, python-brace-format
 msgid "Company {0} does not exist or has no abbreviation"
@@ -14526,10 +14351,6 @@ msgstr ""
 
 #: erpnext/selling/page/point_of_sale/pos_payment.js:44
 msgid "Complete Order"
-msgstr ""
-
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1709
-msgid "Complete in Job Card"
 msgstr ""
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1709
@@ -14713,11 +14534,6 @@ msgstr ""
 #: erpnext/setup/setup_wizard/data/industry_type.txt:13
 #: erpnext/telephony/doctype/voice_call_settings/voice_call_settings.json:48
 msgid "Computer"
-msgstr ""
-
-#: erpnext/templates/print_formats/report_print_macros.html:164
-#, python-brace-format
-msgid "Computer-generated document · Printed on {0}"
 msgstr ""
 
 #: erpnext/templates/print_formats/report_print_macros.html:164
@@ -15464,14 +15280,6 @@ msgstr ""
 msgid "Convert company currency amounts to account currency at the exchange rate on To Date"
 msgstr ""
 
-#: erpnext/accounts/report/general_ledger/general_ledger.js:217
-msgid "Convert at Reporting Date Exchange Rate"
-msgstr ""
-
-#: erpnext/accounts/report/general_ledger/general_ledger.js:220
-msgid "Convert company currency amounts to account currency at the exchange rate on To Date"
-msgstr ""
-
 #: erpnext/accounts/doctype/account/account.js:124
 #: erpnext/accounts/doctype/account/account_tree.js:381
 #: erpnext/accounts/doctype/cost_center/cost_center.js:122
@@ -15920,10 +15728,6 @@ msgstr ""
 msgid "Cost incurred"
 msgstr ""
 
-#: islands/src/project_costing/kpis.js:42
-msgid "Cost incurred"
-msgstr ""
-
 #: erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py:42
 msgid "Cost of Delivered Items"
 msgstr ""
@@ -15966,18 +15770,9 @@ msgstr ""
 msgid "Cost over time"
 msgstr ""
 
-#: islands/src/project_costing/components/CostTrend.vue:129
-msgid "Cost over time"
-msgstr ""
-
 #. Label of the ctc (Currency) field in DocType 'Employee'
 #: erpnext/setup/doctype/employee/employee.json:743
 msgid "Cost to Company (CTC)"
-msgstr ""
-
-#: islands/src/project_costing/components/CostTrend.vue:106
-#: islands/src/project_costing/kpis.js:24
-msgid "Cost to date"
 msgstr ""
 
 #: islands/src/project_costing/components/CostTrend.vue:106
@@ -16009,11 +15804,6 @@ msgstr ""
 #. Detail'
 #: erpnext/projects/doctype/timesheet_detail/timesheet_detail.json:156
 msgid "Costing Amount"
-msgstr ""
-
-#. Label of the costing_dashboard (Vue Component) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:506
-msgid "Costing Dashboard"
 msgstr ""
 
 #. Label of the costing_dashboard (Vue Component) field in DocType 'Project'
@@ -16217,18 +16007,6 @@ msgstr ""
 #. Label of the coupon_type (Select) field in DocType 'Coupon Code'
 #: erpnext/accounts/doctype/coupon_code/coupon_code.json:42
 msgid "Coupon Type"
-msgstr ""
-
-#: erpnext/public/js/party_items.js:93
-msgid "Covers"
-msgstr ""
-
-#: erpnext/public/js/party_items.js:132
-msgid "Covers every item in this group and its sub-groups."
-msgstr ""
-
-#: erpnext/public/js/party_items.js:133
-msgid "Covers every item of this brand."
 msgstr ""
 
 #: erpnext/public/js/party_items.js:93
@@ -16668,19 +16446,10 @@ msgstr ""
 msgid "Create invoice"
 msgstr ""
 
-#: islands/src/project_costing/components/BillingCard.vue:130
-#: islands/src/project_costing/components/BillingCard.vue:154
-msgid "Create invoice"
-msgstr ""
-
 #. Label of the create_pr_in_draft_status (Check) field in DocType 'Accounts
 #. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json:507
 msgid "Create payment requests in Draft status"
-msgstr ""
-
-#: islands/src/project_costing/components/BillingCard.vue:148
-msgid "Create sales order"
 msgstr ""
 
 #: islands/src/project_costing/components/BillingCard.vue:148
@@ -17047,10 +16816,6 @@ msgstr ""
 msgid "Credit balance, no invoices to apply it to"
 msgstr "Követelés egyenleg, nincs olyan számla, amelyre alkalmazható lenne"
 
-#: erpnext/public/js/customer_overview.js:101
-msgid "Credit balance, no invoices to apply it to"
-msgstr "Követelés egyenleg, nincs olyan számla, amelyre alkalmazható lenne"
-
 #. Label of the credit (Currency) field in DocType 'Journal Entry Account'
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json:174
 msgid "Credit in Company Currency"
@@ -17075,14 +16840,6 @@ msgstr ""
 #: erpnext/accounts/utils.py:2854
 msgid "Credit limit warning — submission may be blocked: {0}"
 msgstr ""
-
-#: erpnext/public/js/customer_overview.js:266
-msgid "Credit limit updated"
-msgstr "Hitelkeret frissítve"
-
-#: erpnext/public/js/customer_overview.js:175
-msgid "Credit usage is unavailable with your permissions."
-msgstr "A hitelkeret-felhasználás az Ön jogosultságaival nem érhető el."
 
 #: erpnext/public/js/customer_overview.js:266
 msgid "Credit limit updated"
@@ -18149,10 +17906,6 @@ msgstr ""
 msgid "Customer Specific Items"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.js:264
-msgid "Customer Specific Items"
-msgstr ""
-
 #. Label of the customer_territory (Link) field in DocType 'Loyalty Program'
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.json:73
 msgid "Customer Territory"
@@ -18346,7 +18099,7 @@ msgstr ""
 
 #: erpnext/setup/doctype/email_digest/email_digest.py:242
 msgid "Daily Reminders"
-msgstr "Napi emlékeztetők"
+msgstr ""
 
 #. Name of a report
 #. Label of a Sidebar Item
@@ -18362,11 +18115,6 @@ msgstr ""
 #. Label of the daily_yield (Percent) field in DocType 'Item Lead Time'
 #: erpnext/stock/doctype/item_lead_time/item_lead_time.json:111
 msgid "Daily Yield (%)"
-msgstr ""
-
-#. Label of the daily_time_to_send (Time) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:453
-msgid "Daily time to send"
 msgstr ""
 
 #. Label of the daily_time_to_send (Time) field in DocType 'Project'
@@ -18475,11 +18223,6 @@ msgstr ""
 #. Closing Voucher'
 #: erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.json:56
 msgid "Dates to Process"
-msgstr ""
-
-#. Name of a report
-#: erpnext/accounts/report/day_book/day_book.json:19
-msgid "Day Book"
 msgstr ""
 
 #. Name of a report
@@ -18729,10 +18472,6 @@ msgstr ""
 #: erpnext/accounts/general_ledger.py:574
 #, python-brace-format
 msgid "Debit and Credit not equal for {0} #{1}. Difference is {2}."
-msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:101
-msgid "Debit balance, no bills to apply it to"
 msgstr ""
 
 #: erpnext/public/js/supplier_overview.js:101
@@ -19538,10 +19277,6 @@ msgstr ""
 msgid "Delayed By"
 msgstr ""
 
-#: islands/src/project_overview/components/AttentionList.vue:104
-msgid "Delayed By"
-msgstr ""
-
 #: erpnext/stock/report/delayed_item_report/delayed_item_report.py:169
 #: erpnext/stock/report/delayed_order_report/delayed_order_report.py:90
 msgid "Delayed Days"
@@ -19576,7 +19311,7 @@ msgstr ""
 #. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json:273
 msgid "Delete Accounting and Stock Ledger entries on deletion of transaction"
-msgstr "Könyvelési és készletnyilvántartási tételek törlése tranzakció törlésekor"
+msgstr ""
 
 #. Label of the delete_cancelled_entries (Check) field in DocType 'Repost
 #. Accounting Ledger'
@@ -19617,11 +19352,6 @@ msgstr ""
 #: erpnext/setup/doctype/company/company.js:247
 #, python-brace-format
 msgid "Delete all the Transactions for {0}"
-msgstr ""
-
-#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:126
-#, python-brace-format
-msgid "Deleted custom fields related to the dimension {0}"
 msgstr ""
 
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:126
@@ -19982,10 +19712,6 @@ msgstr ""
 msgid "Delivery Performance"
 msgstr ""
 
-#: erpnext/public/js/supplier_overview.js:170
-msgid "Delivery Performance"
-msgstr ""
-
 #: erpnext/selling/doctype/sales_order/sales_order.js:665
 #: erpnext/selling/doctype/sales_order/sales_order.js:692
 msgid "Delivery Schedule"
@@ -20116,10 +19842,6 @@ msgstr ""
 
 #: erpnext/setup/setup_wizard/data/industry_type.txt:18
 msgid "Department Stores"
-msgstr ""
-
-#: erpnext/setup/doctype/department/department.py:43
-msgid "Department company cannot be changed"
 msgstr ""
 
 #: erpnext/setup/doctype/department/department.py:43
@@ -20403,15 +20125,6 @@ msgstr ""
 
 #: erpnext/setup/setup_wizard/data/designation.txt:14
 msgid "Designer"
-msgstr ""
-
-#: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:1172
-#, python-brace-format
-msgid "Detached attachments are retained in {0} for review."
-msgstr ""
-
-#: erpnext/accounts/report/day_book/day_book.js:36
-msgid "Detailed"
 msgstr ""
 
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:1172
@@ -21312,10 +21025,6 @@ msgstr ""
 msgid "Distribute equally"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:792
-msgid "Distribute equally"
-msgstr ""
-
 #. Label of the distributed_discount_amount (Currency) field in DocType 'POS
 #. Invoice Item'
 #. Label of the distributed_discount_amount (Currency) field in DocType
@@ -21354,11 +21063,6 @@ msgstr ""
 #. Label of the distribution_id (Data) field in DocType 'Monthly Distribution'
 #: erpnext/accounts/doctype/monthly_distribution/monthly_distribution.json:19
 msgid "Distribution Name"
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:712
-#: erpnext/projects/doctype/project/project.js:784
-msgid "Distribution frequency"
 msgstr ""
 
 #: erpnext/projects/doctype/project/project.js:712
@@ -21739,10 +21443,6 @@ msgstr ""
 #: erpnext/accounts/party.py:775
 #, python-brace-format
 msgid "Due Date cannot be before {0}"
-msgstr ""
-
-#: islands/src/project_overview/components/AttentionList.vue:22
-msgid "Due Soon"
 msgstr ""
 
 #: islands/src/project_overview/components/AttentionList.vue:22
@@ -22134,10 +21834,6 @@ msgstr ""
 msgid "Edit credit limit"
 msgstr "Hitelkeret szerkesztése"
 
-#: erpnext/public/js/customer_overview.js:169
-msgid "Edit credit limit"
-msgstr "Hitelkeret szerkesztése"
-
 #: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:380
 msgid "Edit in Full Page"
 msgstr ""
@@ -22339,11 +22035,6 @@ msgstr ""
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:582
 #, python-brace-format
 msgid "Email sent to {0}"
-msgstr ""
-
-#. Label of the collect_progress (Check) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:408
-msgid "Email users for progress updates"
 msgstr ""
 
 #. Label of the collect_progress (Check) field in DocType 'Project'
@@ -23110,15 +22801,6 @@ msgstr ""
 msgid "Enter an amount for each of the {0} periods"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:734
-msgid "Enter an amount above zero."
-msgstr ""
-
-#: erpnext/projects/doctype/project/costing/project_budgets.py:202
-#, python-brace-format
-msgid "Enter an amount for each of the {0} periods"
-msgstr ""
-
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:955
 msgid "Enter customer's email"
 msgstr ""
@@ -23330,11 +23012,6 @@ msgstr ""
 msgid "Estimate {0}"
 msgstr ""
 
-#: islands/src/project_costing/components/CostTrend.vue:82
-#, python-brace-format
-msgid "Estimate {0}"
-msgstr ""
-
 #. Label of the estimated_arrival (Datetime) field in DocType 'Delivery Stop'
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json:147
 msgid "Estimated Arrival"
@@ -23350,24 +23027,10 @@ msgstr ""
 msgid "Estimated Cost field on the Details tab"
 msgstr ""
 
-#: islands/src/project_costing/components/EstimateCard.vue:18
-msgid "Estimated Cost field on the Details tab"
-msgstr ""
-
 #. Label of the estimated_time_and_cost (Section Break) field in DocType 'Work
 #. Order Operation'
 #: erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json:120
 msgid "Estimated Time and Cost"
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:727
-#: islands/src/project_costing/components/EstimateCard.vue:40
-msgid "Estimated cost"
-msgstr ""
-
-#: islands/src/project_costing/components/EstimateCard.vue:81
-#, python-brace-format
-msgid "Estimated cost used · {0}"
 msgstr ""
 
 #: erpnext/projects/doctype/project/project.js:727
@@ -23833,11 +23496,6 @@ msgstr ""
 msgid "Expected End date"
 msgstr ""
 
-#. Label of the expected_end_date (Date) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:188
-msgid "Expected End date"
-msgstr ""
-
 #. Label of the expected_hours (Float) field in DocType 'Timesheet Detail'
 #: erpnext/projects/doctype/timesheet_detail/timesheet_detail.json:61
 #: erpnext/public/js/projects/timer.js:16
@@ -23854,11 +23512,6 @@ msgstr ""
 #: erpnext/projects/web_form/tasks/tasks.json:91
 #: erpnext/templates/pages/task_info.html:50
 msgid "Expected Start Date"
-msgstr ""
-
-#. Label of the expected_start_date (Date) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:178
-msgid "Expected Start date"
 msgstr ""
 
 #. Label of the expected_start_date (Date) field in DocType 'Project'
@@ -24569,22 +24222,6 @@ msgstr ""
 msgid "Final variance"
 msgstr ""
 
-#: islands/src/project_costing/kpis.js:32
-msgid "Final cost"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:90
-msgid "Final cost − estimated cost"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:35
-msgid "Final gross margin"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:84
-msgid "Final variance"
-msgstr ""
-
 #. Label of the finance_book (Link) field in DocType 'Account Closing Balance'
 #. Name of a DocType
 #. Label of the finance_book (Link) field in DocType 'GL Entry'
@@ -24722,12 +24359,6 @@ msgstr ""
 
 #: erpnext/public/js/setup_wizard.js:148
 msgid "Financial Year Begins On"
-msgstr ""
-
-#. Description of the 'Recipients' (Table MultiSelect) field in DocType 'Email
-#. Digest'
-#: erpnext/setup/doctype/email_digest/email_digest.json:302
-msgid "Financial digests are sent only to enabled System Users with read access to the company and all records behind the enabled financial sections."
 msgstr ""
 
 #. Description of the 'Recipients' (Table MultiSelect) field in DocType 'Email
@@ -25048,11 +24679,6 @@ msgstr ""
 msgid "First email"
 msgstr ""
 
-#. Label of the first_email (Time) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:441
-msgid "First email"
-msgstr ""
-
 #: erpnext/regional/italy/utils.py:239
 #, python-brace-format
 msgid "Fiscal Regime is mandatory, kindly set the fiscal regime in the company {0}"
@@ -25121,10 +24747,6 @@ msgstr ""
 #: erpnext/accounts/report/trial_balance/trial_balance.py:70
 #, python-brace-format
 msgid "Fiscal Year {0} is required"
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:704
-msgid "Fiscal year"
 msgstr ""
 
 #: erpnext/projects/doctype/project/project.js:704
@@ -25628,11 +25250,6 @@ msgstr ""
 msgid "Forecast: cost to date ÷ % complete, drawn to the expected end date"
 msgstr ""
 
-#: islands/src/project_costing/components/CostTrend.vue:73
-#, python-format
-msgid "Forecast: cost to date ÷ % complete, drawn to the expected end date"
-msgstr ""
-
 #. Label of a Link in the Manufacturing Workspace
 #. Label of a Workspace Sidebar Item
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json:200
@@ -25766,7 +25383,7 @@ msgstr ""
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:111
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:190
 msgid "Freight and Forwarding Charges"
-msgstr "Árufuvarozási és szállítmányozási költségek"
+msgstr ""
 
 #. Label of the frequency_of_depreciation (Int) field in DocType 'Asset'
 #. Label of the frequency_of_depreciation (Int) field in DocType 'Asset
@@ -25777,22 +25394,6 @@ msgstr "Árufuvarozási és szállítmányozási költségek"
 #: erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.json:141
 #: erpnext/assets/doctype/asset_finance_book/asset_finance_book.json:61
 msgid "Frequency of Depreciation (Months)"
-msgstr ""
-
-#. Label of the frequency (Select) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:422
-msgid "Frequency to collect progress"
-msgstr ""
-
-#: erpnext/public/js/party_items.js:42
-msgid "Frequently Bought"
-msgstr ""
-
-#. Label of the frequently_bought_html (HTML) field in DocType 'Supplier'
-#. Label of the frequently_bought_html (HTML) field in DocType 'Customer'
-#: erpnext/buying/doctype/supplier/supplier.json:482
-#: erpnext/selling/doctype/customer/customer.json:787
-msgid "Frequently Bought HTML"
 msgstr ""
 
 #. Label of the frequency (Select) field in DocType 'Project'
@@ -26065,10 +25666,6 @@ msgstr ""
 msgid "From UOM and To UOM must be different."
 msgstr ""
 
-#: erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.py:31
-msgid "From UOM and To UOM must be different."
-msgstr ""
-
 #. Label of the from_voucher_detail_no (Data) field in DocType 'Stock
 #. Reservation Entry'
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json:299
@@ -26123,10 +25720,6 @@ msgstr ""
 msgid "From fiscal year"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:801
-msgid "From fiscal year"
-msgstr ""
-
 #. Description of the Onboarding Step 'Move stock between warehouses'
 #: erpnext/stock/onboarding_step/move_stock/move_stock.json:5
 msgid "From the store to the shop floor, or between branches. See [Stock Entry](https://docs.frappe.io/erpnext/user/manual/en/stock-entry)."
@@ -26140,11 +25733,6 @@ msgstr ""
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:91
 #, python-brace-format
 msgid "From value must be less than to value in row {0}"
-msgstr ""
-
-#: islands/src/project_overview/components/OverviewHeader.vue:20
-#, python-brace-format
-msgid "From {0}"
 msgstr ""
 
 #: islands/src/project_overview/components/OverviewHeader.vue:20
@@ -26378,11 +25966,6 @@ msgstr "Főkönyvi újrakönyvelés nem engedélyezett a(z) {0} bizonylattípus 
 #. Option for the 'Barcode Type' (Select) field in DocType 'Item Barcode'
 #: erpnext/stock/doctype/item_barcode/item_barcode.json:28
 msgid "GS1"
-msgstr ""
-
-#: erpnext/templates/print_formats/report_print_macros.html:95
-#: erpnext/templates/print_formats/report_print_macros.html:121
-msgid "GSTIN"
 msgstr ""
 
 #: erpnext/templates/print_formats/report_print_macros.html:95
@@ -27165,11 +26748,6 @@ msgstr ""
 msgid "Gross Margin {0}%"
 msgstr ""
 
-#: islands/src/project_overview/components/ProfitabilityCard.vue:36
-#, python-brace-format
-msgid "Gross Margin {0}%"
-msgstr ""
-
 #. Name of a report
 #. Label of a Link in the Accounting Workspace
 #. Label of the gross_profit (Currency) field in DocType 'Quotation Item'
@@ -27221,10 +26799,6 @@ msgstr "Bruttó Tömeg ME"
 #: erpnext/accounts/report/gross_and_net_profit_report/gross_and_net_profit_report.json:17
 #: erpnext/accounts/workspace/accounting/accounting.json:290
 msgid "Gross and Net Profit Report"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:27
-msgid "Gross margin"
 msgstr ""
 
 #: islands/src/project_costing/kpis.js:27
@@ -27680,11 +27254,6 @@ msgstr ""
 msgid "Hidden by your permissions: {0}."
 msgstr ""
 
-#: islands/src/project_costing/ProjectCosting.vue:195
-#, python-brace-format
-msgid "Hidden by your permissions: {0}."
-msgstr ""
-
 #. Description of the 'Contact List' (Code) field in DocType 'Shareholder'
 #: erpnext/accounts/doctype/shareholder/shareholder.json:109
 msgid "Hidden list maintaining the list of contacts linked to Shareholder"
@@ -27846,27 +27415,8 @@ msgstr ""
 msgid "Hours Logged"
 msgstr ""
 
-#: islands/src/project_overview/components/StatCards.vue:22
-#: islands/src/project_overview/components/StatCards.vue:23
-#: islands/src/project_overview/components/StatCards.vue:24
-msgid "Hours Logged"
-msgstr ""
-
 #: erpnext/templates/pages/projects.html:26
 msgid "Hours Spent"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:131
-msgid "Hours logged"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:134
-msgid "Hours on submitted timesheets"
-msgstr ""
-
-#: islands/src/project_costing/components/CostDrivers.vue:76
-#: islands/src/project_costing/components/CostDrivers.vue:80
-msgid "Hours only: amounts need access to costing rates"
 msgstr ""
 
 #: islands/src/project_costing/kpis.js:131
@@ -28118,7 +27668,7 @@ msgstr ""
 #. Description of the 'Account' (Link) field in DocType 'Warehouse'
 #: erpnext/stock/doctype/warehouse/warehouse.json:98
 msgid "If blank, parent Warehouse Account or company default will be considered in transactions"
-msgstr "Ha üres, akkor a tranzakcióknál figyelembe kell venni a szülői raktárszámlát vagy a vállalat alapértelmezett értékét"
+msgstr ""
 
 #. Description of the 'Reserve Stock' (Check) field in DocType 'Sales Order'
 #: erpnext/selling/doctype/sales_order/sales_order.json:1597
@@ -28140,12 +27690,6 @@ msgstr ""
 #: erpnext/accounts/doctype/purchase_taxes_and_charges/purchase_taxes_and_charges.json:87
 msgid "If checked, the entire amount (e.g. Freight) is allocated to the valuation of stock & asset items only. If unchecked, the amount is distributed across all items and the portion belonging to non-stock items is not added to valuation."
 msgstr ""
-
-#. Description of the 'Bill for rejected quantity in Purchase Invoice' (Check)
-#. field in DocType 'Buying Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json:142
-msgid "If checked, the rejected quantity is billed anywhere in the purchase cycle."
-msgstr "Ha be van jelölve, az elutasított mennyiség a beszerzési ciklus bármely szakaszában számlázásra kerül."
 
 #. Description of the 'Bill for rejected quantity in Purchase Invoice' (Check)
 #. field in DocType 'Buying Settings'
@@ -28594,20 +28138,6 @@ msgstr "Ha mégis folytatni szeretné, kérjük, tiltsa le a(z) '{0}' jelölőn�
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:2417
 #, python-brace-format
 msgid "If you still want to proceed, please enable {0}."
-msgstr ""
-
-#: erpnext/stock/serial_batch_bundle.py:326
-#, python-brace-format
-msgid "If you want auto pick batch bundle, then kindly set Batch Number Series in Item {0}"
-msgstr ""
-
-#: erpnext/stock/serial_batch_bundle.py:315
-#, python-brace-format
-msgid "If you want auto pick serial bundle, then kindly set Serial No Series in Item {0}"
-msgstr ""
-
-#: erpnext/stock/serial_batch_bundle.py:336
-msgid "If you want auto pick serial/batch bundle, then kindly enable 'Auto Create Serial and Batch Bundle' in Stock Settings."
 msgstr ""
 
 #: erpnext/stock/serial_batch_bundle.py:326
@@ -30922,10 +30452,6 @@ msgstr ""
 msgid "Invoiced and paid each month"
 msgstr ""
 
-#: erpnext/public/js/supplier_overview.js:125
-msgid "Invoiced and paid each month"
-msgstr ""
-
 #. Label of the invoices (Table) field in DocType 'Invoice Discounting'
 #. Label of the section_break_4 (Section Break) field in DocType 'Opening
 #. Invoice Creation Tool'
@@ -31972,142 +31498,6 @@ msgstr ""
 msgid "Item"
 msgstr "Tétel"
 
-#. Label of the item_code (Link) field in DocType 'POS Invoice Item'
-#. Label of the item_code (Link) field in DocType 'Purchase Invoice Item'
-#. Label of the item_code (Link) field in DocType 'Sales Invoice Item'
-#. Label of the item (Link) field in DocType 'Subscription Plan'
-#. Label of the item (Link) field in DocType 'Tax Rule'
-#. Label of the item_code (Link) field in DocType 'Asset Repair Consumed Item'
-#. Label of a Link in the Assets Workspace
-#. Label of a Sidebar Item
-#. Label of the items (Table) field in DocType 'Blanket Order'
-#. Label of the item_section (Section Break) field in DocType 'BOM Creator
-#. Item'
-#. Label of a Link in the Manufacturing Workspace
-#. Option for the 'Restrict Items Based On' (Select) field in DocType 'Party
-#. Specific Item'
-#. Label of the item_code (Link) field in DocType 'Product Bundle Item'
-#. Option for the 'Customer or Item' (Select) field in DocType 'Authorization
-#. Rule'
-#. Label of the item (Link) field in DocType 'Batch'
-#. Name of a DocType
-#. Label of the item_code (Link) field in DocType 'Pick List Item'
-#. Label of the item_code (Link) field in DocType 'Putaway Rule'
-#. Label of a Workspace Sidebar Item
-#: erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json:124
-#: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json:136
-#: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json:146
-#: erpnext/accounts/doctype/subscription_plan/subscription_plan.json:57
-#: erpnext/accounts/doctype/tax_rule/tax_rule.json:102
-#: erpnext/accounts/report/inactive_sales_items/inactive_sales_items.js:15
-#: erpnext/accounts/report/inactive_sales_items/inactive_sales_items.py:36
-#: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.js:22
-#: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.js:59
-#: erpnext/assets/doctype/asset_repair_consumed_item/asset_repair_consumed_item.json:49
-#: erpnext/assets/workspace/assets/assets.json:90
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.js:36
-#: erpnext/buying/report/procurement_tracker/procurement_tracker.py:65
-#: erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.js:49
-#: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:33
-#: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py:237
-#: erpnext/buying/sidebar/buying/buying.json:281
-#: erpnext/controllers/taxes_and_totals.py:1465
-#: erpnext/controllers/trends.py:440
-#: erpnext/manufacturing/doctype/blanket_order/blanket_order.json:176
-#: erpnext/manufacturing/doctype/bom/bom.js:1262
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.js:172
-#: erpnext/manufacturing/doctype/bom_creator_item/bom_creator_item.json:149
-#: erpnext/manufacturing/doctype/job_card/job_card.js:373
-#: erpnext/manufacturing/doctype/plant_floor/plant_floor.js:122
-#: erpnext/manufacturing/doctype/workstation/workstation_job_card.html:25
-#: erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py:105
-#: erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py:171
-#: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:68
-#: erpnext/manufacturing/report/process_loss_report/process_loss_report.js:15
-#: erpnext/manufacturing/report/process_loss_report/process_loss_report.py:108
-#: erpnext/manufacturing/workspace/manufacturing/manufacturing.json:332
-#: erpnext/public/js/bom_creator/bom_tree.js:49
-#: erpnext/public/js/bom_creator/parts_table.js:24
-#: erpnext/public/js/party_items.js:163
-#: erpnext/public/js/purchase_trends_filters.js:38
-#: erpnext/public/js/purchase_trends_filters.js:53
-#: erpnext/public/js/purchase_trends_filters.js:58
-#: erpnext/public/js/sales_order_proforma.js:115
-#: erpnext/public/js/sales_trends_filters.js:30
-#: erpnext/public/js/sales_trends_filters.js:46
-#: erpnext/public/js/sales_trends_filters.js:58
-#: erpnext/public/js/stock_analytics.js:92
-#: erpnext/selling/doctype/party_specific_item/party_specific_item.json:39
-#: erpnext/selling/doctype/product_bundle_item/product_bundle_item.json:20
-#: erpnext/selling/doctype/sales_order/sales_order.js:346
-#: erpnext/selling/doctype/sales_order/sales_order.js:1720
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:50
-#: erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.js:14
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.js:36
-#: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.js:61
-#: erpnext/selling/sidebar/selling/selling.json:234
-#: erpnext/setup/doctype/authorization_rule/authorization_rule.json:59
-#: erpnext/stock/dashboard/item_dashboard.js:207
-#: erpnext/stock/doctype/batch/batch.json:65
-#: erpnext/stock/doctype/item/item.json:1146
-#: erpnext/stock/doctype/pick_list_item/pick_list_item.json:142
-#: erpnext/stock/doctype/putaway_rule/putaway_rule.json:29
-#: erpnext/stock/doctype/putaway_rule/putaway_rule.py:487
-#: erpnext/stock/doctype/stock_settings/stock_settings.js:146
-#: erpnext/stock/page/stock_balance/stock_balance.js:23
-#: erpnext/stock/page/warehouse_capacity_summary/warehouse_capacity_summary.js:36
-#: erpnext/stock/page/warehouse_capacity_summary/warehouse_capacity_summary_header.html:7
-#: erpnext/stock/report/available_batch_report/available_batch_report.js:24
-#: erpnext/stock/report/available_serial_no/available_serial_no.js:42
-#: erpnext/stock/report/available_serial_no/available_serial_no.py:155
-#: erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.js:24
-#: erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.py:42
-#: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:79
-#: erpnext/stock/report/item_balance_(simple)/item_balance_(simple).py:16
-#: erpnext/stock/report/item_price_stock/item_price_stock.js:8
-#: erpnext/stock/report/item_prices/item_prices.py:52
-#: erpnext/stock/report/item_shortage_report/item_shortage_report.py:100
-#: erpnext/stock/report/item_variant_details/item_variant_details.py:154
-#: erpnext/stock/report/item_where_used/item_where_used.js:8
-#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:66
-#: erpnext/stock/report/items_to_be_requested/items_to_be_requested.py:16
-#: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:56
-#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.js:24
-#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:82
-#: erpnext/stock/report/reserved_stock/reserved_stock.js:30
-#: erpnext/stock/report/reserved_stock/reserved_stock.py:130
-#: erpnext/stock/report/serial_and_batch_summary/serial_and_batch_summary.js:28
-#: erpnext/stock/report/stock_ageing/stock_ageing.js:46
-#: erpnext/stock/report/stock_analytics/stock_analytics.js:15
-#: erpnext/stock/report/stock_analytics/stock_analytics.py:52
-#: erpnext/stock/report/stock_balance/stock_balance.py:645
-#: erpnext/stock/report/stock_ledger/stock_ledger.py:306
-#: erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.js:27
-#: erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.py:49
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.js:28
-#: erpnext/stock/report/stock_qty_vs_batch_qty/stock_qty_vs_batch_qty.js:8
-#: erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.js:35
-#: erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.py:237
-#: erpnext/stock/report/total_stock_summary/total_stock_summary.py:23
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:40
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:121
-#: erpnext/stock/sidebar/stock/stock.json:50
-#: erpnext/templates/emails/reorder_item.html:8
-#: erpnext/templates/form_grid/material_request_grid.html:6
-#: erpnext/templates/form_grid/stock_entry_grid.html:8
-#: erpnext/templates/generators/bom.html:19
-#: erpnext/templates/pages/material_request_info.html:42
-#: erpnext/templates/pages/order.html:102
-#: erpnext/workspace_sidebar/assets.json:229
-#: erpnext/workspace_sidebar/buying.json:133
-#: erpnext/workspace_sidebar/home.json:14
-#: erpnext/workspace_sidebar/manufacturing.json:342
-#: erpnext/workspace_sidebar/selling.json:197
-#: erpnext/workspace_sidebar/stock.json:179
-#: islands/src/project_costing/components/CostDrivers.vue:21
-msgid "Item"
-msgstr "Tétel"
-
 #: erpnext/stock/report/bom_search/bom_search.js:8
 msgid "Item 1"
 msgstr ""
@@ -32968,11 +32358,6 @@ msgstr ""
 msgid "Item Price cannot be created for the template item {0}"
 msgstr ""
 
-#: erpnext/stock/doctype/item_price/item_price.py:86
-#, python-brace-format
-msgid "Item Price cannot be created for the template item {0}"
-msgstr ""
-
 #: erpnext/stock/doctype/item/item.py:205
 #, python-brace-format
 msgid "Item Price created at rate {0}"
@@ -33586,16 +32971,6 @@ msgstr ""
 msgid "Item {0} not found"
 msgstr "A(z) {0} tétel nem található"
 
-#: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:363
-#, python-brace-format
-msgid "Item {0} must be a stock Item"
-msgstr ""
-
-#: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:354
-#, python-brace-format
-msgid "Item {0} not found"
-msgstr "A(z) {0} tétel nem található"
-
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:2542
 #, python-brace-format
 msgid "Item {0} not found in 'Raw Materials Supplied' table in {1} {2}"
@@ -33734,10 +33109,6 @@ msgstr "Beérkezendő tételek"
 #: erpnext/stock/workspace/stock/stock.json:318
 #: erpnext/workspace_sidebar/buying.json:265
 msgid "Items To Be Requested"
-msgstr ""
-
-#: erpnext/buying/doctype/supplier/supplier.js:204
-msgid "Items bought most often from this supplier are listed first."
 msgstr ""
 
 #: erpnext/buying/doctype/supplier/supplier.js:204
@@ -34356,10 +33727,6 @@ msgstr ""
 msgid "Labour"
 msgstr ""
 
-#: islands/src/project_costing/costing.js:9
-msgid "Labour"
-msgstr ""
-
 #. Label of the taxes (Table) field in DocType 'Landed Cost Voucher'
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json:86
 #: erpnext/stock/report/landed_cost_report/landed_cost_report.py:31
@@ -34472,10 +33839,6 @@ msgstr ""
 
 #: erpnext/accounts/report/inactive_sales_items/inactive_sales_items.py:48
 msgid "Last Order Date"
-msgstr ""
-
-#: erpnext/public/js/party_items.js:251
-msgid "Last Ordered"
 msgstr ""
 
 #: erpnext/public/js/party_items.js:251
@@ -34769,6 +34132,10 @@ msgstr ""
 msgid "Leave Encashed?"
 msgstr ""
 
+#: erpnext/stock/doctype/item/item.js:976
+msgid "Leave as 0 to allow zero valuation rate."
+msgstr ""
+
 #: erpnext/stock/doctype/item/item.js:900
 msgid "Leave as 0 to allow zero valuation rate."
 msgstr "Hagyd 0 értéken a zero valuation rate engedélyezéséhez."
@@ -34836,22 +34203,6 @@ msgstr "Főkönyvi eszközök"
 
 #: erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py:160
 msgid "Ledger Type"
-msgstr ""
-
-#: islands/src/project_costing/components/LedgerEntries.vue:54
-msgid "Ledger entries"
-msgstr ""
-
-#: islands/src/project_costing/accounts.js:58
-msgid "Ledger expense this fiscal year; timesheets don't post here"
-msgstr ""
-
-#: islands/src/project_costing/accounts.js:55
-msgid "Ledger expense this fiscal year; timesheets don't post here · Budget share counts the budget's whole period"
-msgstr ""
-
-#: islands/src/project_costing/accounts.js:71
-msgid "Ledger income this fiscal year; mostly sales invoices"
 msgstr ""
 
 #: islands/src/project_costing/components/LedgerEntries.vue:54
@@ -34978,10 +34329,6 @@ msgstr ""
 #. Label of the license_plate (Data) field in DocType 'Vehicle'
 #: erpnext/setup/doctype/vehicle/vehicle.json:45
 msgid "License Plate"
-msgstr ""
-
-#: islands/src/project_costing/components/EstimateCard.vue:22
-msgid "Likely to go over"
 msgstr ""
 
 #: islands/src/project_costing/components/EstimateCard.vue:22
@@ -35374,11 +34721,6 @@ msgstr ""
 #: erpnext/selling/doctype/sales_order/sales_order.json:837
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:972
 msgid "Loyalty Points"
-msgstr ""
-
-#: erpnext/selling/doctype/customer/customer.js:220
-#, python-brace-format
-msgid "Loyalty Points ({0}): {1}"
 msgstr ""
 
 #: erpnext/selling/doctype/customer/customer.js:220
@@ -36860,10 +36202,6 @@ msgstr ""
 msgid "Material request"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:855
-msgid "Material request"
-msgstr ""
-
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:390
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:643
 msgid "Material to Supplier"
@@ -37786,17 +37124,9 @@ msgstr ""
 msgid "Monthly Sales Trend"
 msgstr "Havi értékesítési trend"
 
-#: erpnext/public/js/customer_overview.js:124
-msgid "Monthly Sales Trend"
-msgstr "Havi értékesítési trend"
-
 #: erpnext/manufacturing/dashboard_fixtures.py:198
 msgid "Monthly Total Work Orders"
 msgstr ""
-
-#: erpnext/public/js/customer_overview.js:125
-msgid "Monthly, net of returns"
-msgstr "Havi, visszáruval csökkentve"
 
 #: erpnext/public/js/customer_overview.js:125
 msgid "Monthly, net of returns"
@@ -38047,7 +37377,7 @@ msgstr ""
 #: erpnext/selling/doctype/selling_settings/selling_settings.json:429
 #: erpnext/stock/doctype/stock_settings/stock_settings.json:535
 msgid "Naming Series options"
-msgstr "Elnevezési sorozat opciói"
+msgstr ""
 
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
@@ -38289,10 +37619,6 @@ msgstr ""
 msgid "Net Purchases"
 msgstr ""
 
-#: erpnext/public/js/supplier_overview.js:49
-msgid "Net Purchases"
-msgstr ""
-
 #. Label of the net_rate (Currency) field in DocType 'POS Invoice Item'
 #. Label of the net_rate (Currency) field in DocType 'Purchase Invoice Item'
 #. Label of the net_rate (Currency) field in DocType 'Sales Invoice Item'
@@ -38337,11 +37663,6 @@ msgstr ""
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json:456
 msgid "Net Rate (Company Currency)"
 msgstr ""
-
-#: erpnext/public/js/customer_overview.js:49
-#: erpnext/public/js/customer_overview.js:133
-msgid "Net Sales"
-msgstr "Nettó értékesítés"
 
 #: erpnext/public/js/customer_overview.js:49
 #: erpnext/public/js/customer_overview.js:133
@@ -38476,10 +37797,6 @@ msgstr ""
 msgid "Never behind plan"
 msgstr ""
 
-#: islands/src/project_overview/components/ProgressChart.vue:128
-msgid "Never behind plan"
-msgstr ""
-
 #: erpnext/accounts/doctype/account/account_tree.js:155
 msgid "New Account Name"
 msgstr ""
@@ -38555,11 +37872,6 @@ msgstr ""
 msgid "New Customer"
 msgstr ""
 
-#. Label of a shortcut in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:144
-msgid "New Customer"
-msgstr ""
-
 #: erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py:33
 msgid "New Customer Revenue"
 msgstr ""
@@ -38599,11 +37911,6 @@ msgstr ""
 
 #: erpnext/selling/page/point_of_sale/pos_controller.js:250
 msgid "New Invoice"
-msgstr ""
-
-#. Label of a shortcut in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:151
-msgid "New Item"
 msgstr ""
 
 #. Label of a shortcut in the Home Workspace
@@ -38792,10 +38099,6 @@ msgstr ""
 msgid "Next Milestone"
 msgstr ""
 
-#: islands/src/project_overview/components/OverviewHeader.vue:63
-msgid "Next Milestone"
-msgstr ""
-
 #. Label of the next_send (Data) field in DocType 'Email Digest'
 #: erpnext/setup/doctype/email_digest/email_digest.json:95
 msgid "Next email will be sent on:"
@@ -38853,18 +38156,6 @@ msgstr "Nincs kézbesítési értesítés ehhez az Ügyfélhez {}"
 
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:874
 msgid "No DocTypes in To Delete list. Please generate or import the list before submitting."
-msgstr ""
-
-#: islands/src/project_overview/components/TaskDonut.vue:22
-msgid "No Due Date"
-msgstr ""
-
-#: islands/src/project_overview/components/StatCards.vue:71
-msgid "No Expected End Dates to compare"
-msgstr ""
-
-#: islands/src/project_overview/components/StatCards.vue:82
-msgid "No Expected Time to compare"
 msgstr ""
 
 #: islands/src/project_overview/components/TaskDonut.vue:22
@@ -38985,10 +38276,6 @@ msgstr ""
 msgid "No Tasks in this Project yet."
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:188
-msgid "No Tasks in this Project yet."
-msgstr ""
-
 #: erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py:100
 msgid "No Tax Withholding data found for the current posting date."
 msgstr ""
@@ -39058,14 +38345,6 @@ msgstr ""
 msgid "No activity yet"
 msgstr "Még nincs tevékenység"
 
-#: islands/src/project_costing/components/CostDrivers.vue:18
-msgid "No activity type"
-msgstr ""
-
-#: erpnext/public/js/party_overview.js:239
-msgid "No activity yet"
-msgstr "Még nincs tevékenység"
-
 #: erpnext/stock/doctype/item_variant_settings/item_variant_settings.js:46
 msgid "No additional fields available"
 msgstr "Nincs elérhető további mező"
@@ -39108,18 +38387,6 @@ msgstr ""
 msgid "No budgets for this project"
 msgstr ""
 
-#: erpnext/public/js/supplier_overview.js:60
-msgid "No bills in this period"
-msgstr ""
-
-#: islands/src/project_costing/accounts.js:11
-msgid "No budget"
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:668
-msgid "No budgets for this project"
-msgstr ""
-
 #: banking/src/components/features/BankReconciliation/CompanySelector.tsx:79
 msgid "No company found."
 msgstr ""
@@ -39128,12 +38395,12 @@ msgstr ""
 msgid "No completed tasks"
 msgstr ""
 
-#: islands/src/project_overview/components/PeopleCard.vue:32
-msgid "No completed tasks"
-msgstr ""
-
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:585
 msgid "No contacts with email IDs found."
+msgstr ""
+
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.js:164
+msgid "No customers found with selected options."
 msgstr ""
 
 #: islands/src/project_costing/ProjectCosting.vue:150
@@ -39154,6 +38421,10 @@ msgstr ""
 
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:47
 msgid "No data found. Seems like you uploaded a blank file"
+msgstr ""
+
+#: erpnext/stock/doctype/item/item.js:950
+msgid "No default warehouse set for this company. Entry will use Stock Settings default."
 msgstr ""
 
 #: erpnext/stock/doctype/item/item.js:874
@@ -39178,10 +38449,6 @@ msgstr ""
 msgid "No employee"
 msgstr ""
 
-#: islands/src/project_costing/components/CostDrivers.vue:19
-msgid "No employee"
-msgstr ""
-
 #: erpnext/telephony/doctype/call_log/call_log.py:139
 msgid "No employee was scheduled for call popup"
 msgstr ""
@@ -39193,10 +38460,6 @@ msgstr ""
 
 #: banking/src/components/features/BankReconciliation/BankReconciliationStatement.tsx:216
 msgid "No entries with a payment document in this list."
-msgstr ""
-
-#: islands/src/project_costing/components/EstimateCard.vue:70
-msgid "No estimated cost"
 msgstr ""
 
 #: islands/src/project_costing/components/EstimateCard.vue:70
@@ -39219,16 +38482,8 @@ msgstr ""
 msgid "No invoices in this period"
 msgstr ""
 
-#: erpnext/public/js/customer_overview.js:60
-msgid "No invoices in this period"
-msgstr ""
-
 #: erpnext/controllers/subcontracting_controller.py:1708
 msgid "No item available for transfer."
-msgstr ""
-
-#: erpnext/public/js/party_items.js:100
-msgid "No items"
 msgstr ""
 
 #: erpnext/public/js/party_items.js:100
@@ -39252,19 +38507,6 @@ msgstr ""
 
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:76
 msgid "No items in cart"
-msgstr ""
-
-#: islands/src/project_costing/components/LedgerEntries.vue:115
-#, python-brace-format
-msgid "No ledger entries for this project in {0}"
-msgstr ""
-
-#: erpnext/buying/doctype/supplier/supplier.js:200
-msgid "No limits set. Every item can be bought from this supplier."
-msgstr ""
-
-#: erpnext/selling/doctype/customer/customer.js:267
-msgid "No limits set. Every item can be sold to this customer."
 msgstr ""
 
 #: islands/src/project_costing/components/LedgerEntries.vue:115
@@ -39398,10 +38640,6 @@ msgstr ""
 msgid "No open tasks"
 msgstr ""
 
-#: islands/src/project_overview/components/PeopleCard.vue:48
-msgid "No open tasks"
-msgstr ""
-
 #: erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py:355
 msgid "No outstanding invoices found"
 msgstr ""
@@ -39425,11 +38663,6 @@ msgstr ""
 
 #: erpnext/public/js/controllers/buying.js:544
 msgid "No pending Material Requests found to link for the given items."
-msgstr ""
-
-#: islands/src/project_overview/components/ProgressChart.vue:121
-#, python-brace-format
-msgid "No plan: {0} of {1} tasks have no Expected End Date"
 msgstr ""
 
 #: islands/src/project_overview/components/ProgressChart.vue:121
@@ -39477,6 +38710,11 @@ msgstr ""
 msgid "No record found"
 msgstr ""
 
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.js:22
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.js:39
+msgid "No records for these settings."
+msgstr ""
+
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py:793
 msgid "No records found in Allocation table"
 msgstr ""
@@ -39514,10 +38752,6 @@ msgstr ""
 msgid "No sales orders from this customer yet."
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.js:262
-msgid "No sales orders from this customer yet."
-msgstr ""
-
 #: erpnext/stock/doctype/batch/batch.js:85
 msgid "No stock available for this batch."
 msgstr ""
@@ -39540,10 +38774,6 @@ msgstr ""
 msgid "No tasks yet"
 msgstr ""
 
-#: islands/src/project_overview/ProjectOverview.vue:101
-msgid "No tasks yet"
-msgstr ""
-
 #: banking/src/components/features/BankReconciliation/BankEntryModalContent.tsx:41
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:48
 #: banking/src/components/features/BankReconciliation/TransferModalContent.tsx:40
@@ -39553,15 +38783,6 @@ msgstr ""
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:277
 msgid "No transactions found for the given filters."
 msgstr ""
-
-#: erpnext/public/js/party_overview.js:498
-msgid "No transactions yet"
-msgstr "Még nincs tranzakció"
-
-#: erpnext/public/js/customer_overview.js:100
-#: erpnext/public/js/supplier_overview.js:100
-msgid "No unapplied payments"
-msgstr "Nincs nem kiosztott fizetés"
 
 #: erpnext/public/js/party_overview.js:498
 msgid "No transactions yet"
@@ -39682,19 +38903,9 @@ msgstr ""
 msgid "None due in the next {0} days"
 msgstr ""
 
-#: islands/src/project_overview/components/StatCards.vue:44
-#, python-brace-format
-msgid "None due in the next {0} days"
-msgstr ""
-
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:658
 msgid "None of the items have any change in quantity or value."
 msgstr ""
-
-#: erpnext/public/js/party_overview.js:427
-#: islands/src/project_overview/components/StatCards.vue:40
-msgid "None open"
-msgstr "Nincs nyitott"
 
 #: erpnext/public/js/party_overview.js:427
 #: islands/src/project_overview/components/StatCards.vue:40
@@ -39852,24 +39063,6 @@ msgstr ""
 msgid "Not applied to {0} unpaid invoices"
 msgstr "{0} kifizetetlen számlára nem lett alkalmazva"
 
-#: erpnext/public/js/supplier_overview.js:9
-msgid "Not applied to 1 unpaid bill"
-msgstr ""
-
-#: erpnext/public/js/customer_overview.js:9
-msgid "Not applied to 1 unpaid invoice"
-msgstr "1 fizetetlen számlára nincs alkalmazva"
-
-#: erpnext/public/js/supplier_overview.js:9
-#, python-brace-format
-msgid "Not applied to {0} unpaid bills"
-msgstr ""
-
-#: erpnext/public/js/customer_overview.js:9
-#, python-brace-format
-msgid "Not applied to {0} unpaid invoices"
-msgstr "{0} kifizetetlen számlára nem lett alkalmazva"
-
 #: erpnext/setup/doctype/authorization_control/authorization_control.py:61
 #, python-brace-format
 msgid "Not authorized since {0} exceeds limits"
@@ -39879,29 +39072,6 @@ msgstr ""
 #, python-brace-format
 msgid "Not authorized to edit frozen Account {0}"
 msgstr ""
-
-#: erpnext/public/js/party_overview.js:446
-msgid "Not available"
-msgstr "Nem elérhető"
-
-#: erpnext/public/js/customer_overview.js:96
-#: erpnext/public/js/supplier_overview.js:98
-msgid "Not available with your permissions"
-msgstr ""
-
-#: islands/src/project_costing/components/BillingCard.vue:144
-msgid "Not billed yet"
-msgstr ""
-
-#: erpnext/selling/doctype/party_specific_item/party_specific_item.py:270
-msgid "Not bought from this supplier yet"
-msgstr ""
-
-#: erpnext/buying/doctype/supplier/supplier_overview.py:466
-#: erpnext/public/js/customer_overview.js:192
-#: erpnext/selling/doctype/customer/customer_overview.py:239
-msgid "Not due"
-msgstr "Nem esedékes"
 
 #: erpnext/public/js/party_overview.js:446
 msgid "Not available"
@@ -39944,16 +39114,6 @@ msgstr ""
 msgid "Not permitted for company {0}"
 msgstr "Nem engedélyezett a(z) {0} vállalat számára"
 
-#: erpnext/selling/doctype/party_specific_item/party_specific_item.py:276
-msgid "Not ordered by this customer yet"
-msgstr ""
-
-#: erpnext/buying/doctype/supplier/supplier_overview.py:91
-#: erpnext/selling/doctype/customer/customer_overview.py:85
-#, python-brace-format
-msgid "Not permitted for company {0}"
-msgstr "Nem engedélyezett a(z) {0} vállalat számára"
-
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:978
 #: erpnext/stock/utils.py:360
 #, python-brace-format
@@ -39962,10 +39122,6 @@ msgstr "Nem engedélyezett ehhez: {0}"
 
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1443
 msgid "Not permitted to make Purchase Orders"
-msgstr ""
-
-#: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py:172
-msgid "Not permitted to query these fields in Terms and Conditions"
 msgstr ""
 
 #: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py:172
@@ -39993,7 +39149,7 @@ msgstr ""
 #: erpnext/accounts/party.py:794
 #, python-brace-format
 msgid "Note: Due Date exceeds allowed {0} credit days by {1} day(s)"
-msgstr "Megjegyzés: a Due Date {1} nappal meghaladja az engedélyezett {0} credit days értéket"
+msgstr ""
 
 #: erpnext/manufacturing/doctype/bom/bom.py:936
 #, python-brace-format
@@ -40055,18 +39211,6 @@ msgstr ""
 
 #: erpnext/templates/pages/rfq.html:67
 msgid "Notes: "
-msgstr ""
-
-#: islands/src/project_overview/components/ProfitabilityCard.vue:63
-msgid "Nothing billed or spent yet"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:125
-msgid "Nothing billed yet"
-msgstr ""
-
-#: islands/src/project_costing/components/AccountsView.vue:55
-msgid "Nothing in the accounts yet"
 msgstr ""
 
 #: islands/src/project_overview/components/ProfitabilityCard.vue:63
@@ -40387,11 +39531,6 @@ msgstr ""
 msgid "Oldest {0}"
 msgstr ""
 
-#: islands/src/project_overview/components/StatCards.vue:53
-#, python-brace-format
-msgid "Oldest {0}"
-msgstr ""
-
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1072
 msgid "On Hand"
 msgstr ""
@@ -40440,11 +39579,6 @@ msgstr ""
 
 #: erpnext/stock/report/available_batch_report/available_batch_report.js:16
 msgid "On This Date"
-msgstr ""
-
-#: islands/src/project_overview/components/StatCards.vue:24
-#: islands/src/project_overview/components/TaskDonut.vue:20
-msgid "On Time"
 msgstr ""
 
 #: islands/src/project_overview/components/StatCards.vue:24
@@ -40730,8 +39864,7 @@ msgstr "Csak a(z) {0} szerepkörrel rendelkező felhasználók könyvelhetik új
 #, python-brace-format
 msgid "Only values between [0,1) are allowed. Like {0.00, 0.04, 0.09, ...}\n"
 "Ex: If allowance is set at 0.07, accounts that have balance of 0.07 in either of the currencies will be considered as zero balance account"
-msgstr "Csak [0,1) közötti értékek engedélyezettek. Például: {0.00, 0.04, 0.09, ...}\n"
-"Példa: ha az allowance értéke 0.07, azok az accountok, amelyeknek bármelyik pénznemben 0.07 egyenlegük van, zero balance accountnak számítanak"
+msgstr ""
 
 #: erpnext/accounts/doctype/payment_request/payment_request.py:992
 #, python-brace-format
@@ -40826,11 +39959,6 @@ msgstr ""
 msgid "Open Costing"
 msgstr ""
 
-#: islands/src/project_overview/components/ProfitabilityCard.vue:49
-#: islands/src/project_overview/components/ProfitabilityCard.vue:54
-msgid "Open Costing"
-msgstr ""
-
 #. Label of an action in the Onboarding Step 'Spot delayed tasks'
 #: erpnext/projects/onboarding_step/view_delayed_tasks/view_delayed_tasks.json:3
 msgid "Open Delayed Tasks Summary"
@@ -40902,10 +40030,6 @@ msgstr "Nyitott üzleti lehetőség"
 #: erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.json:132
 msgid "Open Orders"
 msgstr ""
-
-#: erpnext/public/js/party_overview.js:411
-msgid "Open Pipeline"
-msgstr "Értékesítési tölcsér megnyitása"
 
 #: erpnext/public/js/party_overview.js:411
 msgid "Open Pipeline"
@@ -41008,19 +40132,9 @@ msgstr ""
 msgid "Open Task List"
 msgstr ""
 
-#: islands/src/project_overview/components/PeopleCard.vue:68
-#: islands/src/project_overview/components/PeopleCard.vue:73
-msgid "Open Task List"
-msgstr ""
-
 #: erpnext/public/js/templates/crm_activities.html:21
 #: islands/src/project_overview/components/StatCards.vue:22
 msgid "Open Tasks"
-msgstr ""
-
-#: islands/src/project_overview/ProjectOverview.vue:64
-#: islands/src/project_overview/components/PeopleCard.vue:43
-msgid "Open Tasks by Assignee"
 msgstr ""
 
 #: islands/src/project_overview/ProjectOverview.vue:64
@@ -41035,11 +40149,6 @@ msgstr ""
 
 #: erpnext/setup/doctype/email_digest/templates/default.html:130
 msgid "Open To Do "
-msgstr ""
-
-#. Label of a quick_list in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:101
-msgid "Open ToDos"
 msgstr ""
 
 #. Label of a quick_list in the Home Workspace
@@ -41076,15 +40185,6 @@ msgstr ""
 
 #: erpnext/templates/pages/help.html:60
 msgid "Open a new ticket"
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:538
-#: erpnext/projects/doctype/project/project.js:887
-msgid "Open full form"
-msgstr ""
-
-#: islands/src/project_costing/accounts.js:66
-msgid "Open purchase orders + material requests"
 msgstr ""
 
 #: erpnext/projects/doctype/project/project.js:538
@@ -41280,6 +40380,18 @@ msgstr "A nyitó értékesítési számla(k) létrehozva."
 #: erpnext/stock/doctype/item/item.py:1930
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.json:60
 msgid "Opening Stock"
+msgstr ""
+
+#: erpnext/stock/doctype/item/item.py:1636
+msgid "Opening Stock can only be set for stock items."
+msgstr ""
+
+#: erpnext/stock/doctype/item/item.py:1643
+msgid "Opening Stock cannot be created as stock transactions already exist for item {0}."
+msgstr ""
+
+#: erpnext/stock/doctype/item/item.py:1639
+msgid "Opening Stock for serialised or batch items must be set via the Stock Reconciliation form."
 msgstr ""
 
 #: erpnext/stock/doctype/item/item.py:1884
@@ -41897,32 +41009,12 @@ msgstr ""
 msgid "Ordered {0} times, last on {1}"
 msgstr ""
 
-#: erpnext/selling/doctype/party_specific_item/party_specific_item.py:278
-#, python-brace-format
-msgid "Ordered once, on {0}"
-msgstr ""
-
-#: erpnext/selling/doctype/party_specific_item/party_specific_item.py:279
-#, python-brace-format
-msgid "Ordered {0} times, last on {1}"
-msgstr ""
-
 #: erpnext/buying/doctype/supplier/supplier_dashboard.py:11
 #: erpnext/public/js/party_items.js:244
 #: erpnext/selling/doctype/customer/customer_dashboard.py:20
 #: erpnext/selling/doctype/sales_order/sales_order.py:1201
 #: erpnext/setup/doctype/company/company_dashboard.py:23
 msgid "Orders"
-msgstr ""
-
-#. Label of a number card in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:50
-msgid "Orders to Bill"
-msgstr ""
-
-#. Label of a number card in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:46
-msgid "Orders to Deliver"
 msgstr ""
 
 #. Label of a number card in the Home Workspace
@@ -42311,27 +41403,6 @@ msgstr "A hitelkeret {0} összeggel túllépve"
 msgid "Over estimate"
 msgstr ""
 
-#: islands/src/project_costing/accounts.js:9
-msgid "Over budget"
-msgstr ""
-
-#: islands/src/project_costing/accounts.js:8
-msgid "Over budget to date"
-msgstr ""
-
-#: islands/src/project_costing/components/EstimateCard.vue:42
-msgid "Over by"
-msgstr ""
-
-#: erpnext/public/js/customer_overview.js:204
-#, python-brace-format
-msgid "Over credit limit by {0}"
-msgstr "A hitelkeret {0} összeggel túllépve"
-
-#: islands/src/project_costing/components/EstimateCard.vue:23
-msgid "Over estimate"
-msgstr ""
-
 #: erpnext/controllers/status_updater.py:578
 #, python-brace-format
 msgid "Overbilling of {0} {1} ignored for item {2} because you have {3} role."
@@ -42420,11 +41491,6 @@ msgstr ""
 msgid "Overdue Sales Invoices"
 msgstr ""
 
-#. Label of a quick_list in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:96
-msgid "Overdue Sales Invoices"
-msgstr ""
-
 #: erpnext/projects/report/project_summary/project_summary.py:151
 msgid "Overdue Tasks"
 msgstr ""
@@ -42487,18 +41553,6 @@ msgstr ""
 #: erpnext/buying/doctype/supplier/supplier.json:368
 msgid "Override the default payable / advance accounts on a per-company basis. Leave blank to use each company's defaults from Company settings."
 msgstr ""
-
-#. Label of the overview_dashboard (Vue Component) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:95
-msgid "Overview Dashboard"
-msgstr ""
-
-#. Label of the overview_html (HTML) field in DocType 'Supplier'
-#. Label of the overview_html (HTML) field in DocType 'Customer'
-#: erpnext/buying/doctype/supplier/supplier.json:107
-#: erpnext/selling/doctype/customer/customer.json:126
-msgid "Overview HTML"
-msgstr "Áttekintés HTML"
 
 #. Label of the overview_dashboard (Vue Component) field in DocType 'Project'
 #: erpnext/projects/doctype/project/project.json:95
@@ -43137,11 +42191,6 @@ msgstr ""
 msgid "Paid {0} of {1} invoiced · {2}%"
 msgstr ""
 
-#: erpnext/public/js/supplier_overview.js:119
-#, python-brace-format
-msgid "Paid {0} of {1} invoiced · {2}%"
-msgstr ""
-
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Pair"
@@ -43240,14 +42289,6 @@ msgstr ""
 #. Label of the parent_department (Link) field in DocType 'Department'
 #: erpnext/setup/doctype/department/department.json:38
 msgid "Parent Department"
-msgstr ""
-
-#: erpnext/setup/doctype/department/department.py:55
-msgid "Parent Department must be a group"
-msgstr ""
-
-#: erpnext/setup/doctype/department/department.py:57
-msgid "Parent Department must belong to the same company"
 msgstr ""
 
 #: erpnext/setup/doctype/department/department.py:55
@@ -43545,10 +42586,6 @@ msgstr ""
 #. Option for the 'Status' (Select) field in DocType 'Stock Reservation Entry'
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json:176
 msgid "Partially Used"
-msgstr ""
-
-#: erpnext/accounts/report/day_book/day_book.py:123
-msgid "Particulars"
 msgstr ""
 
 #: erpnext/accounts/report/day_book/day_book.py:123
@@ -43872,13 +42909,6 @@ msgstr ""
 msgid "Party Specific Items HTML"
 msgstr ""
 
-#. Label of the party_specific_items_html (HTML) field in DocType 'Supplier'
-#. Label of the party_specific_items_html (HTML) field in DocType 'Customer'
-#: erpnext/buying/doctype/supplier/supplier.json:491
-#: erpnext/selling/doctype/customer/customer.json:796
-msgid "Party Specific Items HTML"
-msgstr ""
-
 #. Label of the party_type (Link) field in DocType 'Bank Account'
 #. Label of the party_type (Link) field in DocType 'Bank Transaction'
 #. Label of the party_type (Link) field in DocType 'Bank Transaction Rule'
@@ -44134,10 +43164,6 @@ msgstr ""
 #: erpnext/setup/doctype/email_digest/email_digest.json:164
 #: erpnext/workspace_sidebar/invoicing.json:110
 msgid "Payables"
-msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:148
-msgid "Payables Ageing"
 msgstr ""
 
 #: erpnext/public/js/supplier_overview.js:148
@@ -44878,16 +43904,6 @@ msgstr ""
 msgid "Payments Received"
 msgstr ""
 
-#. Label of a number card in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:42
-msgid "Payments Made"
-msgstr ""
-
-#. Label of a number card in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:34
-msgid "Payments Received"
-msgstr ""
-
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.js:342
 msgid "Payments could not be updated."
 msgstr ""
@@ -44959,15 +43975,6 @@ msgstr "Függő számlázás"
 msgid "Pending Delivery"
 msgstr "Függő szállítás"
 
-#: erpnext/public/js/customer_overview.js:313
-#: erpnext/public/js/supplier_overview.js:237
-msgid "Pending Billing"
-msgstr "Függő számlázás"
-
-#: erpnext/public/js/customer_overview.js:300
-msgid "Pending Delivery"
-msgstr "Függő szállítás"
-
 #. Label of the pending_qty (Float) field in DocType 'Production Plan Item'
 #. Label of the pending_qty (Float) field in DocType 'Work Order Operation'
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:350
@@ -45001,10 +44008,6 @@ msgstr ""
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:64
 msgid "Pending Quantity cannot be less than 0"
-msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:224
-msgid "Pending Receipt"
 msgstr ""
 
 #: erpnext/public/js/supplier_overview.js:224
@@ -45797,10 +44800,6 @@ msgstr ""
 
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1083
 msgid "Planned Work Order"
-msgstr ""
-
-#: islands/src/project_overview/components/ProgressChart.vue:61
-msgid "Planned by Expected End Date"
 msgstr ""
 
 #: islands/src/project_overview/components/ProgressChart.vue:61
@@ -46980,11 +45979,6 @@ msgstr "Kérjük, állítsa be a Fixed Asset Account értéket ebben: {}, ehhez:
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:24
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:35
 msgid "Please set Root Type"
-msgstr ""
-
-#: erpnext/stock/serial_batch_bundle.py:1610
-#, python-brace-format
-msgid "Please set Serial No Series in the item {0} or create Serial and Batch Bundle manually."
 msgstr ""
 
 #: erpnext/stock/serial_batch_bundle.py:1610
@@ -49233,15 +48227,6 @@ msgstr ""
 msgid "Progress, deadlines, workload and costs for this project will show up here once tasks are added."
 msgstr ""
 
-#. Label of the monitor_progress_tab (Tab Break) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:523
-msgid "Progress updates"
-msgstr ""
-
-#: islands/src/project_overview/ProjectOverview.vue:103
-msgid "Progress, deadlines, workload and costs for this project will show up here once tasks are added."
-msgstr ""
-
 #. Description of the Onboarding Step 'Track progress and costs'
 #. Description of a report in the Onboarding Step 'Track progress and costs'
 #: erpnext/projects/onboarding_step/view_project_summary/view_project_summary.json:5
@@ -49372,10 +48357,6 @@ msgstr ""
 
 #: erpnext/config/projects.py:20
 msgid "Project activity / task."
-msgstr ""
-
-#: islands/src/project_costing/ProjectCosting.vue:34
-msgid "Project cost"
 msgstr ""
 
 #: islands/src/project_costing/ProjectCosting.vue:34
@@ -50370,10 +49351,6 @@ msgstr ""
 msgid "Purchase order"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:854
-msgid "Purchase order"
-msgstr ""
-
 #: erpnext/utilities/activation.py:105
 msgid "Purchase orders help you plan and follow up on your purchases"
 msgstr ""
@@ -50387,25 +49364,6 @@ msgstr ""
 #: erpnext/regional/report/vat_audit_report/vat_audit_report.py:161
 #: islands/src/project_costing/costing.js:16
 msgid "Purchases"
-msgstr ""
-
-#. Label of a number card in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:38
-msgid "Purchases Billed"
-msgstr ""
-
-#. Label of a number card in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:58
-msgid "Purchases to Bill"
-msgstr ""
-
-#. Label of a number card in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:54
-msgid "Purchases to Receive"
-msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:124
-msgid "Purchases vs Payments"
 msgstr ""
 
 #. Label of a number card in the Home Workspace
@@ -51457,6 +50415,10 @@ msgstr "Mennyiség megadása kötelező"
 msgid "Quantity must be greater than zero"
 msgstr ""
 
+#: erpnext/stock/doctype/item/item.py:1649
+msgid "Quantity must be greater than zero."
+msgstr ""
+
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1201
 #: erpnext/manufacturing/doctype/work_order/work_order.py:4073
 #: erpnext/stock/doctype/item/item.py:1897
@@ -51669,14 +50631,6 @@ msgstr ""
 #: erpnext/utilities/activation.py:89
 msgid "Quotations are proposals, bids you have sent to your customers"
 msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:38
-msgid "Quotations, orders, bills and payments for this supplier will show up here."
-msgstr ""
-
-#: erpnext/public/js/customer_overview.js:38
-msgid "Quotations, orders, invoices and payments for this customer will show up here."
-msgstr "Az ehhez a vevőhöz tartozó árajánlatok, rendelések, számlák és fizetések itt fognak megjelenni."
 
 #: erpnext/public/js/supplier_overview.js:38
 msgid "Quotations, orders, bills and payments for this supplier will show up here."
@@ -52690,10 +51644,6 @@ msgstr ""
 msgid "Received late"
 msgstr ""
 
-#: erpnext/public/js/supplier_overview.js:191
-msgid "Received late"
-msgstr ""
-
 #. Label of the receiver_list (Code) field in DocType 'SMS Center'
 #: erpnext/selling/doctype/sms_center/sms_center.json:77
 msgid "Receiver List"
@@ -52758,24 +51708,6 @@ msgstr ""
 #: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:298
 msgid "Reconcile the Bank Transaction"
 msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:7
-msgid "Reconcile with 1 unpaid bill"
-msgstr ""
-
-#: erpnext/public/js/customer_overview.js:7
-msgid "Reconcile with 1 unpaid invoice"
-msgstr "Egyeztetés 1 kifizetetlen számlával"
-
-#: erpnext/public/js/supplier_overview.js:7
-#, python-brace-format
-msgid "Reconcile with {0} unpaid bills"
-msgstr ""
-
-#: erpnext/public/js/customer_overview.js:7
-#, python-brace-format
-msgid "Reconcile with {0} unpaid invoices"
-msgstr "Egyeztetés {0} kifizetetlen számlával"
 
 #: erpnext/public/js/supplier_overview.js:7
 msgid "Reconcile with 1 unpaid bill"
@@ -52996,10 +51928,6 @@ msgstr ""
 
 #: erpnext/regional/united_arab_emirates/utils.py:195
 msgid "Recoverable Standard Rated expenses should not be set when Reverse Charge Applicable is Y"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:46
-msgid "Recovered before cancelling"
 msgstr ""
 
 #: islands/src/project_costing/kpis.js:46
@@ -53538,18 +52466,8 @@ msgstr ""
 msgid "Remove {0} from {1}?"
 msgstr ""
 
-#: erpnext/public/js/party_items.js:196
-#, python-brace-format
-msgid "Remove {0} from {1}?"
-msgstr ""
-
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:665
 msgid "Removed items with no change in quantity or value."
-msgstr ""
-
-#: erpnext/public/js/party_items.js:198
-#, python-brace-format
-msgid "Removed {0} from {1}"
 msgstr ""
 
 #: erpnext/public/js/party_items.js:198
@@ -56795,6 +55713,10 @@ msgstr ""
 msgid "Row #{0}: Work Order exists against full or partial quantity of Item {1}"
 msgstr ""
 
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:500
+msgid "Row #{0}: You cannot add positive quantities in a return invoice. Please remove item {1} to complete the return."
+msgstr ""
+
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1354
 #, python-brace-format
 msgid "Row #{0}: Work Order {1} does not allow alternative items"
@@ -58278,11 +57200,6 @@ msgstr ""
 msgid "Sales Invoiced"
 msgstr ""
 
-#. Label of a number card in the Home Workspace
-#: erpnext/setup/workspace/home/home.json:30
-msgid "Sales Invoiced"
-msgstr ""
-
 #. Label of the sales_monthly_history (Small Text) field in DocType 'Company'
 #: erpnext/setup/doctype/company/company.json:222
 msgid "Sales Monthly History"
@@ -58680,10 +57597,6 @@ msgstr ""
 msgid "Sales Period"
 msgstr "Értékesítési időszak"
 
-#: erpnext/public/js/customer_overview.js:32
-msgid "Sales Period"
-msgstr "Értékesítési időszak"
-
 #. Option for the 'Select Customers By' (Select) field in DocType 'Process
 #. Statement Of Accounts'
 #. Label of the sales_person (Link) field in DocType 'Process Statement Of
@@ -58960,11 +57873,6 @@ msgstr ""
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:284
 msgid "Sales orders are not available for production"
-msgstr ""
-
-#: islands/src/project_costing/components/BillingCard.vue:96
-#, python-brace-format
-msgid "Sales orders · {0}"
 msgstr ""
 
 #: islands/src/project_costing/components/BillingCard.vue:96
@@ -59303,10 +58211,6 @@ msgstr ""
 #: erpnext/buying/doctype/supplier_scorecard_scoring_criteria/supplier_scorecard_scoring_criteria.json:32
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.js:192
 msgid "Score"
-msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:178
-msgid "Scorecard"
 msgstr ""
 
 #: erpnext/public/js/supplier_overview.js:178
@@ -59776,11 +58680,6 @@ msgstr ""
 msgid "Select a Company field for DocType {0}"
 msgstr ""
 
-#: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:220
-#, python-brace-format
-msgid "Select a Company field for DocType {0}"
-msgstr ""
-
 #: erpnext/setup/doctype/employee/employee.js:155
 msgid "Select a Company this Employee belongs to."
 msgstr ""
@@ -60003,10 +58902,6 @@ msgstr ""
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:141
 msgid "Selected Print Format does not exist."
-msgstr ""
-
-#: erpnext/stock/doctype/pick_list/pick_list.py:387
-msgid "Selected Qty Does Not Match Picked Qty"
 msgstr ""
 
 #: erpnext/stock/doctype/pick_list/pick_list.py:387
@@ -60422,10 +59317,6 @@ msgstr ""
 msgid "Serial No Exists In Future Transaction(s)"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1168
-msgid "Serial No Exists In Future Transaction(s)"
-msgstr ""
-
 #. Name of a report
 #. Label of a Link in the Stock Workspace
 #. Label of a Workspace Sidebar Item
@@ -60496,11 +59387,6 @@ msgstr ""
 msgid "Serial No and Batch No are not allowed for Item {0}"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:370
-#, python-brace-format
-msgid "Serial No and Batch No are not allowed for Item {0}"
-msgstr ""
-
 #: erpnext/stock/doctype/stock_settings/stock_settings.js:74
 msgid "Serial No and Batch Selector cannot be use when Use Serial / Batch Fields is enabled."
 msgstr "A Serial No and Batch Selector nem használható, amikor a Use Serial / Batch Fields engedélyezve van."
@@ -60535,11 +59421,6 @@ msgstr ""
 #: erpnext/public/js/utils/barcode_scanner.js:353
 #, python-brace-format
 msgid "Serial No {0} already scanned"
-msgstr ""
-
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1518
-#, python-brace-format
-msgid "Serial No {0} does not belong to Batch No {1}"
 msgstr ""
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1518
@@ -60681,11 +59562,6 @@ msgstr ""
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:399
 #, python-brace-format
 msgid "Serial Nos {0} are already Delivered. You cannot use them again in Manufacture / Repack entry."
-msgstr ""
-
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1531
-#, python-brace-format
-msgid "Serial Nos {0} does not belong to Item {1}"
 msgstr ""
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1531
@@ -61128,11 +60004,6 @@ msgstr ""
 msgid "Set Credit Limit"
 msgstr "Hitelkeret beállítása"
 
-#: erpnext/public/js/customer_overview.js:218
-#: erpnext/public/js/customer_overview.js:245
-msgid "Set Credit Limit"
-msgstr "Hitelkeret beállítása"
-
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:202
 msgid "Set Default Supplier"
 msgstr ""
@@ -61362,12 +60233,6 @@ msgstr ""
 msgid "Set estimate"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:722
-#: islands/src/project_costing/ProjectCosting.vue:160
-#: islands/src/project_costing/components/EstimateCard.vue:73
-msgid "Set estimate"
-msgstr ""
-
 #. Description of the 'Fetch Value From' (Select) field in DocType 'Inventory
 #. Dimension'
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.json:141
@@ -61379,11 +60244,6 @@ msgstr ""
 #: erpnext/selling/doctype/selling_settings/selling_settings.json:321
 msgid "Set incoming rate as zero for expired Batch"
 msgstr ""
-
-#: erpnext/public/js/customer_overview.js:214
-#, python-brace-format
-msgid "Set one for {0} to check new orders and invoices against it."
-msgstr "Állítson be egyet a(z) {0} számára, hogy az új rendeléseket és számlákat ehhez képest ellenőrizhesse."
 
 #: erpnext/public/js/customer_overview.js:214
 #, python-brace-format
@@ -61433,11 +60293,6 @@ msgstr ""
 #. Settings'
 #: erpnext/support/doctype/support_settings/support_settings.json:41
 msgid "Set this value to 0 to disable the feature."
-msgstr ""
-
-#: erpnext/projects/doctype/project/costing/project_budgets.py:154
-#, python-brace-format
-msgid "Set up a Fiscal Year for {0} first"
 msgstr ""
 
 #: erpnext/projects/doctype/project/costing/project_budgets.py:154
@@ -62401,10 +61256,6 @@ msgstr ""
 msgid "Since the stock reconciliation exists for future dates, cancel it first. For Serial/Batch, if you want to make a backdated transaction, avoid using stock reconciliation. For more details about the transaction, please refer to the list below."
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1173
-msgid "Since the stock reconciliation exists for future dates, cancel it first. For Serial/Batch, if you want to make a backdated transaction, avoid using stock reconciliation. For more details about the transaction, please refer to the list below."
-msgstr ""
-
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:985
 #, python-brace-format
 msgid "Since there is a process loss of {0} units for the finished good {1}, you should reduce the quantity by {0} units for the finished good {1} in the Items Table."
@@ -62532,10 +61383,6 @@ msgstr ""
 
 #: erpnext/controllers/accounts_controller.py:5287
 msgid "Some required Company details are missing. You don't have permission to update them. Please contact your System Manager."
-msgstr ""
-
-#: islands/src/project_costing/ProjectCosting.vue:192
-msgid "Some sections could not be calculated. The error is in the Error Log."
 msgstr ""
 
 #: islands/src/project_costing/ProjectCosting.vue:192
@@ -63117,11 +61964,6 @@ msgstr ""
 
 #: erpnext/public/js/bulk_transaction_processing.js:29
 msgid "Starting a background job to create {0} {1}"
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:496
-#, python-brace-format
-msgid "Started {0}"
 msgstr ""
 
 #: erpnext/projects/doctype/project/project.js:496
@@ -63797,7 +62639,7 @@ msgstr ""
 #. Label of a Card Break in the Stock Workspace
 #: erpnext/stock/workspace/stock/stock.json:24
 msgid "Stock Reports"
-msgstr "Készlet jelentések"
+msgstr ""
 
 #: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py:288
 msgid "Stock Reposting Ongoing"
@@ -64232,11 +63074,6 @@ msgstr ""
 msgid "Stock cannot exist for Item {0} since it has variants"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:358
-#, python-brace-format
-msgid "Stock cannot exist for Item {0} since it has variants"
-msgstr ""
-
 #: erpnext/stock/doctype/warehouse/warehouse.py:259
 msgid "Stock entries exist with the old account. Changing the account may lead to a mismatch between the warehouse closing balance and the account closing balance. The overall closing balance will still match, but not for the specific account."
 msgstr ""
@@ -64327,28 +63164,8 @@ msgstr ""
 msgid "Stop it"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:842
-msgid "Stop it"
-msgstr ""
-
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1539
 msgid "Stopped Work Order cannot be cancelled, Unstop it first to cancel"
-msgstr ""
-
-#: erpnext/projects/doctype/project/costing/budgets.py:64
-msgid "Stops on expenses"
-msgstr ""
-
-#: erpnext/projects/doctype/project/costing/budgets.py:62
-msgid "Stops on orders"
-msgstr ""
-
-#: erpnext/projects/doctype/project/costing/budgets.py:63
-msgid "Stops on requests"
-msgstr ""
-
-#: erpnext/projects/doctype/project/costing/budgets.py:65
-msgid "Stops on total spend"
 msgstr ""
 
 #: erpnext/projects/doctype/project/costing/budgets.py:64
@@ -64811,6 +63628,14 @@ msgstr ""
 msgid "Submit Journal entries"
 msgstr ""
 
+#: erpnext/public/js/shop_floor/shop_floor.js:1380
+msgid "Submit focused job card"
+msgstr ""
+
+#: erpnext/public/js/shop_floor/shop_floor.js:1062
+msgid "Submit job card {0}? This finalizes the job card."
+msgstr ""
+
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1463
 #, python-brace-format
 msgid "Submit Subcontracting Receipt {0} before making a Purchase Receipt"
@@ -64839,14 +63664,6 @@ msgstr ""
 #: erpnext/public/js/shop_floor/shop_floor.js:855
 #: erpnext/public/js/shop_floor/shop_floor.js:1067
 msgid "Submitting job card..."
-msgstr ""
-
-#: erpnext/buying/doctype/supplier/supplier.js:196
-msgid "Submitted purchase orders that include this item"
-msgstr ""
-
-#: erpnext/selling/doctype/customer/customer.js:263
-msgid "Submitted sales orders that include this item"
 msgstr ""
 
 #: erpnext/buying/doctype/supplier/supplier.js:196
@@ -65721,7 +64538,7 @@ msgstr ""
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:356
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:425
 msgid "Supply"
-msgstr "Kínálat"
+msgstr ""
 
 #. Name of a report
 #: erpnext/support/report/support_hour_distribution/support_hour_distribution.json:17
@@ -66060,6 +64877,11 @@ msgstr "A Finished Good Target Warehouse értékének meg kell egyeznie a Subcon
 msgid "Target Warehouse is required before Submit"
 msgstr ""
 
+#: erpnext/stock/doctype/stock_entry/services/material_receipt_issue.py:25
+#: erpnext/stock/doctype/stock_entry/services/material_transfer.py:21
+msgid "Target Warehouse is required for item {0}"
+msgstr ""
+
 #: erpnext/controllers/selling_controller.py:1062
 msgid "Target Warehouse is set for some items but the customer is not an internal customer."
 msgstr ""
@@ -66115,10 +64937,6 @@ msgstr ""
 msgid "Task List"
 msgstr ""
 
-#: islands/src/project_overview/components/AttentionList.vue:86
-msgid "Task List"
-msgstr ""
-
 #. Name of a Kanban board for Task
 #: erpnext/projects/doctype/task/kanban_board/task_status.json:229
 msgid "Task Status"
@@ -66127,10 +64945,6 @@ msgstr "Feladat állapota"
 #. Option for the '% Complete Method' (Select) field in DocType 'Project'
 #: erpnext/projects/doctype/project/project.json:149
 msgid "Task Weight"
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:527
-msgid "Task updated"
 msgstr ""
 
 #: erpnext/projects/doctype/project/project.js:527
@@ -66161,27 +64975,8 @@ msgstr ""
 msgid "Tasks Delivered"
 msgstr ""
 
-#: islands/src/project_overview/components/StatCards.vue:23
-#: islands/src/project_overview/components/StatCards.vue:24
-msgid "Tasks Delivered"
-msgstr ""
-
 #: erpnext/projects/report/project_summary/project_summary.py:81
 msgid "Tasks Overdue"
-msgstr ""
-
-#: islands/src/project_overview/components/TaskDonut.vue:53
-msgid "Tasks by Outcome"
-msgstr ""
-
-#: islands/src/project_overview/ProjectOverview.vue:63
-#: islands/src/project_overview/components/TaskDonut.vue:53
-msgid "Tasks by Status"
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.py:837
-#, python-brace-format
-msgid "Tasks cannot be sorted by {0} {1}"
 msgstr ""
 
 #: islands/src/project_overview/components/TaskDonut.vue:53
@@ -67065,30 +65860,6 @@ msgstr ""
 msgid "Terms and Conditions {0} is not applicable to {1}"
 msgstr ""
 
-#: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py:161
-msgid "Terms and Conditions queries require dictionary filters"
-msgstr ""
-
-#: erpnext/controllers/accounts_controller.py:943
-#, python-brace-format
-msgid "Terms and Conditions {0} could not be rendered due to missing permissions."
-msgstr ""
-
-#: erpnext/controllers/accounts_controller.py:926
-#, python-brace-format
-msgid "Terms and Conditions {0} could not be rendered: {1}"
-msgstr ""
-
-#: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py:192
-#, python-brace-format
-msgid "Terms and Conditions {0} is disabled"
-msgstr ""
-
-#: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py:195
-#, python-brace-format
-msgid "Terms and Conditions {0} is not applicable to {1}"
-msgstr ""
-
 #. Label of the territory (Link) field in DocType 'POS Invoice'
 #. Option for the 'Applicable For' (Select) field in DocType 'Pricing Rule'
 #. Label of the territory (Link) field in DocType 'Pricing Rule'
@@ -67358,6 +66129,10 @@ msgstr ""
 msgid "The Pick List having Stock Reservation Entries cannot be updated. If you need to make changes, we recommend canceling the existing Stock Reservation Entries before updating the Pick List."
 msgstr ""
 
+#: erpnext/stock/doctype/stock_entry/services/manufacturing.py:128
+msgid "The Process Loss Qty has been reset as per the Job Card's Process Loss Qty"
+msgstr ""
+
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:3891
 msgid "The Process Loss Qty has reset as per job cards Process Loss Qty"
 msgstr "A Process Loss Qty visszaállt a job cards Process Loss Qty értéke alapján"
@@ -67400,11 +66175,6 @@ msgstr ""
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:3225
 #, python-brace-format
 msgid "The Serial No {0} is reserved against the {1} {2} and cannot be used for any other transaction."
-msgstr ""
-
-#: erpnext/stock/serial_batch_bundle.py:471
-#, python-brace-format
-msgid "The Serial and Batch Bundle {0} does not belong to Item {1} or Warehouse {2} or {3} no {4}"
 msgstr ""
 
 #: erpnext/stock/serial_batch_bundle.py:471
@@ -67942,11 +66712,6 @@ msgstr ""
 msgid "The periods add up to {0}, but the budget is {1}"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:871
-#, python-brace-format
-msgid "The periods add up to {0}, but the budget is {1}"
-msgstr ""
-
 #. Description of a DocType
 #: erpnext/stock/doctype/item_price/item_price.json:6
 msgid "The price of an item in a price list."
@@ -68308,6 +67073,10 @@ msgstr ""
 #: erpnext/controllers/sales_and_purchase_return.py:56
 #, python-brace-format
 msgid "The {0} {1} does not match with the {0} {2} in the {3} {4}"
+msgstr ""
+
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1780
+msgid "The {0} {1} is in submitted state, please cancel it first"
 msgstr ""
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1311
@@ -69038,10 +67807,6 @@ msgstr ""
 msgid "Time logs cannot be changed when a Timesheet is cancelled."
 msgstr ""
 
-#: erpnext/projects/doctype/timesheet/timesheet.py:175
-msgid "Time logs cannot be changed when a Timesheet is cancelled."
-msgstr ""
-
 #: erpnext/crm/doctype/appointment/appointment.py:163
 msgid "Time slot is not available"
 msgstr ""
@@ -69129,14 +67894,6 @@ msgstr ""
 #: erpnext/projects/doctype/timesheet/timesheet.py:744
 #: erpnext/templates/pages/projects.html:60
 msgid "Timesheets"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:141
-msgid "Timesheets + purchases + materials"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:140
-msgid "Timesheets + purchases + materials + expense claims"
 msgstr ""
 
 #: islands/src/project_costing/kpis.js:141
@@ -69564,11 +68321,6 @@ msgstr ""
 msgid "To time"
 msgstr ""
 
-#. Label of the to_time (Time) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:435
-msgid "To time"
-msgstr ""
-
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:106
 #: erpnext/assets/report/fixed_asset_register/fixed_asset_register.py:270
 msgid "To use a different finance book, please uncheck 'Include Default FB Assets'"
@@ -69826,24 +68578,14 @@ msgstr ""
 msgid "Total Billable amount (via Timesheet)"
 msgstr ""
 
-#. Label of the total_billable_amount (Currency) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:354
-msgid "Total Billable amount (via Timesheet)"
-msgstr ""
-
 #. Label of the total_billed_amount (Currency) field in DocType 'Timesheet'
 #: erpnext/projects/doctype/timesheet/timesheet.json:228
 msgid "Total Billed Amount"
-msgstr "Összesen kiszámlázott összeg"
+msgstr ""
 
 #. Label of the total_billed_hours (Float) field in DocType 'Timesheet'
 #: erpnext/projects/doctype/timesheet/timesheet.json:198
 msgid "Total Billed Hours"
-msgstr ""
-
-#. Label of the total_billed_amount (Currency) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:360
-msgid "Total Billed amount (via Sales Invoice)"
 msgstr ""
 
 #. Label of the total_billed_amount (Currency) field in DocType 'Project'
@@ -70565,12 +69307,6 @@ msgstr ""
 msgid "Total cost"
 msgstr ""
 
-#: islands/src/project_costing/components/CostBreakdown.vue:58
-#: islands/src/project_costing/components/CostBreakdown.vue:73
-#: islands/src/project_costing/components/MonthlyTable.vue:42
-msgid "Total cost"
-msgstr ""
-
 #: erpnext/selling/doctype/sales_order/sales_order.py:1069
 msgid "Total delivery schedule quantity cannot be greater than the item quantity"
 msgstr ""
@@ -70583,10 +69319,6 @@ msgstr ""
 #: erpnext/accounts/doctype/budget/budget.py:371
 #, python-brace-format
 msgid "Total distribution percent must equal 100 (currently {0})"
-msgstr ""
-
-#: islands/src/project_costing/components/AccountTable.vue:94
-msgid "Total expense"
 msgstr ""
 
 #: islands/src/project_costing/components/AccountTable.vue:94
@@ -70620,11 +69352,6 @@ msgstr ""
 
 #: erpnext/selling/doctype/sales_order/sales_order.js:711
 msgid "Total quantity in delivery schedule cannot be greater than the item quantity"
-msgstr ""
-
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1295
-#, python-brace-format
-msgid "Total quantity {0} in the Serial and Batch Bundle {1} does not match with the quantity {2} for the Item {3} in the {4} # {5}"
 msgstr ""
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1295
@@ -70732,10 +69459,6 @@ msgstr ""
 msgid "Track only"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.js:844
-msgid "Track only"
-msgstr ""
-
 #. Title of an Onboarding Step
 #: erpnext/projects/onboarding_step/view_project_summary/view_project_summary.json:23
 msgid "Track progress and costs"
@@ -70771,10 +69494,6 @@ msgstr ""
 #. Label of the tracking_url (Small Text) field in DocType 'Shipment'
 #: erpnext/stock/doctype/shipment/shipment.json:360
 msgid "Tracking URL"
-msgstr ""
-
-#: erpnext/projects/doctype/project/costing/budgets.py:60
-msgid "Tracks only"
 msgstr ""
 
 #: erpnext/projects/doctype/project/costing/budgets.py:60
@@ -71103,6 +69822,10 @@ msgstr ""
 #. Option for the 'Purpose' (Select) field in DocType 'Asset Movement'
 #: erpnext/assets/doctype/asset_movement/asset_movement.json:39
 msgid "Transfer and Issue"
+msgstr ""
+
+#: erpnext/public/js/shop_floor/shop_floor.js:1379
+msgid "Transfer materials"
 msgstr ""
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1267
@@ -71759,17 +70482,9 @@ msgstr ""
 msgid "Unbilled"
 msgstr ""
 
-#: islands/src/project_overview/components/StatCards.vue:104
-msgid "Unbilled"
-msgstr ""
-
 #: erpnext/accounts/doctype/budget/budget.py:648
 msgid "Unbilled Orders"
 msgstr ""
-
-#: erpnext/public/js/customer_overview.js:194
-msgid "Unbilled orders"
-msgstr "Nem számlázott rendelések"
 
 #: erpnext/public/js/customer_overview.js:194
 msgid "Unbilled orders"
@@ -71838,7 +70553,7 @@ msgstr ""
 #: banking/src/components/features/ActionLog/ActionLogDialogBody.tsx:378
 #, python-brace-format
 msgid "Undo {}?"
-msgstr "Visszavonja: {}?"
+msgstr ""
 
 #. Option for the 'Fulfilment Status' (Select) field in DocType 'Contract'
 #: erpnext/crm/doctype/contract/contract.json:101
@@ -71873,11 +70588,6 @@ msgstr ""
 #: erpnext/stock/doctype/item/item.py:529
 #, python-brace-format
 msgid "Unit of Measure {0} has been entered more than once in Conversion Factor Table"
-msgstr ""
-
-#: erpnext/setup/doctype/uom/uom.py:17
-#, python-brace-format
-msgid "Unit of Measure {0} is disabled."
 msgstr ""
 
 #: erpnext/setup/doctype/uom/uom.py:17
@@ -71937,24 +70647,12 @@ msgstr ""
 msgid "Unpaid Invoices"
 msgstr "Kifizetetlen számlák"
 
-#: erpnext/public/js/customer_overview.js:322
-msgid "Unpaid Invoices"
-msgstr "Kifizetetlen számlák"
-
 #. Option for the 'Status' (Select) field in DocType 'POS Invoice'
 #. Option for the 'Status' (Select) field in DocType 'Sales Invoice'
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json:1344
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json:1663
 msgid "Unpaid and Discounted"
 msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:149
-msgid "Unpaid bills by due date"
-msgstr ""
-
-#: erpnext/public/js/customer_overview.js:144
-msgid "Unpaid invoices by due date"
-msgstr "Kifizetetlen számlák határidő szerint"
 
 #: erpnext/public/js/supplier_overview.js:149
 msgid "Unpaid bills by due date"
@@ -72714,6 +71412,10 @@ msgstr ""
 msgid "User {0} is already assigned to Employee {1}"
 msgstr ""
 
+#: erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py:62
+msgid "User {0} is disabled. Please select valid user/cashier"
+msgstr ""
+
 #: erpnext/setup/doctype/employee/employee.py:326
 #, python-brace-format
 msgid "User {0} is disabled. Only a user who can edit Users can enable it."
@@ -72999,6 +71701,10 @@ msgstr ""
 msgid "Valuation Method cannot be changed to or from 'Standard Cost' for {0} because stock transactions already exist for it."
 msgstr ""
 
+#: erpnext/stock/doctype/item_standard_cost/item_standard_cost.py:62
+msgid "Valuation Method of Item {0} must be set to 'Standard Cost'."
+msgstr ""
+
 #: erpnext/stock/doctype/item/item.py:1284
 #, python-brace-format
 msgid "Valuation Method for Item {0} must be Moving Average because Serial No Wise Valuation is disabled. Enable Serial No Wise Valuation to use FIFO or LIFO."
@@ -73201,10 +71907,6 @@ msgstr "Minden kimenő mozgást az egyes sorozatszámok saját bejövő áron é
 #: erpnext/controllers/item_variant.py:170
 #, python-brace-format
 msgid "Value for Attribute {0} must be within the range of {1} to {2} in the increments of {3} for Item {4}"
-msgstr ""
-
-#: erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.py:28
-msgid "Value must be greater than zero."
 msgstr ""
 
 #: erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.py:28
@@ -73501,10 +72203,6 @@ msgstr ""
 msgid "View Tasks"
 msgstr ""
 
-#: islands/src/project_overview/ProjectOverview.vue:125
-msgid "View Tasks"
-msgstr ""
-
 #: erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.js:8
 msgid "View Type"
 msgstr ""
@@ -73532,29 +72230,9 @@ msgstr ""
 msgid "View as table"
 msgstr ""
 
-#: islands/src/project_costing/components/BillingCard.vue:74
-#, python-brace-format
-msgid "View all {0} sales invoices"
-msgstr ""
-
-#: islands/src/project_costing/components/BillingCard.vue:68
-#, python-brace-format
-msgid "View all {0} sales orders"
-msgstr ""
-
-#: islands/src/project_costing/components/BudgetChart.vue:72
-#: islands/src/project_costing/components/BudgetChart.vue:77
-msgid "View as table"
-msgstr ""
-
 #. Label of the view_attachments (Check) field in DocType 'Project User'
 #: erpnext/projects/doctype/project_user/project_user.json:66
 msgid "View attachments"
-msgstr ""
-
-#: islands/src/project_costing/components/CostTrend.vue:149
-#: islands/src/project_costing/components/CostTrend.vue:154
-msgid "View by month"
 msgstr ""
 
 #: islands/src/project_costing/components/CostTrend.vue:149
@@ -73947,10 +72625,6 @@ msgstr ""
 msgid "Warehouse Mismatch"
 msgstr ""
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:214
-msgid "Warehouse Mismatch"
-msgstr ""
-
 #. Label of the warehouse_name (Data) field in DocType 'Warehouse'
 #: erpnext/stock/doctype/warehouse/warehouse.json:58
 msgid "Warehouse Name"
@@ -74250,22 +72924,6 @@ msgstr ""
 
 #: erpnext/accounts/doctype/financial_report_template/financial_report_validation.py:114
 msgid "Warnings"
-msgstr ""
-
-#: erpnext/projects/doctype/project/costing/budgets.py:68
-msgid "Warns on expenses"
-msgstr ""
-
-#: erpnext/projects/doctype/project/costing/budgets.py:66
-msgid "Warns on orders"
-msgstr ""
-
-#: erpnext/projects/doctype/project/costing/budgets.py:67
-msgid "Warns on requests"
-msgstr ""
-
-#: erpnext/projects/doctype/project/costing/budgets.py:69
-msgid "Warns on total spend"
 msgstr ""
 
 #: erpnext/projects/doctype/project/costing/budgets.py:68
@@ -74672,10 +73330,6 @@ msgstr ""
 #. Description of the 'Block Supplier' (Check) field in DocType 'Supplier'
 #: erpnext/buying/doctype/supplier/supplier.json:321
 msgid "When enabled, transactions with this supplier will be blocked based on the Hold Type below"
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:713
-msgid "When over"
 msgstr ""
 
 #: erpnext/projects/doctype/project/project.js:713
@@ -75669,6 +74323,14 @@ msgstr "Nem szerkesztheti a fő csomópontot."
 msgid "You cannot enable both the settings '{0}' and '{1}'."
 msgstr ""
 
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1447
+msgid "You cannot make any changes to Job Card since Work Order is closed."
+msgstr ""
+
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:167
+msgid "You cannot outward the following {0} as they are either Delivered, Inactive or located in a different warehouse."
+msgstr ""
+
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:175
 #, python-brace-format
 msgid "You cannot outward following {0} as either they are Delivered, Inactive or located in a different warehouse."
@@ -75937,11 +74599,6 @@ msgstr ""
 msgid "after {0} committed"
 msgstr ""
 
-#: islands/src/project_costing/accounts.js:84
-#, python-brace-format
-msgid "after {0} committed"
-msgstr ""
-
 #: erpnext/public/js/sales_order_proforma.js:200
 msgid "amount"
 msgstr "összeg"
@@ -75983,10 +74640,6 @@ msgstr ""
 msgid "by week"
 msgstr ""
 
-#: islands/src/project_overview/components/ProgressChart.vue:60
-msgid "by week"
-msgstr ""
-
 #: erpnext/edi/doctype/code_list/code_list_import.js:91
 #, python-brace-format
 msgid "by {}"
@@ -76013,14 +74666,6 @@ msgstr ""
 #, python-brace-format
 msgid "dated {0}"
 msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:194
-msgid "deliveries"
-msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:194
-msgid "delivery"
-msgstr "szállítás"
 
 #: erpnext/public/js/supplier_overview.js:194
 msgid "deliveries"
@@ -76088,10 +74733,6 @@ msgstr ""
 msgid "expense claims"
 msgstr ""
 
-#: islands/src/project_costing/costing.js:38
-msgid "expense claims"
-msgstr ""
-
 #. Option for the 'Service Provider' (Select) field in DocType 'Currency
 #. Exchange Settings'
 #: erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.json:82
@@ -76116,15 +74757,6 @@ msgstr ""
 
 #: erpnext/projects/doctype/project/project_dashboard.html:13
 msgid "hours"
-msgstr ""
-
-#: islands/src/project_overview/components/OverviewHeader.vue:78
-#, python-brace-format
-msgid "in {0} days"
-msgstr "{0} napon belül"
-
-#: islands/src/project_costing/access.js:9
-msgid "labour cost by person and activity"
 msgstr ""
 
 #: islands/src/project_overview/components/OverviewHeader.vue:78
@@ -76247,12 +74879,6 @@ msgstr ""
 msgid "planned {0}"
 msgstr ""
 
-#: islands/src/project_overview/components/OverviewHeader.vue:48
-#: islands/src/project_overview/components/OverviewHeader.vue:56
-#, python-brace-format
-msgid "planned {0}"
-msgstr ""
-
 #. Description of the 'Product Bundle Item' (Data) field in DocType 'Pick List
 #. Item'
 #: erpnext/stock/doctype/pick_list_item/pick_list_item.json:202
@@ -76263,10 +74889,6 @@ msgstr ""
 #. Settings'
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.json:49
 msgid "production"
-msgstr ""
-
-#: islands/src/project_costing/costing.js:17
-msgid "purchase invoices"
 msgstr ""
 
 #: islands/src/project_costing/costing.js:17
@@ -76288,10 +74910,6 @@ msgstr ""
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:1450
 msgid "received from"
-msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:239
-msgid "received, not billed"
 msgstr ""
 
 #: erpnext/public/js/supplier_overview.js:239
@@ -76335,14 +74953,6 @@ msgstr ""
 msgid "sales orders"
 msgstr ""
 
-#: islands/src/project_costing/access.js:10
-msgid "sales invoices"
-msgstr ""
-
-#: islands/src/project_costing/access.js:11
-msgid "sales orders"
-msgstr ""
-
 #. Option for the 'Plaid Environment' (Select) field in DocType 'Plaid
 #. Settings'
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.json:49
@@ -76365,10 +74975,6 @@ msgstr ""
 #: erpnext/controllers/status_updater.py:582
 msgid "target_ref_field"
 msgstr ""
-
-#: islands/src/project_overview/components/TaskDonut.vue:61
-msgid "tasks"
-msgstr "feladatok"
 
 #: islands/src/project_overview/components/TaskDonut.vue:61
 msgid "tasks"
@@ -76408,14 +75014,6 @@ msgstr "ma"
 msgid "tomorrow"
 msgstr "holnap"
 
-#: islands/src/project_overview/components/OverviewHeader.vue:80
-msgid "today"
-msgstr "ma"
-
-#: islands/src/project_overview/components/OverviewHeader.vue:81
-msgid "tomorrow"
-msgstr "holnap"
-
 #: banking/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:185
 #: banking/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:189
 msgid "transaction"
@@ -76443,10 +75041,6 @@ msgstr ""
 #, python-brace-format
 msgid "updated delivered quantity for item {0} to {1}"
 msgstr ""
-
-#: erpnext/public/js/customer_overview.js:200
-msgid "used"
-msgstr "használt"
 
 #: erpnext/public/js/customer_overview.js:200
 msgid "used"
@@ -76503,16 +75097,6 @@ msgstr ""
 #: erpnext/utilities/transaction_base.py:280
 #, python-brace-format
 msgid "{0} Account: {1} ({2}) must be in either customer billing currency: {3} or Company default currency: {4}"
-msgstr ""
-
-#: erpnext/stock/stock_ledger.py:2267
-#, python-brace-format
-msgid "{0} As the full stock is reserved for other transactions, you're not allowed to consume the stock."
-msgstr ""
-
-#: erpnext/stock/stock_ledger.py:2263
-#, python-brace-format
-msgid "{0} As {1} units are reserved for other sales orders, you are allowed to consume only {2} units."
 msgstr ""
 
 #: erpnext/stock/stock_ledger.py:2267
@@ -76781,21 +75365,6 @@ msgstr ""
 msgid "{0} days late"
 msgstr ""
 
-#: islands/src/project_overview/components/AttentionList.vue:64
-#, python-brace-format
-msgid "{0} days"
-msgstr ""
-
-#: islands/src/project_overview/format.js:34
-#, python-brace-format
-msgid "{0} days early"
-msgstr ""
-
-#: islands/src/project_overview/format.js:33
-#, python-brace-format
-msgid "{0} days late"
-msgstr ""
-
 #: erpnext/public/js/customer_overview.js:10
 #: erpnext/public/js/supplier_overview.js:10
 #, python-brace-format
@@ -76857,21 +75426,6 @@ msgstr ""
 #: erpnext/stock/doctype/item/item.py:598
 #, python-brace-format
 msgid "{0} entered twice {1} in Item Taxes"
-msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:208
-#, python-brace-format
-msgid "{0} expiring this week"
-msgstr ""
-
-#: islands/src/project_costing/kpis.js:73
-#, python-brace-format
-msgid "{0} h have no costing rate"
-msgstr ""
-
-#: erpnext/projects/doctype/project/project.js:507
-#, python-brace-format
-msgid "{0} h logged"
 msgstr ""
 
 #: erpnext/public/js/supplier_overview.js:208
@@ -77317,11 +75871,6 @@ msgstr ""
 msgid "{0} of billable time not invoiced"
 msgstr ""
 
-#: islands/src/project_overview/components/StatCards.vue:101
-#, python-brace-format
-msgid "{0} of billable time not invoiced"
-msgstr ""
-
 #: islands/src/project_costing/kpis.js:124
 #, python-brace-format
 msgid "{0} of billed"
@@ -77424,6 +75973,10 @@ msgstr "{0} ígért dátum után"
 msgid "{0} payment entries can not be filtered by {1}"
 msgstr ""
 
+#: erpnext/public/js/templates/shop_floor_template.html:942
+msgid "{0} pending job cards"
+msgstr ""
+
 #: islands/src/project_overview/components/ProgressChart.vue:92
 #, python-brace-format
 msgid "{0} pts ahead"
@@ -77442,12 +75995,6 @@ msgstr ""
 #: erpnext/accounts/bulk_payment.py:80
 msgid "{0} skipped (see Error Log)"
 msgstr ""
-
-#: erpnext/public/js/customer_overview.js:4
-#: erpnext/public/js/supplier_overview.js:3
-#, python-brace-format
-msgid "{0} quotations"
-msgstr "{0} árajánlat"
 
 #: erpnext/public/js/customer_overview.js:4
 #: erpnext/public/js/supplier_overview.js:3
@@ -77506,11 +76053,6 @@ msgstr ""
 msgid "{0} under the estimate"
 msgstr ""
 
-#: islands/src/project_costing/kpis.js:89
-#, python-brace-format
-msgid "{0} under the estimate"
-msgstr ""
-
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:833
 #, python-brace-format
 msgid "{0} units are reserved for Item {1} in Warehouse {2}, please un-reserve the same to {3} the Stock Reconciliation."
@@ -77546,12 +76088,6 @@ msgstr ""
 #, python-brace-format
 msgid "{0} units of {1} needed in {2} to complete this transaction."
 msgstr ""
-
-#: erpnext/public/js/customer_overview.js:113
-#: erpnext/public/js/supplier_overview.js:78
-#, python-brace-format
-msgid "{0} unpaid"
-msgstr "{0} fizetetlen"
 
 #: erpnext/public/js/customer_overview.js:113
 #: erpnext/public/js/supplier_overview.js:78
@@ -77900,11 +76436,6 @@ msgstr ""
 msgid "{0} · about {1} of labour not counted"
 msgstr ""
 
-#: islands/src/project_costing/kpis.js:75
-#, python-brace-format
-msgid "{0} · about {1} of labour not counted"
-msgstr ""
-
 #: erpnext/projects/doctype/project/project_list.js:6
 #, python-brace-format
 msgid "{0}%"
@@ -77918,11 +76449,6 @@ msgstr ""
 #: erpnext/controllers/website_list_for_contact.py:235
 #, python-brace-format
 msgid "{0}% Delivered"
-msgstr ""
-
-#: islands/src/project_overview/components/OverviewHeader.vue:55
-#, python-brace-format, python-format
-msgid "{0}% complete"
 msgstr ""
 
 #: islands/src/project_overview/components/OverviewHeader.vue:55

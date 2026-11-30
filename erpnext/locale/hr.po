@@ -1298,10 +1298,6 @@ msgstr "Uslov za Pravilo isporuke"
 msgid "A conversion factor already exists between these UOMs."
 msgstr "Faktor konverzije već postoji između ovih mjernih jedinica."
 
-#: erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.py:47
-msgid "A conversion factor already exists between these UOMs."
-msgstr "Faktor konverzije već postoji između ovih mjernih jedinica."
-
 #. Description of the 'Send To Primary Contact' (Check) field in DocType
 #. 'Process Statement Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json:238
@@ -9844,11 +9840,6 @@ msgstr "Brojevi Šarže su uspješno kreirani"
 msgid "Batch Nos {0} does not belong to Item {1}"
 msgstr "Brojevi Šarže {0} ne pripadaju Artiklu {1}"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1544
-#, python-brace-format
-msgid "Batch Nos {0} does not belong to Item {1}"
-msgstr "Brojevi Šarže {0} ne pripadaju Artiklu {1}"
-
 #: erpnext/controllers/sales_and_purchase_return.py:1450
 msgid "Batch Not Available for Return"
 msgstr "Šarža nije dostupna za povrat"
@@ -11566,17 +11557,6 @@ msgstr "Otkažite ili izbrišite unose odgođenih prihoda za Prodajnu Fakturu {0
 msgid "Cancel task {0}?"
 msgstr "Otkaži zadatak {0}?"
 
-#: erpnext/accounts/deferred_revenue.py:386
-#, python-brace-format
-msgid "Cancel or delete the deferred revenue entries for Sales Invoice {0} before cancelling this credit note."
-msgstr "Otkažite ili izbrišite unose odgođenih prihoda za Prodajnu Fakturu {0} prije nego što otkažete ovu Kreditnu Fakturu."
-
-#: erpnext/projects/doctype/project/project.js:333
-#: erpnext/projects/doctype/project/project.js:531
-#, python-brace-format
-msgid "Cancel task {0}?"
-msgstr "Otkaži zadatak {0}?"
-
 #: erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py:202
 msgid "Cancel the Process Period Closing Voucher document to stop processing"
 msgstr "Otkažite Verifikat Zatvaranje Razdoblja Obrade kako biste zaustavili obradu"
@@ -13122,11 +13102,6 @@ msgstr "Kliknite za postavljanje završnog stanja prema izvodu"
 #: banking/src/components/features/BankStatementImporter/RawTableGrid.tsx:137
 msgid "Click to set this as the header row."
 msgstr "Kliknite da ovo postavite kao redak zaglavlja."
-
-#. Option for the 'Lead Type' (Select) field in DocType 'Lead'
-#: erpnext/crm/doctype/lead/lead.json:242
-msgid "Client"
-msgstr "Klijent"
 
 #. Option for the 'Lead Type' (Select) field in DocType 'Lead'
 #: erpnext/crm/doctype/lead/lead.json:242
@@ -16503,11 +16478,6 @@ msgstr "Kreirajte dolaznu transakciju zaliha za artikal."
 #: erpnext/utilities/activation.py:88
 msgid "Create customer quotes"
 msgstr "Kreiraj Ponude Klijenta"
-
-#: islands/src/project_costing/components/BillingCard.vue:130
-#: islands/src/project_costing/components/BillingCard.vue:154
-msgid "Create invoice"
-msgstr "Izradi fakturu"
 
 #: islands/src/project_costing/components/BillingCard.vue:130
 #: islands/src/project_costing/components/BillingCard.vue:154
@@ -23050,11 +23020,6 @@ msgstr "Obavjest o Greškama"
 msgid "Estimate {0}"
 msgstr "Procjena {0}"
 
-#: islands/src/project_costing/components/CostTrend.vue:82
-#, python-brace-format
-msgid "Estimate {0}"
-msgstr "Procjena {0}"
-
 #. Label of the estimated_arrival (Datetime) field in DocType 'Delivery Stop'
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json:147
 msgid "Estimated Arrival"
@@ -27258,11 +27223,6 @@ msgstr "Zdravo,"
 #: erpnext/accounts/doctype/financial_report_row/financial_report_row.json:96
 msgid "Hidden Line (Internal Use Only)"
 msgstr "Skriven redak (samo za internu upotrebu)"
-
-#: islands/src/project_costing/ProjectCosting.vue:195
-#, python-brace-format
-msgid "Hidden by your permissions: {0}."
-msgstr "Skriveno vašim dopuštenjima: {0}."
 
 #: islands/src/project_costing/ProjectCosting.vue:195
 #, python-brace-format
@@ -59292,11 +59252,6 @@ msgstr "Serijski i Šaržni Paket je kreiran"
 msgid "Serial and Batch Bundle not set for item {0} in warehouse {1}"
 msgstr "Serijski i Šaržni Paket nisu postavljeni za artikal {0} u skladištu {1}"
 
-#: erpnext/stock/serial_batch_bundle.py:341
-#, python-brace-format
-msgid "Serial and Batch Bundle not set for item {0} in warehouse {1}"
-msgstr "Serijski i Šaržni Paket nisu postavljeni za artikal {0} u skladištu {1}"
-
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2774
 msgid "Serial and Batch Bundle updated"
 msgstr "Serijski i Šaržni Paket je ažuriran"
@@ -62675,11 +62630,6 @@ msgstr "Zalihe se ne mogu ažurirati za Fakturu Nabave {0} jer je za ovu transak
 msgid "Stock cannot exist for Item {0} since it has variants"
 msgstr "Zaliha ne može postojati za artikal {0} jer ima varijante"
 
-#: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:358
-#, python-brace-format
-msgid "Stock cannot exist for Item {0} since it has variants"
-msgstr "Zaliha ne može postojati za artikal {0} jer ima varijante"
-
 #: erpnext/stock/doctype/warehouse/warehouse.py:259
 msgid "Stock entries exist with the old account. Changing the account may lead to a mismatch between the warehouse closing balance and the account closing balance. The overall closing balance will still match, but not for the specific account."
 msgstr "Unosi zaliha postoje na starom računu. Promjena računa može dovesti do neusklađenosti između završnog stanja skladišta i završnog stanja računa. Ukupno završno stanje će biti usklađeno, ali ne za određeni račun."
@@ -65443,30 +65393,6 @@ msgstr "Uvjeti i Odredbe {0} su onemogućeni"
 msgid "Terms and Conditions {0} is not applicable to {1}"
 msgstr "Uvjeti i Odredbe {0} ne primjenjuju se na {1}"
 
-#: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py:161
-msgid "Terms and Conditions queries require dictionary filters"
-msgstr "Upiti o Uvjetima i Odredbama zahtijevaju filtre rječnika"
-
-#: erpnext/controllers/accounts_controller.py:943
-#, python-brace-format
-msgid "Terms and Conditions {0} could not be rendered due to missing permissions."
-msgstr "Uslovi i Odredbe {0} nisu mogli biti prikazani zbog nedostajućih dozvola."
-
-#: erpnext/controllers/accounts_controller.py:926
-#, python-brace-format
-msgid "Terms and Conditions {0} could not be rendered: {1}"
-msgstr "Uslovi i Odredbe {0} nisu mogli biti prikazani: {1}"
-
-#: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py:192
-#, python-brace-format
-msgid "Terms and Conditions {0} is disabled"
-msgstr "Uvjeti i Odredbe {0} su onemogućeni"
-
-#: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py:195
-#, python-brace-format
-msgid "Terms and Conditions {0} is not applicable to {1}"
-msgstr "Uvjeti i Odredbe {0} ne primjenjuju se na {1}"
-
 #. Label of the territory (Link) field in DocType 'POS Invoice'
 #. Option for the 'Applicable For' (Select) field in DocType 'Pricing Rule'
 #. Label of the territory (Link) field in DocType 'Pricing Rule'
@@ -66301,11 +66227,6 @@ msgstr "Procenat kojim vam je dozvoljeno prenijeti više naspram naručene koli�
 #: erpnext/stock/doctype/item_price/item_price.py:71
 msgid "The price list {0} does not exist or is disabled"
 msgstr "Cjenik {0} ne postoji ili je onemogućen"
-
-#: erpnext/projects/doctype/project/project.js:871
-#, python-brace-format
-msgid "The periods add up to {0}, but the budget is {1}"
-msgstr "Razdoblja se zbrajaju na {0}, ali proračun je {1}"
 
 #: erpnext/projects/doctype/project/project.js:871
 #, python-brace-format
@@ -68861,12 +68782,6 @@ msgstr "Ukupna procentualna dodjela za prodajni tim treba biti 100"
 #: erpnext/selling/doctype/customer/customer.py:219
 msgid "Total contribution percentage should be equal to 100"
 msgstr "Ukupan procenat doprinosa treba da bude jednak 100"
-
-#: islands/src/project_costing/components/CostBreakdown.vue:58
-#: islands/src/project_costing/components/CostBreakdown.vue:73
-#: islands/src/project_costing/components/MonthlyTable.vue:42
-msgid "Total cost"
-msgstr "Ukupni trošak"
 
 #: islands/src/project_costing/components/CostBreakdown.vue:58
 #: islands/src/project_costing/components/CostBreakdown.vue:73
@@ -75111,11 +75026,6 @@ msgstr "{0} je obavezan. Možda zapis o razmjeni valuta nije kreiran za {1} do {
 #, python-brace-format
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}."
 msgstr "{0} je obavezan. Možda zapis o razmjeni valuta nije kreiran za {1} do {2}."
-
-#: erpnext/public/js/customer_overview.js:122
-#, python-brace-format
-msgid "{0} is month to date"
-msgstr "{0} je od početka mjeseca do danas"
 
 #: erpnext/public/js/customer_overview.js:122
 #, python-brace-format

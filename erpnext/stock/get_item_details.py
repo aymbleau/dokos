@@ -197,11 +197,8 @@ def _get_item_details(
 	for_validate = parse_json(for_validate)
 	overwrite_warehouse = parse_json(overwrite_warehouse)
 	item = frappe.get_cached_doc("Item", ctx.item_code)
-	# the supplier portal saves a Supplier Quotation with ignore_permissions
-	is_portal_quotation = (
-		isinstance(doc, Document) and doc.doctype == "Supplier Quotation" and doc.flags.ignore_permissions
-	)
-	if not is_portal_quotation:
+	# @dokos: trusted server-side saves include webshop and payment flows as well as supplier quotations.
+	if not is_privileged_item_details_call(doc):
 		item.check_permission()
 	validate_item_details(ctx, item)
 
@@ -286,6 +283,23 @@ def _get_item_details(
 	if ctx.is_subcontracted:
 		out.bom = ctx.bom or get_default_bom(ctx.item_code)
 
+	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
+
+	# @dokos: honour a version explicitly picked on the row (any submitted version,
+	# not only the active one); otherwise prefill the item's active version so a
+	# freshly added bundle row defaults to it. Stale picks self-heal to the active
+	# version. The flag keeps the version field visible regardless of its value.
+	row_bundle = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.get("product_bundle") or "")
+	out.is_product_bundle = 1 if row_bundle else 0
+	out.product_bundle = row_bundle or None
+
+	# @dokos: merge the return value — get_supplier_cost is @frappe.whitelist, so its argument
+	# type-validation hands it a *copied* dict and in-place mutation would be lost here (#666).
+	# `out` carries no company of its own, so pass the transaction one explicitly: it selects
+	# the internal supplier the line must be valued with in a multi-company setup.
+	out.update(get_supplier_cost(out, company=ctx.company))
+	out.update(get_activity_cost_rate(out, ctx.company))  # @dokos
+	set_unit_cost_price(out)  # @dokos
 	if ctx.doctype == "Material Request":
 		out.rate = ctx.rate or out.price_list_rate
 		out.amount = flt(ctx.qty) * flt(out.rate)
@@ -368,9 +382,17 @@ def lock_source_rate(out: frappe._dict, source_row) -> None:
 
 
 def set_valuation_rate(out: ItemDetails | dict, ctx: ItemDetailsCtx):
-	from erpnext.stock.doctype.packed_item.packed_item import get_component_stock_qty_per_unit
+	from erpnext.stock.doctype.packed_item.packed_item import (
+		get_component_stock_qty_per_unit,
+		get_product_bundle_name,
+	)
 
-	if frappe.db.exists("Product Bundle", {"name": ctx.item_code, "disabled": 0}, cache=True):
+	# @dokos: value the version selected on the row, falling back to the active one
+	bundle_name = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.get("product_bundle") or "")
+	if bundle_name:
+		# @dokos: a bundle parent is not stocked, so its cost is the sum of its components
+		# valued with the same basis. Aggregate every cost basis (not only valuation rate)
+		# so the gross profit works whatever gross_profit_calculation_rule is chosen (#666).
 		valuation_rate = 0.0
 		last_purchase_rate = 0.0
 		product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)
@@ -382,7 +404,7 @@ def set_valuation_rate(out: ItemDetails | dict, ctx: ItemDetailsCtx):
 				_get_valuation_rate(bundle_item.item_code, ctx.company, out.get("warehouse")).get(
 					"valuation_rate"
 				)
-				* get_component_stock_qty_per_unit(bundle_item, None)
+				* stock_qty_per_unit
 			)
 			last_purchase_rate += flt(
 				frappe.get_cached_value("Item", bundle_item.item_code, "last_purchase_rate")
@@ -603,11 +625,15 @@ def update_bin_details(ctx: ItemDetailsCtx, out: ItemDetails, doc):
 	if ctx.doctype == "Material Request" and ctx.material_request_type == "Material Transfer":
 		# Source Warehouse ignores user permissions, so hide only the stock of one the user cannot see
 		is_permitted = erpnext._is_within_user_permissions("Warehouse", ctx.from_warehouse)
-		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse if is_permitted else None))
+		out.update(
+			_get_bin_details(ctx.item_code, ctx.from_warehouse if is_permitted else None)
+		)  # @dokos: see _get_bin_details
 
 	elif out.get("warehouse"):
 		company = ctx.company if needs_company_total_stock(ctx) else None
-		bin_details = _get_bin_details(ctx.item_code, out.warehouse, company, include_child_warehouses=True)
+		bin_details = _get_bin_details(  # @dokos: see _get_bin_details
+			ctx.item_code, out.warehouse, company, include_child_warehouses=True
+		)
 
 		out.update(bin_details)
 
@@ -1221,14 +1247,15 @@ def is_within_valid_range(ctx: ItemDetailsCtx, tax) -> bool:
 
 
 @frappe.whitelist()
-def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = None, as_json=True):
+def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = None, as_json: bool = True):
 	if tax_template:
 		erpnext.require_permission("Item Tax Template", tax_template, "select")
 
 	return _get_item_tax_map(doc=doc, tax_template=tax_template, as_json=as_json)
 
 
-def _get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = None, as_json=True):
+def _get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = None, as_json: bool = True):
+	# @dokos: tax maps carry row metadata in a list, not an account-to-rate dict.
 	doc = parse_json(doc)
 	item_tax_map = []
 	added_tax_accounts = set()
@@ -1641,19 +1668,6 @@ def get_item_price(
 	:param item_code: str, Item Doctype field item_code
 	"""
 	pctx: ItemPriceCtx = frappe._dict(pctx)
-	query, ip = _get_item_price_query(pctx, [item_code], ignore_party, force_batch_no)
-	query = query.select(ip.name, ip.price_list_rate, ip.uom, ip.packing_unit, ip.customer, ip.supplier)
-	query = _order_item_prices(query, ip, pctx)
-	if limit:
-		query = query.limit(limit)
-
-	return query.run(as_dict=True)
-
-
-def get_item_prices_for_stock_uom(pctx: ItemPriceCtx | dict, item_codes: list[str]) -> dict[str, ItemDetails]:
-	"""Return the highest-priority Item Price for each item in its stock UOM."""
-	if not item_codes:
-		return {}
 
 	ip = frappe.qb.DocType("Item Price")
 	query = (
@@ -1825,7 +1839,13 @@ def get_price_list_rate_for(ctx: ItemDetailsCtx, item_code: str):
 
 def get_party_price_in_stock_uom(ctx, pctx, item_code):
 	"""A party's own price in the stock UOM comes before a general price in the row UOM."""
-	if not (pctx.customer or pctx.supplier) or ctx.get("uom") == ctx.get("stock_uom"):
+	# @dokos: subscription plans (subscription_plans_manager) call get_price_list_rate_for
+	# without a stock_uom or a doctype; they keep the row UOM price instead of raising
+	if (
+		not (pctx.customer or pctx.supplier)
+		or not ctx.get("stock_uom")  # @dokos
+		or ctx.get("uom") == ctx.get("stock_uom")
+	):
 		return None
 
 	prices = get_item_price(frappe._dict(pctx, uom=ctx.get("stock_uom")), item_code, limit=None)
@@ -2363,6 +2383,108 @@ def _get_valuation_rate(item_code: str, company: str, warehouse: str | None = No
 			return {"valuation_rate": valuation_rate[0][0] or 0.0}
 	else:
 		return {"valuation_rate": 0.0}
+
+
+# @dokos
+def get_activity_cost_rate(out: frappe._dict, company: str | None = None) -> dict:
+	"""Cost and overhead of one stock unit of a service item, from its activity type.
+
+	The hourly rate is the costing rate of the default Activity Cost (no employee) of the
+	item's activity type, else the costing rate of the Activity Type. The hourly overhead is
+	the overhead rate of the company. Both are converted from hours to the stock unit of the
+	item (e.g. x 7 for a "Day" of 7 working hours, see `get_hours_per_stock_unit`).
+	"""
+	no_rate = {"activity_cost_rate": 0.0, "overhead_rate": 0.0}
+	activity_type = frappe.get_cached_value("Item", out.get("item_code"), "activity_type")
+	if not activity_type:
+		return no_rate
+
+	hourly_rate = frappe.db.get_value(
+		"Activity Cost", {"activity_type": activity_type, "employee": ("is", "not set")}, "costing_rate"
+	) or frappe.get_cached_value("Activity Type", activity_type, "costing_rate")
+
+	hours_per_unit = get_hours_per_stock_unit(out.get("stock_uom"), company)
+	if not hours_per_unit:
+		if out.get("gross_profit_calculation_rule") == ACTIVITY_COST_RULE:
+			frappe.msgprint(
+				_(
+					"The cost of {0} cannot be calculated from its activity type: its stock unit {1} cannot be converted to hours."
+				).format(frappe.bold(out.get("item_code")), frappe.bold(out.get("stock_uom"))),
+				indicator="orange",
+				alert=True,
+			)
+		return no_rate
+
+	hourly_overhead = (
+		frappe.get_cached_value("Company", company, "overhead_rate_per_hour") if company else 0.0
+	)
+	return {
+		"activity_cost_rate": flt(hourly_rate) * hours_per_unit,
+		"overhead_rate": flt(hourly_overhead) * hours_per_unit,
+	}
+
+
+# @dokos
+def get_hours_per_stock_unit(stock_uom: str | None, company: str | None = None) -> float:
+	"""Hours in one stock unit, or 0 when the unit has no conversion to hours.
+
+	The working time units of the company come first (e.g. a "Day" of 7 working hours).
+	Other units use the UOM conversion factors, where a "Day" counts 24 hours.
+	"""
+	from erpnext.stock.doctype.item.item import get_uom_conv_factor
+
+	if not stock_uom:
+		return 0.0
+
+	if company:
+		working_hours = frappe.db.get_value(
+			"Working Time Unit",
+			{"parenttype": "Company", "parent": company, "uom": stock_uom},
+			"hours",
+		)
+		if working_hours:
+			return flt(working_hours)
+
+	return flt(get_uom_conv_factor(stock_uom, HOUR_UOM))
+
+
+# @dokos: the cost basis of the row, from its gross profit calculation rule. Upstream dropped
+# get_gross_profit (frappe/erpnext#67427) because the row has no rate yet here; the gross profit
+# itself is now set by SellingController.set_item_gross_profit, but the fork still needs the cost.
+def set_unit_cost_price(out: ItemDetails):
+	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule") or "Valuation Rate"
+	if gross_profit_calculation_rule == MANUAL_COST_PRICE_RULE:
+		# the row owns its cost — never overwrite it from an item details refetch
+		return out
+
+	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(gross_profit_calculation_rule)
+	if out.get(gross_profit_calculation_field):
+		out.update(
+			{
+				"base_unit_cost_price": out.get(gross_profit_calculation_field),
+				"unit_cost_price": out.get(gross_profit_calculation_field)
+				+ flt(out.get("additional_costs_amount")),
+			}
+		)
+
+	return out
+
+	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
+		gross_profit_calculation_rule
+	)  # @dokos
+	if out.get(gross_profit_calculation_field):
+		unit_cost_price = out.get(gross_profit_calculation_field) + flt(
+			out.get("additional_costs_amount")
+		)  # @dokos
+		out.update(
+			{
+				"gross_profit": ((out.base_rate - unit_cost_price) * out.stock_qty),  # @dokos
+				"base_unit_cost_price": out.get(gross_profit_calculation_field),  # @dokos
+				"unit_cost_price": unit_cost_price,  # @dokos
+			}
+		)
+
+	return out
 
 
 @frappe.whitelist()

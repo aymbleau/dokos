@@ -720,7 +720,7 @@ class ProductionPlan(Document):
 				- flt(already_planned.get((sales_order, so_item))),
 				precision,
 			)
-			if qty > unplanned_qty:
+			if flt(qty, precision) > unplanned_qty:
 				throw_sales_order_qty_exceeded(qty, row.stock_uom, row.item_code, sales_order, unplanned_qty)
 
 	def validate_bundle_component_planned_qty(self):
@@ -933,7 +933,7 @@ class ProductionPlan(Document):
 			sre_doc.cancel()
 
 	@frappe.whitelist()
-	def set_status(self, close: bool | None = None, update_bin: bool = False):
+	def set_status(self, close: bool | None = None, update_bin: bool = False) -> None:  # @dokos
 		if close is not None:
 			self.reload()
 			if self.docstatus != 1:
@@ -1503,53 +1503,6 @@ class ProductionPlan(Document):
 		for idx, item in enumerate(items_data.values(), start=1):
 			if not item["material_request"]:
 				frappe.throw(_("Row #{0}: This item must be linked to a Material Request").format(idx))
-
-
-def _reserved_qty_from_stock(so_item):
-	"""Reserved qty of a Sales Order Item, less the Work Order output that work_order_qty already counts."""
-	return so_item.stock_reserved_qty - _reserved_work_order_output_qty(so_item)
-
-
-def _reserved_work_order_output_qty(so_item):
-	"""Open reservations of the output of a Sales Order Item's own Work Orders, or of Work Orders
-	planned for it, which production_plan_qty already counts."""
-	sre = frappe.qb.DocType("Stock Reservation Entry")
-	stock_entry = frappe.qb.DocType("Stock Entry")
-	work_order = frappe.qb.DocType("Work Order")
-	plan_item = frappe.qb.DocType("Production Plan Item")
-	work_order_output_qty = (
-		frappe.qb.from_(sre)
-		.inner_join(stock_entry)
-		.on(stock_entry.name == sre.from_voucher_no)
-		.inner_join(work_order)
-		.on(work_order.name == stock_entry.work_order)
-		.left_join(plan_item)
-		.on(plan_item.name == work_order.production_plan_item)
-		.select(Sum(sre.reserved_qty - sre.delivered_qty - sre.transferred_qty - sre.consumed_qty))
-		.where(
-			(sre.docstatus == 1)
-			& (sre.voucher_type == "Sales Order")
-			& (sre.voucher_detail_no == so_item.name)
-			& (sre.from_voucher_type == "Stock Entry")
-			& ((work_order.sales_order_item == so_item.name) | (plan_item.sales_order_item == so_item.name))
-		)
-	)
-	return IfNull(work_order_output_qty, 0)
-
-
-def _reserved_packed_item_qty(packed_item):
-	"""Open reservations of a bundle component, which reserves against its Packed Item."""
-	sre = frappe.qb.DocType("Stock Reservation Entry")
-	reserved_qty = (
-		frappe.qb.from_(sre)
-		.select(Sum(sre.reserved_qty - sre.delivered_qty - sre.transferred_qty - sre.consumed_qty))
-		.where(
-			(sre.docstatus == 1)
-			& (sre.voucher_type == "Sales Order")
-			& (sre.voucher_detail_no == packed_item.name)
-		)
-	)
-	return IfNull(reserved_qty, 0)
 
 
 def _reserved_qty_from_stock(so_item):

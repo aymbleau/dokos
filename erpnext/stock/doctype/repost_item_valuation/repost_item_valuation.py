@@ -8,8 +8,8 @@ from frappe import _
 from frappe.desk.form.load import get_attachments
 from frappe.exceptions import QueryDeadlockError, QueryTimeoutError
 from frappe.model.document import Document
-from frappe.query_builder import DocType, Interval, Tuple
-from frappe.query_builder.functions import CombineDatetime, IfNull, Max, Now
+from frappe.query_builder import DocType, Tuple
+from frappe.query_builder.functions import CombineDatetime, IfNull, Max
 from frappe.utils import (
 	add_days,
 	cint,
@@ -843,6 +843,45 @@ def get_reposted_till(doc, repost_items):
 	]
 	if reposted_till and all(reposted_till):
 		return max(get_datetime(till) for till in reposted_till)
+
+
+# @dokos: stock delivered but not billed reposting
+def _update_post_delivery_billed_vouchers(transactions: list) -> None:
+	"""
+	Fetch the delivery notes from dependant transactions,
+	and repost the Sales Invoice vouchers created post delivery note.
+	To match the Stock Delivered But Not Billed ledger entries.
+	"""
+	dn_vouchers = set()
+
+	for voucher_type, voucher_no in transactions:
+		if voucher_type == "Delivery Note":
+			dn_vouchers.add(voucher_no)
+
+	if not dn_vouchers:
+		return
+
+	sii = DocType("Sales Invoice Item")
+	si = DocType("Sales Invoice")
+	dni = DocType("Delivery Note Item")
+
+	query = (
+		frappe.qb.from_(sii)
+		.inner_join(si)
+		.on(si.name == sii.parent)
+		.left_join(dni)
+		.on(dni.name == sii.dn_detail)
+		.select(sii.parenttype, sii.parent)
+		.where((sii.delivery_note.isin(dn_vouchers) | dni.parent.isin(dn_vouchers)) & (si.docstatus == 1))
+		.groupby(sii.parenttype, sii.parent)
+	)
+
+	result = query.run(as_dict=True)
+
+	si_vouchers = {(d.parenttype, d.parent) for d in result}
+	existing = set(transactions)
+
+	transactions.extend(list(si_vouchers - existing))
 
 
 def notify_error_to_stock_managers(doc, traceback):

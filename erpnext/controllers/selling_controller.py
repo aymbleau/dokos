@@ -17,8 +17,14 @@ from erpnext.controllers.stock_controller import StockController, add_picked_bat
 from erpnext.selling.doctype.customer.customer import is_customer_blocked
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import validate_terms_and_conditions
 from erpnext.stock.doctype.item.item import set_item_default, validate_item_uoms
-from erpnext.stock.doctype.packed_item.packed_item import is_product_bundle
-from erpnext.stock.get_item_details import _get_bin_details, get_conversion_factor
+from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle, get_product_bundle_name
+from erpnext.stock.get_item_details import (  # @dokos: gross-profit calculation rules
+	ACTIVITY_COST_RULE,
+	GROSS_PROFIT_CALCULATION_RULES,
+	MANUAL_COST_PRICE_RULE,
+	_get_bin_details,
+	get_conversion_factor,
+)
 from erpnext.stock.utils import _get_incoming_rate, get_combine_datetime, get_valuation_method
 
 
@@ -63,6 +69,7 @@ class SellingController(StockController):
 		super().validate()
 		self.ensure_customer_is_not_blocked()
 		self.validate_items()
+		self.validate_items_product_bundle()  # @dokos
 		validate_item_uoms(self.get("items"))
 		if not (self.get("is_debit_note") or self.get("is_return")):
 			self.validate_max_discount()
@@ -529,8 +536,6 @@ class SellingController(StockController):
 			return
 
 		is_internal_customer = self.get("is_internal_customer")
-		# bundle rows priced from their components get their final rate only once packed
-		check_bundles = not frappe.get_single_value("Selling Settings", "editable_bundle_item_rates")
 
 		for item in self.items:
 			if not item.item_code or item.is_free_item:
@@ -547,7 +552,7 @@ class SellingController(StockController):
 			if flt(item.base_net_rate) < flt(last_purchase_rate_in_sales_uom):
 				throw_message(item.idx, item.item_name, last_purchase_rate_in_sales_uom, "last purchase rate")
 
-			is_bundle = check_bundles and not is_stock_item and is_product_bundle(item.item_code)
+			is_bundle = not is_stock_item and self.is_bundle_priced_from_its_own_rate(item)
 			if is_internal_customer or not (is_stock_item or is_bundle):
 				continue
 
@@ -1076,15 +1081,107 @@ class SellingController(StockController):
 			self.set_item_gross_profit(item)
 
 	def set_item_gross_profit(self, item):
-		if self.doctype not in ["Sales Order", "Quotation"]:
+		if self.doctype not in ["Sales Order", "Quotation", "Sales Invoice"]:  # @dokos
 			return
+
+		if self.doctype == "Sales Invoice":  # @dokos: standardize fields between documents
+			item.valuation_rate = item.incoming_rate
+
+		gross_profit_calculation_rule = (
+			item.get("gross_profit_calculation_rule") or "Valuation Rate"
+		)  # @dokos
+		gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
+			gross_profit_calculation_rule
+		)  # @dokos
+
+		# @dokos: cost is the rule-derived unit_cost_price (Manual / Activity Cost / ...),
+		# not the bare valuation_rate that upstream subtracts (frappe/erpnext#67427)
+		unit_cost_price = 0.0
+		if gross_profit_calculation_rule == MANUAL_COST_PRICE_RULE:
+			# @dokos: the user typed this cost, so an explicit 0 is a real cost and there is
+			# nothing to fall back to. Mirrors the JS calculate_cost_price.
+			unit_cost_price = flt(item.base_unit_cost_price) + flt(item.get("additional_costs_amount"))
+			item.unit_cost_price = unit_cost_price
+		elif item.get("unit_cost_price"):
+			unit_cost_price = item.get("unit_cost_price")
+		elif item.get(gross_profit_calculation_field):
+			# Set unit_cost_price to allow further margin/markup calculation
+			unit_cost_price = item.get(gross_profit_calculation_field)
+			item.unit_cost_price = unit_cost_price
 
 		# stock_uom_rate is not reset yet when an item is selected
 		rate = flt(item.rate) / (flt(item.conversion_factor) or 1)
 		item.gross_profit = flt(
-			(rate - flt(item.valuation_rate)) * flt(item.stock_qty),
+			(rate - flt(unit_cost_price)) * flt(item.stock_qty),  # @dokos
 			self.precision("amount", item),
 		)
+
+		if item.meta.has_field("overhead_amount"):
+			# @dokos: only labour lines costed from their activity carry a share of overheads
+			item.overhead_amount = (
+				flt(flt(item.overhead_rate) * flt(item.stock_qty), item.precision("overhead_amount"))
+				if gross_profit_calculation_rule == ACTIVITY_COST_RULE
+				else 0.0
+			)
+
+	def set_profit_margins(self):
+		if self.doctype in ("Quotation", "Sales Order", "Sales Invoice"):
+			total_gross_profit = 0.0
+			total_cost = 0.0
+			total_selling_amount = 0.0
+			for item in self.items:
+				total_gross_profit += item.gross_profit or 0.0
+				total_cost += (item.unit_cost_price or 0.0) * (item.stock_qty or 0.0)
+				total_selling_amount += item.base_amount or 0.0
+				if item.unit_cost_price and item.stock_qty:
+					item.gross_profit_percentage = flt(
+						item.gross_profit / (item.unit_cost_price * item.stock_qty) * 100.0,
+						self.precision("amount", item),
+					)
+				else:
+					item.gross_profit_percentage = 0.0  # @dokos: reset when no cost basis (supplier price 0)
+
+				# @dokos: unit_cost_price is per stock UOM, so compare it with the rate per stock UOM
+				# (a row in Box of 12 otherwise compares a box price with a unit cost, PR #67427)
+				stock_uom_base_rate = flt(item.base_rate) / (flt(item.conversion_factor) or 1)
+				if stock_uom_base_rate:
+					item.markup_percentage = flt(
+						(stock_uom_base_rate - (item.unit_cost_price or 0.0)) / stock_uom_base_rate * 100.0,
+						self.precision("amount", item),
+					)
+				else:
+					item.markup_percentage = 0.0  # @dokos: no selling rate → no markup (JS parity)
+
+			self.gross_profit_percentage = flt(
+				total_gross_profit / total_cost * 100.0 if total_cost else 0.0,
+				precision=self.precision("gross_profit_percentage"),
+			)
+
+			self.markup_percentage = flt(
+				(total_selling_amount - total_cost) / total_selling_amount * 100.0
+				if total_selling_amount
+				else 0.0,
+				precision=self.precision("markup_percentage"),
+			)
+
+			if self.meta.has_field("net_margin"):
+				self.set_contribution_and_net_margins(total_selling_amount, total_cost)
+
+	def set_contribution_and_net_margins(self, total_selling_amount: float, total_cost: float):
+		"""@dokos: margin before overheads (contribution) and after overheads (net), as a share of the price."""
+		total_overhead = sum(flt(item.get("overhead_amount")) for item in self.items)
+		contribution_margin = total_selling_amount - total_cost
+		net_margin = contribution_margin - total_overhead
+
+		def share_of_price(margin):
+			return margin / total_selling_amount * 100.0 if total_selling_amount else 0.0
+
+		self.contribution_margin = flt(contribution_margin, self.precision("contribution_margin"))
+		self.contribution_margin_percentage = flt(
+			share_of_price(contribution_margin), self.precision("contribution_margin_percentage")
+		)
+		self.net_margin = flt(net_margin, self.precision("net_margin"))
+		self.net_margin_percentage = flt(share_of_price(net_margin), self.precision("net_margin_percentage"))
 
 	def set_customer_address(self):
 		address_dict = {
@@ -1570,7 +1667,6 @@ def get_serial_and_batch_bundle(
 	child, parent, delivery_note_child=None, picked_serial_nos=None, picked_batches=None
 ):
 	"""picked_serial_nos / picked_batches: what earlier rows took; extended with what is picked here."""
-	from erpnext.stock.doctype.packed_item.packed_item import set_incoming_rate_from_bundle
 	from erpnext.stock.serial_batch_bundle import SerialBatchCreation
 
 	if parent.get("is_return") and parent.get("packed_items"):
@@ -1606,7 +1702,6 @@ def get_serial_and_batch_bundle(
 
 	doc = sn_doc.make_serial_and_batch_bundle()
 	child.db_set("serial_and_batch_bundle", doc.name)
-	set_incoming_rate_from_bundle(child, doc)
 	if picked_serial_nos is not None:
 		picked_serial_nos[child.item_code].extend(
 			d.serial_no for d in doc.get("entries") or [] if d.serial_no

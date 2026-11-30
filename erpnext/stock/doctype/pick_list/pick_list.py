@@ -43,7 +43,6 @@ from erpnext.stock.serial_batch_bundle import (
 	get_batches_from_bundle,
 	get_serial_nos_from_bundle,
 )
-from erpnext.utilities.query import get_user_permission_conditions_qb
 from erpnext.utilities.transaction_base import TransactionBase
 
 
@@ -1752,7 +1751,7 @@ def create_delivery(
 	if any(
 		not row.sales_order and flt(row.picked_qty) > flt(row.delivered_qty) for row in pick_list.locations
 	):
-		documents.append(create_delivery_wo_so(pick_list, target, target_doc).save())
+		documents.append(create_delivery_wo_so(pick_list, target, target_doc))
 
 	if not documents:
 		frappe.throw(_("Nothing picked in this Pick List is left to deliver."))
@@ -1849,7 +1848,7 @@ def get_sales_order_taxes(sales_orders):
 
 
 def create_dn_wo_so(pick_list, delivery_note=None):
-	return create_delivery_wo_so(pick_list, "Delivery Note", delivery_note).save()
+	return create_delivery_wo_so(pick_list, "Delivery Note", delivery_note)
 
 
 def create_delivery_wo_so(pick_list, target, target_doc=None, selected_locations=None):
@@ -1876,6 +1875,7 @@ def create_delivery_wo_so(pick_list, target, target_doc=None, selected_locations
 	target_doc.flags.ignore_mandatory = True
 	if target == "Sales Invoice":
 		target_doc.update_stock = 1
+	target_doc.save()
 
 	return target_doc
 
@@ -1913,14 +1913,8 @@ def create_dn_for_pick_lists(
 		pick_list, sales_orders, "Delivery Note", target_doc=target_doc, kwargs=kwargs
 	)
 
-	# rows without a Sales Order belong to the Pick List's own customer, if it has one
-	is_other_customer = customer_arg and pick_list.customer and customer_arg != pick_list.customer
-	if (
-		not sales_order_arg
-		and not is_other_customer
-		and not all(item.sales_order for item in pick_list.locations)
-	):
-		if isinstance(delivery_note, str | dict):
+	if not sales_order_arg and not all(item.sales_order for item in pick_list.locations):
+		if isinstance(delivery_note, str):
 			delivery_note = frappe.get_doc(frappe.parse_json(delivery_note))
 
 		delivery_note = create_delivery_wo_so(
@@ -2001,12 +1995,12 @@ def map_pl_locations(pick_list, item_mapper, target_doc, sales_order=None, selec
 		{d.name: d for d in frappe.get_doc("Sales Order", sales_order).items} if sales_order else {}
 	)
 	condition = item_mapper.get("condition")
-	# an emptied Sales Order link is stored as ""
-	locations = [row for row in pick_list.locations if (row.sales_order or None) == sales_order]
-	moved_serial_nos = get_moved_serial_nos(locations)
+	moved_serial_nos = get_moved_serial_nos(
+		[location for location in pick_list.locations if location.sales_order == sales_order]
+	)
 
-	for location in locations:
-		if location.product_bundle_item:
+	for location in pick_list.locations:
+		if location.sales_order != sales_order or location.product_bundle_item:
 			continue
 
 		if flt(location.picked_qty) - flt(location.delivered_qty) <= 0:
@@ -2202,8 +2196,6 @@ def get_pending_work_orders(
 ):
 	# same guard as the sibling get_pick_list_query; a Work Order guard would lose Stock and Manufacturing Manager
 	frappe.has_permission("Pick List", throw=True)
-	check_pick_list_company(filters.get("company"))
-
 	wo = frappe.qb.DocType("Work Order")
 	return (
 		frappe.qb.from_(wo)
@@ -2481,30 +2473,26 @@ def get_pick_list_query(doctype: Any, txt: str, searchfield: Any, start: int, pa
 	PICK_LIST_ITEM = frappe.qb.DocType("Pick List Item")
 	SALES_ORDER = frappe.qb.DocType("Sales Order")
 
-	# rows without a Sales Order belong to the Pick List's own customer
-	customer = Coalesce(SALES_ORDER.customer, PICK_LIST.customer)
 	query = (
 		frappe.qb.from_(PICK_LIST)
 		.join(PICK_LIST_ITEM)
 		.on(PICK_LIST.name == PICK_LIST_ITEM.parent)
-		.left_join(SALES_ORDER)
+		.join(SALES_ORDER)
 		.on(PICK_LIST_ITEM.sales_order == SALES_ORDER.name)
 		.select(
 			PICK_LIST.name,
-			customer.as_("customer"),
+			SALES_ORDER.customer,
 			Replace(GROUP_CONCAT(PICK_LIST_ITEM.sales_order).distinct(), ",", "<br>").as_("sales_order"),
 		)
 		.where(PICK_LIST.docstatus == 1)
-		.where(PICK_LIST.purpose == "Delivery")
 		.where(PICK_LIST.status.isin(["Open", "Partly Delivered"]))
 		.where(PICK_LIST.company == filters.get("company"))
-		.where(customer == filters.get("customer"))
-		.groupby(PICK_LIST.name)
+		.where(SALES_ORDER.customer == filters.get("customer"))
+		# @dokos: customer is from the joined Sales Order, not Pick List's PK, so Postgres rejects it as a
+		# bare select under GROUP BY pick_list.name; it is pinned to one value by the filter above, so
+		# adding it to the GROUP BY is valid on Postgres and identical on MariaDB.
+		.groupby(PICK_LIST.name, SALES_ORDER.customer)
 	)
-
-	for permission_doctype, table in (("Pick List", PICK_LIST), ("Sales Order", SALES_ORDER)):
-		for condition in get_user_permission_conditions_qb(permission_doctype, table):
-			query = query.where(condition)
 
 	if filters.get("sales_order"):
 		query = query.where(PICK_LIST_ITEM.sales_order == filters.get("sales_order"))

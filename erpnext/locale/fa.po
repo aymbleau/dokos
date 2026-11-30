@@ -10457,10 +10457,6 @@ msgstr "مسدود کردن تامین کننده"
 msgid "Blocked"
 msgstr "مسدود"
 
-#: islands/src/project_overview/components/AttentionList.vue:20
-msgid "Blocked"
-msgstr "مسدود"
-
 #. Description of the 'Is Frozen' (Check) field in DocType 'Customer'
 #: erpnext/selling/doctype/customer/customer.json:458
 msgid "Blocks new transactions and further accounting entries on this customer's account. Only users with the role set in Company's \"Roles Allowed to Set and Edit Frozen Account Entries\" can transact."
@@ -11083,11 +11079,6 @@ msgstr "اگر Applicable For به عنوان {0} انتخاب شده باشد،
 #: erpnext/buying/doctype/buying_settings/buying_settings.js:62
 msgid "By default, the Supplier Name is set as per the Supplier Name entered. If you want Suppliers to be named by a <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Naming Series</a> choose the 'Naming Series' option."
 msgstr "به‌طور پیش‌فرض، نام تامین‌کننده مطابق با نام تامین‌کننده وارد شده تنظیم می‌شود. اگر می‌خواهید تامین‌کنندگان با <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/name-series' target='_blank'>سری نام‌گذاری نام‌گذاری شوند. </a> گزینه \"Naming Series\" را انتخاب کنید."
-
-#: islands/src/project_costing/components/CostBreakdown.vue:20
-#: islands/src/project_costing/components/CostTrend.vue:22
-msgid "By month"
-msgstr ""
 
 #: islands/src/project_costing/components/CostBreakdown.vue:20
 #: islands/src/project_costing/components/CostTrend.vue:22
@@ -15303,14 +15294,6 @@ msgstr "اگر واحد پول سند با واحد پول شرکت یکسان �
 #. Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json:149
 msgid "Convert Item description to clean HTML in transactions"
-msgstr ""
-
-#: erpnext/accounts/report/general_ledger/general_ledger.js:217
-msgid "Convert at Reporting Date Exchange Rate"
-msgstr ""
-
-#: erpnext/accounts/report/general_ledger/general_ledger.js:220
-msgid "Convert company currency amounts to account currency at the exchange rate on To Date"
 msgstr ""
 
 #: erpnext/accounts/report/general_ledger/general_ledger.js:217
@@ -32175,11 +32158,6 @@ msgstr "قیمت آیتم چندین بار بر اساس لیست قیمت، ت
 msgid "Item Price cannot be created for the template item {0}"
 msgstr ""
 
-#: erpnext/stock/doctype/item_price/item_price.py:86
-#, python-brace-format
-msgid "Item Price cannot be created for the template item {0}"
-msgstr ""
-
 #: erpnext/stock/doctype/item/item.py:205
 #, python-brace-format
 msgid "Item Price created at rate {0}"
@@ -38163,10 +38141,6 @@ msgstr ""
 msgid "No completed tasks"
 msgstr ""
 
-#: islands/src/project_overview/components/PeopleCard.vue:32
-msgid "No completed tasks"
-msgstr ""
-
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:585
 msgid "No contacts with email IDs found."
 msgstr "هیچ مخاطبی با شناسه ایمیل پیدا نشد."
@@ -38213,10 +38187,6 @@ msgstr ""
 msgid "No employee"
 msgstr ""
 
-#: islands/src/project_costing/components/CostDrivers.vue:19
-msgid "No employee"
-msgstr ""
-
 #: erpnext/telephony/doctype/call_log/call_log.py:139
 msgid "No employee was scheduled for call popup"
 msgstr "هیچ کارمندی برای فراخوانی زمان‌بندی نشده بود"
@@ -38234,10 +38204,6 @@ msgstr ""
 msgid "No estimated cost"
 msgstr ""
 
-#: islands/src/project_costing/components/EstimateCard.vue:70
-msgid "No estimated cost"
-msgstr ""
-
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:553
 msgid "No failed logs"
 msgstr "هیچ لاگ ناموفقی نیست"
@@ -38248,10 +38214,6 @@ msgstr "هیچ فایلی بارگذاری نشده و هیچ نشانی وب (U
 
 #: banking/src/components/features/ActionLog/ActionLogDialogBody.tsx:236
 msgid "No invoice linked"
-msgstr ""
-
-#: erpnext/public/js/customer_overview.js:60
-msgid "No invoices in this period"
 msgstr ""
 
 #: erpnext/public/js/customer_overview.js:60
@@ -38523,10 +38485,6 @@ msgstr ""
 msgid "No sales orders from this customer yet."
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.js:262
-msgid "No sales orders from this customer yet."
-msgstr ""
-
 #: erpnext/stock/doctype/batch/batch.js:85
 msgid "No stock available for this batch."
 msgstr "برای این دسته موجودی در دسترس نیست."
@@ -38543,10 +38501,6 @@ msgstr "هیچ تراکنش موجودیی را نمی‌توان قبل از ا
 
 #: banking/src/components/features/BankStatementImporter/PDF/PDFTableEditor.tsx:165
 msgid "No tables were extracted from this PDF."
-msgstr ""
-
-#: islands/src/project_overview/ProjectOverview.vue:101
-msgid "No tasks yet"
 msgstr ""
 
 #: islands/src/project_overview/ProjectOverview.vue:101
@@ -41314,18 +41268,6 @@ msgstr ""
 msgid "Overview HTML"
 msgstr "نمای کلی HTML"
 
-#. Label of the overview_dashboard (Vue Component) field in DocType 'Project'
-#: erpnext/projects/doctype/project/project.json:95
-msgid "Overview Dashboard"
-msgstr ""
-
-#. Label of the overview_html (HTML) field in DocType 'Supplier'
-#. Label of the overview_html (HTML) field in DocType 'Customer'
-#: erpnext/buying/doctype/supplier/supplier.json:107
-#: erpnext/selling/doctype/customer/customer.json:126
-msgid "Overview HTML"
-msgstr "نمای کلی HTML"
-
 #: erpnext/public/js/bom_creator/parts_table.js:91
 msgid "Own BOM"
 msgstr ""
@@ -43760,10 +43702,6 @@ msgstr "مقدار در انتظار نمی‌تواند بیشتر از {0} ب�
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:64
 msgid "Pending Quantity cannot be less than 0"
-msgstr ""
-
-#: erpnext/public/js/supplier_overview.js:224
-msgid "Pending Receipt"
 msgstr ""
 
 #: erpnext/public/js/supplier_overview.js:224
@@ -63285,14 +63223,6 @@ msgstr ""
 msgid "Submitted sales orders that include this item"
 msgstr ""
 
-#: erpnext/buying/doctype/supplier/supplier.js:196
-msgid "Submitted purchase orders that include this item"
-msgstr ""
-
-#: erpnext/selling/doctype/customer/customer.js:263
-msgid "Submitted sales orders that include this item"
-msgstr ""
-
 #. Label of the subscription_section (Section Break) field in DocType 'Payment
 #. Request'
 #. Label of the subscription_section (Section Break) field in DocType 'POS
@@ -72177,10 +72107,6 @@ msgstr "انبار غیر فعال است؟"
 msgid "Warehouse Mismatch"
 msgstr ""
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:214
-msgid "Warehouse Mismatch"
-msgstr ""
-
 #. Label of the warehouse_name (Data) field in DocType 'Warehouse'
 #: erpnext/stock/doctype/warehouse/warehouse.json:58
 msgid "Warehouse Name"
@@ -75947,11 +75873,6 @@ msgstr "{0} {1}: مبلغ بدهکاری یا بستانکاری برای {2} م
 #, python-brace-format
 msgid "{0} {1}: Supplier is required against Payable account {2}"
 msgstr "{0} {1}: تامین‌کننده در برابر حساب پرداختنی {2} الزامی است"
-
-#: islands/src/project_costing/kpis.js:75
-#, python-brace-format
-msgid "{0} · about {1} of labour not counted"
-msgstr ""
 
 #: islands/src/project_costing/kpis.js:75
 #, python-brace-format

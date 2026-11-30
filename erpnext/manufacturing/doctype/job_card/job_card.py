@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 import datetime
 import json
+from typing import Any  # @dokos: get_job_details retains typed arguments on v5-dev.
 
 import frappe
 from frappe import _, bold
@@ -620,7 +621,10 @@ class JobCard(Document):
 	def get_overlapping_time_logs(self, args, open_job_cards=None, include_running=False):
 		time_logs = []
 		time_logs.extend(self.get_time_logs(args, "Job Card Time Log", include_running=include_running))
-		time_logs.extend(self.get_time_logs(args, "Job Card Scheduled Time", open_job_cards=open_job_cards))
+		if not self.flags.get("ignore_scheduled_time_overlap"):  # @dokos
+			time_logs.extend(
+				self.get_time_logs(args, "Job Card Scheduled Time", open_job_cards=open_job_cards)
+			)
 		return time_logs
 
 	def get_production_capacity(self, workstation=None):
@@ -2772,6 +2776,10 @@ def get_job_details(start: Any, end: Any, filters: str | dict | None = None):
 
 @frappe.whitelist()
 def make_stock_return_entry(job_card: str):
+	from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+		ManufactureStockEntry,
+	)
+
 	frappe.has_permission("Stock Entry", "create", throw=True)
 	job_card_doc = frappe.get_doc("Job Card", job_card, check_permission="read")
 
@@ -2784,8 +2792,13 @@ def make_stock_return_entry(job_card: str):
 	stock_entry.purpose = "Material Transfer for Manufacture"
 	stock_entry.bom_no = job_card_doc.semi_fg_bom or job_card_doc.bom_no
 	stock_entry.fg_completed_qty = job_card_doc.transferred_qty
-	stock_entry.add_transfered_raw_materials_in_items()
 	stock_entry.set_stock_entry_type()
+
+	# @dokos: upstream calls StockEntry.add_transfered_raw_materials_in_items(); on dokos the
+	# transfer-based fill lives in the purpose handler, as in work_order.make_stock_return_entry.
+	ste_cls = ManufactureStockEntry(stock_entry, job_card=job_card_doc.name)
+	ste_cls.add_raw_materials_based_on_transfer()
+	ste_cls.return_available_materials_in_source_wh()
 
 	job_card_items = {row.item_code: row.name for row in job_card_doc.items}
 	for row in stock_entry.items:

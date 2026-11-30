@@ -3,22 +3,29 @@
 
 import json
 import re
-import unittest
+import sys
 from itertools import product
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.handler import execute_cmd
+from frappe.core.doctype.user_permission.test_user_permission import create_user
+from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.query_builder.functions import Sum
-from frappe.utils import add_days, cint, nowdate, set_request
+from frappe.utils import add_days, cint, nowdate
 
 from erpnext.accounts.doctype.account.test_account import create_account
 from erpnext.accounts.doctype.loyalty_program.loyalty_program import get_loyalty_details
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_terms_template
 from erpnext.accounts.doctype.payment_request.payment_request import (
+	cancel_old_payment_requests,
+	create_and_submit_payment_request,
+	get_default_recipient,
+	get_or_make_payment_request,
+	get_payment_request_context,
 	get_print_format_list,
 	make_payment_request,
+	make_status_as_completed,
 )
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
@@ -1575,8 +1582,9 @@ class TestPaymentRequest(ERPNextTestSuite):
 				invoice.allocate_advances_automatically = 1
 				invoice.insert().submit()
 
+				# @dokos: the submitted invoice is stale (rename on submit, own ledger writes): reload first
 				if cancel_invoice:
-					invoice.cancel()
+					invoice.reload().cancel()
 				else:
 					frappe.get_doc(
 						{
@@ -1608,7 +1616,7 @@ class TestPaymentRequest(ERPNextTestSuite):
 					self.assertEqual(balance, 0, ledger)
 
 				if not cancel_invoice:
-					invoice.cancel()
+					invoice.reload().cancel()
 				payment.cancel()
 				self.assertEqual(request.reload().outstanding_amount, 100)
 
@@ -3839,6 +3847,159 @@ def make_shopping_cart_order(customer, rate=1000):
 	so.save()
 	so.submit()
 	return so
+
+
+def link_portal_user_to_customer(user: str, customer: str):
+	"""@dokos: make `user` a portal user of `customer`, as a webshop signup does."""
+	frappe.get_doc("User", user).add_roles("Customer")
+	customer_doc = frappe.get_doc("Customer", customer)
+	if not any(row.user == user for row in customer_doc.get("portal_users", [])):
+		customer_doc.append("portal_users", {"user": user})
+		customer_doc.save(ignore_permissions=True)
+
+
+def submit_with_payment_terms(doc, portions):
+	doc.payment_terms_template = create_split_payment_terms_template(portions)
+	doc.disable_rounded_total = 1
+	doc.payment_schedule = []
+	doc.save()
+	doc.submit()
+	return doc
+
+
+def create_split_payment_terms_template(portions):
+	template_name = "_Test Split Terms " + " ".join(str(portion) for portion in portions)
+	if not frappe.db.exists("Payment Terms Template", template_name):
+		frappe.get_doc(
+			{
+				"doctype": "Payment Terms Template",
+				"template_name": template_name,
+				"terms": [
+					{
+						"invoice_portion": portion,
+						"due_date_based_on": "Day(s) after invoice date",
+						"credit_days": index,
+					}
+					for index, portion in enumerate(portions)
+				],
+			}
+		).insert()
+	return template_name
+
+
+class TestPaymentRequestFailedNotification(ERPNextTestSuite):  # @dokos
+	"""The standard "Payment Request Failed" notification tells the Accounts Managers once."""
+
+	ACCOUNTS_MANAGER = "pr-failed-accounts-manager@example.com"
+
+	def setUp(self):
+		# @dokos: v5-dev has no module-level *_MOCK constants (develop #58507), patch as TestPaymentRequest does
+		for target, kwargs in (
+			("PaymentRequest.send_email", {"return_value": None}),
+			("PaymentRequest.get_payment_request_base_url", {"return_value": PAYMENT_URL}),
+			("_get_payment_gateway_controller", {}),
+		):
+			patcher = patch(f"erpnext.accounts.doctype.payment_request.payment_request.{target}", **kwargs)
+			patcher.start()
+			self.addCleanup(patcher.stop)
+
+		frappe.reload_doc("accounts", "notification", "payment_request_failed")
+		create_user(self.ACCOUNTS_MANAGER, "Accounts Manager")
+		# a bench can mute notifications for all its sites; this test is about sending one
+		muted = frappe.conf.get("mute_notifications")
+		frappe.conf.mute_notifications = 0
+		self.addCleanup(setattr, frappe.conf, "mute_notifications", muted)
+
+	def make_request(self):
+		si = create_sales_invoice()
+		result = create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			send_email=0,
+		)
+		return frappe.get_doc("Payment Request", result["name"])
+
+	def count_alerts(self, payment_request):
+		return frappe.db.count(
+			"Notification Log",
+			{
+				"document_type": "Payment Request",
+				"document_name": payment_request,
+				"for_user": self.ACCOUNTS_MANAGER,
+			},
+		)
+
+	def count_emails(self, payment_request):
+		return frappe.db.count(
+			"Email Queue", {"reference_doctype": "Payment Request", "reference_name": payment_request}
+		)
+
+	def test_set_failed_notifies_accounts_managers(self):
+		pr = self.make_request()
+
+		pr.set_failed()
+
+		self.assertEqual(self.count_alerts(pr.name), 1)
+		self.assertEqual(self.count_emails(pr.name), 1)
+
+	def test_gateway_failure_notifies_once(self):
+		pr = self.make_request()
+
+		# as the Stancer status check calls it, with the gateway payment id
+		pr.on_payment_authorized(status="Failed", reference_no="paym_failed_test")
+		# the daily status check reports the same failure again
+		frappe.get_doc("Payment Request", pr.name).on_payment_authorized(
+			status="Failed", reference_no="paym_failed_test"
+		)
+
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), "Failed")
+		self.assertEqual(self.count_alerts(pr.name), 1)
+		self.assertEqual(self.count_emails(pr.name), 1)
+
+	def test_owner_is_notified(self):
+		owner = "pr-failed-owner@example.com"
+		create_user(owner, "Accounts User")
+		pr = self.make_request()
+		frappe.db.set_value("Payment Request", pr.name, "owner", owner)
+
+		frappe.get_doc("Payment Request", pr.name).set_failed()
+
+		self.assertTrue(frappe.db.exists("Notification Log", {"document_name": pr.name, "for_user": owner}))
+		self.assertIn(owner, self.email_recipients(pr.name))
+
+	def test_noreply_owner_gets_no_email(self):
+		owner = "bot-noreply@example.com"
+		create_user(owner, "Accounts User")
+		pr = self.make_request()
+		frappe.db.set_value("Payment Request", pr.name, "owner", owner)
+
+		frappe.get_doc("Payment Request", pr.name).set_failed()
+
+		self.assertNotIn(owner, self.email_recipients(pr.name))
+		self.assertIn(self.ACCOUNTS_MANAGER, self.email_recipients(pr.name))
+
+	def email_recipients(self, payment_request):
+		queues = frappe.get_all(
+			"Email Queue",
+			{"reference_doctype": "Payment Request", "reference_name": payment_request},
+			pluck="name",
+		)
+		return {
+			r.recipient
+			for q in queues
+			for r in frappe.get_all("Email Queue Recipient", {"parent": q}, ["recipient"])
+		}
+
+	def test_other_status_change_does_not_notify(self):
+		pr = self.make_request()
+
+		# the Requested -> Pending path commits, which would keep this test's invoice and its
+		# auto-created Item Price for the next tests
+		with patch.object(frappe.db, "commit"):
+			pr.on_payment_authorized(status="Pending")
+
+		self.assertEqual(self.count_alerts(pr.name), 0)
 
 
 def make_portal_user(email, customer):

@@ -3571,6 +3571,61 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 		expected_rates = {row["item_code"]: row["rate"] for row in rm_items}
 		self.assertEqual({row.rm_item_code: row.rate for row in scr.supplied_items}, expected_rates)
 
+	def test_return_of_a_row_with_rejected_qty_takes_the_accepted_rate(self):
+		from erpnext.controllers.stock_controller import create_repost_item_valuation_entry
+
+		fifo = {"is_stock_item": 1, "valuation_method": "FIFO"}
+		rm_item = make_item(properties=fifo).name
+		fg_item = make_item(properties={**fifo, "is_sub_contracted_item": 1}).name
+		make_bom(item=fg_item, raw_materials=[rm_item])
+
+		receipts = []
+		for rate, rejected_qty in ((100, 0), (300, 1)):
+			sco = get_subcontracting_order(
+				service_items=[
+					{
+						"warehouse": "_Test Warehouse - _TC",
+						"item_code": "Subcontracted Service Item 1",
+						"qty": 5,
+						"rate": 30,
+						"fg_item": fg_item,
+						"fg_item_qty": 5,
+					}
+				]
+			)
+			rm_items = [{**get_rm_items(sco.supplied_items)[0], "qty": 5, "rate": rate}]
+			itemwise_details = make_stock_in_entry(rm_items=rm_items)
+			make_stock_transfer_entry(
+				sco_no=sco.name, rm_items=rm_items, itemwise_details=copy.deepcopy(itemwise_details)
+			)
+			scr = make_subcontracting_receipt(sco.name)
+			scr.rejected_warehouse = "_Test Warehouse 1 - _TC"
+			scr.items[0].qty = 5 - rejected_qty
+			scr.items[0].rejected_qty = rejected_qty
+			receipts.append(scr.submit())
+
+		scr_return = make_return_doc("Subcontracting Receipt", receipts[1].name)
+		scr_return.supplier_warehouse = "_Test Warehouse 1 - _TC"
+		scr_return.items[0].qty = -2
+		scr_return.items[0].rejected_qty = 0
+		scr_return.submit()
+		create_repost_item_valuation_entry(
+			{
+				"voucher_type": scr_return.doctype,
+				"voucher_no": scr_return.name,
+				"posting_date": scr_return.posting_date,
+				"posting_time": scr_return.posting_time,
+				"company": scr_return.company,
+			}
+		)
+
+		stock_value_difference = frappe.db.get_value(
+			"Stock Ledger Entry",
+			{"voucher_no": scr_return.name, "item_code": fg_item, "is_cancelled": 0},
+			"stock_value_difference",
+		)
+		self.assertEqual(stock_value_difference, -2 * receipts[1].items[0].rate)
+
 	def test_value_short_of_the_receipt_amount_is_a_stock_adjustment_loss(self):
 		# 300000 finished goods at 13.333... reach the ledger at 3,999,999.90, 0.10 short of the amount
 		set_backflush_based_on("BOM")
@@ -4847,76 +4902,6 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 		scr_return.items[0].warehouse = scr.items[0].warehouse
 		scr_return.save()
 		self.assertEqual(scr_return.items[0].service_cost_per_qty, scr.items[0].service_cost_per_qty)
-
-	def test_rejected_return_of_standard_cost_raw_materials_matches_the_ledger(self):
-		from erpnext.stock.doctype.item_standard_cost.test_item_standard_cost import (
-			create_item_standard_cost,
-			create_standard_cost_item,
-			ensure_ppv_account,
-		)
-		from erpnext.subcontracting.doctype.subcontracting_receipt.subcontracting_receipt import (
-			make_subcontract_return_against_rejected_warehouse,
-		)
-
-		company = "_Test Company with perpetual inventory"
-		ensure_ppv_account(company)
-		raw_material = create_standard_cost_item().name
-		create_item_standard_cost(
-			raw_material, rate=50, company=company, effective_date=add_days(today(), -1)
-		)
-		finished_good = make_item(properties={"is_stock_item": 1, "is_sub_contracted_item": 1}).name
-		make_bom(item=finished_good, raw_materials=[raw_material], company=company, currency="INR")
-
-		sco = get_subcontracting_order(
-			company=company,
-			warehouse="Stores - TCP1",
-			supplier_warehouse="Work In Progress - TCP1",
-			service_items=[
-				{
-					"warehouse": "Stores - TCP1",
-					"item_code": "Subcontracted Service Item 7",
-					"qty": 10,
-					"rate": 100,
-					"fg_item": finished_good,
-					"fg_item_qty": 10,
-				}
-			],
-		)
-		rm_items = get_rm_items(sco.supplied_items)
-		itemwise_details = make_stock_in_entry(rm_items=rm_items)
-		make_stock_transfer_entry(
-			sco_no=sco.name,
-			rm_items=rm_items,
-			itemwise_details=copy.deepcopy(itemwise_details),
-		)
-
-		scr = make_subcontracting_receipt(sco.name)
-		scr.items[0].qty = 8
-		scr.items[0].rejected_qty = 2
-		scr.items[0].rejected_warehouse = "Finished Goods - TCP1"
-		scr.save()
-		scr.submit()
-
-		scr_return = make_subcontract_return_against_rejected_warehouse(scr.name)
-		scr_return.save()
-		scr_return.reload()
-		scr_return.submit()
-
-		stock_value = sum(
-			frappe.get_all(
-				"Stock Ledger Entry",
-				filters={"voucher_no": scr_return.name, "warehouse": scr_return.supplier_warehouse},
-				pluck="stock_value_difference",
-			)
-		)
-		supplier_warehouse_account = get_inventory_account(company, scr_return.supplier_warehouse)
-		gl_value = sum(
-			gle.debit - gle.credit
-			for gle in get_gl_entries("Subcontracting Receipt", scr_return.name)
-			if gle.account == supplier_warehouse_account
-		)
-		self.assertTrue(stock_value)
-		self.assertEqual(gl_value, stock_value)
 
 	def test_rejected_return_of_standard_cost_raw_materials_matches_the_ledger(self):
 		from erpnext.stock.doctype.item_standard_cost.test_item_standard_cost import (

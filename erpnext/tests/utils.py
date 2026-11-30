@@ -187,7 +187,7 @@ class BootStrapTestData:
 		self.make_item_attribute()
 		self.make_asset_maintenance_team()
 		self.make_asset_category()
-		self.update_stock_settings()
+		self.update_stock_settings()  # @dokos
 		self.update_manufacturing_settings()
 		self.make_item()
 		self.make_product_bundle()
@@ -3046,6 +3046,8 @@ class ERPNextTestSuite(unittest.TestCase):
 	def tearDown(self):
 		frappe.db.rollback()
 		frappe.local.request_cache.clear()
+		# @dokos: do not leak a pinned date into later tests.
+		frappe.flags.current_date = None
 		# values cached from rolled-back rows, e.g. a party's GL currency
 		frappe.local.cache.clear()
 		if hasattr(frappe.local, "future_sle"):

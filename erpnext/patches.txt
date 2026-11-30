@@ -522,10 +522,11 @@ erpnext.patches.v16_0.update_order_qty_and_requested_qty_based_on_mr_and_po
 erpnext.patches.v16_0.complete_onboarding_steps_for_older_sites #2
 execute:frappe.delete_doc_if_exists("Workspace Sidebar", "Accounting") #@dokos
 erpnext.patches.v16_0.enable_serial_batch_setting
-erpnext.patches.v16_0.update_requested_qty_packed_item #2026-11-26
-erpnext.patches.v16_0.remove_payables_receivables_workspace
+erpnext.patches.v16_0.fix_titles
 erpnext.patches.v16_0.co_by_product_patch
 erpnext.patches.v16_0.set_idx_of_migrated_secondary_items
+erpnext.patches.v16_0.update_requested_qty_packed_item
+erpnext.patches.v16_0.remove_payables_receivables_workspace
 erpnext.patches.v16_0.depends_on_inv_dimensions
 erpnext.patches.v16_0.uom_category
 erpnext.patches.v16_0.merge_repost_settings_to_accounts_settings
@@ -662,12 +663,26 @@ erpnext.patches.v16_0.restrict_company_address_flag
 erpnext.patches.v16_0.add_accounting_dimensions_to_request_for_quotation_item
 erpnext.patches.v16_0.set_stock_uom_on_plan_rows_without_conversion
 erpnext.patches.v16_0.recalculate_ordered_qty_of_material_requests_ordered_in_parts
+# @dokos: keep fork migrations when upstream appends a patch.
+erpnext.patches.dokos.v5_0.set_french_default_cost_behavior
+erpnext.patches.dokos.v5_0.ignore_cash_leg_of_internal_transfers
+erpnext.patches.dokos.v5_0.migrate_posting_date_chronology_setting
+erpnext.patches.dokos.v5_0.give_auditor_read_on_accounting_documents
+erpnext.patches.dokos.v5_0.give_auditor_read_on_remaining_accounting_documents
+erpnext.patches.dokos.v5_0.remap_removed_belgian_chart
 erpnext.patches.v16_0.recalculate_received_qty_of_material_requests_received_in_parts
 erpnext.patches.v16_0.restrict_employee_project_perms_to_select
+erpnext.patches.dokos.v5_0.clear_redundant_transaction_titles
+erpnext.patches.dokos.v5_0.remove_obsolete_title_list_column
+erpnext.patches.dokos.v5_0.remove_duplicate_accounting_journal_rules
+erpnext.patches.dokos.v5_0.move_myunisoft_run_history_to_integration_log
 erpnext.patches.v16_0.recalculate_returned_qty_of_customer_material_returned_in_parts
 erpnext.patches.v16_0.recalculate_transferred_qty_of_work_orders_with_mixed_transfers
 erpnext.patches.v16_0.set_reserved_components_return_cutoff
 erpnext.patches.v16_0.encrypt_bank_plaid_access_token
 erpnext.patches.v16_0.enable_operations_and_job_cards
+# @dokos
+erpnext.patches.dokos.v5_0.set_receipt_status_for_existing_bank_transactions
+erpnext.patches.dokos.v5_0.set_fec_import_status
 erpnext.patches.v16_0.set_accounting_dimension_filter_options
 erpnext.patches.v16_0.drop_warehouse_serial_no_index_from_serial_and_batch_entry

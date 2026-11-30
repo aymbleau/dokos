@@ -312,6 +312,9 @@ def update_qty(bin_name, args):
 
 	frappe.db.set_value("Bin", bin_name, bin_values, update_modified=True)
 
+	for hook in frappe.get_hooks("after_bin_qty_update"):  # @dokos
+		frappe.get_attr(hook)(bin_name)
+
 
 def get_actual_qty(item_code, warehouse):
 	return get_last_sle_values(item_code, warehouse).qty_after_transaction

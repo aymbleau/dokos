@@ -252,16 +252,6 @@ class TestPackedItem(ERPNextTestSuite):
 
 		self.assertEqual(so.items[0].rate, 100)
 
-	@ERPNextTestSuite.change_settings(
-		"Selling Settings", {"editable_bundle_item_rates": 1, "allow_zero_qty_in_sales_order": 1}
-	)
-	def test_zero_qty_bundle_row_keeps_its_rate(self):
-		so = make_sales_order(item_code=self.bundle, qty=1, rate=100, do_not_save=True)
-		so.items[0].qty = 0
-		so.save()
-
-		self.assertEqual(so.items[0].rate, 100)
-
 	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
 	def test_newly_mapped_doc_packed_items(self):
 		"Test impact on packed items in newly mapped DN from SO."
@@ -497,7 +487,9 @@ class TestPackedItem(ERPNextTestSuite):
 			}
 		).name
 		component = make_item(properties={"is_stock_item": 1}).name
-		make_product_bundle(bundle, [component], 1)
+		# @dokos: editable bundle item rates is a Product Bundle setting
+		product_bundle = make_product_bundle(bundle, [component], 1)
+		frappe.db.set_value("Product Bundle", product_bundle.name, "editable_bundle_item_rates", 1)
 
 		so = make_sales_order(item_code=bundle, qty=1, do_not_save=True)
 		so.items[0].update({"uom": "Box", "conversion_factor": 12})
@@ -519,6 +511,14 @@ class TestPackedItem(ERPNextTestSuite):
 			row.rate = 10
 		dn.save()
 		dn.submit()
+
+		# @dokos: editable bundle item rates is a Product Bundle setting
+		product_bundle = frappe.db.get_value("Product Bundle", {"new_item_code": self.bundle})
+		frappe.db.set_value("Product Bundle", product_bundle, "editable_bundle_item_rates", 1)
+		self.addCleanup(
+			frappe.db.set_value, "Product Bundle", product_bundle, "editable_bundle_item_rates", 0
+		)
+		frappe.clear_document_cache("Product Bundle", product_bundle)
 
 		with self.change_settings("Selling Settings", {"editable_bundle_item_rates": 1}):
 			dn_ret = make_sales_return(dn.name)

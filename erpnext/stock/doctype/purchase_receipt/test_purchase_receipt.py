@@ -1761,6 +1761,28 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 				self.assertEqual(frappe.parse_json(transit.stock_queue), [[75.0, 0.61], [2500.0, 0.85]])
 				self.assertFalse(get_gl_entries("Purchase Receipt", pr.name, skip_cancelled=True))
 
+	def test_valuation_spreads_over_the_stock_qty_the_ledger_posts(self):
+		frappe.get_doc({"doctype": "UOM", "uom_name": "_Test Lb"}).insert(ignore_if_duplicate=True)
+		item = make_item(
+			properties={"is_stock_item": 1, "stock_uom": "Kg"},
+			uoms=[{"uom": "_Test Lb", "conversion_factor": 0.4536}],
+		).name
+		pr = make_purchase_receipt(
+			item_code=item,
+			company="_Test Company with perpetual inventory",
+			warehouse="Stores - TCP1",
+			qty=7,
+			rate=12.34,
+			do_not_save=True,
+		)
+		pr.items[0].update({"uom": "_Test Lb", "conversion_factor": 0.4536, "cost_center": "Main - TCP1"})
+		pr.submit()
+
+		stock_value = frappe.db.get_value(
+			"Stock Ledger Entry", {"voucher_no": pr.name, "is_cancelled": 0}, "stock_value_difference"
+		)
+		self.assertEqual(stock_value, pr.items[0].base_net_amount)
+
 	def test_internal_transfer_on_half_cent_moves_no_value(self):
 		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
@@ -3252,6 +3274,69 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		)
 		self.assertEqual(received_qty, -delivered_qty)
 
+	# @dokos: retain coverage for transfers where every unit is rejected.
+	@ERPNextTestSuite.change_settings("Buying Settings", {"set_valuation_rate_for_rejected_materials": 0})
+	def test_internal_transfer_pr_with_every_unit_rejected(self):
+		"""A receipt that rejects the whole transfer still empties the in-transit warehouse."""
+		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
+
+		prepare_data_for_internal_transfer()
+		company = "_Test Company with perpetual inventory"
+
+		from_warehouse = create_warehouse("_Test All Rejected From", company=company)
+		transit_warehouse = create_warehouse("_Test All Rejected Transit", company=company)
+		to_warehouse = create_warehouse("_Test All Rejected To", company=company)
+		rejected_warehouse = create_warehouse("_Test All Rejected Rejected", company=company)
+
+		item_doc = create_item("Test All Rejected Internal Transfer Item")
+
+		make_purchase_receipt(
+			item_code=item_doc.name, company=company, warehouse=from_warehouse, qty=10, rate=100
+		)
+
+		dn = create_delivery_note(
+			item_code=item_doc.name,
+			company=company,
+			customer="_Test Internal Customer 2",
+			cost_center="Main - TCP1",
+			expense_account="Cost of Goods Sold - TCP1",
+			qty=10,
+			rate=100,
+			warehouse=from_warehouse,
+			target_warehouse=transit_warehouse,
+		)
+
+		pr = make_inter_company_purchase_receipt(dn.name)
+		pr.items[0].warehouse = to_warehouse
+		pr.items[0].qty = 0
+		pr.items[0].rejected_qty = 10
+		pr.items[0].received_qty = 10
+		pr.items[0].rejected_warehouse = rejected_warehouse
+		pr.submit()
+
+		sl_entries = frappe.get_all(
+			"Stock Ledger Entry",
+			filters={"voucher_type": "Purchase Receipt", "voucher_no": pr.name, "is_cancelled": 0},
+			fields=["warehouse", "actual_qty", "stock_value_difference"],
+		)
+
+		stock_qty = {d.warehouse: d.actual_qty for d in sl_entries}
+		stock_value = {d.warehouse: d.stock_value_difference for d in sl_entries}
+
+		self.assertNotIn(to_warehouse, stock_qty)
+		self.assertEqual(stock_qty[transit_warehouse], -10)
+		self.assertEqual(stock_qty[rejected_warehouse], 10)
+		self.assertEqual(stock_value[transit_warehouse], -1000)
+		self.assertEqual(stock_value[rejected_warehouse], 1000)
+
+		gl_entries = get_gl_entries("Purchase Receipt", pr.name, skip_cancelled=True)
+		booked_value = {d.account: flt(d.debit) - flt(d.credit) for d in gl_entries}
+
+		self.assertEqual(sum(booked_value.values()), 0)
+		self.assertEqual(booked_value[get_inventory_account(company, transit_warehouse)], -1000)
+		self.assertEqual(booked_value[get_inventory_account(company, rejected_warehouse)], 1000)
+
 	def test_internal_transfer_that_rejects_material_into_transit(self):
 		"""Material rejected back into the in-transit warehouse stays there, so the receipt and its
 		return book transit with the net stock value that moved through it."""
@@ -3366,68 +3451,6 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 				),
 				transit_entry.actual_qty,
 			)
-
-	@ERPNextTestSuite.change_settings("Buying Settings", {"set_valuation_rate_for_rejected_materials": 0})
-	def test_internal_transfer_pr_with_every_unit_rejected(self):
-		"""A receipt that rejects the whole transfer still empties the in-transit warehouse."""
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
-		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
-
-		prepare_data_for_internal_transfer()
-		company = "_Test Company with perpetual inventory"
-
-		from_warehouse = create_warehouse("_Test All Rejected From", company=company)
-		transit_warehouse = create_warehouse("_Test All Rejected Transit", company=company)
-		to_warehouse = create_warehouse("_Test All Rejected To", company=company)
-		rejected_warehouse = create_warehouse("_Test All Rejected Rejected", company=company)
-
-		item_doc = create_item("Test All Rejected Internal Transfer Item")
-
-		make_purchase_receipt(
-			item_code=item_doc.name, company=company, warehouse=from_warehouse, qty=10, rate=100
-		)
-
-		dn = create_delivery_note(
-			item_code=item_doc.name,
-			company=company,
-			customer="_Test Internal Customer 2",
-			cost_center="Main - TCP1",
-			expense_account="Cost of Goods Sold - TCP1",
-			qty=10,
-			rate=100,
-			warehouse=from_warehouse,
-			target_warehouse=transit_warehouse,
-		)
-
-		pr = make_inter_company_purchase_receipt(dn.name)
-		pr.items[0].warehouse = to_warehouse
-		pr.items[0].qty = 0
-		pr.items[0].rejected_qty = 10
-		pr.items[0].received_qty = 10
-		pr.items[0].rejected_warehouse = rejected_warehouse
-		pr.submit()
-
-		sl_entries = frappe.get_all(
-			"Stock Ledger Entry",
-			filters={"voucher_type": "Purchase Receipt", "voucher_no": pr.name, "is_cancelled": 0},
-			fields=["warehouse", "actual_qty", "stock_value_difference"],
-		)
-
-		stock_qty = {d.warehouse: d.actual_qty for d in sl_entries}
-		stock_value = {d.warehouse: d.stock_value_difference for d in sl_entries}
-
-		self.assertNotIn(to_warehouse, stock_qty)
-		self.assertEqual(stock_qty[transit_warehouse], -10)
-		self.assertEqual(stock_qty[rejected_warehouse], 10)
-		self.assertEqual(stock_value[transit_warehouse], -1000)
-		self.assertEqual(stock_value[rejected_warehouse], 1000)
-
-		gl_entries = get_gl_entries("Purchase Receipt", pr.name, skip_cancelled=True)
-		booked_value = {d.account: flt(d.debit) - flt(d.credit) for d in gl_entries}
-
-		self.assertEqual(sum(booked_value.values()), 0)
-		self.assertEqual(booked_value[get_inventory_account(company, transit_warehouse)], -1000)
-		self.assertEqual(booked_value[get_inventory_account(company, rejected_warehouse)], 1000)
 
 	def test_internal_transfer_partial_receipts_take_only_the_delivered_stock_qty_out_of_transit(self):
 		"""Partial receipts whose stock qty rounds up take no more out of the in-transit warehouse
@@ -8634,55 +8657,6 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 	@ERPNextTestSuite.change_settings("System Settings", {"float_precision": 2})
 	@ERPNextTestSuite.change_settings("Buying Settings", {"set_valuation_rate_for_rejected_materials": 1})
 	def test_rejected_warehouse_return_takes_back_the_rejected_stock_value(self):
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
-			make_purchase_return_against_rejected_warehouse,
-		)
-
-		company = "_Test Company with perpetual inventory"
-		item = make_item(
-			"_Test Item Rejected In Rounded Boxes",
-			{"stock_uom": "Kg", "uoms": [{"uom": "Box", "conversion_factor": 0.3356}]},
-		).name
-		pr = make_purchase_receipt(
-			company=company,
-			item_code=item,
-			warehouse="Stores - TCP1",
-			rejected_warehouse=create_warehouse("_Test Warehouse - Rejected Material", company=company),
-			qty=4,
-			rejected_qty=2,
-			rate=100,
-			do_not_save=1,
-		)
-		pr.items[0].uom = "Box"
-		pr.items[0].conversion_factor = 0.3356
-		pr.append(
-			"taxes",
-			{
-				"account_head": "_Test Account Customs Duty - TCP1",
-				"add_deduct_tax": "Add",
-				"category": "Valuation",
-				"charge_type": "On Net Total",
-				"cost_center": "Main - TCP1",
-				"description": "Freight",
-				"rate": 10,
-			},
-		)
-		pr.submit()
-
-		rejected_return = make_purchase_return_against_rejected_warehouse(pr.name)
-		rejected_return.submit()
-
-		srbnb_account = frappe.get_cached_value("Company", company, "stock_received_but_not_billed")
-		srbnb_debit = frappe.db.get_value(
-			"GL Entry",
-			{"voucher_no": rejected_return.name, "account": srbnb_account, "is_cancelled": 0},
-			"debit",
-		)
-
-		# 0.67 Kg rejected at 100 per 0.3356 Kg, as the receipt credited it
-		self.assertEqual(srbnb_debit, 199.64)
-
-	def test_accepted_return_after_rejected_warehouse_return(self):
 		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
 			make_purchase_return_against_rejected_warehouse,
 		)

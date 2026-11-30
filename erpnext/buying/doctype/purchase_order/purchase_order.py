@@ -20,6 +20,9 @@ from erpnext.accounts.party import get_party_account, get_party_account_currency
 from erpnext.buying.utils import validate_for_items
 from erpnext.controllers.buying_controller import BuyingController, get_stock_qty_status_args
 from erpnext.controllers.mapper import get_qty_already_mapped
+from erpnext.controllers.status_updater import (
+	get_allowance_for,  # @dokos: needed for drop-ship allowance checks
+)
 from erpnext.controllers.taxes_and_totals import remove_margin
 from erpnext.manufacturing.doctype.blanket_order.blanket_order import (
 	validate_against_blanket_order,
@@ -810,6 +813,19 @@ class PurchaseOrder(BuyingController):
 				result = False
 
 		return result
+
+	def has_pending_receivable_qty(self) -> bool:
+		"""Return True if any non-drop-ship item can still be received,
+		considering the configured over_delivery_receipt_allowance.
+		"""
+		for item in self.get("items", []):
+			if item.delivered_by_supplier:
+				continue
+			tolerance = flt(get_allowance_for(item.item_code, qty_or_amount="qty")[0])
+			max_receivable_qty = flt(item.qty) * (100 + tolerance) / 100
+			if abs(flt(item.received_qty)) < abs(max_receivable_qty):
+				return True
+		return False
 
 	def update_ordered_qty_in_so_for_removed_items(self, removed_items):
 		"""Recalculate the ordered qty of Sales Order rows linked to rows removed through Update Items."""
