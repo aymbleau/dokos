@@ -7036,6 +7036,7 @@ class TestDokosProjectPortSpecifics(ERPNextTestSuite):
 				db_set=lambda field, value: written.append(field),
 				create_task_from_template=lambda task: task,
 				dependency_mapping=lambda *a: None,
+				reschedule_tasks_moved_by_holidays=lambda *a: None,
 			)
 			template = types.SimpleNamespace(project_type="Internal", tasks=[])
 			with (
