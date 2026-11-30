@@ -1013,6 +1013,8 @@ Projects (pm view: planning, capacity, time logs)
 - Sales Order -> Project takes the default Project Type (is_default), never a hard-coded
   "External"; Project.copy_from_template keeps its v5 ``trigger`` argument and the close/cancel
   task ordering keeps TopologicalSorter (upstream PR #60459 port, MR !12969)  -> HERE (TestDokosProjectPortSpecifics)
+- Project.create_task_from_template copies the Dokos Task.duration next to upstream's
+  expected_time / is_milestone (upstream PR #70134 port, MR !16386, -Xtheirs)  -> HERE (TestDokosProjectPortSpecifics)
 
 package.json (marker-less clobber hotspot, PR #59276 / MR !12008, v5-dev PR #59313 / MR !12077)
 - root postinstall/build keep installing and building the cashflow/ Vite app -> HERE (TestDokosPackageJsonIntegrity)
@@ -7050,6 +7052,31 @@ class TestDokosProjectPortSpecifics(ERPNextTestSuite):
 
 		self.assertEqual(run(), [])
 		self.assertEqual(run("after_insert"), ["expected_start_date", "project_type"])
+
+	def test_task_from_template_keeps_its_duration(self):
+		# @dokos: Task.duration is a Dokos field; the #70134 port (-Xtheirs, MR !16386)
+		# replaced its copy with upstream's expected_time / is_milestone
+		from erpnext.projects.doctype.project import project as prjmod
+
+		created = {}
+
+		def fake_get_doc(**kwargs):
+			created.update(kwargs)
+			return types.SimpleNamespace(insert=lambda: kwargs)
+
+		project = types.SimpleNamespace(
+			name="PROJ-DOKOS-0001",
+			calculate_start_date=lambda task: None,
+			calculate_end_date=lambda task: None,
+		)
+		template_task = frappe._dict(
+			name="TASK-TPL", subject="Pose", duration=3, expected_time=8, is_milestone=1
+		)
+		with patch.object(prjmod.frappe, "get_doc", side_effect=fake_get_doc):
+			prjmod.Project.create_task_from_template(project, template_task)
+
+		self.assertEqual(created.get("duration"), 3)
+		self.assertEqual((created.get("expected_time"), created.get("is_milestone")), (8, 1))
 
 	def test_after_insert_passes_the_trigger(self):
 		from erpnext.projects.doctype.project import project as prjmod
