@@ -10,7 +10,7 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from erpnext.setup.doctype.email_digest.digest_flow import STEPS, make_digest_flow
+from erpnext.setup.doctype.email_digest.digest_flow import AGEING_ROW_LIMIT, STEPS, make_digest_flow
 
 needs_data_actions = skipUnless(
 	find_spec("frappe.automation_engine.actions.data"),
@@ -65,7 +65,10 @@ class TestDigestFlow(IntegrationTestCase):
 		self.assertEqual(config["reports"], [{"key": "sales_orders", "label": "New Sales Orders"}])
 		self.assertEqual(config["kpis"], [{"key": "open_issues", "label": "Open Issues", "scope": ""}])
 		self.assertEqual(config["summary"], "")
-		self.assertEqual(json.loads(flow.actions[0].params)["dynamic_date_period"], "Weekly")
+		filters = json.loads(flow.actions[0].params)["filters"]
+		self.assertIn("days=-7", filters["from_date"])
+		self.assertIn("days=-1", filters["to_date"])
+		self.assertEqual(json.loads(flow.actions[1].params)["row_limit"], AGEING_ROW_LIMIT)
 
 	@needs_data_actions
 	def test_ai_summary_step(self):
@@ -86,8 +89,8 @@ class TestDigestFlow(IntegrationTestCase):
 		self.assertEqual([row.action_type for row in flow.actions][-2:], ["AIJsonOutput", "SendNotification"])
 		params = json.loads(flow.actions[-2].params)
 		self.assertIn(self.company, params["prompt"])
-		self.assertIn("- sales_orders: ", params["prompt"])
-		self.assertEqual(params["inputs"], "sales_orders")
+		self.assertIn("{{ get_digest_facts(steps, ", params["prompt"])
+		self.assertEqual(params["inputs"], "")
 		self.assertEqual(json.loads(params["json_schema"])["required"], ["headline", "priorities"])
 		config = get_email_config(json.loads(flow.actions[-1].params)["message"])
 		self.assertEqual(config["summary"], "summary")
@@ -131,7 +134,10 @@ class TestDigestFlow(IntegrationTestCase):
 		actions = {row.step_key: row for row in flow.actions if row.action_type != "SendNotification"}
 
 		self.assertEqual(list(actions), ["sales_invoices", "sales_invoices_this_year", "bank_balances"])
-		for key, start in (("sales_invoices", "days=-7"), ("sales_invoices_this_year", "get_year_start")):
+		for key, start, end in (
+			("sales_invoices", "days=-7", "days=-1"),
+			("sales_invoices_this_year", "get_year_start", "today() }}"),
+		):
 			self.assertEqual(actions[key].action_type, "ReadNumberCard")
 			params = json.loads(actions[key].params)
 			self.assertEqual(params["number_card"], "Total Outgoing Bills")
@@ -139,6 +145,7 @@ class TestDigestFlow(IntegrationTestCase):
 			self.assertEqual(filters["company"], self.company)
 			self.assertEqual(filters["posting_date"][0], "Between")
 			self.assertIn(start, filters["posting_date"][1][0])
+			self.assertIn(end, filters["posting_date"][1][1])
 
 		from frappe.automation_engine.actions.data import ReadNumberCard
 
