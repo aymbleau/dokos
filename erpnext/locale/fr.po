@@ -2244,8 +2244,8 @@ msgstr "Un conflit de série de nommage s'est produit lors de la création des n
 
 #: erpnext/templates/emails/confirm_appointment.html:2
 #, python-brace-format
-msgid "A new appointment has been created for you on {}"
-msgstr "Un nouveau rendez-vous a été créé pour vous sur {}"
+msgid "A new appointment has been created for you with {0}"
+msgstr "Un nouveau rendez-vous a été créé pour vous avec {0}"
 
 #: erpnext/accounts/notification/notification_for_new_fiscal_year/notification_for_new_fiscal_year.html:3
 msgid "A new fiscal year has been automatically created."
@@ -91215,6 +91215,7 @@ msgid "Tesla"
 msgstr "Tesla"
 
 #: erpnext/regional/doctype/myunisoft_connection/myunisoft_connection.js:8
+#: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
 msgid "Test connection"
 msgstr "Tester la connexion"
 
@@ -107596,3 +107597,1169 @@ msgstr "Saisi {0}"
 msgctxt "PM View"
 msgid "Planned {0}"
 msgstr "Planifié {0}"
+
+#: erpnext/projects/project_health.py
+msgid "1 overdue task"
+msgstr "1 tâche en retard"
+
+#: erpnext/projects/project_health.py
+msgid "1 past assignment without time logged"
+msgstr "1 affectation passée sans temps saisi"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "no estimate"
+msgstr "sans estimation"
+
+msgid "Daily activity digest"
+msgstr "Compte rendu d'activité quotidien"
+
+msgid "Weekly activity digest"
+msgstr "Compte rendu d'activité hebdomadaire"
+
+msgid "Monthly activity digest"
+msgstr "Compte rendu d'activité mensuel"
+
+msgid "Net total of the period"
+msgstr "Total HT de la période"
+
+msgid "Net total since January 1"
+msgstr "Total HT depuis le 1er janvier"
+
+#, python-brace-format
+msgid "{0}–{1} days"
+msgstr "{0}–{1} j"
+
+#, python-brace-format
+msgid "{0}+ days"
+msgstr "{0} j et +"
+
+msgid "To chase"
+msgstr "À relancer"
+
+#, python-brace-format
+msgid "{0} customers · {1} overdue"
+msgstr "{0} clients · {1} en retard"
+
+msgid "No overdue customer invoice."
+msgstr "Aucune facture client en retard."
+
+#, python-brace-format
+msgid "{0} not due yet."
+msgstr "{0} pas encore échus."
+
+msgid "Open the receivables"
+msgstr "Ouvrir les comptes clients"
+
+#, python-brace-format
+msgid "{0} overdue · {1} in total"
+msgstr "{0} échus · {1} au total"
+
+msgid "Open the payables"
+msgstr "Ouvrir les comptes fournisseurs"
+
+#, python-brace-format
+msgid "Bank accounts at zero: {0}"
+msgstr "Comptes bancaires à zéro : {0}"
+
+#, python-brace-format
+msgid "And {0} more in the report"
+msgstr "Et {0} de plus dans le rapport"
+
+msgid "The amounts come directly from your reports. Only the summary at the top is written by AI."
+msgstr "Les montants viennent directement de vos rapports. Seul le résumé en tête est rédigé par l'IA."
+
+msgid "The amounts come directly from your reports."
+msgstr "Les montants viennent directement de vos rapports."
+
+msgid "Open Dokos"
+msgstr "Ouvrir Dokos"
+
+msgid "Data blocks, by step key:"
+msgstr "Blocs de données, par clé d'étape :"
+
+#, python-brace-format
+msgid "Summarise the {0} activity digest of the company {1} for its managers. headline: one or two sentences with the most important fact and what to do first. priorities: at most three short actions (customers to chase, suppliers to pay, orders to bill), each naming the customer, supplier or document and its amount. Use only the figures of the data. Write in the language of these instructions."
+msgstr "Résume le compte rendu d'activité {0} de la société {1} pour ses responsables. headline : une ou deux phrases avec le fait le plus important et ce qu'il faut faire en premier. priorities : trois actions courtes au plus (clients à relancer, fournisseurs à payer, commandes à facturer), chacune nommant le client, le fournisseur ou le document et son montant. Utilise uniquement les chiffres des données. Écris dans la langue de ces instructions."
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+#, python-format
+msgid "Payment failed: {0}"
+msgstr "Échec du paiement : {0}"
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+#, python-format
+msgid "Payment failed: {0} - {1}"
+msgstr "Échec du paiement : {0} - {1}"
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+#, python-format
+msgid "The payment gateway reported that the payment of {0} by {1} failed."
+msgstr "La passerelle de paiement indique que le paiement de {0} par {1} a échoué."
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+msgid "Not provided by the payment gateway"
+msgstr "Non communiquée par la passerelle de paiement"
+
+#: erpnext/accounts/notification/payment_request_failed/payment_request_failed.html
+msgid "Check the payment in the gateway dashboard. Then ask the customer to update their payment method, or create a new payment request."
+msgstr "Vérifiez le paiement dans le tableau de bord de la passerelle. Demandez ensuite au client de mettre à jour son moyen de paiement, ou créez une nouvelle demande de paiement."
+
+#: erpnext/regional/page/accounting_integrations/accounting_integrations.vue
+msgid "Soon"
+msgstr "Bientôt"
+
+#: erpnext/regional/page/accounting_integrations/accounting_integrations.vue
+#, python-format
+msgid "You do not have access to the accounting integrations of {0}."
+msgstr "Vous n'avez pas accès aux intégrations comptables de {0}."
+
+#: erpnext/accounts/sidebar/accounts/accounts.json
+#: erpnext/regional/page/accounting_integrations/accounting_integrations.json
+#: erpnext/regional/page/accounting_integrations/accounting_integrations.vue
+msgid "Accounting Integrations"
+msgstr "Intégrations comptables"
+
+#: erpnext/regional/page/accounting_integrations/accounting_integrations.vue
+msgid "Accounting tools"
+msgstr "Outils comptables"
+
+#: erpnext/regional/page/accounting_integrations/components/SetupList.vue
+msgid "Folder setup"
+msgstr "Configuration du dossier"
+
+#: erpnext/regional/page/accounting_integrations/components/SettingsField.vue
+msgid "Keep the current one"
+msgstr "Conserver l'actuel"
+
+#: erpnext/regional/page/accounting_integrations/components/ExchangeCard.vue
+msgid "Last run"
+msgstr "Dernière exécution"
+
+#: erpnext/regional/page/accounting_integrations/components/ActivityList.vue
+msgid "Needs action"
+msgstr "À traiter"
+
+#: erpnext/regional/page/accounting_integrations/components/ActivityList.vue
+msgid "Filter activity"
+msgstr "Filtrer l'activité"
+
+#: erpnext/regional/doctype/accounting_integration_log/accounting_integration_log.json
+#: erpnext/regional/page/accounting_integrations/components/ActivityList.vue
+msgid "Exchange"
+msgstr "Échange"
+
+#: erpnext/regional/page/accounting_integrations/components/ActivityList.vue
+msgid "What happened"
+msgstr "Ce qui s'est passé"
+
+#: erpnext/regional/page/accounting_integrations/components/ActivityList.vue
+msgid "Nothing of this kind recently."
+msgstr "Rien de ce type récemment."
+
+#: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
+#: erpnext/regional/page/accounting_integrations/components/SettingsDialog.vue
+#, python-format
+msgid "Set up {0}"
+msgstr "Configurer {0}"
+
+#: erpnext/regional/page/accounting_integrations/components/SettingsDialog.vue
+#, python-format
+msgid "{0} settings"
+msgstr "Paramètres {0}"
+
+#: erpnext/regional/page/accounting_integrations/components/SettingsDialog.vue
+#, python-format
+msgid "{0} is set up"
+msgstr "{0} est configuré"
+
+#: erpnext/regional/page/accounting_integrations/components/SettingsDialog.vue
+msgid "The settings could not be saved."
+msgstr "Les paramètres n'ont pas pu être enregistrés."
+
+#: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
+#: erpnext/regional/page/accounting_integrations/components/SettingsDialog.vue
+msgid "Open the full form"
+msgstr "Ouvrir le formulaire complet"
+
+#: erpnext/regional/page/accounting_integrations/components/SettingsDialog.vue
+msgid "Set up"
+msgstr "Configurer"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+#, python-format
+msgid "Entries from {0}"
+msgstr "Écritures de {0}"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "Typed by the accountant. Nothing is created in Dokos until you accept it."
+msgstr "Saisies par le cabinet comptable. Rien n'est créé dans Dokos tant que vous ne les acceptez pas."
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "No entry is waiting for review."
+msgstr "Aucune écriture n'attend de revue."
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "Entries to review"
+msgstr "Écritures à revoir"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+#, python-format
+msgid "Entry {0}"
+msgstr "Écriture {0}"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+#, python-format
+msgid "{0} journal"
+msgstr "Journal {0}"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "Dokos journal"
+msgstr "Journal Dokos"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "Not linked"
+msgstr "Non lié"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+#, python-format
+msgid "{0} account"
+msgstr "Compte {0}"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "Dokos account"
+msgstr "Compte Dokos"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "No matching account"
+msgstr "Aucun compte correspondant"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+#, python-format
+msgid "It will not be sent back to {0}."
+msgstr "Elle ne sera pas renvoyée vers {0}."
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "Rejected. It will not be imported."
+msgstr "Rejetée. Elle ne sera pas importée."
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+#, python-format
+msgid "Link {0} to an account"
+msgstr "Lier {0} à un compte"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+#, python-format
+msgid "Dokos account for {0}"
+msgstr "Compte Dokos pour {0}"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "Link account"
+msgstr "Lier le compte"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+#, python-format
+msgid "Dokos will also send this account's entries under {0}."
+msgstr "Dokos enverra aussi les écritures de ce compte sous {0}."
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "Why reject it? (optional)"
+msgstr "Pourquoi la rejeter ? (facultatif)"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "Open the full list"
+msgstr "Ouvrir la liste complète"
+
+#: erpnext/regional/page/accounting_integrations/components/ImportReviewPanel.vue
+msgid "Keep it"
+msgstr "La conserver"
+
+#: erpnext/regional/page/accounting_integrations/components/PeriodDialog.vue
+msgid "Last month"
+msgstr "Le mois dernier"
+
+#: erpnext/regional/page/accounting_integrations/components/PeriodDialog.vue
+#, python-format
+msgid "Fiscal year {0}"
+msgstr "Exercice comptable {0}"
+
+#: erpnext/regional/page/accounting_integrations/components/PeriodDialog.vue
+msgid "Since the last run"
+msgstr "Depuis la dernière exécution"
+
+#: erpnext/regional/page/accounting_integrations/components/PeriodDialog.vue
+msgid "Check the period first. Running it twice is safe: what is already there is skipped."
+msgstr "Vérifiez d'abord la période. Relancer est sans risque : ce qui existe déjà est ignoré."
+
+#: erpnext/regional/page/accounting_integrations/components/PeriodDialog.vue
+msgid "Pick the period."
+msgstr "Choisissez la période."
+
+#: erpnext/regional/page/accounting_integrations/components/PeriodDialog.vue
+msgid "ready"
+msgstr "prêtes"
+
+#: erpnext/regional/page/accounting_integrations/components/PeriodDialog.vue
+#, python-format
+msgid "{0} entries"
+msgstr "{0} écritures"
+
+#: erpnext/regional/page/accounting_integrations/components/PeriodDialog.vue
+msgid "Nothing to do for this period."
+msgstr "Rien à faire pour cette période."
+
+#: erpnext/regional/page/accounting_integrations/components/PeriodDialog.vue
+msgid "Check period"
+msgstr "Vérifier la période"
+
+#: erpnext/regional/page/accounting_integrations/components/PeriodDialog.vue
+msgid "Change period"
+msgstr "Changer de période"
+
+#: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
+#, python-format
+msgid "Society {0}"
+msgstr "Société {0}"
+
+#: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
+#, python-format
+msgid "checked {0}"
+msgstr "vérifié {0}"
+
+#: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
+msgid "View settings"
+msgstr "Voir les paramètres"
+
+#: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
+#, python-format
+msgid "{0} is not set up for {1}"
+msgstr "{0} n'est pas configuré pour {1}"
+
+#: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
+msgid "Add the connection with the credentials your accountant gave you."
+msgstr "Ajoutez la connexion avec les identifiants fournis par votre cabinet comptable."
+
+#: erpnext/regional/page/accounting_integrations/components/ProviderView.vue
+msgid "Exchanges"
+msgstr "Échanges"
+
+#: erpnext/regional/page/accounting_integrations/utils.js
+msgid "Not set up"
+msgstr "Non configuré"
+
+#: erpnext/regional/page/accounting_integrations/utils.js
+#, python-format
+msgid "Today {0}"
+msgstr "Aujourd'hui {0}"
+
+#: erpnext/regional/france/integrations/provider.py
+#, python-format
+msgid "Unknown accounting integration: {0}"
+msgstr "Intégration comptable inconnue : {0}"
+
+#: erpnext/regional/france/integrations/provider.py
+#, python-format
+msgid "{0} has no action {1}."
+msgstr "{0} n'a pas d'action {1}."
+
+#: erpnext/regional/france/integrations/provider.py
+#, python-format
+msgid "{0} cannot be changed here."
+msgstr "{0} ne peut pas être modifié ici."
+
+#: erpnext/regional/france/integrations/api.py
+msgid "You are not allowed to see accounting integrations."
+msgstr "Vous n'êtes pas autorisé à voir les intégrations comptables."
+
+#: erpnext/regional/france/integrations/api.py
+msgid "You are not allowed to do this."
+msgstr "Vous n'êtes pas autorisé à faire cela."
+
+#: erpnext/regional/france/integrations/api.py
+#, python-format
+msgid "{0} is not set up for company {1}."
+msgstr "{0} n'est pas configuré pour la société {1}."
+
+#: erpnext/regional/france/integrations/myunisoft/opening.py
+#, python-format
+msgid "Opening entry {0} refused"
+msgstr "Écriture d'à-nouveaux {0} refusée"
+
+#: erpnext/regional/france/integrations/myunisoft/opening.py
+#, python-format
+msgid "Opening entry {0} sent as entry {1}"
+msgstr "Écriture d'à-nouveaux {0} envoyée comme écriture {1}"
+
+#: erpnext/regional/france/integrations/myunisoft/sync.py
+#, python-format
+msgid "{0} to {1}: sent {2}, already there {3}, failed {4}, skipped {5}, blocked {6}"
+msgstr "Du {0} au {1} : {2} envoyées, {3} déjà présentes, {4} en échec, {5} ignorées, {6} bloquées"
+
+#: erpnext/regional/france/integrations/myunisoft/mapping.py
+#, python-format
+msgid "Journals: {0} linked, {1} on blocked journals, {2} left to link by hand"
+msgstr "Journaux : {0} liés, {1} sur des journaux bloqués, {2} à lier manuellement"
+
+#: erpnext/regional/france/integrations/myunisoft/mapping.py
+#, python-format
+msgid "Fiscal years: {0} created, {1} failed"
+msgstr "Exercices comptables : {0} créés, {1} en échec"
+
+#: erpnext/regional/france/integrations/myunisoft/tasks.py
+#, python-format
+msgid "The balance check has been queued for {0}."
+msgstr "Le contrôle des soldes a été mis en file d'attente pour {0}."
+
+#: erpnext/regional/france/integrations/myunisoft/tasks.py
+msgid "The balance check could not run"
+msgstr "Le contrôle des soldes n'a pas pu s'exécuter"
+
+#: erpnext/regional/france/integrations/myunisoft/tasks.py
+#, python-format
+msgid "Accounts differ by {0} in total"
+msgstr "Les comptes diffèrent de {0} au total"
+
+#: erpnext/regional/france/integrations/myunisoft/review.py
+#, python-format
+msgid "MyUnisoft account {0} cannot be linked: {1}"
+msgstr "Le compte MyUnisoft {0} ne peut pas être lié : {1}"
+
+#: erpnext/regional/france/integrations/myunisoft/review.py
+#, python-format
+msgid "{0} is not a ledger account of {1}."
+msgstr "{0} n'est pas un compte de détail de {1}."
+
+#: erpnext/regional/france/integrations/myunisoft/review.py
+#, python-format
+msgid "{0} belongs to another company."
+msgstr "{0} appartient à une autre société."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Send entries"
+msgstr "Envoi des écritures"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "entries in MyUnisoft"
+msgstr "écritures dans MyUnisoft"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Send now"
+msgstr "Envoyer maintenant"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Import entries"
+msgstr "Import des écritures"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "waiting for review"
+msgstr "en attente de revue"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Review entries"
+msgstr "Revoir les écritures"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Fetch new"
+msgstr "Récupérer les nouvelles"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "entries with their documents"
+msgstr "écritures avec leurs pièces"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Balance check"
+msgstr "Contrôle des soldes"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Check balances"
+msgstr "Contrôler les soldes"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "{0} entries typed in MyUnisoft wait for your review."
+msgstr "{0} écritures saisies dans MyUnisoft attendent votre revue."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "{0} entries typed in MyUnisoft are blocked. Link their accounts to import them."
+msgstr "{0} écritures saisies dans MyUnisoft sont bloquées. Liez leurs comptes pour les importer."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "{0} entries could not be sent."
+msgstr "{0} écritures n'ont pas pu être envoyées."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "{0} post into MyUnisoft journals closed to manual entry. Check with the accountant."
+msgstr "{0} passent dans des journaux MyUnisoft fermés à la saisie manuelle. Vérifiez avec le cabinet comptable."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Mark as confirmed"
+msgstr "Marquer comme confirmé"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "The last connection check failed: {0}"
+msgstr "La dernière vérification de la connexion a échoué : {0}"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Test again"
+msgstr "Tester à nouveau"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "{0} linked, {1} on blocked MyUnisoft journals"
+msgstr "{0} liés, {1} sur des journaux MyUnisoft bloqués"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "Matched by number, {0} overrides"
+msgstr "Rapprochés par numéro, {0} exceptions"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Fiscal years"
+msgstr "Exercices comptables"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Created in MyUnisoft when they have entries"
+msgstr "Créés dans MyUnisoft lorsqu'ils ont des écritures"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Create missing"
+msgstr "Créer les manquants"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Compare the Dokos and MyUnisoft charts"
+msgstr "Comparer les plans comptables Dokos et MyUnisoft"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Compare"
+msgstr "Comparer"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Read the folder from the token"
+msgstr "Lire le dossier depuis le jeton"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Send an opening entry"
+msgstr "Envoyer une écriture d'à-nouveaux"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "Folder {0}, society {1}"
+msgstr "Dossier {0}, société {1}"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "{0} journals linked, {1} on blocked journals, {2} left to link by hand"
+msgstr "{0} journaux liés, {1} sur des journaux bloqués, {2} à lier manuellement"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "Could not create: {0}"
+msgstr "Création impossible : {0}"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "Created in MyUnisoft: {0}"
+msgstr "Créés dans MyUnisoft : {0}"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Every fiscal year with entries already exists in MyUnisoft."
+msgstr "Tous les exercices comptables avec des écritures existent déjà dans MyUnisoft."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "Opening entry sent as MyUnisoft entry {0}"
+msgstr "Écriture d'à-nouveaux envoyée comme écriture MyUnisoft {0}"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "MyUnisoft already has this opening entry."
+msgstr "MyUnisoft a déjà cette écriture d'à-nouveaux."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Nothing to send."
+msgstr "Rien à envoyer."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "MyUnisoft account {0} is now linked to {1}."
+msgstr "Le compte MyUnisoft {0} est maintenant lié à {1}."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "{0} blocked entries are ready to accept."
+msgstr "{0} écritures bloquées sont prêtes à être acceptées."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "Journal Entry {0} created."
+msgstr "Écriture comptable {0} créée."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "The entry could not be accepted."
+msgstr "L'écriture n'a pas pu être acceptée."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+#, python-format
+msgid "Marked as confirmed: {0}"
+msgstr "Marqués comme confirmés : {0}"
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Nothing to confirm."
+msgstr "Rien à confirmer."
+
+#: erpnext/regional/france/integrations/myunisoft/provider.py
+msgid "Entry rejected. It will not be imported."
+msgstr "Écriture rejetée. Elle ne sera pas importée."
+
+#: erpnext/regional/france/integrations/myunisoft/attachments.py
+#, python-format
+msgid "Entries {0}: sent {1}, skipped {2}, failed {3}"
+msgstr "Écritures {0} : {1} envoyées, {2} ignorées, {3} en échec"
+
+#: erpnext/regional/france/integrations/myunisoft/importer.py
+#, python-format
+msgid "{0} to {1}: {2} to review, {3} blocked, {4} already reviewed"
+msgstr "Du {0} au {1} : {2} à revoir, {3} bloquées, {4} déjà revues"
+
+#: erpnext/regional/france/integrations/myunisoft/importer.py
+#, python-format
+msgid "Entry {0} could not be accepted"
+msgstr "L'écriture {0} n'a pas pu être acceptée"
+
+#: erpnext/regional/france/integrations/myunisoft/importer.py
+#, python-format
+msgid "Entry {0} accepted as {1}"
+msgstr "Écriture {0} acceptée comme {1}"
+
+#: erpnext/regional/france/integrations/myunisoft/importer.py
+#, python-format
+msgid "Entry {0} rejected"
+msgstr "Écriture {0} rejetée"
+
+#: erpnext/accounts/sidebar/accounts/accounts.json
+#: erpnext/regional/doctype/accounting_integration_log/accounting_integration_log.json
+msgid "Accounting Integration Log"
+msgstr "Journal des intégrations comptables"
+
+#: erpnext/regional/doctype/accounting_integration_log/accounting_integration_log.json
+msgid "The integration that ran, such as MyUnisoft."
+msgstr "L'intégration exécutée, par exemple MyUnisoft."
+
+#: erpnext/regional/doctype/accounting_integration_log/accounting_integration_log.json
+msgid "Balance Check"
+msgstr "Contrôle des soldes"
+
+#: erpnext/regional/doctype/accounting_integration_log/accounting_integration_log.json
+msgid "To Review"
+msgstr "À revoir"
+
+#: erpnext/regional/doctype/accounting_integration_log/accounting_integration_log.json
+msgid "Counts"
+msgstr "Décomptes"
+
+#: erpnext/regional/doctype/myunisoft_journal_mapping/myunisoft_journal_mapping.json
+msgid "The accountant confirmed that Dokos may post into this blocked journal."
+msgstr "Le cabinet comptable a confirmé que Dokos peut passer des écritures dans ce journal bloqué."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Receipts"
+msgstr "Justificatifs"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "No receipt is linked to this document."
+msgstr "Aucun justificatif n'est lié à ce document."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "{0} receipt(s)"
+msgstr "{0} justificatif(s)"
+
+#: erpnext/accounts/doctype/bank_account/bank_account.json
+msgid "Card Holder"
+msgstr "Titulaire de la carte"
+
+#: erpnext/accounts/doctype/bank_account/bank_account.json
+msgid "Asked for the receipts of the card spending of this account"
+msgstr "Sollicité pour les justificatifs des dépenses par carte de ce compte"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
+msgid "Receipt Status"
+msgstr "Statut du justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
+msgid "Not needed"
+msgstr "Non nécessaire"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
+msgid "Receipt Requested From"
+msgstr "Justificatif demandé à"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
+msgid "Receipt Requested On"
+msgstr "Justificatif demandé le"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Request receipt"
+msgstr "Demander le justificatif"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Receipt not needed"
+msgstr "Justificatif non nécessaire"
+
+#: erpnext/accounts/receipt_files.py
+msgid "Receipts are not available for {0}"
+msgstr "Les justificatifs ne sont pas disponibles pour {0}"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "You are not allowed to add a receipt to this transaction"
+msgstr "Vous n'êtes pas autorisé à ajouter un justificatif à cette transaction"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "A receipt must be a PDF or an image"
+msgstr "Un justificatif doit être un PDF ou une image"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "The file is empty"
+msgstr "Le fichier est vide"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "This PDF file is not valid"
+msgstr "Ce fichier PDF n'est pas valide"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "Receipt requested: {0}"
+msgstr "Justificatif demandé : {0}"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.js
+msgid "Upload receipt"
+msgstr "Déposer le justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
+msgid "Receipt Requested By"
+msgstr "Justificatif demandé par"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
+msgid "Receipt Reminded On"
+msgstr "Justificatif relancé le"
+
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "Receipt Reminder (Days)"
+msgstr "Relance des justificatifs (jours)"
+
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "Days to wait before reminding the person asked for a bank transaction receipt. 0 disables the reminder."
+msgstr "Nombre de jours d'attente avant de relancer la personne sollicitée pour le justificatif d'une transaction bancaire. 0 désactive la relance."
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Select at least one bank transaction"
+msgstr "Sélectionnez au moins une transaction bancaire"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Bank transaction {0} must be submitted to have a receipt"
+msgstr "La transaction bancaire {0} doit être validée pour recevoir un justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "{0} is not an enabled desk user: receipts can only be requested from desk users"
+msgstr "{0} n'est pas un utilisateur bureau actif : les justificatifs ne peuvent être demandés qu'aux utilisateurs bureau"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "{0} cannot read bank transaction {1} and document sharing is disabled. Give them read access to bank transactions first."
+msgstr "{0} ne peut pas lire la transaction bancaire {1} et le partage de documents est désactivé. Donnez-lui d'abord l'accès en lecture aux transactions bancaires."
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Missing Permission"
+msgstr "Autorisation manquante"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipts can only be added to a submitted bank transaction"
+msgstr "Les justificatifs ne peuvent être ajoutés qu'à une transaction bancaire validée"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipt hook failed"
+msgstr "Échec du hook de réception de justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "{0} added the receipt of {1}"
+msgstr "{0} a ajouté le justificatif de {1}"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Upload the receipt of bank transaction {0}"
+msgstr "Déposez le justificatif de la transaction bancaire {0}"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "Reminder: {0} receipt(s) still missing"
+msgstr "Relance : {0} justificatif(s) toujours manquant(s)"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "{0} receipts requested"
+msgstr "{0} justificatifs demandés"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "These receipts are still missing. Please upload them:"
+msgstr "Ces justificatifs sont toujours manquants. Merci de les déposer :"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "Please upload the receipt of these bank transactions:"
+msgstr "Merci de déposer le justificatif de ces transactions bancaires :"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "See all the receipts requested from you"
+msgstr "Voir tous les justificatifs qui vous sont demandés"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "Receipt reminder failed"
+msgstr "Échec de la relance de justificatif"
+
+#: erpnext/accounts/receipt_status.py
+msgid "Receipt status refresh failed"
+msgstr "Échec de la mise à jour du statut du justificatif"
+
+#: erpnext/accounts/page/bank_reconciliation/transaction_query.py
+msgid "Invalid receipt filter."
+msgstr "Filtre de justificatif non valide."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "The receipts could not be loaded."
+msgstr "Les justificatifs n'ont pas pu être chargés."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Requested from {0} on {1}"
+msgstr "Demandé à {0} le {1}"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Remind"
+msgstr "Relancer"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Receipt needed again"
+msgstr "Justificatif de nouveau nécessaire"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "The receipt is needed again."
+msgstr "Le justificatif est de nouveau nécessaire."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "No receipt yet"
+msgstr "Aucun justificatif pour le moment"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Other documents"
+msgstr "Autres documents"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Receipt uploaded."
+msgstr "Justificatif déposé."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgctxt "Receipt"
+msgid "Requested"
+msgstr "Demandé"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgctxt "Receipt"
+msgid "Received"
+msgstr "Reçu"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgctxt "Receipt"
+msgid "Not needed"
+msgstr "Non nécessaire"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgctxt "Receipt"
+msgid "Missing"
+msgstr "Manquant"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Request receipts for {0} transactions"
+msgstr "Demander les justificatifs de {0} transactions"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Ask"
+msgstr "Demander à"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "The person who can send the receipts. They get one email."
+msgstr "La personne qui peut envoyer les justificatifs. Elle reçoit un seul e-mail."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Send request"
+msgstr "Envoyer la demande"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "No receipt will be asked for {0} transaction(s). Continue?"
+msgstr "Aucun justificatif ne sera demandé pour {0} transaction(s). Continuer ?"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Receipt requested from {0} for {1} transaction(s)"
+msgstr "Justificatif demandé à {0} pour {1} transaction(s)"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "{0} transaction(s) skipped: receipt received or not needed"
+msgstr "{0} transaction(s) ignorée(s) : justificatif reçu ou non nécessaire"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Attach to"
+msgstr "Joindre à"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Open {0}"
+msgstr "Ouvrir {0}"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "No preview for this file type."
+msgstr "Aucun aperçu pour ce type de fichier."
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Request receipts"
+msgstr "Demander les justificatifs"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Requested from {0}"
+msgstr "Demandé à {0}"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Receipt: {0} — open"
+msgstr "Justificatif : {0} — ouvrir"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
+msgid "Supporting Document"
+msgstr "Justificatif"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgctxt "Bank Transaction"
+msgid "Receipt"
+msgstr "Justificatif"
+
+msgid "A .txt or .csv file named <SIREN>FEC<closing date>, for example 812345678FEC20231231.txt. The company and the period are read from its name."
+msgstr "Un fichier .txt ou .csv nommé <SIREN>FEC<date de clôture>, par exemple 812345678FEC20231231.txt. La société et la période sont lues dans son nom."
+
+msgid "Accounting journals"
+msgstr "Journaux comptables"
+
+msgid "All journals"
+msgstr "Tous les journaux"
+
+#, python-brace-format
+msgid "All {0} accounts in the file exist."
+msgstr "Les {0} comptes du fichier existent tous."
+
+#, python-brace-format
+msgid "All {0} journals in the file exist or are mapped."
+msgstr "Les {0} journaux du fichier existent tous ou sont associés."
+
+msgid "Bring a company's accounting history from another software: Dokos creates the missing accounts and journals, then one invoice or journal entry per voucher."
+msgstr "Reprenez l'historique comptable d'une société depuis un autre logiciel : Dokos crée les comptes et journaux manquants, puis une facture ou une écriture par pièce."
+
+msgid "Change the filter or the search."
+msgstr "Modifiez le filtre ou la recherche."
+
+msgid "Checking the file…"
+msgstr "Vérification du fichier…"
+
+msgid "Choose a .txt or .csv file."
+msgstr "Choisissez un fichier .txt ou .csv."
+
+msgid "Create accounts"
+msgstr "Créer les comptes"
+
+msgid "Create journals"
+msgstr "Créer les journaux"
+
+msgid "Creates one invoice or journal entry per voucher. Vouchers already imported are skipped."
+msgstr "Crée une facture ou une écriture par pièce. Les pièces déjà importées sont ignorées."
+
+msgid "Creating accounts"
+msgstr "Création des comptes"
+
+msgid "Creating journals"
+msgstr "Création des journaux"
+
+msgid "Creating vouchers"
+msgstr "Création des pièces"
+
+msgid "Drop your FEC file here"
+msgstr "Déposez votre fichier FEC ici"
+
+msgid "Every voucher of the file was already imported."
+msgstr "Toutes les pièces du fichier ont déjà été importées."
+
+msgid "Every voucher of the file was created. You can now reconcile the open entries."
+msgstr "Toutes les pièces du fichier ont été créées. Vous pouvez maintenant lettrer les écritures ouvertes."
+
+msgid "FEC lines"
+msgstr "Lignes FEC"
+
+msgid "Fix the cause (account, journal mapping, fiscal year…), then retry this voucher."
+msgstr "Corrigez la cause (compte, correspondance de journal, exercice…), puis relancez cette pièce."
+
+msgid "Import Dashboard"
+msgstr "Tableau de bord de l'import"
+
+msgid "Import Settings"
+msgstr "Paramètres d'import"
+
+msgid "Import Status"
+msgstr "Statut de l'import"
+
+msgid "Import a FEC file"
+msgstr "Importer un fichier FEC"
+
+msgid "Import again"
+msgstr "Importer à nouveau"
+
+msgid "Import in progress."
+msgstr "Import en cours."
+
+msgid "Import the entries"
+msgstr "Importer les écritures"
+
+msgid "Importing…"
+msgstr "Import en cours…"
+
+msgid "Lines Read"
+msgstr "Lignes lues"
+
+msgid "Matches invoices and payments that share a lettering code in the file."
+msgstr "Lettre les factures et les règlements qui partagent un code de lettrage dans le fichier."
+
+msgid "No voucher yet"
+msgstr "Aucune pièce pour l'instant"
+
+msgid "Nothing matches"
+msgstr "Aucun résultat"
+
+msgid "Nothing new to import"
+msgstr "Rien de nouveau à importer"
+
+msgid "Nothing was created. Open the details to see why. A wrong field delimiter or date format in the Details tab is the usual cause."
+msgstr "Rien n'a été créé. Ouvrez le détail pour en voir la raison. Un mauvais séparateur de champs ou format de date dans l'onglet Détails en est souvent la cause."
+
+msgid "One line per voucher read from the file, with the document it created."
+msgstr "Une ligne par pièce lue dans le fichier, avec le document créé."
+
+msgid "Open the voucher"
+msgstr "Ouvrir la pièce"
+
+msgid "Private file"
+msgstr "Fichier privé"
+
+msgid "Processing vouchers"
+msgstr "Traitement des pièces"
+
+msgid "Reading lines"
+msgstr "Lecture des lignes"
+
+msgid "Reconcile open entries"
+msgstr "Lettrer les écritures ouvertes"
+
+msgid "Reconciled Lettering Codes"
+msgstr "Codes de lettrage lettrés"
+
+msgid "Reconciled On"
+msgstr "Lettré le"
+
+msgid "Reconciliation started."
+msgstr "Lettrage lancé."
+
+msgid "Reconciling parties"
+msgstr "Lettrage des tiers"
+
+msgid "Set a company and import settings in the Details tab first."
+msgstr "Renseignez d'abord une société et des paramètres d'import dans l'onglet Détails."
+
+msgid "Show details"
+msgstr "Afficher le détail"
+
+msgid "Show errors"
+msgstr "Afficher les erreurs"
+
+msgid "Starting the import"
+msgstr "Démarrage de l'import"
+
+msgid "Status and actions"
+msgstr "Statut et actions"
+
+msgid "The file could not be imported"
+msgstr "Le fichier n'a pas pu être importé"
+
+msgid "The file could not be uploaded."
+msgstr "Le fichier n'a pas pu être envoyé."
+
+msgid "The last import failed. Fix the cause, then start again."
+msgstr "Le dernier import a échoué. Corrigez la cause, puis relancez-le."
+
+msgid "The others are in your books. Open the errors, fix their cause, then retry them."
+msgstr "Les autres sont dans votre comptabilité. Ouvrez les erreurs, corrigez leur cause, puis relancez-les."
+
+msgid "This import is already running."
+msgstr "Cet import est déjà en cours."
+
+msgid "Vouchers Already Imported"
+msgstr "Pièces déjà importées"
+
+msgid "Vouchers appear here as soon as the import starts."
+msgstr "Les pièces apparaissent ici dès le début de l'import."
+
+msgid "Vouchers found in an earlier import and skipped"
+msgstr "Pièces trouvées dans un import précédent et ignorées"
+
+msgid "Waiting for a background worker"
+msgstr "En attente d'un processus d'arrière-plan"
+
+msgid "Waiting for a background worker."
+msgstr "En attente d'un processus d'arrière-plan."
+
+msgid "Waiting to be processed"
+msgstr "En attente de traitement"
+
+msgid "You can leave this page: the import goes on in the background and this tab updates when you come back."
+msgstr "Vous pouvez quitter cette page : l'import continue en arrière-plan et cet onglet se met à jour à votre retour."
+
+#, python-brace-format
+msgid "{0} accounts created. Set their account type, mainly for class 4."
+msgstr "{0} comptes créés. Renseignez leur type de compte, surtout pour la classe 4."
+
+#, python-brace-format
+msgid "{0} journals created. Check the Bank and Cash ones."
+msgstr "{0} journaux créés. Vérifiez ceux de banque et de caisse."
+
+#, python-brace-format
+msgid "{0} journals of the file are missing. Check the Bank and Cash ones after creating them."
+msgstr "{0} journaux du fichier sont manquants. Vérifiez ceux de banque et de caisse après leur création."
+
+#, python-brace-format
+msgid "{0} lettering codes reconciled."
+msgstr "{0} codes de lettrage lettrés."
+
+#, python-brace-format
+msgid "{0} of the {1} accounts in the file are not in your chart of accounts yet."
+msgstr "{0} des {1} comptes du fichier ne sont pas encore dans votre plan comptable."
+
+#, python-brace-format
+msgid "{0} of {1} vouchers could not be created"
+msgstr "{0} pièces sur {1} n'ont pas pu être créées"
+
+#, python-brace-format
+msgid "{0} shown"
+msgstr "{0} affichées"
+
+#, python-brace-format
+msgid "{0} vouchers created from {1} lines."
+msgstr "{0} pièces créées à partir de {1} lignes."
+
+#, python-brace-format
+msgid "{0} vouchers imported"
+msgstr "{0} pièces importées"
+
+#: erpnext/portal/contact_invitation.py:51
+#, python-brace-format
+msgid "{0} was added to the portal users of {1}."
+msgstr "{0} a été ajouté aux utilisateurs du portail de {1}."

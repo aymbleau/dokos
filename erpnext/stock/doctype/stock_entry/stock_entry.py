@@ -18,6 +18,7 @@ from frappe.utils import (
 	cstr,
 	escape_html,
 	flt,
+	format_datetime,
 	get_link_to_form,
 	nowdate,
 )
@@ -28,7 +29,9 @@ from erpnext.accounts.utils import get_account_currency
 from erpnext.buying.utils import check_on_hold_or_closed_status
 from erpnext.controllers.taxes_and_totals import init_landed_taxes_and_totals
 from erpnext.manufacturing.doctype.bom.bom import (
+	get_bom_items_as_dict,
 	get_op_cost_from_sub_assemblies,
+	get_secondary_items_from_sub_assemblies,
 	validate_bom_no,
 )
 from erpnext.setup.doctype.brand.brand import get_brand_defaults
@@ -46,7 +49,13 @@ from erpnext.stock.stock_ledger import (
 	make_sl_entries,
 	run_pending_dimension_checks,
 )
-from erpnext.stock.utils import _get_incoming_rate, get_combine_datetime, validate_warehouse_company
+from erpnext.stock.utils import (
+	_get_incoming_rate,
+	check_company,
+	get_combine_datetime,
+	get_valuation_method,
+	validate_warehouse_company,
+)
 
 from .stock_entry_handler.disassemble import DisassembleStockEntry
 from .stock_entry_handler.manufacturing import (
@@ -92,6 +101,16 @@ def is_costed_out_of_finished_item(row) -> bool:
 		row.valuation_type in ("Valuation Rate", "Manual")
 		or (row.secondary_item_type and not row.bom_secondary_item)
 	)
+
+
+@frappe.request_cache
+def get_sub_assembly_secondary_qty(bom_no, company) -> dict:
+	"""Qty of each sub-assembly secondary row per finished good of the BOM."""
+	qty = defaultdict(float)
+	for d in get_secondary_items_from_sub_assemblies(bom_no, company, 1).values():
+		qty[d.name] += flt(d.qty)
+
+	return qty
 
 
 WORK_ORDER_ALTERNATIVE_ITEM_PURPOSES = (
@@ -352,9 +371,16 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.validate_warehouses_company()
 		self.validate_duplicate_serial_and_batch_bundle("items")
 		self.validate_posting_time()
+		self.validate_posting_datetime_with_outgoing_entry()
+		if self.purpose == "Disassemble":
+			self.validate_posting_datetime_with_source_entry()
 		self.validate_item()
 		self.validate_customer_provided_item()
 		self.set_transfer_qty()
+		# @dokos: the purpose handler's validate() runs before validate_item() resets a stock UOM
+		# row's conversion factor, so the BOM component check (upstream #68974) runs here instead.
+		if self.purpose in ("Manufacture", "Material Transfer for Manufacture") and self.purpose_cls:
+			self.purpose_cls(self).validate_component_and_quantities()
 		self.validate_warehouse_of_sabb()
 		self.validate_source_stock_entry()
 		self.validate_bom()
@@ -379,6 +405,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 		if self.purpose == "Disassemble" and self.purpose_cls:
 			self.purpose_cls(self).validate_disassembly_quantities()
 
+		# A Return of Components is counted in stock UOM, so it also runs after set_transfer_qty().
+		if self.purpose == "Material Transfer":
+			MaterialTransferStockEntry(self).validate_returned_qty_within_subcontracting_order()
+
 		self.validate_batch()
 		self.validate_against_pick_list()
 		self.validate_inspection()
@@ -392,6 +422,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.set_purpose_for_stock_entry()
 		self.clean_serial_nos()
 		self.remove_fg_completed_qty()
+		if self.docstatus == 0:
+			# @dokos: a draft takes its reserved serial nos / batch on each save (#69094); the bundles of
+			# a submitted entry are made in before_submit by StockEntrySABB
+			StockEntrySABB(self).get_serial_batch_fields_for_subcontracting_inward()
 		self.validate_serialized_batch()
 		self.calculate_rate_and_amount()
 		self.validate_putaway_capacity()
@@ -493,6 +527,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.update_project_consumed_material_cost()
 		self.update_quality_inspection()
 		super().on_submit_subcontracting_inward()
+
+	def before_cancel(self):
+		super().before_cancel()
+		self.validate_reserved_stock_not_moved_on()
 
 	def on_cancel(self):
 		self.validate_asset_repair_is_cancelled()
@@ -621,7 +659,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 			item.validate_and_update_item_details(item_details, self.company, self.purpose)
 
-			# @dokos: subcontracting accounts are handled by Stock Entry Detail.
+			# @dokos: subcontracting accounts default in _build_item_ret (upstream #67509).
 			if self.purpose == "Manufacture":
 				item.set("expense_account", item_details.get("expense_account"))
 
@@ -722,6 +760,61 @@ class StockEntry(StockController, SubcontractingInwardController):
 					title=_("Work Order Mismatch"),
 				)
 
+	def validate_posting_datetime_with_outgoing_entry(self):
+		"""The stock-in takes the cost of the outgoing entry, so it cannot be posted before it."""
+		from erpnext.stock.utils import get_combine_datetime
+
+		if not self.outgoing_stock_entry:
+			return
+
+		outgoing = frappe.db.get_value(
+			"Stock Entry", self.outgoing_stock_entry, ["posting_date", "posting_time"], as_dict=True
+		)
+		outgoing_datetime = get_combine_datetime(outgoing.posting_date, outgoing.posting_time)
+		posting_datetime = get_combine_datetime(self.posting_date, self.posting_time)
+		if posting_datetime >= outgoing_datetime:
+			return
+
+		# @dokos: frappe.bold — this module does not import upstream's bare `bold`.
+		frappe.throw(
+			_(
+				"Posting Date and Time {0} cannot be before {1}, when Stock Entry {2} sent this material."
+			).format(
+				frappe.bold(format_datetime(posting_datetime)),
+				frappe.bold(format_datetime(outgoing_datetime)),
+				get_link_to_form("Stock Entry", self.outgoing_stock_entry),
+			),
+			title=_("Invalid Posting Date and Time"),
+		)
+
+	def validate_posting_datetime_with_source_entry(self):
+		"""The components take the rates of the source manufacture entry, so it cannot be posted before it."""
+		from erpnext.stock.utils import get_combine_datetime
+
+		if not self.source_stock_entry:
+			return
+
+		source = frappe.db.get_value(
+			"Stock Entry", self.source_stock_entry, ["posting_date", "posting_time"], as_dict=True
+		)
+		source_datetime = get_combine_datetime(source.posting_date, source.posting_time)
+		posting_datetime = get_combine_datetime(self.posting_date, self.posting_time)
+		if posting_datetime >= source_datetime:
+			return
+
+		# @dokos: frappe.bold and a local get_combine_datetime import — this module imports neither
+		# upstream's bare `bold` nor get_combine_datetime at module level.
+		frappe.throw(
+			_(
+				"Posting Date and Time {0} cannot be before {1}, when Stock Entry {2} manufactured this finished good."
+			).format(
+				frappe.bold(format_datetime(posting_datetime)),
+				frappe.bold(format_datetime(source_datetime)),
+				get_link_to_form("Stock Entry", self.source_stock_entry),
+			),
+			title=_("Invalid Posting Date and Time"),
+		)
+
 	def validate_warehouses_company(self):
 		warehouses = {d.s_warehouse for d in self.get("items")} | {d.t_warehouse for d in self.get("items")}
 		for warehouse in warehouses - {None, ""}:
@@ -759,11 +852,16 @@ class StockEntry(StockController, SubcontractingInwardController):
 		secondary_items_cost_basis = self.get_secondary_items_cost_basis(outgoing_items_cost)
 
 		zero_valuation_items = []
-		# Own-cost rows first: their value is deducted from the basis the percentage
-		# allocated rows and the finished good split, so it must be known before those.
+		# Own-cost rows first, then sub-assembly percentage rows, inner BOMs first: their value is
+		# deducted from the basis the outer BOMs' rows and the finished good split.
 		finished_items_last = sorted(
 			self.get("items"),
-			key=lambda row: (cint(row.is_finished_item), cint(not is_costed_out_of_finished_item(row))),
+			key=lambda row: (
+				cint(row.is_finished_item),
+				cint(not self.is_costed_out(row)),
+				cint(not is_costed_out_of_finished_item(row)),
+				self.count_secondary_items_under(row),
+			),
 		)
 		for d in finished_items_last:
 			if d.s_warehouse or d.set_basic_rate_manually:
@@ -844,7 +942,15 @@ class StockEntry(StockController, SubcontractingInwardController):
 					and not item.set_basic_rate_manually
 					and not is_costed_out_of_finished_item(item)
 				)
-				allocation_basis = secondary_items_cost_basis - self.get_costed_out_items_cost()
+				if self.is_sub_assembly_secondary_item(d):
+					allocation_basis = self.get_sub_assembly_component_cost(d)
+				else:
+					allocation_basis = secondary_items_cost_basis - self.get_costed_out_items_cost()
+					# the basis automatic finished goods split: manual ones take their value first, down to zero
+					if self.get_finished_items_qty() and allocation_basis > 0:
+						allocation_basis = max(
+							allocation_basis - self.get_manually_rated_finished_items()[1], 0
+						)
 				d.basic_rate = (allocation_basis * (cost_allocation_per / 100)) / secondary_items_qty
 				has_derived_rate = True
 
@@ -871,16 +977,6 @@ class StockEntry(StockController, SubcontractingInwardController):
 			serial_and_batch_bundle=d.serial_and_batch_bundle,
 			posting_datetime=get_combine_datetime(self.posting_date, self.posting_time),
 			creation=self.first_sle_creation,
-		)
-
-	@property
-	def first_sle_creation(self):
-		"""Creation of this entry's earliest ledger entry, if it has posted any yet."""
-		return frappe.db.get_value(
-			"Stock Ledger Entry",
-			{"voucher_no": self.name, "voucher_type": self.doctype, "is_cancelled": 0},
-			"creation",
-			order_by="creation asc",
 		)
 
 	def _notify_zero_valuation_rate(self, items):
@@ -1023,7 +1119,101 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 	def get_costed_out_items_cost(self) -> float:
 		"""Total value of the rows that are deducted from the cost the other incoming rows split."""
-		return sum(flt(d.basic_amount) for d in self.get("items") if is_costed_out_of_finished_item(d))
+		return sum(flt(d.basic_amount) for d in self.get("items") if self.is_costed_out(d))
+
+	def is_costed_out(self, row) -> bool:
+		return is_costed_out_of_finished_item(row) or self.is_sub_assembly_secondary_item(row)
+
+	def is_sub_assembly_secondary_item(self, row) -> bool:
+		"""A secondary row of a sub-assembly BOM: it takes its share of that BOM's components,
+		and the finished good and the top BOM's rows split what is left."""
+		return bool(
+			self.bom_no
+			and row.bom_secondary_item
+			and frappe.get_cached_value("BOM Secondary Item", row.bom_secondary_item, "parent") != self.bom_no
+		)
+
+	def get_sub_assembly_component_cost(self, row) -> float:
+		"""Consumed cost of the components of the sub-assembly BOM the secondary row comes from.
+		Scaled by the finished qty, not the row's qty, which process loss and whole-number UOMs change."""
+		bom_no, qty_per_bom = frappe.get_cached_value(
+			"BOM Secondary Item", row.bom_secondary_item, ["parent", "stock_qty"]
+		)
+		if not flt(qty_per_bom):
+			return 0.0
+
+		qty_per_finished_good = get_sub_assembly_secondary_qty(self.bom_no, self.company).get(
+			row.bom_secondary_item, 0
+		)
+		boms_made = qty_per_finished_good * flt(self.fg_completed_qty) / flt(qty_per_bom)
+		consumed_rates = self.get_consumed_rates()
+		components = frappe.get_all(
+			"BOM Explosion Item", filters={"parent": bom_no}, fields=["item_code", "stock_qty"]
+		)
+		component_cost = sum(
+			flt(c.stock_qty) * boms_made * consumed_rates.get(c.item_code, 0) for c in components
+		)
+		sub_assemblies_made = boms_made * flt(frappe.get_cached_value("BOM", bom_no, "quantity"))
+		# its own-cost rows can be worth more than its posted components: it then takes nothing
+		return max(component_cost - self.get_secondary_items_cost_within(bom_no, sub_assemblies_made), 0)
+
+	def get_consumed_rates(self) -> dict:
+		"""Consumed value of each component per unit consumed, or per unit the entry's BOM needs when
+		that is more, keyed by the BOM item it was consumed for. A sub-assembly's share of what the BOM
+		needs then takes no more than the value posted, which rounding can make less than the need."""
+		rows = self.get("items")
+		if self.is_rm_cost_from_consumption_entries():
+			rows = frappe.get_all(
+				"Stock Entry Detail",
+				filters={"parent": ("in", self.get_consumption_entries())},
+				fields=["item_code", "original_item", "s_warehouse", "transfer_qty", "basic_amount"],
+			)
+
+		qty, value = defaultdict(float), defaultdict(float)
+		for d in rows:
+			if d.s_warehouse:
+				item_code = d.original_item or d.item_code
+				qty[item_code] += flt(d.transfer_qty)
+				value[item_code] += flt(d.basic_amount)
+
+		required = defaultdict(float)
+		for d in get_bom_items_as_dict(self.bom_no, self.company, qty=self.fg_completed_qty).values():
+			required[d.item_code] += flt(d.qty)
+
+		return {
+			item_code: value[item_code] / max(qty[item_code], required[item_code])
+			for item_code in qty
+			if qty[item_code]
+		}
+
+	def get_secondary_items_cost_within(self, bom_no, qty) -> float:
+		"""Value of the BOM's Valuation Rate and Manual secondary rows, and of what its sub-assemblies
+		make of every sub-assembly secondary row for qty of its item, which its percentages exclude."""
+		qty_within = get_sub_assembly_secondary_qty(bom_no, self.company)
+		qty_per_finished_good = get_sub_assembly_secondary_qty(self.bom_no, self.company)
+		total = 0.0
+		for d in self.get("items"):
+			if qty_within.get(d.bom_secondary_item):
+				# the finished good may also make the row through other sub-assemblies
+				total_qty = qty_per_finished_good.get(d.bom_secondary_item, 0) * flt(self.fg_completed_qty)
+				if total_qty:
+					total += flt(d.basic_amount) * qty_within[d.bom_secondary_item] * qty / total_qty
+			elif (
+				d.bom_secondary_item
+				and is_costed_out_of_finished_item(d)
+				and frappe.get_cached_value("BOM Secondary Item", d.bom_secondary_item, "parent") == bom_no
+			):
+				total += flt(d.basic_amount)
+
+		return total
+
+	def count_secondary_items_under(self, row) -> int:
+		"""Secondary rows under the BOM a sub-assembly secondary row comes from: fewer for inner BOMs."""
+		if not self.is_sub_assembly_secondary_item(row):
+			return 0
+
+		bom_no = frappe.get_cached_value("BOM Secondary Item", row.bom_secondary_item, "parent")
+		return len(get_sub_assembly_secondary_qty(bom_no, self.company))
 
 	def get_finished_good_cost_allocation_per(self) -> float:
 		secondary_rows = {
@@ -1142,16 +1332,39 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 		self.total_additional_costs = sum(flt(t.base_amount) for t in self.get("additional_costs"))
 
-		incoming_items, basis, total_basis = self.get_additional_cost_allocation()
-
 		for d in self.get("items"):
 			d.additional_cost = 0
 
-		if not total_basis:
-			return
+		for d, _account, _amount, base_amount in self.get_additional_cost_split():
+			d.additional_cost = flt(d.additional_cost + base_amount, d.precision("additional_cost"))
 
-		for d in incoming_items:
-			d.additional_cost = (flt(d.get(basis)) / total_basis) * self.total_additional_costs
+	def get_additional_cost_split(self) -> list[tuple]:
+		"""(row, expense account, amount, base amount) for each expense account's share of each
+		incoming row. Shares are rounded so the rows and the accounts carry exactly the cost."""
+		incoming_items, basis, total_basis = self.get_additional_cost_allocation()
+		if not total_basis:
+			return []
+
+		precision = incoming_items[0].precision("additional_cost")
+		weights = [flt(d.get(basis)) / total_basis for d in incoming_items]
+
+		split = []
+		for account, (amount, base_amount) in self.get_additional_costs_by_account().items():
+			amounts = split_by_weights(amount, weights, precision)
+			base_amounts = split_by_weights(base_amount, weights, precision)
+			for d, row_amount, row_base_amount in zip(incoming_items, amounts, base_amounts, strict=True):
+				split.append((d, account, row_amount, row_base_amount))
+
+		return split
+
+	def get_additional_costs_by_account(self) -> dict:
+		"""(amount, base amount) of the additional costs per expense account."""
+		costs = {}
+		for cost in self.get("additional_costs"):
+			amount, base_amount = costs.get(cost.expense_account, (0.0, 0.0))
+			costs[cost.expense_account] = (amount + flt(cost.amount), base_amount + flt(cost.base_amount))
+
+		return costs
 
 	def get_additional_cost_allocation(self):
 		if self.purpose in ("Repack", "Manufacture"):
@@ -1512,34 +1725,27 @@ class StockEntry(StockController, SubcontractingInwardController):
 	def get_gl_entries(self, inventory_account_map):
 		gl_entries = super().get_gl_entries(inventory_account_map)
 
-		incoming_items, basis, divide_based_on = self.get_additional_cost_allocation()
-
-		item_account_wise_additional_cost = self._build_additional_cost_per_item_account(
-			incoming_items, basis, divide_based_on
-		)
+		item_account_wise_additional_cost = self._build_additional_cost_per_item_account()
 
 		if item_account_wise_additional_cost:
 			self._append_additional_cost_gl_entries(gl_entries, item_account_wise_additional_cost)
 
 		self.set_gl_entries_for_landed_cost_voucher(gl_entries, inventory_account_map)
+
+		if self.purpose in ("Repack", "Manufacture"):
+			self.set_gl_entries_for_manufacturing_variance(gl_entries, inventory_account_map)
+		elif self.purpose == "Material Receipt":
+			self.set_gl_entries_for_receipt_variance(gl_entries)
+
 		return process_gl_map(gl_entries, from_repost=frappe.flags.through_repost_item_valuation)
 
-	def _build_additional_cost_per_item_account(self, incoming_items, basis, divide_based_on):
+	def _build_additional_cost_per_item_account(self):
 		item_account_wise_additional_cost = {}
-
-		for t in self.get("additional_costs"):
-			if not divide_based_on:
-				continue
-			for d in incoming_items:
-				item_account_wise_additional_cost.setdefault((d.item_code, d.name), {})
-				item_account_wise_additional_cost[(d.item_code, d.name)].setdefault(
-					t.expense_account, {"amount": 0.0, "base_amount": 0.0}
-				)
-
-				multiply_based_on = flt(d.get(basis))
-				entry = item_account_wise_additional_cost[(d.item_code, d.name)][t.expense_account]
-				entry["amount"] += flt(t.amount * multiply_based_on) / divide_based_on
-				entry["base_amount"] += flt(t.base_amount * multiply_based_on) / divide_based_on
+		for d, account, amount, base_amount in self.get_additional_cost_split():
+			item_account_wise_additional_cost.setdefault((d.item_code, d.name), {})[account] = {
+				"amount": amount,
+				"base_amount": base_amount,
+			}
 
 		return item_account_wise_additional_cost
 
@@ -1568,18 +1774,149 @@ class StockEntry(StockController, SubcontractingInwardController):
 					)
 				)
 
-				gl_entries.append(
-					self.get_gl_dict(
-						{
-							"account": d.expense_account,
-							"against": account,
-							"cost_center": d.cost_center,
-							"remarks": self.get("remarks") or _("Accounting Entry for Stock"),
-							"credit": -1 * amount["base_amount"],  # negative credit instead of debit
-						},
-						item=d,
+				if get_valuation_method(d.item_code, self.company) == "Standard Cost":
+					gl_entries.append(
+						self.get_gl_dict(
+							{
+								"account": d.expense_account,
+								"against": account,
+								"cost_center": d.cost_center,
+								"remarks": self.get("remarks") or _("Accounting Entry for Stock"),
+								"debit": flt(amount["base_amount"]),
+							},
+							item=d,
+						)
 					)
+				else:
+					gl_entries.append(
+						self.get_gl_dict(
+							{
+								"account": d.expense_account,
+								"against": account,
+								"cost_center": d.cost_center,
+								"remarks": self.get("remarks") or _("Accounting Entry for Stock"),
+								"credit": -1 * amount["base_amount"],  # negative credit instead of debit
+							},
+							item=d,
+						)
+					)
+
+	def set_gl_entries_for_manufacturing_variance(self, gl_entries, inventory_account_map):
+		"""For Standard Cost finished goods produced via Manufacture/Repack, stock is booked at the item's
+		standard rate, while the entry consumes raw-material (plus additional/landed) cost. The difference
+		is a manufacturing variance and is reclassified from the finished good's expense account to the
+		Manufacturing Variance account (mirrors Purchase Price Variance on a Purchase Receipt)."""
+		from erpnext.stock.doctype.item_standard_cost.item_standard_cost import (
+			get_manufacturing_variance_account,
+		)
+
+		finished_goods = [d for d in self.get("items") if self.is_standard_cost_finished_good(d)]
+		if not finished_goods:
+			return
+
+		precision = self.get_debit_field_precision()
+		sle_map = self.get_stock_ledger_details()
+
+		for d in finished_goods:
+			variance = self.get_standard_cost_variance(d, sle_map, precision)
+			if variance:
+				account = get_manufacturing_variance_account(d.item_code, self.company)
+				remarks = self.get("remarks") or _("Manufacturing Variance for {0}").format(d.item_code)
+				self.append_standard_cost_variance_pair(
+					gl_entries, d, variance, account, remarks, inventory_account_map
 				)
+
+	def set_gl_entries_for_receipt_variance(self, gl_entries):
+		"""For a Standard Cost item received via Material Receipt, stock is booked at the item's standard
+		rate while the row may carry a manually-set basic rate plus additional/landed cost. The gap
+		between that intended cost and the standard value is a purchase price variance, reclassified from
+		the item's expense account to the Purchase Price Variance account."""
+		from erpnext.stock.doctype.item_standard_cost.item_standard_cost import (
+			get_purchase_price_variance_account,
+		)
+
+		receipts = [d for d in self.get("items") if self.is_standard_cost_receipt(d)]
+		if not receipts:
+			return
+
+		precision = self.get_debit_field_precision()
+		sle_map = self.get_stock_ledger_details()
+
+		for d in receipts:
+			variance = self.get_standard_cost_variance(d, sle_map, precision)
+			if variance:
+				account = get_purchase_price_variance_account(d.item_code, self.company)
+				remarks = self.get("remarks") or _("Purchase Price Variance for {0}").format(d.item_code)
+				self.append_standard_cost_variance_pair(gl_entries, d, variance, account, remarks)
+
+	def is_standard_cost_finished_good(self, item):
+		return bool(
+			item.is_finished_item
+			and item.t_warehouse
+			and get_valuation_method(item.item_code, self.company) == "Standard Cost"
+		)
+
+	def is_standard_cost_receipt(self, item):
+		"""A plain Standard Cost receipt row: not a transfer, a finished good or a secondary item."""
+		if not item.t_warehouse or item.s_warehouse:
+			return False
+
+		if item.get("is_finished_item") or item.get("secondary_item_type") or item.get("valuation_type"):
+			return False
+
+		return get_valuation_method(item.item_code, self.company) == "Standard Cost"
+
+	def get_standard_cost_variance(self, item, sle_map, precision):
+		"""Gap between the full computed incoming cost of a Standard Cost row (``amount``: basic or
+		raw-material share plus additional cost and LCV) and the standard value actually booked into
+		stock. Positive = cost more than standard (unfavorable)."""
+		# Value actually booked into stock for this row = qty * standard rate.
+		standard_value = sum(
+			flt(sle.stock_value_difference) for sle in sle_map.get(item.name, []) if flt(sle.actual_qty) > 0
+		)
+
+		return flt(flt(item.amount) - standard_value, precision)
+
+	def append_standard_cost_variance_pair(
+		self, gl_entries, item, variance, variance_account, remarks, inventory_account_map=None
+	):
+		"""Reclassify ``variance`` from the item's expense account to the given variance account,
+		restoring the expense account to the value it would carry without Standard Cost."""
+		cost_center = item.cost_center or frappe.get_cached_value("Company", self.company, "cost_center")
+		project = item.project or self.get("project")
+
+		inventory_account = None
+		if inventory_account_map:
+			inventory_account = self.get_inventory_account_dict(item, inventory_account_map, "t_warehouse")[
+				"account"
+			]
+
+		gl_entries.append(
+			self.get_gl_dict(
+				{
+					"account": variance_account,
+					"against": item.expense_account,
+					"cost_center": cost_center,
+					"remarks": remarks,
+					"debit": variance,
+					"project": project,
+				},
+				item=item,
+			)
+		)
+		gl_entries.append(
+			self.get_gl_dict(
+				{
+					"account": item.expense_account,
+					"against": inventory_account or variance_account,
+					"cost_center": cost_center,
+					"remarks": remarks,
+					"debit": -1 * variance,
+					"project": project,
+				},
+				item=item,
+			)
+		)
 
 	def set_gl_entries_for_landed_cost_voucher(self, gl_entries, inventory_account_map):
 		from erpnext.stock.doctype.landed_cost_voucher.landed_cost_voucher import (
@@ -1713,29 +2050,106 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 		return reserved_work_orders
 
+	@property
+	def is_reserved_components_return(self) -> bool:
+		"""A Return of Components against a Subcontracting Order that reserves stock."""
+		return bool(
+			self.is_return
+			and self.purpose == "Material Transfer"
+			and self.subcontracting_order
+			and frappe.get_value("Subcontracting Order", self.subcontracting_order, "reserve_stock")
+		)
+
 	@frappe.whitelist()
 	def reserve_stock_for_subcontracting(self):
 		if self.purpose == "Send to Subcontractor" and frappe.get_value(
 			"Subcontracting Order", self.subcontracting_order, "reserve_stock"
 		):
-			items = {}
-			for item in self.items:
-				if item.sco_rm_detail in items:
-					items[item.sco_rm_detail].qty_to_reserve += item.transfer_qty
-					items[item.sco_rm_detail].serial_and_batch_bundles.append(item.serial_and_batch_bundle)
-				else:
-					items[item.sco_rm_detail] = frappe._dict(
-						{
-							"name": item.sco_rm_detail,
-							"qty_to_reserve": item.transfer_qty,
-							"warehouse": item.t_warehouse,
-							"reference_voucher_detail_no": item.name,
-							"serial_and_batch_bundles": [item.serial_and_batch_bundle],
-						}
-					)
+			items = self.get_subcontracting_reservation_items()
+		elif self.is_reserved_components_return:
+			items = self.get_returned_components_to_reserve()
+		else:
+			return
 
-			frappe.get_doc("Subcontracting Order", self.subcontracting_order).make_raw_material_reservations(
-				items=items.values(), stock_entry=self.name
+		# no items would reserve every supplied item of the order
+		if not items:
+			return
+
+		order = frappe.get_doc("Subcontracting Order", self.subcontracting_order)
+		# the order takes one request per supplied item, so each warehouse goes separately
+		for warehouse in {item.warehouse for item in items}:
+			order.make_raw_material_reservations(
+				items=[item for item in items if item.warehouse == warehouse], stock_entry=self.name
+			)
+
+	def get_subcontracting_reservation_items(self) -> list:
+		"""Qty and bundles of the entry per Subcontracting Order supplied item and target warehouse, to reserve there."""
+		items = {}
+		for item in self.items:
+			if not item.sco_rm_detail:
+				continue
+
+			key = (item.sco_rm_detail, item.t_warehouse)
+			if key in items:
+				items[key].qty_to_reserve += item.transfer_qty
+				items[key].serial_and_batch_bundles.append(item.serial_and_batch_bundle)
+			else:
+				items[key] = frappe._dict(
+					{
+						"name": item.sco_rm_detail,
+						"qty_to_reserve": item.transfer_qty,
+						"warehouse": item.t_warehouse,
+						"reference_voucher_detail_no": item.name,
+						"serial_and_batch_bundles": [item.serial_and_batch_bundle],
+					}
+				)
+
+		return list(items.values())
+
+	def get_returned_components_to_reserve(self) -> list:
+		"""Returned components, up to what the order's reservations do not hold yet; the rest is released."""
+		from erpnext.stock.doctype.stock_reservation_entry.stock_reservation_entry import (
+			get_sre_held_qty_for_voucher_detail_nos,
+		)
+
+		items = self.get_subcontracting_reservation_items()
+		if not items:
+			return []
+
+		held_qty = get_sre_held_qty_for_voucher_detail_nos([item.name for item in items])
+		required_qty = dict(
+			frappe.get_all(
+				"Subcontracting Order Supplied Item",
+				filters={"name": ("in", [item.name for item in items])},
+				fields=["name", "required_qty"],
+				as_list=True,
+			)
+		)
+		needed_qty = {name: flt(qty) - held_qty.get(name, 0) for name, qty in required_qty.items()}
+		precision = frappe.get_precision("Stock Reservation Entry", "reserved_qty")
+		for item in items:
+			item.qty_to_reserve = flt(max(min(item.qty_to_reserve, needed_qty[item.name]), 0), precision)
+			needed_qty[item.name] -= item.qty_to_reserve
+
+		return [item for item in items if item.qty_to_reserve > 0]
+
+	def validate_reserved_stock_not_moved_on(self):
+		"""Cancelling an entry whose reserved stock a later entry moved on would leave both entries' reservations."""
+		if (
+			self.purpose == "Send to Subcontractor" or self.is_reserved_components_return
+		) and frappe.db.exists(
+			"Stock Reservation Entry",
+			{
+				"docstatus": 1,
+				"from_voucher_type": "Stock Entry",
+				"from_voucher_no": self.name,
+				"transferred_qty": (">", 0),
+			},
+		):
+			frappe.throw(
+				_("A later entry against {0} moved the stock this entry reserved. Cancel it first.").format(
+					get_link_to_form("Subcontracting Order", self.subcontracting_order)
+				)
 			)
 
 	def cancel_stock_reservation_entries_for_subcontracting(self):
@@ -1743,7 +2157,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 			cancel_stock_reservation_entries,
 		)
 
-		if self.purpose == "Send to Subcontractor":
+		if self.purpose == "Send to Subcontractor" or self.is_reserved_components_return:
 			cancel_stock_reservation_entries(
 				from_voucher_type="Stock Entry", from_voucher_no=self.name, notify=False
 			)
@@ -1880,6 +2294,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 		if self.purpose == "Material Issue":
 			ret["expense_account"] = item.get("expense_account") or item_group_defaults.get("expense_account")
+		elif self.purpose in ("Subcontracting Delivery", "Subcontracting Return"):
+			ret["expense_account"] = frappe.get_cached_value(
+				"Company", self.company, "default_expense_account"
+			)
 
 		return ret
 
@@ -1942,6 +2360,13 @@ class StockEntry(StockController, SubcontractingInwardController):
 	def get_items(self):
 		if self.pick_list:
 			return
+
+		if self.job_card and self.purpose == "Manufacture":
+			frappe.throw(
+				_(
+					"Items of this Stock Entry come from Job Card {0}. Use Record Output on the Job Card instead of Get Items."
+				).format(frappe.bold(self.job_card))
+			)
 
 		self.check_source_documents_permission()
 		self.set("items", [])
@@ -2112,6 +2537,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 		return item_dict
 
 	def validate_against_pick_list(self):
+		# @dokos: imported here like stock_entry_handler.material_transfer does (no module-level
+		# work_order import in stock_entry.py).
+		from erpnext.manufacturing.doctype.work_order.work_order import get_allowed_transfer_qty
+
 		pick_list_items = {d.pick_list_item for d in self.items if d.pick_list_item}
 		if not pick_list_items or self.is_return:
 			return
@@ -2121,14 +2550,28 @@ class StockEntry(StockController, SubcontractingInwardController):
 			for row in frappe.get_all(
 				"Pick List Item",
 				filters={"name": ("in", list(pick_list_items))},
-				fields=["name", "warehouse", "picked_qty", "transferred_qty"],
+				fields=["name", "item_code", "warehouse", "picked_qty", "transferred_qty"],
 			)
 		}
+		precision = frappe.get_precision("Pick List Item", "transferred_qty")
 		transfer_qty = defaultdict(float)
 		for d in self.items:
 			picked_row = picked_rows.get(d.pick_list_item)
 			if not picked_row:
 				continue
+
+			# validate_alternative_items checks original_item only for these entries
+			is_work_order_alternative = (
+				self.work_order
+				and self.purpose in WORK_ORDER_ALTERNATIVE_ITEM_PURPOSES
+				and d.original_item == picked_row.item_code
+			)
+			if d.item_code != picked_row.item_code and not is_work_order_alternative:
+				frappe.throw(
+					_("Row #{0}: Item {1} is not the item {2} picked in {3}.").format(
+						d.idx, frappe.bold(d.item_code), frappe.bold(picked_row.item_code), self.pick_list
+					)
+				)
 
 			if d.s_warehouse and d.s_warehouse != picked_row.warehouse:
 				frappe.throw(
@@ -2140,11 +2583,16 @@ class StockEntry(StockController, SubcontractingInwardController):
 					)
 				)
 
-			transfer_qty[d.pick_list_item] += flt(d.qty) * flt(d.conversion_factor or 1)
-			if flt(picked_row.transferred_qty) + transfer_qty[d.pick_list_item] > flt(picked_row.picked_qty):
+			transfer_qty[d.pick_list_item] += flt(d.transfer_qty)
+			transferred_qty = flt(flt(picked_row.transferred_qty) + transfer_qty[d.pick_list_item], precision)
+			allowed_qty = flt(
+				get_allowed_transfer_qty(picked_row.picked_qty) if self.work_order else picked_row.picked_qty,
+				precision,
+			)
+			if transferred_qty > allowed_qty:
 				frappe.throw(
-					_("Row #{0}: Item {1} is transferred more than the {2} picked in {3}.").format(
-						d.idx, frappe.bold(d.item_code), flt(picked_row.picked_qty), self.pick_list
+					_("Row #{0}: Item {1} is transferred more than the {2} allowed in {3}.").format(
+						d.idx, frappe.bold(d.item_code), allowed_qty, self.pick_list
 					)
 				)
 
@@ -2196,6 +2644,19 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.set_transfer_qty()
 		self.set_actual_qty()
 		self.calculate_rate_and_amount()
+
+
+def split_by_weights(amount: float, weights: list[float], precision: int) -> list[float]:
+	"""`amount` split by `weights`. Rounds the running total, so the shares add up to `amount`
+	and a row with no weight gets nothing."""
+	shares, previous_total, cumulative_weight = [], 0.0, 0.0
+	for weight in weights:
+		cumulative_weight += weight
+		total = flt(amount * cumulative_weight, precision)
+		shares.append(flt(total - previous_total, precision))
+		previous_total = total
+
+	return shares
 
 
 @frappe.whitelist()
@@ -2305,14 +2766,15 @@ def get_pending_work_orders(
 		offset=cint(start),
 		ignore_permissions=False,
 	)
+	if filters.get("purpose") == "Disassemble":
+		return query.where(work_order.produced_qty > work_order.disassembled_qty).run()
 	return query.where(work_order.qty > work_order.produced_qty).run()
 
 
 @frappe.whitelist()
-def get_work_order_details(work_order: str, company: str):
+def get_work_order_details(work_order: str, company: str, purpose: str | None = None):
 	work_order = frappe.get_doc("Work Order", work_order)
 	work_order.check_permission("read")
-	pending_qty_to_produce = flt(work_order.qty) - flt(work_order.produced_qty)
 
 	return {
 		"from_bom": 1,
@@ -2320,8 +2782,27 @@ def get_work_order_details(work_order: str, company: str):
 		"use_multi_level_bom": work_order.use_multi_level_bom,
 		"wip_warehouse": work_order.wip_warehouse,
 		"fg_warehouse": work_order.fg_warehouse,
-		"fg_completed_qty": pending_qty_to_produce,
+		"fg_completed_qty": get_pending_fg_qty(work_order, purpose),
 	}
+
+
+def get_pending_fg_qty(work_order, purpose):
+	"""Default Finished Good Quantity of a new entry of this purpose for the Work Order."""
+	if purpose == "Disassemble":
+		qty = flt(work_order.produced_qty) - flt(work_order.disassembled_qty)
+	elif purpose == "Material Transfer for Manufacture":
+		qty = flt(work_order.qty) - flt(work_order.material_transferred_for_manufacturing)
+	elif purpose == "Manufacture":
+		transferred_qty = (
+			0 if work_order.skip_transfer else flt(work_order.material_transferred_for_manufacturing)
+		)
+		# extra material transferred is no allowance to produce more
+		planned_qty = min(transferred_qty or flt(work_order.qty), flt(work_order.qty))
+		qty = planned_qty - flt(work_order.produced_qty) - flt(work_order.process_loss_qty)
+	else:
+		qty = flt(work_order.qty) - flt(work_order.produced_qty)
+
+	return max(flt(qty, work_order.precision("qty")), 0)
 
 
 def get_consumed_operating_cost(wo_name, bom_no, operation_id):
@@ -2449,6 +2930,7 @@ def get_warehouse_details(args: str | dict):
 	frappe.has_permission("Stock Entry", "read", throw=True)
 	if args.warehouse:
 		check_stock_entry_warehouse_permission(args.warehouse)
+	check_company(args.get("company"))
 
 	ret = {}
 	if args.warehouse and args.item_code:

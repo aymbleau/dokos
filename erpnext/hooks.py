@@ -124,7 +124,12 @@ page_js = {"print": "public/js/print.js"}
 
 extend_doctype_class = {"Address": "erpnext.accounts.custom.address.ERPNextAddress"}
 
-override_whitelisted_methods = {"frappe.www.contact.send_message": "erpnext.templates.utils.send_message"}
+override_whitelisted_methods = {
+	"frappe.www.contact.send_message": "erpnext.templates.utils.send_message",
+	"erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions": "erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions_for_user",
+	# @dokos: inviting a contact as user makes them a portal user of its customer
+	"frappe.contacts.doctype.contact.contact.invite_user": "erpnext.portal.contact_invitation.invite_user",
+}
 
 welcome_email = "erpnext.setup.utils.welcome_email"
 
@@ -143,6 +148,18 @@ after_app_uninstall = "erpnext.setup.install.after_app_uninstall"
 
 # patches that must stop the migration when they fail, even with `bench migrate --skip-failing`
 never_skip_patches = ["erpnext.patches.v16_0.update_serial_batch_entries"]
+
+# @dokos: forms that get a "Receipts" drawer (apps append their own doctypes).
+receipt_drawer_doctypes = [
+	"Bank Transaction",
+	"Payment Entry",
+	"Sales Invoice",
+	"Purchase Invoice",
+	"Journal Entry",
+]
+
+# @dokos: called as method(bank_transaction, file) when a receipt is uploaded for a bank transaction
+bank_transaction_receipt_received = []
 
 boot_session = "erpnext.startup.boot.boot_session"
 notification_config = "erpnext.startup.notifications.get_notification_config"
@@ -178,6 +195,7 @@ treeviews = [
 jinja = {
 	"methods": [
 		"erpnext.stock.serial_batch_bundle.get_serial_or_batch_nos",
+		"erpnext.setup.doctype.email_digest.digest_email.render_digest_email",  # @dokos
 	],
 	"filters": [
 		"frappe.contacts.doctype.address.address.get_condensed_address",
@@ -410,6 +428,8 @@ sounds = [
 
 has_upload_permission = {"Employee": "erpnext.setup.doctype.employee.employee.has_upload_permission"}
 
+active_record_filters = {"Employee": [["Employee", "status", "=", "Active"]]}  # @dokos
+
 permission_query_conditions = {
 	"Asset Activity": "erpnext.assets.doctype.asset_activity.asset_activity.get_permission_query_conditions",
 	"Contract": "erpnext.crm.doctype.contract.contract.get_permission_query_conditions",
@@ -418,6 +438,15 @@ permission_query_conditions = {
 	"Customer": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
 	"Supplier": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
 	"Call Log": "erpnext.telephony.doctype.call_log.call_log.get_permission_query_conditions",
+	"Activity Cost": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
+	"Asset Maintenance Log": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
+	"Asset Shift Allocation": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
+	"Bank Guarantee": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
+	"Delivery Schedule Item": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
+	"Packing Slip": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
+	"Process Payment Reconciliation Log": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
+	"Process Period Closing Voucher": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
+	"Project Update": "erpnext.controllers.linked_company_permission.get_permission_query_conditions",
 	"*": "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions",
 }
 
@@ -429,6 +458,15 @@ has_permission = {
 	"Customer": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
 	"Supplier": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
 	"Call Log": "erpnext.telephony.doctype.call_log.call_log.has_permission",
+	"Activity Cost": "erpnext.controllers.linked_company_permission.has_permission",
+	"Asset Maintenance Log": "erpnext.controllers.linked_company_permission.has_permission",
+	"Asset Shift Allocation": "erpnext.controllers.linked_company_permission.has_permission",
+	"Bank Guarantee": "erpnext.controllers.linked_company_permission.has_permission",
+	"Delivery Schedule Item": "erpnext.controllers.linked_company_permission.has_permission",
+	"Packing Slip": "erpnext.controllers.linked_company_permission.has_permission",
+	"Process Payment Reconciliation Log": "erpnext.controllers.linked_company_permission.has_permission",
+	"Process Period Closing Voucher": "erpnext.controllers.linked_company_permission.has_permission",
+	"Project Update": "erpnext.controllers.linked_company_permission.has_permission",
 	"*": "erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission",
 }
 
@@ -587,6 +625,10 @@ doc_events = {
 		"validate": "erpnext.regional.france.extensions.customer.validate",
 	},
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
+	"File": {  # @dokos: a file on a bank transaction or a reconciled document justifies its receipt
+		"after_insert": "erpnext.accounts.receipt_status.on_file_change",  # @dokos
+		"on_trash": "erpnext.accounts.receipt_status.on_file_change",  # @dokos
+	},  # @dokos
 	"Period Closing Voucher": {
 		"on_submit": "erpnext.regional.france.utils.on_closing_voucher_submission",
 		# @dokos: the periods of the year without a declared French VAT return
@@ -654,6 +696,7 @@ scheduler_events = {
 	"daily": [
 		"erpnext.accounts.cash_flow_forecast.alerts.check_thresholds",  # @dokos
 		"erpnext.accounts.cash_flow_forecast.tax_obligations.refresh_all_tax_payments",  # @dokos
+		"erpnext.accounts.doctype.bank_transaction.receipt_mail.send_receipt_reminders",  # @dokos
 	],
 	"daily_long": [
 		# @dokos — MyUnisoft, ordered: entries out, entries in (staged for review only), then
@@ -699,7 +742,7 @@ scheduler_events = {
 	],
 	"weekly": [
 		"erpnext.accounts.utils.auto_create_exchange_rate_revaluation_weekly",
-		"erpnext.stock.doctype.stock_reposting_settings.stock_reposting_settings.repost_incorrect_valuation_entries",
+		"erpnext.stock.stock_ledger_audit.audit_stock_ledger_entries",
 		"erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots",  # @dokos
 		"erpnext.accounts.cash_flow_forecast.recurring_patterns.propose_rules_for_all_companies",  # @dokos
 	],
@@ -936,10 +979,17 @@ extend_bootinfo = [
 ]
 
 
+# @dokos: the providers shown on the Accounting integrations page, in tab order.
+accounting_integration_providers = [
+	"erpnext.regional.france.integrations.myunisoft.provider.MyUnisoftProvider",
+	"erpnext.regional.france.integrations.pennylane.provider.PennylaneProvider",
+]
+
 default_log_clearing_doctypes = {
 	"Repost Item Valuation": 60,
 	"MyUnisoft Entry Sync": 120,  # @dokos
 	"MyUnisoft Import Log": 120,  # @dokos
+	"Accounting Integration Log": 180,  # @dokos
 }
 
 export_python_type_annotations = True

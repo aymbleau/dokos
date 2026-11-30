@@ -9,9 +9,12 @@ public entry point in this package takes ``company`` as its first argument.
 
 import frappe
 from frappe import _
-from frappe.utils import now_datetime
 
+from erpnext.regional.doctype.accounting_integration_log.accounting_integration_log import record_run
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError, MyUnisoftClient
+
+#: How this integration is named in the Accounting Integration Log.
+PROVIDER = "MyUnisoft"
 
 
 def get_connection(company: str, enabled_only: bool = True):
@@ -70,13 +73,13 @@ def check_health(company: str, store: bool = True) -> dict:
 		result = {"status": "ok", "message": _describe_key(info), "info": info}
 
 	if store:
-		connection.db_set(
-			{
-				"last_health_status": result["status"],
-				"last_health_check": now_datetime(),
-				"last_health_message": result["message"],
-			},
-			update_modified=False,
+		record_run(
+			company,
+			PROVIDER,
+			"Connection",
+			"Success" if result["status"] == "ok" else "Failed",
+			result["message"],
+			error=None if result["status"] == "ok" else result["message"],
 		)
 	return result
 
@@ -93,10 +96,24 @@ def _describe_key(info: dict) -> str:
 	)
 
 
+def check_access(company: str, ptype: str = "read", doctype: str = "MyUnisoft Connection") -> None:
+	"""Refuse a user who may not work on this company's MyUnisoft data.
+
+	A check on the doctype alone lets a user limited to one company by User Permissions
+	read or act on another company's folder, so the company and its own connection are
+	checked as well.
+	"""
+	frappe.has_permission("Company", "read", doc=company, throw=True)
+	frappe.has_permission(doctype, ptype, throw=True)
+	if frappe.db.exists("MyUnisoft Connection", company):
+		connection_ptype = ptype if doctype == "MyUnisoft Connection" else "read"
+		frappe.has_permission("MyUnisoft Connection", connection_ptype, doc=company, throw=True)
+
+
 @frappe.whitelist()
 def test_connection(company: str) -> dict:
 	"""Desk button. Never raises — the result is rendered as a message."""
-	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
+	check_access(company, "write")
 	return check_health(company, store=True)
 
 
@@ -107,7 +124,7 @@ def fetch_society(company: str) -> dict:
 	``etablissement_id`` defaults to the society id: a folder with no secondary
 	establishment books everything against the main one.
 	"""
-	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
+	check_access(company, "write")
 	connection = get_connection(company, enabled_only=False)
 	society = MyUnisoftClient(connection).society(mode=1)
 

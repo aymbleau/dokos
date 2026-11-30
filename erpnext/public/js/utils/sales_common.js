@@ -455,12 +455,16 @@ erpnext.sales_common = {
 			calculate_commission() {
 				if (!this.frm.fields_dict.commission_rate || this.frm.doc.docstatus === 1) return;
 
-				if (this.frm.doc.commission_rate > 100) {
-					this.frm.set_value("commission_rate", 100);
+				if (this.frm.doc.commission_rate < 0 || this.frm.doc.commission_rate > 100) {
+					this.frm.set_value("commission_rate", this.frm.doc.commission_rate < 0 ? 0 : 100);
 					frappe.throw(
-						`${__(
-							frappe.meta.get_label(this.frm.doc.doctype, "commission_rate", this.frm.doc.name)
-						)} ${__("cannot be greater than 100")}`
+						__("{0} must be between 0 and 100", [
+							frappe.meta.get_translated_label(
+								this.frm.doc.doctype,
+								"commission_rate",
+								this.frm.doc.name
+							),
+						])
 					);
 				}
 
@@ -774,20 +778,23 @@ erpnext.sales_common = {
 			gross_profit(doc, cdt, cdn) {
 				// @dokos
 				const item = locals[cdt][cdn];
-				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
+				// @dokos: unit_cost_price is per stock UOM, in company currency (PR #67427)
+				const stock_uom_rate =
+					(flt(item.rate) * flt(this.frm.doc.conversion_rate || 1)) /
+					(flt(item.conversion_factor) || 1);
 
 				erpnext.selling.do_not_update_rate = true;
 				frappe.model.set_value(
 					item.doctype,
 					item.name,
 					"gross_profit_percentage",
-					item.unit_cost_price ? (rate / item.unit_cost_price - 1) * 100.0 : 0.0
+					item.unit_cost_price ? (stock_uom_rate / item.unit_cost_price - 1) * 100.0 : 0.0
 				);
 				frappe.model.set_value(
 					item.doctype,
 					item.name,
 					"markup_percentage",
-					rate ? ((rate - item.unit_cost_price) / rate) * 100.0 : 0.0
+					stock_uom_rate ? ((stock_uom_rate - item.unit_cost_price) / stock_uom_rate) * 100.0 : 0.0
 				);
 			}
 
@@ -806,7 +813,10 @@ erpnext.sales_common = {
 						item.gross_profit_calculation_rule &&
 						!erpnext.selling.do_not_update_rate
 					) {
-						const rate = item.unit_cost_price * (1 + item.gross_profit_percentage / 100);
+						const rate = this.row_rate_from_stock_uom_cost_rate(
+							item,
+							item.unit_cost_price * (1 + item.gross_profit_percentage / 100),
+						);
 
 						if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
 							erpnext.selling.do_not_update_rate = true;
@@ -837,7 +847,10 @@ erpnext.sales_common = {
 						item.gross_profit_calculation_rule &&
 						!erpnext.selling.do_not_update_rate
 					) {
-						const rate = (item.unit_cost_price / (100 - item.markup_percentage)) * 100;
+						const rate = this.row_rate_from_stock_uom_cost_rate(
+							item,
+							(item.unit_cost_price / (100 - item.markup_percentage)) * 100,
+						);
 						if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
 							erpnext.selling.do_not_update_rate = true;
 							frappe.model.set_value(cdt, cdn, "rate", flt(rate)).then(() => {
@@ -849,6 +862,15 @@ erpnext.sales_common = {
 						erpnext.selling.do_not_update_rate = false;
 					}
 				}
+			}
+
+			row_rate_from_stock_uom_cost_rate(item, stock_uom_rate) {
+				// @dokos: the margin rates are per stock UOM in company currency, like unit_cost_price;
+				// the row rate is per row UOM in the document currency (PR #67427)
+				return (
+					(flt(stock_uom_rate) * (flt(item.conversion_factor) || 1)) /
+					flt(this.frm.doc.conversion_rate || 1)
+				);
 			}
 
 			gross_profit_calculation_rule(doc, cdt, cdn) {
@@ -907,12 +929,20 @@ erpnext.sales_common = {
 						? flt(item.unit_cost_price)
 						: flt(item.unit_cost_price) || flt(item.valuation_rate);
 				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
-				item.gross_profit = flt((rate - cost) * flt(item.stock_qty), precision("amount", item));
+				// @dokos: the cost is per stock UOM, so compare it with the rate per stock UOM, like
+				// selling_controller.set_item_gross_profit (frappe/erpnext#67427)
+				const stock_uom_rate = rate / (flt(item.conversion_factor) || 1);
+				item.gross_profit = flt(
+					(stock_uom_rate - cost) * flt(item.stock_qty),
+					precision("amount", item)
+				);
 				// @dokos: keep line percentages in sync with the PRU so a 0 supplier cost resets GP% (#666)
 				item.gross_profit_percentage = item.unit_cost_price
-					? (rate / item.unit_cost_price - 1) * 100.0
+					? (stock_uom_rate / item.unit_cost_price - 1) * 100.0
 					: 0.0;
-				item.markup_percentage = rate ? ((rate - item.unit_cost_price) / rate) * 100.0 : 0.0;
+				item.markup_percentage = stock_uom_rate
+					? ((stock_uom_rate - item.unit_cost_price) / stock_uom_rate) * 100.0
+					: 0.0;
 				if (frappe.meta.has_field(item.doctype, "overhead_amount")) {
 					// @dokos: mirror selling_controller.set_gross_profit() — overheads on labour lines only
 					item.overhead_amount =

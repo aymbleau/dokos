@@ -11,6 +11,23 @@ import erpnext.accounts.utils
 from erpnext import get_default_company
 from erpnext.stock.doctype.price_list.price_list import is_price_list_enabled
 
+BOOT_COMPANY_FIELDS = (
+	"name",
+	"default_currency",
+	"country",
+	"default_letter_head",
+	"default_letter_head_report",  # @dokos: fork-only field
+	"enable_perpetual_inventory",
+)
+READABLE_COMPANY_FIELDS = (
+	"name",
+	"cost_center",
+	"default_selling_terms",
+	"default_buying_terms",
+	"default_bank_account",
+	"exchange_gain_loss_account",
+)
+
 
 def boot_session(bootinfo):
 	"""boot session - send website info if guest"""
@@ -42,9 +59,13 @@ def boot_session(bootinfo):
 		bootinfo.sysdefaults.pick_serial_and_batch_based_on = frappe.get_single_value(
 			"Stock Settings", "pick_serial_and_batch_based_on"
 		)
+		bootinfo.sysdefaults.enable_operations_and_job_cards = cint(
+			frappe.get_single_value("Manufacturing Settings", "enable_operations_and_job_cards")
+		)
 
 		remove_disabled_price_list_defaults(bootinfo)
 		set_linked_transaction_amounts(bootinfo)  # @dokos
+		bootinfo.receipt_drawer_doctypes = frappe.get_hooks("receipt_drawer_doctypes")  # @dokos
 
 		bootinfo.sysdefaults.quotation_valid_till = max(
 			cint(frappe.db.get_single_value("CRM Settings", "default_valid_till")), 0
@@ -58,6 +79,7 @@ def boot_session(bootinfo):
 			frappe.get_single_value("Selling Settings", "allow_sales_order_creation_for_expired_quotation")
 		)
 
+		# @dokos: still read client-side (sales_invoice.js, bank_reconciliation_statement.js) on v5
 		bootinfo.sysdefaults.default_payment_days = cint(
 			frappe.db.get_single_value("Accounts Settings", "default_payment_days")
 		)
@@ -68,12 +90,7 @@ def boot_session(bootinfo):
 			"name",
 		)
 
-		bootinfo.docs += frappe.db.sql(
-			"""select name, default_currency, cost_center, default_selling_terms, default_buying_terms,
-			default_letter_head, default_letter_head_report, default_bank_account, enable_perpetual_inventory, country, exchange_gain_loss_account from `tabCompany`""",
-			as_dict=1,
-			update={"doctype": ":Company"},
-		)
+		bootinfo.docs += get_boot_companies()
 
 		party_account_types = frappe.db.sql(""" select name, ifnull(account_type, '') from `tabParty Type`""")
 		bootinfo.party_account_types = frappe._dict(party_account_types)
@@ -101,6 +118,26 @@ def set_linked_transaction_amounts(bootinfo):
 		bootinfo.sysdefaults[key] = cint(
 			frappe.get_single_value(settings, "show_amount_with_tax_in_linked_transactions")
 		)
+
+
+def get_boot_companies():
+	# every company is listed (currency is needed client-side); ledger defaults only where readable
+	companies = frappe.get_all("Company", fields=list(BOOT_COMPANY_FIELDS), limit_page_length=0)
+	readable_defaults = get_readable_company_defaults()
+
+	for company in companies:
+		company.update(readable_defaults.get(company.name, {}))
+		company.doctype = ":Company"
+
+	return companies
+
+
+def get_readable_company_defaults():
+	if not frappe.has_permission("Company", "read"):
+		return {}
+
+	companies = frappe.get_list("Company", fields=list(READABLE_COMPANY_FIELDS), limit_page_length=0)
+	return {company.name: company for company in companies}
 
 
 def remove_disabled_price_list_defaults(bootinfo):

@@ -8,8 +8,12 @@ from frappe.query_builder.functions import Coalesce, Max, NullIf, Sum
 from frappe.utils import ceil, cint, flt, get_link_to_form
 
 from erpnext.manufacturing.doctype.bom.bom import add_additional_cost
+from erpnext.manufacturing.doctype.bom.bom import (
+	get_secondary_items_from_sub_assemblies as get_bom_secondary_items_from_sub_assemblies,
+)
 from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import get_auto_batch_nos
 from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
+from erpnext.stock.get_item_details import get_conversion_factor
 from erpnext.stock.serial_batch_bundle import (
 	SerialBatchCreation,
 	get_batch_nos,
@@ -17,7 +21,6 @@ from erpnext.stock.serial_batch_bundle import (
 	get_empty_batches_based_work_order,
 	get_serial_nos_from_bundle,
 )
-
 from erpnext.stock.utils import get_combine_datetime
 
 from .base import BaseStockEntry
@@ -86,8 +89,11 @@ class BaseManufactureStockEntry(BaseStockEntry):
 		return item_args
 
 	def add_secondary_items(self):
-		secondary_items = get_secondary_items(self.doc.bom_no, self.doc.work_order)
-		for row in secondary_items:
+		for row in self.get_bom_secondary_items():
+			row.qty = get_secondary_item_qty(row, self.doc.fg_completed_qty)
+			if row.qty <= 0:
+				continue
+
 			item_args = self.get_item_dict(row)
 			item_args["valuation_type"] = row.get("valuation_type")
 			item_args["secondary_item_type"] = row.secondary_item_type
@@ -96,25 +102,23 @@ class BaseManufactureStockEntry(BaseStockEntry):
 				item_args["set_basic_rate_manually"] = 1
 				item_args["basic_rate"] = flt(row.get("manual_rate"))
 
-			if row.secondary_item_type == "Scrap" and self.wo_doc and self.wo_doc.get("scrap_warehouse"):
-				item_args["t_warehouse"] = self.wo_doc.scrap_warehouse
-			else:
-				item_args["t_warehouse"] = self.doc.to_warehouse
-
+			item_args["t_warehouse"] = self.get_secondary_item_warehouse(row.secondary_item_type)
 			if not item_args.get("t_warehouse"):
 				item_args["t_warehouse"] = frappe.get_cached_value(
 					"BOM", self.doc.bom_no, "default_target_warehouse"
 				)
 
-			row.qty = row.qty * self.doc.fg_completed_qty
-			if row.get("process_loss_per"):
-				row.qty -= flt(
-					row.qty * row.get("process_loss_per") / 100, self.doc.precision("fg_completed_qty")
-				)
-
 			item_args["qty"] = ceil_qty_if_uom_has_whole_number(row.qty, row.stock_uom)
 			item_args["transfer_qty"] = item_args["qty"]
 			self.doc.append("items", item_args)
+
+	def get_secondary_item_warehouse(self, secondary_item_type):
+		if secondary_item_type == "Scrap" and self.wo_doc and self.wo_doc.get("scrap_warehouse"):
+			return self.wo_doc.scrap_warehouse
+		return self.doc.to_warehouse
+
+	def get_bom_secondary_items(self):
+		return get_secondary_items(self.doc.bom_no, self.doc.work_order, self.doc.company)
 
 	def set_process_loss_qty(self):
 		# @dokos: upstream keeps this logic inline in StockEntry; the fork also runs it from the
@@ -208,7 +212,7 @@ class BaseManufactureStockEntry(BaseStockEntry):
 			self.add_batchwise_finished_good(batches, item_details, existing_row=existing_row)
 
 	def add_batchwise_finished_good(self, batches, item_details, existing_row=None):
-		qty = flt(self.doc.fg_completed_qty)
+		qty = flt(item_details.get("qty"))
 		row = frappe._dict({"batches_to_be_consume": defaultdict(float)})
 		self.update_batches_to_be_consume(batches, row, qty)
 		if row.batches_to_be_consume:
@@ -263,6 +267,13 @@ class BaseManufactureStockEntry(BaseStockEntry):
 
 
 class ManufactureStockEntry(BaseManufactureStockEntry):
+	def __init__(self, se_doc, job_card=None):
+		super().__init__(se_doc)
+		# @dokos: upstream #68917 passes job_card to get_available_materials / get_stock_entry_data;
+		# here the transfer and consumption queries below take it, so a Job Card return only
+		# takes back what moved through that Job Card.
+		self.job_card = job_card
+
 	def before_validate(self):
 		self.set_default_warehouse()
 		self.set_job_card_data()
@@ -270,9 +281,57 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 	def validate(self):
 		self.validate_warehouse()
 		self.validate_raw_materials_exists()
-		self.validate_component_and_quantities()
+		self.validate_qty_against_transferred_qty()
 		self.validate_finished_good_serial_batch_for_work_order()
 		self.validate_alternative_items()
+
+	def validate_qty_against_transferred_qty(self):
+		"""Once material is transferred to the Work Order, refuse to manufacture more than it covers,
+		so BOM backflush does not take other orders' stock from the shared WIP warehouse."""
+		wo = self.wo_doc
+		if (
+			self.doc.purpose != "Manufacture"
+			or not wo
+			or wo.skip_transfer
+			or wo.track_semi_finished_goods
+			or wo.transfer_material_against == "Job Card"
+			or not flt(wo.material_transferred_for_manufacturing)
+		):
+			return
+
+		allowance_percentage = flt(
+			frappe.db.get_single_value("Manufacturing Settings", "overproduction_percentage_for_work_order")
+		)
+		# lock on submit so concurrent Manufacture entries see each other's produced qty
+		is_submitting = self.doc.docstatus == 1
+		if is_submitting:
+			# plan row before Work Order, the order update_work_order_qty locks them in
+			self._lock_production_plan_row()
+
+		transferred_qty, produced_qty, process_loss_qty = frappe.db.get_value(
+			"Work Order",
+			wo.name,
+			["material_transferred_for_manufacturing", "produced_qty", "process_loss_qty"],
+			for_update=is_submitting,
+		)
+		precision = self.doc.precision("fg_completed_qty")
+		allowed_qty = flt(
+			flt(transferred_qty)
+			+ flt(wo.qty) * allowance_percentage / 100
+			- flt(produced_qty)
+			- flt(process_loss_qty),
+			precision,
+		)
+		if flt(self.doc.fg_completed_qty, precision) > allowed_qty:
+			frappe.throw(
+				_(
+					"For Quantity ({0}) cannot be more than {1}, the qty transferred to Work Order {2} that is not yet produced."
+				).format(
+					flt(self.doc.fg_completed_qty, precision),
+					allowed_qty,
+					get_link_to_form("Work Order", self.doc.work_order),
+				)
+			)
 
 	def validate_finished_good_serial_batch_for_work_order(self):
 		if not (
@@ -333,11 +392,16 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 				return True
 
 	def reset_serial_batch_on_fg_row(self, row):
+		# Runs before validate_item sets the conversion factor.
+		conversion_factor = flt(row.conversion_factor) or (
+			get_conversion_factor(row.item_code, row.uom)["conversion_factor"] if row.uom else 1
+		)
+		stock_qty = flt(flt(row.qty) * conversion_factor, row.precision("transfer_qty"))
 		item_details = frappe._dict(
 			{
 				"item_code": row.item_code,
 				"t_warehouse": row.t_warehouse,
-				"qty": row.qty,
+				"qty": stock_qty,
 			}
 		)
 
@@ -412,7 +476,7 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 		if not wo:
 			return
 		work_order_qty = flt(wo.material_transferred_for_manufacturing) or flt(wo.qty)
-		wo_qty_to_produce = work_order_qty - flt(wo.produced_qty)
+		wo_qty_to_produce = work_order_qty - flt(wo.produced_qty) - flt(wo.process_loss_qty)
 		alternative_items = self.get_transferred_alternative_items(wo.get("required_items"))
 		for item in wo.get("required_items"):
 			self._append_unconsumed_item(item, wo, wo_qty_to_produce, alternative_items)
@@ -526,12 +590,56 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 			return
 		for key in self.available_materials:
 			row = self.available_materials[key]
-			# upstream #63123: a material is only covered by the entries that consumed it
-			pending_qty = transferred_qty - sum(row.consumed_for.values())
-			if flt(min(pending_qty_to_mfg, pending_qty) - fg_completed_qty, fg_precision) <= 0:
+			pending_qty, covered_qty = self.get_material_pending_qty(key, transferred_qty, pending_qty_to_mfg)
+			if flt(covered_qty - fg_completed_qty, fg_precision) <= 0:
 				# an entry for all that is pending consumes what is left
 				pending_qty = fg_completed_qty
 			self._append_transfer_based_rm(row, pending_qty)
+
+	def get_material_pending_qty(self, key, transferred_qty, pending_qty_to_mfg):
+		"""Qty the material left in WIP is for, and the part of it that is ready to manufacture."""
+		if self.doc.work_order and self.wo_doc.transfer_material_against == "Job Card":
+			# upstream #67460
+			pending_qty = self.get_job_card_material_pending_qty(key, transferred_qty)
+			return pending_qty, pending_qty
+
+		# upstream #63123: a material is only covered by the entries that consumed it
+		pending_qty = transferred_qty - sum(self.available_materials[key].consumed_for.values())
+		return pending_qty, min(pending_qty_to_mfg, pending_qty)
+
+	def get_job_card_material_pending_qty(self, key, transferred_qty):
+		"""The Work Order's transferred qty follows the completed operations, not the moved material,
+		so use the item's moved share of its required qty, over its alternatives and warehouses."""
+		item_code = key[2] or key[0]
+		consumed_for = {}
+		for material_key, row in self.available_materials.items():
+			if (material_key[2] or material_key[0]) == item_code:
+				consumed_for.update(row.consumed_for)
+
+		# material moved in excess is spread over the order qty
+		transferred_for_qty = min(
+			self.get_material_transferred_for_qty(item_code), max(flt(self.wo_doc.qty), transferred_qty)
+		)
+		return transferred_for_qty - sum(consumed_for.values())
+
+	def get_material_transferred_for_qty(self, item_code):
+		"""Finished goods qty the item moved to WIP is for, as its share of the required qty."""
+		required_qty = sum(
+			flt(d.required_qty) for d in self.wo_doc.required_items if d.item_code == item_code
+		)
+		if not required_qty:
+			return flt(self.wo_doc.qty)
+
+		return self.transferred_qty_by_item[item_code] * flt(self.wo_doc.qty) / required_qty
+
+	@cached_property
+	def transferred_qty_by_item(self):
+		# @dokos: upstream re-queries the transfer rows; the handler already loaded them
+		qty = defaultdict(float)
+		for row in self._transfer_entries:
+			qty[row.original_item or row.item_code] += flt(row.transfer_qty)
+
+		return qty
 
 	def _append_transfer_based_rm(self, row, pending_qty_to_mfg):
 		item_args = self.get_item_dict(row)
@@ -539,12 +647,18 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 			# keep the requirement an alternative item was transferred for (upstream #58131)
 			item_args["original_item"] = row.original_item
 		is_return = self.doc.get("is_return")
-		qty = row.qty if is_return else (flt(row.qty) * flt(self.doc.fg_completed_qty)) / pending_qty_to_mfg
-		if not flt(qty, frappe.get_precision("Stock Entry Detail", "qty")):
-			# like upstream, a material already fully consumed gets no row
-			return
+		# drop float noise only, so 7.000000000000001 is not ceiled to 8 and 0.004 still is to 1 (upstream #67460)
+		qty = (
+			row.qty
+			if is_return
+			else flt(flt(row.qty) * flt(self.doc.fg_completed_qty) / pending_qty_to_mfg, 9)
+		)
 		item_args["qty"] = ceil_qty_if_uom_has_whole_number(qty, row.uom)
 		item_args["transfer_qty"] = item_args["qty"]
+		# like upstream, a material already fully consumed gets no row; checked after the whole
+		# number ceil, so a share below qty precision still takes a whole unit (upstream #67460)
+		if not flt(item_args["qty"], frappe.get_precision("Stock Entry Detail", "qty")):
+			return
 		if is_return:
 			item_args["s_warehouse"], item_args["t_warehouse"] = row.s_warehouse, row.t_warehouse
 		else:
@@ -661,7 +775,7 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 		stock_entry = frappe.qb.DocType("Stock Entry")
 		stock_entry_detail = frappe.qb.DocType("Stock Entry Detail")
 
-		return (
+		query = (
 			frappe.qb.from_(stock_entry)
 			.inner_join(stock_entry_detail)
 			.on(stock_entry.name == stock_entry_detail.parent)
@@ -673,7 +787,14 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 				& (stock_entry.docstatus == 1)
 			)
 			.orderby(stock_entry_detail.idx)
-		).run(as_dict=1)
+		)
+		return self.filter_job_card(query, stock_entry).run(as_dict=1)
+
+	def filter_job_card(self, query, stock_entry):
+		if self.job_card:
+			query = query.where(stock_entry.job_card == self.job_card)
+
+		return query
 
 	def add_materials_from_transfer(self):
 		for row in self._transfer_entries:
@@ -697,7 +818,7 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 		stock_entry = frappe.qb.DocType("Stock Entry")
 		stock_entry_detail = frappe.qb.DocType("Stock Entry Detail")
 
-		return (
+		query = (
 			frappe.qb.from_(stock_entry)
 			.inner_join(stock_entry_detail)
 			.on(stock_entry.name == stock_entry_detail.parent)
@@ -716,7 +837,8 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 				& (stock_entry.docstatus == 1)
 			)
 			.orderby(stock_entry_detail.idx)
-		).run(as_dict=1)
+		)
+		return self.filter_job_card(query, stock_entry).run(as_dict=1)
 
 	def remove_consumed_materials_from_available(self):
 		# upstream #58146: consumption is taken from the bucket with the same attribution first,
@@ -794,15 +916,16 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 
 		secondary_items = self.get_secondary_items_from_job_card()
 		bom_rows = self.get_bom_secondary_item_details(secondary_items)
+		precision = frappe.get_precision("Stock Entry Detail", "qty")
 		for row in secondary_items:
-			if row.stock_qty <= 0:
+			if flt(row.stock_qty, precision) <= 0:
 				continue
 
 			row.uom = row.uom or row.stock_uom
 			row.qty = ceil_qty_if_uom_has_whole_number(row.stock_qty, row.stock_uom)
 			row.transfer_qty = row.qty
 			row.s_warehouse = None
-			row.t_warehouse = row.warehouse or self.doc.to_warehouse
+			row.t_warehouse = self.get_secondary_item_warehouse(row.secondary_item_type)
 			bom_row = bom_rows.get(row.bom_secondary_item, frappe._dict())
 			row.valuation_type = bom_row.get("valuation_type")
 			if row.valuation_type == "Manual":
@@ -828,11 +951,28 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 			)
 		}
 
-	def get_secondary_items_from_job_card(self):
-		if not self.wo_doc.operations:
+	def get_bom_secondary_items(self):
+		"""Skip the BOM estimate of a secondary item whose actual qty the Job Cards recorded."""
+		recorded = {(row.item_code, row.secondary_item_type) for row in self.get_job_card_secondary_items()}
+		return [
+			row
+			for row in super().get_bom_secondary_items()
+			if (row.item_code, row.secondary_item_type) not in recorded
+		]
+
+	def get_job_card_secondary_items(self):
+		if not self.wo_doc or not self.wo_doc.operations:
 			return []
-		secondary_items = get_secondary_items_from_job_card(self.doc.work_order, self.doc.job_card)
+		return get_secondary_items_from_job_card(self.doc.work_order, self.doc.job_card)
+
+	def get_secondary_items_from_job_card(self):
+		secondary_items = self.get_job_card_secondary_items()
+		if not secondary_items:
+			return []
 		pending_qty = self._get_pending_secondary_qty()
+		# overproduction past the Job Card's completed qty has no recorded output left
+		if flt(pending_qty, self.doc.precision("fg_completed_qty")) <= 0:
+			return []
 		used_secondary_items = self.get_used_secondary_items()
 		self._adjust_secondary_item_qtys(secondary_items, used_secondary_items, pending_qty)
 		return secondary_items
@@ -1008,9 +1148,10 @@ def get_production_item_details(work_order=None, bom_no=None):
 
 def _check_bom_component_qty(doc, bom_items):
 	"""Validate that stock entry items match BOM quantities."""
-	precision = frappe.get_precision("Stock Entry Detail", "qty")
+	precision = frappe.get_precision("Stock Entry Detail", "transfer_qty")
 	for row in bom_items:
-		row.qty = row.qty * doc.fg_completed_qty
+		# a whole number stock UOM is consumed in whole units
+		row.qty = ceil_qty_if_uom_has_whole_number(row.qty * doc.fg_completed_qty, row.stock_uom)
 		# the BOM item and the alternatives consumed in its place, compared in stock UOM
 		matched_items = [
 			item
@@ -1194,13 +1335,15 @@ def _run_bom_items_query(bom_no, table_name, qty):
 		.where((bom_doc.name == bom_no) & (bom_doc.docstatus == 1))
 		.orderby(doctype.idx)
 	)
-	return _add_bom_table_specific_fields(query, doctype, table_name).run(as_dict=1)
+	return _add_bom_table_specific_fields(query, doctype, table_name, bom_doc, qty).run(as_dict=1)
 
 
-def _add_bom_table_specific_fields(query, doctype, table_name):
+def _add_bom_table_specific_fields(query, doctype, table_name, bom_doc, qty):
 	if table_name == "BOM Secondary Item":
 		return query.select(
 			doctype.name,
+			# upstream #69017: a secondary item's loss is the BOM's rounded loss qty, as BOM costing counts it
+			(doctype.process_loss_qty / bom_doc.quantity * qty).as_("process_loss_qty"),
 			doctype.cost_allocation_per,
 			doctype.process_loss_per,
 			doctype.secondary_item_type,
@@ -1223,12 +1366,15 @@ def _deduplicate_bom_items(items, by_type=False):
 		key = (item.item_code, item.get("secondary_item_type") or "") if by_type else item.item_code
 		if key in item_dict:
 			item_dict[key].qty += item.qty
+			if "process_loss_qty" in item:
+				item_dict[key].process_loss_qty += flt(item.process_loss_qty)
 		else:
 			item_dict[key] = item
 	return list(item_dict.values())
 
 
-def get_secondary_items(bom_no, work_order=None):
+def get_secondary_items(bom_no, work_order=None, company=None):
+	"""Secondary items of the BOM, or of its sub-assemblies, per finished good."""
 	if (
 		frappe.db.get_single_value(
 			"Manufacturing Settings", "set_op_cost_and_secondary_items_from_sub_assemblies"
@@ -1236,22 +1382,22 @@ def get_secondary_items(bom_no, work_order=None):
 		and work_order
 		and frappe.get_cached_value("Work Order", work_order, "use_multi_level_bom")
 	):
-		return get_secondary_items_from_sub_assemblies(bom_no)
-	else:
-		return get_bom_items(bom_no, fetch_secondary_items=True)
+		# @dokos: the handler used its own sub-assembly walk, which missed each BOM's qty and yield.
+		# Upstream #69017 fixed that walk in bom.py, and StockEntry.get_sub_assembly_component_cost
+		# values these rows on it, so the qty and the cost must both come from bom.py.
+		company = company or frappe.get_cached_value("BOM", bom_no, "company")
+		return list(get_bom_secondary_items_from_sub_assemblies(bom_no, company, 1).values())
+
+	return get_bom_items(bom_no, fetch_secondary_items=True)
 
 
-def get_secondary_items_from_sub_assemblies(bom_no):
-	items = []
-	bom_items = get_bom_items(bom_no)
-	for row in bom_items:
-		if not row.bom_no:
-			continue
-
-		items.extend(get_bom_items(row.bom_no, qty=row.qty, fetch_secondary_items=True))
-		items.extend(get_secondary_items_from_sub_assemblies(row.bom_no))
-
-	return items
+def get_secondary_item_qty(row, fg_completed_qty) -> float:
+	"""Qty of a secondary item for the finished qty, net of the BOM's rounded loss qty
+	(upstream #69017). The loss can take the whole qty: the row then has no qty."""
+	return flt(
+		(flt(row.qty) - flt(row.get("process_loss_qty"))) * flt(fg_completed_qty),
+		frappe.get_precision("Stock Entry Detail", "qty"),
+	)
 
 
 def get_secondary_item_key(row):
@@ -1441,7 +1587,8 @@ def set_previous_operation_serial_batch(parent_doc, row):
 
 def ceil_qty_if_uom_has_whole_number(qty, stock_uom):
 	if cint(frappe.get_cached_value("UOM", stock_uom, "must_be_whole_number")):
-		qty = ceil(qty)
+		# rounding to 9 decimals first keeps float noise (0.07 * 100) from adding a unit
+		qty = ceil(flt(qty, 9))
 
 	return qty
 

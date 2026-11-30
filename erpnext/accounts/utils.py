@@ -1273,6 +1273,11 @@ def repost_advance_payment_ledger(doc):
 
 @frappe.whitelist()
 def get_company_default(company: str, fieldname: str, ignore_validation: bool = False):
+	frappe.has_permission("Company", "read", doc=company, throw=True)
+	return _get_company_default(company, fieldname, ignore_validation)
+
+
+def _get_company_default(company: str, fieldname: str, ignore_validation: bool = False):
 	value = frappe.get_cached_value("Company", company, fieldname)
 
 	if not ignore_validation and not value:
@@ -1928,7 +1933,9 @@ def sort_stock_vouchers_by_posting_date(
 	return sorted_vouchers
 
 
-def get_future_stock_vouchers(posting_date, posting_time, for_warehouses=None, for_items=None, company=None):
+def get_future_stock_vouchers(
+	posting_date, posting_time, for_warehouses=None, for_items=None, company=None, to_datetime=None
+):
 	posting_datetime = get_combine_datetime(posting_date, posting_time)
 
 	SLE = DocType("Stock Ledger Entry")
@@ -1952,6 +1959,9 @@ def get_future_stock_vouchers(posting_date, posting_time, for_warehouses=None, f
 
 	if company:
 		query = query.where(SLE.company == company)
+
+	if to_datetime:
+		query = query.where(SLE.posting_datetime <= to_datetime)
 
 	future_stock_vouchers = query.run(as_dict=True)
 
@@ -2298,7 +2308,13 @@ def get_advance_ledger_entry(
 
 
 def create_payment_ledger_entry(
-	gl_entries, cancel=0, adv_adj=0, update_outstanding="Yes", from_repost=0, partial_cancel=False
+	gl_entries,
+	cancel=0,
+	adv_adj=0,
+	update_outstanding="Yes",
+	from_repost=0,
+	partial_cancel=False,
+	posting_date=None,
 ):
 	if gl_entries:
 		ple_map = get_payment_ledger_entries(gl_entries, cancel=cancel)
@@ -2311,7 +2327,7 @@ def create_payment_ledger_entry(
 					delink_original_entry(ple, partial_cancel=partial_cancel)
 				else:
 					ple.delinked = 0
-					ple.posting_date = frappe.form_dict.get("posting_date") or getdate()
+					ple.posting_date = posting_date or getdate()
 				ple.flags.ignore_links = True
 
 			ple.flags.ignore_permissions = 1

@@ -1452,7 +1452,7 @@ def get_default_bank_cash_account(
 	*,
 	fetch_balance: bool = True,
 ):
-	from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_bank_cash_account
+	from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_mode_of_payment_account
 
 	# `select`, not `read`: this also runs server-side from get_payment_entry, and Auditor/HR User/Desk
 	# User hold only the select row on Company. doc= brings User Permissions to bear.
@@ -1462,7 +1462,10 @@ def get_default_bank_cash_account(
 		frappe.has_permission("Company", ptype="select", doc=company, throw=True)
 
 	if mode_of_payment:
-		account = get_bank_cash_account(mode_of_payment, company).get("account")
+		# @dokos: same ignore_permissions exemption as the Company check above (payments#29)
+		if not frappe.flags.ignore_permissions:
+			frappe.has_permission("Mode of Payment", "select", mode_of_payment, throw=True)
+		account = get_mode_of_payment_account(mode_of_payment, company).get("account")
 
 	if not account:
 		"""
@@ -1749,6 +1752,9 @@ def get_outstanding(args: str | dict):
 	if isinstance(args, str):
 		args = json.loads(args)
 
+	if args.get("doctype") in ("Journal Entry", "Sales Invoice", "Purchase Invoice"):
+		frappe.has_permission(args["doctype"], "read", doc=args.get("docname"), throw=True)
+
 	company_currency = erpnext.get_company_currency(args.get("company"))
 	due_date = None
 
@@ -1824,8 +1830,7 @@ def get_account_details_and_party_type(
 	exchange_rate: float | str | None = None,
 ):
 	"""Returns dict of account details and party type to be set in Journal Entry on selection of account."""
-	if not frappe.has_permission("Account"):
-		frappe.msgprint(_("No Permission"), raise_exception=1)
+	frappe.has_permission("Account", doc=account, throw=True)
 
 	company_currency = erpnext.get_company_currency(company)
 	account_details = frappe.get_cached_value(

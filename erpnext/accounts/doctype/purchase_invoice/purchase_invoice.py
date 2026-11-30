@@ -288,6 +288,7 @@ class PurchaseInvoice(BuyingController):
 		self.validate_posting_date_with_po()
 
 		super().validate()
+		self.reset_receipt_qty()
 
 		if not self.is_return:
 			self.po_required()
@@ -330,6 +331,16 @@ class PurchaseInvoice(BuyingController):
 
 		if self.on_hold:
 			self.validate_invoice_hold()
+
+	def reset_receipt_qty(self):
+		"""Clear qty left over from Update Stock once it is turned off."""
+		if self.update_stock:
+			return
+
+		for row in self.items:
+			if not row.pr_detail:
+				row.received_qty = 0
+				row.rejected_qty = 0
 
 	def set_percentage_received(self):
 		total_billed_qty = 0.0
@@ -521,6 +532,7 @@ class PurchaseInvoice(BuyingController):
 			if not for_validate:
 				if tax_withholding_category or tax_withholding_group:
 					self.apply_tds = 1
+					self.set_onload("apply_tds", 1)
 
 		super().set_missing_values(for_validate)
 
@@ -579,11 +591,7 @@ class PurchaseInvoice(BuyingController):
 			}
 		)
 
-		if (
-			cint(frappe.db.get_single_value("Buying Settings", "maintain_same_rate"))
-			and not self.is_return
-			and not self.is_internal_supplier
-		):
+		if cint(frappe.db.get_single_value("Buying Settings", "maintain_same_rate")) and not self.is_return:
 			self.validate_rate_with_reference_doc(
 				[
 					["Purchase Order", "purchase_order", "po_detail"],
@@ -1405,6 +1413,11 @@ class PurchaseInvoice(BuyingController):
 						self.make_provisional_gl_entry(gl_entries, item)
 
 					if not self.is_internal_transfer():
+						# When Update Stock is disabled, this invoice has no stock impact: the linked
+						# Purchase Receipt already booked the stock (at standard) and the Purchase Price
+						# Variance. Here we only clear "Stock Received But Not Billed" at the full billed
+						# amount against the supplier - booking PPV again would double count it and leave
+						# SRBNB partially uncleared.
 						gl_dict = self.get_gl_dict(  # @dokos
 							{
 								"account": expense_account,
@@ -1691,6 +1704,34 @@ class PurchaseInvoice(BuyingController):
 		stock_value = voucher_wise_stock_value.get((item.name, item.from_warehouse))
 		return None if stock_value is None else -flt(stock_value)
 
+	def get_stock_variance_account(self, item):
+		"""Return the account for stock valuation difference.
+		Standard Cost items use the Purchase Price Variance account. Other items use
+		the default expense account, falling back to the item expense account for
+		returns and the stock/asset received but not billed account for non-returns."""
+		from erpnext.stock.doctype.item_standard_cost.item_standard_cost import (
+			get_purchase_price_variance_account,
+		)
+		from erpnext.stock.utils import get_valuation_method
+
+		if item.item_code and get_valuation_method(item.item_code, self.company) == "Standard Cost":
+			return get_purchase_price_variance_account(item.item_code, self.company)
+
+		default_expense = self.get_company_default("default_expense_account", ignore_validation=True)
+		if default_expense:
+			return default_expense
+
+		if self.is_return and item.expense_account:
+			return item.expense_account
+
+		stock_asset_rbnb = (
+			self.get_company_default("asset_received_but_not_billed", ignore_validation=True)
+			if item.is_fixed_asset
+			else self.get_company_default("stock_received_but_not_billed", ignore_validation=True)
+		)
+
+		return stock_asset_rbnb or item.expense_account
+
 	def make_stock_adjustment_entry(self, gl_entries, item, voucher_wise_stock_value, account_currency):
 		net_amt_precision = item.precision("base_net_amount")
 
@@ -1735,20 +1776,7 @@ class PurchaseInvoice(BuyingController):
 			)
 
 			if flt(stock_amount, net_amt_precision) != flt(returned_stock_value, net_amt_precision):
-				stock_asset_rbnb = (
-					self.get_company_default("asset_received_but_not_billed", ignore_validation=True)
-					if item.is_fixed_asset
-					else self.get_company_default("stock_received_but_not_billed", ignore_validation=True)
-				)
-				fallback_account = (
-					(item.expense_account or stock_asset_rbnb)
-					if self.is_return
-					else (stock_asset_rbnb or item.expense_account)
-				)
-				cost_of_goods_sold_account = (
-					self.get_company_default("default_expense_account", ignore_validation=True)
-					or fallback_account
-				)
+				cost_of_goods_sold_account = self.get_stock_variance_account(item)
 				stock_adjustment_amt = stock_amount - returned_stock_value
 
 				gl_entries.append(
@@ -1773,20 +1801,7 @@ class PurchaseInvoice(BuyingController):
 			and warehouse_debit_amount
 			!= flt(voucher_wise_stock_value.get((item.name, item.warehouse)), net_amt_precision)
 		):
-			stock_asset_rbnb = (
-				self.get_company_default("asset_received_but_not_billed", ignore_validation=True)
-				if item.is_fixed_asset
-				else self.get_company_default("stock_received_but_not_billed", ignore_validation=True)
-			)
-			fallback_account = (
-				(item.expense_account or stock_asset_rbnb)
-				if self.is_return
-				else (stock_asset_rbnb or item.expense_account)
-			)
-			cost_of_goods_sold_account = (
-				self.get_company_default("default_expense_account", ignore_validation=True)
-				or fallback_account
-			)
+			cost_of_goods_sold_account = self.get_stock_variance_account(item)
 			stock_amount = flt(voucher_wise_stock_value.get((item.name, item.warehouse)), net_amt_precision)
 			stock_adjustment_amt = warehouse_debit_amount - stock_amount
 
@@ -2458,21 +2473,30 @@ def make_purchase_receipt(
 			merge_taxes(source_parent, target_parent)
 		target_parent.run_method("calculate_taxes_and_totals")
 
-	def update_item(obj, target, source_parent):
-		from erpnext.controllers.sales_and_purchase_return import get_returned_qty_map_for_row
-
-		returned_qty_map = (
-			get_returned_qty_map_for_row(
-				source_parent.name, source_parent.supplier, obj.name, "Purchase Invoice"
+	def get_returned_qty(obj, source_parent):
+		"""Qty cancelled by debit notes against the row, in the row's UOM."""
+		debit_note = frappe.qb.DocType("Purchase Invoice")
+		debit_note_item = frappe.qb.DocType("Purchase Invoice Item")
+		returned_stock_qty = (
+			frappe.qb.from_(debit_note_item)
+			.join(debit_note)
+			.on(debit_note.name == debit_note_item.parent)
+			.select(Sum(-debit_note_item.qty * debit_note_item.conversion_factor))
+			.where(
+				(debit_note.return_against == source_parent.name)
+				& (debit_note.is_return == 1)
+				& (debit_note.docstatus == 1)
+				& (debit_note_item.purchase_invoice_item == obj.name)
 			)
-			or {}
-		)
+		).run()[0][0]
+		return flt(returned_stock_qty) / flt(obj.conversion_factor or 1)
 
-		pending_qty = flt(obj.qty) - received_and_mapped_qty(obj)
+	def update_item(obj, target, source_parent):
+		pending_qty = flt(obj.qty) - received_and_mapped_qty(obj) - get_returned_qty(obj, source_parent)
+		pending_qty = max(flt(pending_qty, target.precision("qty")), 0)
 
-		target.qty = pending_qty - flt(returned_qty_map.get("qty"))
-		target.received_qty = pending_qty
-		target.stock_qty = (pending_qty - flt(returned_qty_map.get("qty"))) * flt(obj.conversion_factor)
+		target.qty = target.received_qty = pending_qty
+		target.stock_qty = pending_qty * flt(obj.conversion_factor)
 		target.amount = pending_qty * flt(obj.rate)
 		target.base_amount = pending_qty * flt(obj.rate) * flt(source_parent.conversion_rate)
 

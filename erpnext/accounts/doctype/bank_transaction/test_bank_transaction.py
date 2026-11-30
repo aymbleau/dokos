@@ -704,6 +704,42 @@ def add_transaction(bank_account, description, date, **amount):
 	return doc
 
 
+def pay_purchase_invoice(gl_account, supplier, amount, reference_no, reference_date):  # @dokos
+	pi = make_purchase_invoice(supplier=make_supplier(supplier), qty=1, rate=amount)
+	pe = get_payment_entry("Purchase Invoice", pi.name, bank_account=gl_account)
+	pe.reference_no = reference_no
+	pe.reference_date = reference_date
+	pe.insert()
+	pe.submit()
+	return pe
+
+
+def make_supplier(supplier_name):  # @dokos
+	if not frappe.db.exists("Supplier", supplier_name):
+		frappe.get_doc(
+			{
+				"doctype": "Supplier",
+				"supplier_group": "Services",
+				"supplier_type": "Company",
+				"supplier_name": supplier_name,
+			}
+		).insert()
+	return supplier_name
+
+
+def make_customer(customer_name):  # @dokos
+	if not frappe.db.exists("Customer", customer_name):
+		frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_group": "Individual",
+				"customer_type": "Company",
+				"customer_name": customer_name,
+			}
+		).insert()
+	return customer_name
+
+
 def add_transactions(bank_account="_Test Bank - _TC"):
 	doc = frappe.get_doc(
 		{

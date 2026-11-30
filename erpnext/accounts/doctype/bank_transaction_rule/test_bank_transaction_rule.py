@@ -1,10 +1,14 @@
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+from unittest.mock import patch
+
 import frappe
+import regex
 from frappe import qb
 from frappe.exceptions import ValidationError
 
+from erpnext.accounts.doctype.bank_transaction_rule.bank_transaction_rule import run_rule_evaluation
 from erpnext.accounts.test.accounts_mixin import AccountsTestMixin
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -125,6 +129,10 @@ class TestBankTransactionRule(ERPNextTestSuite, AccountsTestMixin):
 		self.assertTrue(doc.evaluate_rule(self._make_transaction(deposit=1, description="INV-12345 payment")))
 		self.assertFalse(doc.evaluate_rule(self._make_transaction(deposit=1, description="invoice abc")))
 
+		doc = self._rule("rx_class", [{"check": "Regex", "value": r"ref \D+"}])
+		self.assertTrue(doc.evaluate_rule(self._make_transaction(deposit=1, description="REF ACME")))
+		self.assertFalse(doc.evaluate_rule(self._make_transaction(deposit=1, description="REF 12345")))
+
 	def test_evaluate_rule_description_regex_keeps_uppercase_classes(self):  # @dokos
 		# @dokos: \D, \S and \W must not be lowercased into \d, \s and \w
 		doc = self._rule("rx-upper", [{"check": "Regex", "value": r"^ABC\D+$"}])
@@ -134,6 +142,20 @@ class TestBankTransactionRule(ERPNextTestSuite, AccountsTestMixin):
 		doc = self._rule("rx-prefix", [{"check": "Regex", "value": r"^XYZ\d+\S*$"}])
 		self.assertTrue(doc.evaluate_rule(self._make_transaction(deposit=1, description="xyz2026/04")))
 		self.assertFalse(doc.evaluate_rule(self._make_transaction(deposit=1, description="XYZ2026 04")))
+
+	def test_evaluate_rule_description_regex_timeout_is_no_match(self):
+		real_search = regex.search
+
+		def time_out_on_bang(pattern, text, **kwargs):
+			if text.endswith("!"):
+				raise TimeoutError
+			return real_search(pattern, text, **kwargs)
+
+		doc = self._rule("rx_slow", [{"check": "Regex", "value": r"(a|aa)+$"}])
+		with patch.object(regex, "search", side_effect=time_out_on_bang) as search:
+			self.assertFalse(doc.evaluate_rule(self._make_transaction(deposit=1, description="aaaa!")))
+			self.assertTrue(doc.evaluate_rule(self._make_transaction(deposit=1, description="aaaa")))
+			self.assertEqual(search.call_count, 2)
 
 	def test_evaluate_rule_composite_fails_on_description(self):
 		doc = self._rule(
@@ -281,6 +303,21 @@ class TestBankTransactionRule(ERPNextTestSuite, AccountsTestMixin):
 				)
 				with self.assertRaises(ValidationError):
 					doc.insert()
+
+	# --- run_rule_evaluation ---
+
+	def test_run_rule_evaluation_is_deduplicated(self):
+		with patch("frappe.enqueue") as enqueue_mock:
+			run_rule_evaluation()
+			run_rule_evaluation(force_evaluate=True)
+
+		job_ids = []
+		for call in enqueue_mock.call_args_list:
+			self.assertTrue(call.kwargs["deduplicate"])
+			job_ids.append(call.kwargs["job_id"])
+
+		# A forced run must not be dropped because a normal run is queued.
+		self.assertEqual(len(set(job_ids)), 2)
 
 	# --- @dokos: create and reconcile automatically ---
 

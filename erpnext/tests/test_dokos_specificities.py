@@ -33,6 +33,7 @@ Production Plan: preserve set_status return annotation -> HERE (TestDokosProduct
 Job Card: preserve endpoint annotation imports -> HERE (TestDokosPrunedImportsStillUsed)
 Job Card: preserve distinct process-loss and semi-finished batch tests -> HERE (TestDokosStructuralGuards)
 Stock Controller: do not call an unavailable inventory dimension validator -> HERE (TestDokosStockControllerValidation)
+Stock Entry: closed Work Order check stays in stock_entry_handler.base (returned Manufacture/Consumption refused) -> HERE (test_closed_work_order_check_lives_in_the_handler)
 Blanket Order: retain search endpoint argument annotations -> HERE (TestDokosBlanketOrderEndpointAnnotations)
 Workstation: complete pending sub-operations before submitting -> inline // @dokos in manufacturing/doctype/workstation/workstation.js
 Migration: retain the title repair patch -> HERE (TestDokosPatchesTxtIntegrity)
@@ -42,8 +43,17 @@ Purchase Order: preserve drop-ship allowance import and regression cases -> HERE
 Item manufacturer: preserve whitelisted lookup argument annotations -> HERE (TestDokosItemManufacturerAnnotations)
 Asset item details: preserve whitelisted argument annotations -> HERE (TestDokosAssetItemDetailsAnnotations)
 Journal Entry: preserve exchange rate argument annotations -> HERE (TestDokosJournalExchangeRateAnnotations)
+Sales Invoice: get_bank_cash_account keeps its whitelist argument annotations; the Mode of Payment
+  check in get_default_bank_cash_account honours ignore_permissions -> HERE (TestDokosBankCashAccountAnnotations)
+Sales Invoice: create_invoice_discounting keeps its argument annotations -> HERE (TestDokosInvoiceDiscountingAnnotations)
+Party: get_address_tax_category keeps its argument annotations and test_party keeps the
+  disabled-contact test (#69621 port, -Xtheirs) -> HERE (TestDokosAddressTaxCategoryPort)
 Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
+Transaction: refresh_item_tax_rates (#69615 port) sends the dokos tax-map row fields and adds
+  the item tax rows back after a template replaces the table -> HERE (TestDokosRefreshItemTaxRatesJS)
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
+Subcontracting Receipt: the #69721 port (-Xtheirs) keeps the rejected-qty return test
+  (dfb00a08fca) -> HERE (TestDokosSCRRejectedReturnTestKept)
 
 Item: preserve stock reconciliation merge error title and exception -> HERE (TestDokosItemMergeError)
 
@@ -65,6 +75,10 @@ Global Defaults: list the in-words print migration only once -> HERE (TestDokosG
 
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
 Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
+Sales Order: the payment collection summary on the form dashboard; the #68842 port (-Xtheirs)
+  replaced render_collection_summary with upstream's get_unreserved_qty while its call stayed in
+  refresh (!16015) -> HERE (TestDokosSalesOrderCollectionSummaryJS) + inline // @dokos in
+  selling/doctype/sales_order/sales_order.js
 Payment Entry: clear stale company bank account when ledger account has no match -> inline // @dokos in accounts/doctype/payment_entry/payment_entry.js
 General Ledger: the formatter translates voucher / party type columns; the #65016 port (-Xtheirs)
   replaced it with upstream's onload (!14906) -> inline // @dokos in accounts/report/general_ledger/general_ledger.js
@@ -73,9 +87,16 @@ Sales Invoice: warn before cancelling a sent (non-return) invoice; the #14123 po
   fr.po keeps the "Go back" (Cancel warning) translation: it sits at the file tail, which
   ports appending new msgids overwrite (!14795)       -> HERE (TestDokosSalesInvoiceCancelWarning)
 Customer naming and Sales Order collection imports -> HERE (TestDokosCustomerAndOrderImports)
+Sales Order: update_status refreshes the payment collection (a closed order owes only what was
+  billed); the #69000 port (-Xtheirs) replaced the call with upstream's close_inward_orders guard
+  -> HERE (TestDokosSalesOrderStatusRefreshesCollection)
 update_child_qty_rate keeps the get_product_bundle_name import (row-selected bundle of a new
   Sales Order row); the #65103 port rewrote the import block without it -> HERE (TestDokosPort65103)
 Selling documents: a named contact_person is completed from that contact, not the customer default; the #64335 port (-Xtheirs) dropped the call -> HERE (TestDokosPort64335)
+Selling documents: validate() still runs the @dokos validate_items_product_bundle check and the module keeps
+  get_product_bundle / get_product_bundle_name and the gross-profit rule imports; the #69672 port (UOM
+  restrictions, -Xtheirs, MR !16294) replaced the call with validate_item_uoms and the import block with
+  upstream's -> HERE (TestDokosPort69672)
 Terms and Conditions: render without tnc.check_permission() (portal users, server-side callers); the #64339 port
   (-Xtheirs) added the check again (!14907) -> HERE (TestDokosPort64339)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
@@ -142,6 +163,7 @@ Tax model (erpnext/controllers/taxes_and_totals.py)
   mention), whatever Accounts Settings says (dokos!14133)                     -> HERE (TestDokosFrenchInclusiveTaxInPrint)
 - calculate_item_rate honours the runtime doc.flags.ignore_pricing_rule (d9091b7dfd)
   next to the field; the #62443 port (-Xtheirs) dropped the flag check         -> HERE (TestDokosItemRateIgnorePricingRuleFlag)
+  and the row-level item.ignore_pricing_rule; the #69521 port dropped both     -> HERE (same class)
 
 Tax model (item_tax_rate list[dict] consumers)
 - get_item_tax_map returns list[dict] with "account"                          -> HERE (TestDokosItemTaxRateModel)
@@ -214,6 +236,17 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   still gets its finished good row: the fix (upstream #62461) lives in
   stock_entry_handler.manufacturing, not on a re-added StockEntry monolith -> HERE
   (TestDokosStockEntryBatchwiseFinishedGood)
+- the Job Card secondary items replacing the BOM estimate (upstream #69110) live in
+  stock_entry_handler.manufacturing, not on a re-added StockEntry monolith, and the Job Card
+  deducts the BOM process loss once (process_loss_qty, #69017), not again by percentage
+                                                                        -> HERE
+  (TestDokosJobCardSecondaryItemsPort)
+- a transfer-based Manufacture of a Job Card work order consumes the item's moved share of its
+  required qty, not the work order's transferred qty (upstream #67460); the share lives in
+  stock_entry_handler.manufacturing. The port pasted it as a monolith copy over
+  StockEntry._build_item_ret (MR !16048)                               -> HERE
+  (TestDokosStockEntryJobCardTransferShare) + test_job_card / test_work_order
+  (test_transfer_based_manufacture_keeps_whole_number_share_below_precision)
 - manual secondary-item rates on Manufacture / job-card semi-FG entries read
   BOM Secondary Item.base_cost (company currency) in stock_entry_handler.manufacturing;
   upstream #64096 was pasted into the StockEntry monolith and broke compilation (MR !14699)
@@ -225,8 +258,9 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   #60482 landed in the controller copy only)                           -> HERE
   (TestDokosInwardReservedBatchQty)
 - the controller keeps the whitelisted get_stock_and_rate behind the
-  "Update Rate and Availability" button; StockEntryDetail owns the
-  Subcontracting Delivery / Return expense-account rule, and the reserved
+  "Update Rate and Availability" button; a Subcontracting Delivery / Return
+  row keeps its chosen expense account, the company default only fills an
+  empty one via _build_item_ret (upstream #67509, MR !16101), and the reserved
   serial/batch lookup used by StockEntrySABB (get_reserved_materials) lives in
   stock_reservation_entry (upstream #60457 / MR !13384 pasted upstream's
   StockEntry.validate_item body over them)                            -> HERE
@@ -244,6 +278,10 @@ type -> secondary_item_type rename; PR#57120 is a backport from a branch predati
   (TestDokosSubcontractingInwardOrderMapperFields)
 
 CRM / i18n
+- crm_activities keeps its dokos task layout (assignee avatars, completed-tasks history) and
+  shows task descriptions as escaped plain text (PR #66230/#67187, whose -Xtheirs port spliced
+  upstream's task row into the dokos one)        -> HERE (TestDokosCrmActivitiesTaskLayout)
+  + inline <!-- @dokos --> in public/js/templates/crm_activities.html
 - crm.utils.link_open_events links the target via Event.add_reference, not add_participant
   (PR #59572 read-access port)                                      -> HERE (TestDokosLinkOpenEventsUsesReference)
 - Appointment.get_event_participants links Contacts (Dodock Event Participants has a
@@ -358,9 +396,16 @@ Stock / product bundle
 - make_packing_list keeps stale packed rows in a defaultdict(list) and reads the per-bundle
   editable_bundle_item_rates (-Xtheirs in the port of PR#63323, !14324, swapped in `{}` and
   upstream's undefined set_price_from_children)             -> HERE (TestDokosProductBundle)
+- a return keeps its original's bundle rate: the return_against check sits on the per-bundle
+  editable_bundle_item_rates gate (port of PR#67449, !16051, revived set_price_from_children
+  as a dead local, so a return still repriced its bundle from components)
+                          -> packed_item/test_packed_item.py (test_return_keeps_bundle_rate_of_original)
 - make_packing_list packs the row-selected product_bundle_name, not the item's first active
   bundle (-Xtheirs in the ports of PR#63185, !14718, and
   PR#65094, !14789; PR#66348, !15099)                      -> HERE (TestDokosProductBundle)
+- validate_selling_price skips a bundle row by the editable_bundle_item_rates of the row's
+  bundle version, not the Selling Settings flag; set_valuation_rate sums the components' last
+  purchase rates in their stock UOM (port of PR#69066, !16243) -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
@@ -573,8 +618,15 @@ Expired quotation guidance (#656)
   dangling ref -> NameError on every cancellation)                            -> HERE (TestDokosStructuralGuards)
 - make_reverse_gl_entries balance-checks a caller-supplied gl_map (the cancel path skips
   process_gl_map/save_entries, so nothing else does)                          -> HERE (TestDokosStructuralGuards)
+- make_reverse_gl_entries only books PLE reversals when cancel_payment_ledger_entries is set,
+  and create_payment_ledger_entry submits cancel PLEs with ignore_links (both clobbered by
+  the #69726 port)                                                           -> HERE (TestDokosStructuralGuards)
 - get_item_details keeps the row-selected bundle version (get_product_bundle_name) and the
   configurable gross_profit_calculation_rule (#666; clobbered by PR #56702)   -> HERE (TestDokosStructuralGuards)
+- per-row set_item_gross_profit of PR #67427 (MR !16032) keeps the rule-derived unit_cost_price,
+  the Sales Invoice and the cost fields of get_item_details (set_unit_cost_price); markups and
+  the margin -> rate handlers compare the cost with the rate per stock UOM
+  -> HERE (TestDokosItemGrossProfitKeepsCostRules)
 - sales_common.js profitability handlers include "Sales Invoice" (#666)       -> HERE (TestDokosStructuralGuards)
 - get_item_details passes the transaction company to get_supplier_cost (internal
   supplier in multi-company); the activity-cost port (!13764) reverted the call  -> HERE (TestDokosActivityCostPort)
@@ -603,6 +655,9 @@ Item Price selection (diverges from upstream ERPNext, dokos!11264)
   generic one                                                                -> HERE (TestDokosItemPriceSelectionPriority)
 - get_price_list_rate_for defaults transaction_date to nowdate() so valid_from/valid_upto
   is always enforced (an expired party price must not win on specificity)    -> HERE (TestDokosItemPriceSelectionPriority)
+- PR #67430 party price in the stock UOM runs without a ctx stock_uom/doctype (subscription plans
+  called frappe.get_meta(None)); the port (MR !16033) prepended upstream's develop-only
+  _get_item_price_query/_order_item_prices calls (NameError on every price) -> HERE (TestDokosItemPriceSelectionPriority)
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query;
   price_lists/price_list_row_limit additively scope/cap the dashboard's paginated fetch
   (gitlab#699)                                                              -> HERE (TestDokosItemPricingDashboard)
@@ -772,6 +827,8 @@ Timesheet bug review port (upstream PR #60461, backport of #59867, dokos!12927)
 - ft-pr-66209 (backport of #65707, dokos!15061) clobbered the timesheet.py import block a third
   time (IfNull, add_days, add_to_date, formatdate, get_first_day_of_week, _get_leaves), and
   nested test_title_follows_employee under a duplicated make_portal_user  -> HERE (TestDokosTimesheetPortIntegrity)
+- ft-pr-69883 (backport of #69398 / #68311, dokos!16341) clobbered it a fourth time
+  (IfNull, add_days, add_to_date, formatdate, get_first_day_of_week)  -> HERE (TestDokosTimesheetPortIntegrity)
 
 Stock Valuation Comparison port (upstream PR #60059, backport of #59487, dokos!13039)
 - stock_reconciliation.py keeps its v5 imports (StockReconciliationItem, _get_stock_balance,
@@ -812,6 +869,14 @@ PR #60446 / MR !13062 put the call back live for Purchase and Subcontracting)
 Production Plan raw-material rows carry sales_order_item into the Material Request Plan Item
 (get_material_request_items, dropped by the #60628 port in MR !13440)
                                                                         -> HERE (TestDokosProductionPlanMaterialRequestSalesOrderItem)
+Production Plan keeps its v5-dev code through upstream ports: typed whitelisted endpoints
+(require_type_annotated_api_methods), check_production_items on submit (MR !9526) and the
+dict coercion of download_raw_materials; the -Xtheirs resolution of PR #70013 (MR !16362)
+reverted all three                                                      -> HERE (TestDokosProductionPlanPort70013)
+
+Production Plan compares the planned qty of a Sales Order line at its precision on submit;
+the #70032 port (MR !16365) compared the raw float, so 10.0000001 failed against 10
+                                                                        -> HERE (TestDokosProductionPlanPlannedQtyPrecision)
 
 Blanket Order multi-currency port (#58630, MR !13440)
 - blanket_order_pricing prices rows through get_price_list_rate_for (dokos Item Price
@@ -838,6 +903,7 @@ backported as-is onto v5-dev where that code is still live)
 - quality_inspection keeps `from typing import Any`: item_query /
   quality_inspection_query annotate their params with it, and frappe's whitelist type
   validation reads __annotations__ on every call                              -> HERE
+  pos_invoice.item_query keeps typed whitelist signature                      -> HERE (TestDokosPOSItemQueryAnnotations)
   (TestDokosPrunedImportsStillUsed)
 - holiday_list keeps `from frappe.utils import DateTimeLikeObject`: the Holiday List
   calendar endpoint get_events() annotates start/end with it (upstream's import line, taken
@@ -1136,7 +1202,10 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
   filter landed on a re-added stock_entry.py copy in MR !14827)
                                                                 -> HERE (TestDokosStockEntryHandlerNotShadowed)
 - StockEntry (and the other classes of stock_entry.py) define each method once (MR !13443
-  re-inserted upstream's class body as a 2nd copy of 64 methods)
+  re-inserted upstream's class body as a 2nd copy of 64 methods; MR !16127, upstream #69060
+  Return of Components reservation, did it again with ~1770 lines and an unterminated string:
+  the fix belongs in the fork's single reserve_stock_for_subcontracting /
+  cancel_stock_reservation_entries_for_subcontracting)
                                                                 -> HERE (TestDokosStockEntryHandlerNotShadowed)
 - every self.<method>() call in stock_entry.py / stock_entry_handler/* classes resolves (MR
   !13600 deleted the @dokos remove_fg_completed_qty and kept its call in validate(); the same
@@ -1147,9 +1216,34 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
   set_purpose_for_stock_entry / validate_bom); the check lives once on StockEntry, is called from
   validate() and set_actual_qty(), and the fork-only members survive
                                                                 -> HERE (TestDokosStockEntryWarehouseCompany)
+- Manufacture and disassembly secondary rows come from the bom.py sub-assembly walk (each BOM's
+  qty and yield) and are net of the BOM row's loss qty (upstream #69017 port, MR !16230: upstream
+  fixed StockEntry.get_secondary_items, dokos builds the rows in stock_entry_handler.manufacturing)
+                                                                -> HERE (TestDokosSecondaryItemsHandler)
+- a Job Card return of components reads only that Job Card's transfers, consumptions and returns
+  (upstream #68917 port, MR !16226: upstream filters get_stock_entry_data in stock_entry.py; on
+  dokos the fill and the returnable qty come from the ManufactureStockEntry handler queries)
+                                                                -> HERE (TestDokosJobCardReturnHandler)
+- a Material to Supplier entry whose material was consumed cannot be cancelled (upstream #68795
+  port, MR !15967): the check lives on SendToSubcontractorStockEntry.on_cancel; -Xtheirs pasted it
+  with upstream's monolith update_subcontract_order_supplied_items / update_transferred_qty /
+  inline batch check into StockEntry (undefined get_bin, get_supplied_items, getdate)
+                                                                -> HERE (TestDokosStockEntryConsumedCancelPort)
+- a Return of Components cannot take back more than the order has at the supplier (upstream
+  #68852 port, MR !16021): the check lives on MaterialTransferStockEntry and StockEntry.validate
+  calls it after set_transfer_qty(); -Xtheirs re-added the monolith to stock_entry.py and a
+  version-16-hotfix merge reverted the Project task manager / cost estimate fields
+                                                                -> HERE (TestDokosStockEntryReturnOfComponentsPort)
 - StockEntry.validate runs upstream's reference company / row parent checks (#67037) and still
   dispatches to purpose_cls; the MR !15411 port re-added ~280 lines of the upstream monolith and
   deleted remove_fg_completed_qty                                -> HERE (TestDokosStockEntryReferenceCompanyPort)
+- an End Transit entry cannot be posted before its transit entry (upstream #69570 port, MR
+  !16287): the check sits on the fork's validate, not after upstream's validate_purpose (which
+  v5-dev does not have); -Xtheirs deleted validate_purchase_order and re-added the monolith, and
+  upstream's bare `bold` is not imported here               -> HERE (TestDokosStockEntryOutgoingPostingPort)
+- a Disassemble entry cannot be posted before its source Manufacture entry (upstream #69644
+  port, MR !16290): same shape, -Xtheirs pasted the method into the middle of
+  mark_finished_and_secondary_items' body                   -> HERE (TestDokosStockEntryOutgoingPostingPort)
 - Gross Profit "Invoice" grouping: header rows take the summed child buying amount without a
   valuation lookup (upstream #66724 port, MR !15417); the header branch heads the chain and the
   fork is_debit_note branch survives behind it
@@ -1296,6 +1390,7 @@ Peppol participant identifier schemes (erpnext/edi, upstream PR #62162 port, MR 
 Plaid scheduled sync (plaid_settings.automatic_synchronization, upstream PR #62162 port, MR !13841)
 - flags read through cint(); the port took upstream's frappe.utils import line and
   dropped cint (NameError on every scheduled run)                             -> HERE (TestDokosPlaidAutomaticSync)
+  (dropped again by the upstream #69692 port, MR !16293: Plaid access token as a Password)
 
 Bulk transaction result dialog (utilities/bulk_transaction.show_job_status, MR !13841)
 - partial/failed results translate the target doctype and the dialog title    -> bulk_transaction_log_detail/test_bulk_transaction_log_detail.py
@@ -1499,6 +1594,18 @@ Regional overrides in hooks.py (regional_overrides, a port-clobber hotspot; doko
   extension points whose modules do not exist on v5-*)                      -> HERE (TestDokosRegionalOverridesIntegrity)
 - the France balance_sheet.execute override stays registered                -> HERE (TestDokosRegionalOverridesIntegrity)
 - the France payment gateway placement (517) override stays registered      -> HERE (TestDokosRegionalOverridesIntegrity)
+
+Standard Cost valuation port (upstream PR #69860, MR !16329)
+- PurchaseInvoice.make_item_gl_entries keeps the @dokos gl_dict for non-stock rows (remarks,
+  accounting_journal, Supplier party on down payments); -Xtheirs swapped it for an inline
+  append and left `gl_entries.append(gl_dict)` booking a stale dict    -> HERE (TestDokosPort69860)
+- Item Default keeps its deferred_revenue_account field; the JSON hunk merged it into
+  default_inventory_account                                            -> HERE (TestDokosPort69860)
+- Asset Capitalization _get_warehouse_details checks the company on ctx (v5 signature),
+  not the upstream `args` (NameError)                                  -> HERE (TestDokosPort69860)
+- stock_entry.py stays on the stock_entry_handler dispatch: the port dropped the handler imports
+  (NameError on every purpose) and re-inserted ~1600 lines of the v16 monolith whose later
+  method copies silently override the fork ones                      -> HERE (TestDokosPort69860)
 """
 
 import ast
@@ -1793,12 +1900,14 @@ class TestDokosBankTransactionCompatibility(FrappeTestCase):
 			set_payment_entries_clearance_date=Mock(),
 			set_status=Mock(),
 			_update_linked_payment_orders=Mock(),
+			_refresh_receipt_status=Mock(),
 			_close_assignments_when_reconciled=Mock(),
 		)
 		BankTransaction.on_update_after_submit(doc)
 		doc.set_payment_entries_clearance_date.assert_called_once_with()
 		doc.set_status.assert_called_once_with(update=True)
 		doc._update_linked_payment_orders.assert_called_once_with(previous)
+		doc._refresh_receipt_status.assert_called_once_with()
 		doc._close_assignments_when_reconciled.assert_called_once_with(previous)
 
 	def test_status_updater_is_not_shadowed(self):
@@ -2447,6 +2556,23 @@ class TestDokosProductBundle(ERPNextTestSuite):
 			["_Test Dokos Two Bundles Comp B", "_Test Dokos Two Bundles Comp A"],
 		)
 
+	def test_get_bundle_components_uses_the_row_selected_bundle(self):
+		"""@dokos: ``get_bundle_components`` (shared by make_packing_list and
+		``get_kept_packed_items``, PR#67263 port) must read the components of the row's
+		``product_bundle_name``, not those of the item's first active bundle."""
+		from erpnext.stock.doctype.packed_item.packed_item import get_bundle_components
+
+		self.test_make_packing_list_packs_the_row_selected_bundle()
+		bundle_item = "_Test Dokos Two Bundles Item"
+		for component in ("_Test Dokos Two Bundles Comp B", "_Test Dokos Two Bundles Comp A"):
+			bundle = frappe.db.get_value(
+				"Product Bundle Item", {"parenttype": "Product Bundle", "item_code": component}, "parent"
+			)
+			doc = frappe._dict(doctype="Sales Order")
+			row = frappe._dict(name="_dokos_row", item_code=bundle_item, product_bundle_name=bundle)
+			rows = get_bundle_components(doc, row, {})
+			self.assertEqual([b.item_code for b, _ in rows], [component])
+
 	def test_delivery_note_packing_list_keyed_by_item_code(self):
 		"""@dokos: DeliveryNote.get_product_bundle_list must return new_item_code values,
 		not Product Bundle names. Dokos allows several bundles per new_item_code; the 2nd+
@@ -2600,6 +2726,60 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		doc.append("items", {"item_code": inner_item, "qty": 1})
 		with self.assertRaisesRegex(frappe.ValidationError, "Child Item should not be a Product Bundle"):
 			doc.validate_child_items()
+
+
+	def test_selling_price_check_reads_row_bundle_editable_rates(self):
+		"""@dokos: validate_selling_price checks a bundle row against its valuation rate
+		unless its rate is summed from its components. That is decided by the
+		``editable_bundle_item_rates`` of the bundle version on the row
+		(product_bundle_name), not by upstream's Selling Settings flag. The port of
+		PR#69066 (!16243) read the Selling Settings flag and the item's active bundle."""
+		from erpnext.controllers.selling_controller import SellingController
+
+		component = _ensure_item("_Test Dokos Price Check Bundle Component")
+		bundle_item, second_name = self._hash_named_bundle("_Test Dokos Price Check Bundle", component)
+		for name, editable in ((bundle_item, 0), (second_name, 1)):
+			frappe.db.set_value("Product Bundle", name, "editable_bundle_item_rates", editable)
+			self.addCleanup(frappe.db.set_value, "Product Bundle", name, "editable_bundle_item_rates", 0)
+
+		with self.change_settings("Selling Settings", {"editable_bundle_item_rates": 0}):
+			check = SellingController.is_bundle_priced_from_its_own_rate
+			self.assertTrue(check(frappe._dict(item_code=bundle_item, product_bundle_name=bundle_item)))
+			self.assertFalse(check(frappe._dict(item_code=bundle_item, product_bundle_name=second_name)))
+		with self.change_settings("Selling Settings", {"editable_bundle_item_rates": 1}):
+			self.assertTrue(check(frappe._dict(item_code=bundle_item, product_bundle_name=bundle_item)))
+
+	def test_bundle_last_purchase_rate_in_component_stock_uom(self):
+		"""@dokos: set_valuation_rate also sums the components' last purchase rates, for the
+		gross-profit rules (#666). Like the valuation rate (PR#69066), it must count each
+		component in its stock UOM, not in the UOM of its bundle row."""
+		from erpnext.stock.get_item_details import set_valuation_rate
+
+		component = "_Test Dokos Bundle LPR Component"
+		if not frappe.db.exists("Item", component):
+			frappe.get_doc(
+				{
+					"doctype": "Item",
+					"item_code": component,
+					"item_group": "_Test Item Group",
+					"stock_uom": "Kg",
+					"uoms": [
+						{"uom": "Kg", "conversion_factor": 1},
+						{"uom": "Gram", "conversion_factor": 0.001},
+					],
+				}
+			).insert(ignore_permissions=True)
+		frappe.db.set_value("Item", component, "last_purchase_rate", 100)
+		bundle_item = _ensure_item("_Test Dokos Bundle LPR", is_stock_item=0)
+		_ensure(
+			"Product Bundle",
+			{"new_item_code": bundle_item},
+			defaults={"items": [{"item_code": component, "qty": 100, "uom": "Gram"}]},
+		)
+
+		out = frappe._dict()
+		set_valuation_rate(out, frappe._dict(item_code=bundle_item, company="_Test Company"))
+		self.assertEqual(out.last_purchase_rate, 10)
 
 
 class TestDokosSubcontractingService(ERPNextTestSuite):
@@ -3562,6 +3742,8 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 
 		doc = SimpleNamespace(
 			is_return=0,
+			# the handler reads backflush_based_on off the BOM first (#68952)
+			bom_no=None,
 			work_order="_Test WO Guard",
 			fg_completed_qty=0,
 			items=[
@@ -3604,6 +3786,8 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		def make_handler(qty):
 			doc = SimpleNamespace(
 				is_return=0,
+				# the handler reads backflush_based_on off the BOM first (#68952)
+				bom_no=None,
 				work_order="_Test WO Guard",
 				fg_completed_qty=0,
 				items=[
@@ -3669,13 +3853,45 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"nothing else validates the cancel path.",
 		)
 
+	def test_make_reverse_gl_entries_gates_payment_ledger_reversal(self):
+		# @dokos: the cancel_payment_ledger_entries kwarg lets a caller reverse GL rows without
+		# touching the payment ledger. An upstream port that rewrites the PLE call (#69726)
+		# drops the `if` and keeps the kwarg, so it is silently ignored.
+		from erpnext.accounts.general_ledger import make_reverse_gl_entries
+
+		source = inspect.getsource(make_reverse_gl_entries)
+		self.assertIn(
+			"if cancel_payment_ledger_entries:",
+			source,
+			"@dokos: make_reverse_gl_entries must skip create_payment_ledger_entry when "
+			"cancel_payment_ledger_entries is False.",
+		)
+
+	def test_cancel_payment_ledger_entries_ignore_links(self):
+		# @dokos: a reversal PLE points at a voucher that is being cancelled. Link validation on
+		# its submit would refuse it, so cancel PLEs are submitted with ignore_links. The #69726
+		# port dropped the flag together with the line above it.
+		from erpnext.accounts import utils
+
+		ple = frappe._dict(flags=frappe._dict(), submit=lambda: None)
+		with (
+			patch.object(utils, "get_payment_ledger_entries", return_value=[{}]),
+			patch.object(utils.frappe, "get_doc", return_value=ple),
+			patch.object(utils, "delink_original_entry"),
+			patch.object(utils, "is_immutable_ledger_enabled", return_value=False),
+		):
+			utils.create_payment_ledger_entry([frappe._dict()], cancel=1)
+
+		self.assertTrue(ple.flags.ignore_links, "@dokos: cancel PLEs must be submitted with ignore_links")
+
 	def test_get_item_details_keeps_dokos_bundle_and_gross_profit(self):
 		# @dokos: get_item_details.py carries two fork customizations that upstream
 		# get_item_details refactors repeatedly clobber:
 		#  - set_valuation_rate values the bundle *version selected on the row*
 		#    (get_product_bundle_name), not just the active bundle;
-		#  - get_gross_profit honours the configurable gross_profit_calculation_rule
-		#    (unit_cost_price / base_unit_cost_price, #666), not only valuation_rate.
+		#  - set_unit_cost_price (get_gross_profit before PR #67427, MR !16032) honours the
+		#    configurable gross_profit_calculation_rule (unit_cost_price / base_unit_cost_price,
+		#    #666), not only valuation_rate.
 		# The Python-3.14 ctx-annotation port (#56702) replaced both (and left an
 		# undefined bundle_name -> NameError). Guard the source so it cannot recur.
 		from erpnext.stock import get_item_details as gid
@@ -3688,12 +3904,12 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"get_product_bundle_name (not get_active_product_bundle).",
 		)
 
-		ggp = inspect.getsource(gid.get_gross_profit)
+		ggp = inspect.getsource(gid.set_unit_cost_price)
 		for token in ("gross_profit_calculation_rule", "unit_cost_price"):
 			self.assertIn(
 				token,
 				ggp,
-				f"@dokos: get_gross_profit must keep the configurable {token} logic (#666).",
+				f"@dokos: set_unit_cost_price must keep the configurable {token} logic (#666).",
 			)
 
 	def test_profitability_handlers_include_sales_invoice(self):
@@ -6433,6 +6649,40 @@ class TestDokosItemPriceSelectionPriority(ERPNextTestSuite):
 		)
 
 
+	def test_party_price_in_stock_uom_without_a_doctype(self):
+		# PR #67430 reads the stock qty precision from ctx.doctype; subscription plans call
+		# get_price_list_rate_for without one, and frappe.get_meta(None) raised
+		item = self._prices(
+			[
+				{"price_list_rate": 100, "uom": "_Test UOM 1"},
+				{"price_list_rate": 8, "customer": self.customer},
+			]
+		)
+		self.addCleanup(frappe.db.rollback)
+
+		rate = self._rate(
+			item,
+			uom="_Test UOM 1",
+			stock_uom="_Test UOM",
+			conversion_factor=10,
+			customer=self.customer,
+			transaction_date=nowdate(),
+		)
+		# the customer's stock UOM price, times the row's conversion factor
+		self.assertEqual(rate, 80)
+
+	def test_item_price_keeps_the_additional_costs_columns(self):
+		# PR #67430 changes upstream's select; get_supplier_cost reads these dokos columns
+		item = self._prices([{"price_list_rate": 10}])
+		self.addCleanup(frappe.db.rollback)
+
+		from erpnext.stock.get_item_details import get_item_price
+
+		row = get_item_price({"price_list": self.price_list, "uom": "_Test UOM"}, item)[0]
+		self.assertIn("additional_costs_percentage", row)
+		self.assertIn("additional_costs_amount", row)
+
+
 class TestDokosItemPriceCompanyScope(ERPNextTestSuite):
 	"""@dokos: Item Prices carry a ``company`` (dokos-only field), and every place that picks
 	"the" price of an item must scope by it next to party and batch:
@@ -7387,7 +7637,7 @@ class TestDokosTimesheetPortIntegrity(ERPNextTestSuite):
 		finally:
 			frappe.set_user("Administrator")
 
-		get_activity_cost.assert_called_once_with(None, "_Test Activity Type", "EUR")
+		get_activity_cost.assert_called_once_with(None, "_Test Activity Type", "EUR", None)
 		self.assertEqual((row.costing_amount, row.billing_amount), (40, 100))
 
 	def test_timesheet_tests_stay_methods_of_the_test_class(self):
@@ -7573,9 +7823,16 @@ class TestDokosSplitCoProductCost(ERPNextTestSuite):
 		rows = [row(1), row(1)]
 		doc = types.SimpleNamespace(
 			purpose="Manufacture",
+			bom_no=None,
 			items=rows,
 			get=lambda key: rows,
 			get_costed_out_items_cost=lambda: 0,
+		)
+		doc.get_finished_items_qty = types.MethodType(StockEntry.get_finished_items_qty, doc)
+		# no BOM, so no row is a sub-assembly secondary item (#68909)
+		doc.is_sub_assembly_secondary_item = types.MethodType(StockEntry.is_sub_assembly_secondary_item, doc)
+		doc.get_manually_rated_finished_items = types.MethodType(
+			StockEntry.get_manually_rated_finished_items, doc
 		)
 		with patch("frappe.get_value", return_value=20):
 			for item in rows:
@@ -7600,6 +7857,42 @@ class TestDokosStockEntryTransferBundle(ERPNextTestSuite):
 
 		doc.make_package_for_transfer.assert_called_once_with("OLD", "Source", "Outward", do_not_submit=True)
 		self.assertEqual(row.serial_and_batch_bundle, "NEW")
+
+
+class TestDokosJobCardSecondaryItemsPort(ERPNextTestSuite):
+	"""@dokos: the #69110 port pasted its Stock Entry hunks into the monolith (MR !16282)."""
+
+	def test_job_card_secondary_items_live_in_the_handler(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ManufactureStockEntry,
+		)
+
+		for method in ("get_bom_secondary_items", "get_secondary_item_warehouse", "get_job_card_secondary_items"):
+			self.assertFalse(hasattr(StockEntry, method), method)
+			self.assertTrue(hasattr(ManufactureStockEntry, method), method)
+
+	def test_job_card_deducts_process_loss_once(self):
+		from unittest.mock import patch
+
+		job_card = frappe.new_doc("Job Card", company="_Test Company", bom_no="BOM-DUMMY", for_quantity=10)
+		row = {
+			"item_code": "_Test Item",
+			"qty": 10,
+			"process_loss_qty": 1,
+			"process_loss_per": 10,
+			"item_name": "_Test Item",
+			"stock_uom": "Nos",
+			"secondary_item_type": "Scrap",
+			"name": "BOM-ROW",
+		}
+		with patch(
+			"erpnext.manufacturing.doctype.job_card.job_card.get_bom_items_as_dict",
+			return_value={"_Test Item": row},
+		):
+			job_card.set_secondary_items()
+
+		self.assertEqual([r.stock_qty for r in job_card.secondary_items], [9])
 
 
 class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
@@ -7913,6 +8206,28 @@ class TestDokosStockEntryValidationOwnership(ERPNextTestSuite):
 				"On the fork this validation lives in stock_entry_handler.*; the controller copy "
 				"is dead code that hides whatever the port meant to change inside it",
 			)
+
+	def test_closed_work_order_check_lives_in_the_handler(self):
+		# discriminator: the #67988 port (ft-pr-68674) pasted upstream's
+		# is_new_entry_against_closed_work_order onto StockEntry with ~1000 lines of the monolith,
+		# so the fix never reached the handler that the fork actually calls.
+		from types import SimpleNamespace
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.base import BaseStockEntry
+
+		self.assertNotIn("is_new_entry_against_closed_work_order", vars(StockEntry))
+
+		def refused(purpose):
+			handler = BaseStockEntry.__new__(BaseStockEntry)
+			handler.doc = SimpleNamespace(purpose=purpose, docstatus=1, is_return=1)
+			handler._wo_doc = SimpleNamespace(status="Closed")
+			return handler._is_new_entry_against_closed_work_order()
+
+		# only a returned transfer may still give material back to a closed Work Order
+		self.assertFalse(refused("Material Transfer for Manufacture"))
+		self.assertTrue(refused("Manufacture"))
+		self.assertTrue(refused("Material Consumption for Manufacture"))
 
 	def test_validate_difference_account_delegates_to_the_child_controller(self):
 		# discriminator: re-inlining upstream's body keeps the method name and the call site,
@@ -10047,7 +10362,7 @@ class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
 			read = []
 			card = SimpleNamespace(
 				flags=frappe._dict(ignore_scheduled_time_overlap=ignore),
-				get_time_logs=lambda args, doctype, open_job_cards=None: read.append(doctype) or [],
+				get_time_logs=lambda args, doctype, **kwargs: read.append(doctype) or [],
 			)
 			JobCard.get_overlapping_time_logs(card, frappe._dict(), open_job_cards=[])
 			return read
@@ -13516,10 +13831,11 @@ class TestDokosValuationRateEntryPoint(ERPNextTestSuite):
 	def test_set_valuation_rate_skips_the_guarded_endpoint(self):
 		from erpnext.stock import get_item_details as gid
 
+		# rows are dicts like real Product Bundle Item rows: the component helper reads .get("uom")
 		bundle = types.SimpleNamespace(
 			items=[
-				types.SimpleNamespace(item_code="COMP-A", qty=2),
-				types.SimpleNamespace(item_code="COMP-B", qty=1),
+				frappe._dict(item_code="COMP-A", qty=2),
+				frappe._dict(item_code="COMP-B", qty=1),
 			]
 		)
 		out = frappe._dict(warehouse="_Test Warehouse - _TC")
@@ -14244,19 +14560,35 @@ class TestDokosStockEntrySubcontractingReturnPort(ERPNextTestSuite):
 		self.assertIsNotNone(method, "StockEntry.get_stock_and_rate is gone: the Desk button calls it")
 		self.assertIn(method, frappe.whitelisted)
 
-	def test_subcontracting_return_row_takes_the_default_expense_account(self):
+	def test_subcontracting_return_row_keeps_the_chosen_expense_account(self):
+		# upstream #67509 (MR !16101): the row's Difference Account is no longer overwritten
 		from erpnext.stock.doctype.stock_entry_detail.stock_entry_detail import StockEntryDetail
 
 		row = frappe.new_doc("Stock Entry Detail")
 		row.update({"qty": 1, "item_code": "_Test Item", "expense_account": "Stock Adjustment - _TC"})
-		item_details = frappe._dict(is_stock_item=1, stock_uom="Nos", conversion_factor=1)
+		item_details = frappe._dict(
+			is_stock_item=1, stock_uom="Nos", conversion_factor=1, expense_account="Cost of Goods Sold - _TC"
+		)
 
-		with patch.object(frappe, "get_value", return_value="Cost of Goods Sold - _TC"):
-			StockEntryDetail.validate_and_update_item_details(
-				row, item_details, "_Test Company", "Subcontracting Return"
-			)
+		StockEntryDetail.validate_and_update_item_details(
+			row, item_details, "_Test Company", "Subcontracting Return"
+		)
 
-		self.assertEqual(row.expense_account, "Cost of Goods Sold - _TC")
+		self.assertEqual(row.expense_account, "Stock Adjustment - _TC")
+
+	def test_subcontracting_item_details_default_to_the_company_expense_account(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		entry = frappe.new_doc("Stock Entry")
+		entry.update({"company": "_Test Company", "purpose": "Subcontracting Return"})
+		item = frappe._dict(stock_uom="Nos", expense_account="Stock Adjustment - _TC")
+		with (
+			patch("erpnext.stock.doctype.stock_entry.stock_entry.get_default_cost_center", return_value=None),
+			patch.object(frappe, "get_cached_value", return_value="Cost of Goods Sold - _TC"),
+		):
+			ret = StockEntry._build_item_ret(entry, frappe._dict(), item, {}, {}, False)
+
+		self.assertEqual(ret.expense_account, "Cost of Goods Sold - _TC")
 
 	def test_reserved_materials_lookup_stays_in_stock_reservation_entry(self):
 		# StockEntrySABB imports it inside a method, so only an import shows the break
@@ -14809,10 +15141,11 @@ class TestDokosItemRateIgnorePricingRuleFlag(ERPNextTestSuite):
 	``doc.flags.ignore_pricing_rule`` is set (feat d9091b7dfd), not only the doc field. The
 	#62443 port rewrote ``has_pricing_rules`` from upstream and dropped the flag check."""
 
-	def _run(self, flag):
+	def _run(self, flag, row_flag=0):
 		calc = calculate_taxes_and_totals.__new__(calculate_taxes_and_totals)
 		calc.doc = frappe._dict(ignore_pricing_rule=0, flags=frappe._dict(ignore_pricing_rule=flag))
 		item = frappe._dict(
+			ignore_pricing_rule=row_flag,
 			price_list_rate=100.0,
 			rate=120.0,
 			pricing_rules='["_Test Dokos PR"]',
@@ -14834,6 +15167,11 @@ class TestDokosItemRateIgnorePricingRuleFlag(ERPNextTestSuite):
 
 	def test_without_flag_pricing_rule_margin_applies(self):
 		self.assertTrue(self._run(flag=0).called)
+
+	def test_row_level_ignore_skips_pricing_rule_margin(self):
+		# the #69521 port (MR !16344) rebuilt has_pricing_rules from upstream and dropped the
+		# row-level check: a row that forces its price must not get the rules' margin back
+		self.assertFalse(self._run(flag=0, row_flag=1).called)
 
 
 class TestDokosStockEntryStockInPermissionPort(ERPNextTestSuite):
@@ -16061,6 +16399,37 @@ class TestDokosPort64335(ERPNextTestSuite):
 		self.assertEqual(so.contact_email, f"own-{suffix}@example.com")
 
 
+class TestDokosPort69672(ERPNextTestSuite):
+	"""The port of upstream PR #69672 (UOM restrictions, MR !16294) resolved selling_controller.py
+	to the upstream side: SellingController.validate lost the @dokos validate_items_product_bundle
+	call (replaced by validate_item_uoms) and the import block lost get_product_bundle,
+	get_product_bundle_name and the gross-profit rules the module still uses (NameError)."""
+
+	def test_validate_keeps_product_bundle_check_and_uom_check(self):
+		from erpnext.controllers.selling_controller import SellingController
+
+		validate = ast.parse(textwrap.dedent(inspect.getsource(SellingController.validate)))
+		calls = {
+			node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", None)
+			for node in ast.walk(validate)
+			if isinstance(node, ast.Call)
+		}
+		self.assertIn("validate_items_product_bundle", calls)
+		self.assertIn("validate_item_uoms", calls)
+
+	def test_selling_controller_fork_names_are_bound(self):
+		from erpnext.controllers import selling_controller
+
+		for name in (
+			"get_product_bundle",
+			"get_product_bundle_name",
+			"ACTIVITY_COST_RULE",
+			"GROSS_PROFIT_CALCULATION_RULES",
+			"MANUAL_COST_PRICE_RULE",
+		):
+			self.assertTrue(hasattr(selling_controller, name), f"selling_controller must import {name}")
+
+
 class TestDokosPort64332(ERPNextTestSuite):
 	"""The port of upstream PR #64332 (MR !14684) resolved party.py and supplier_group.py to the
 	upstream side: the Debtor/Creditor labels lost their "Account Validation" translation context,
@@ -16676,6 +17045,47 @@ class TestDokosJournalExchangeRateAnnotations(ERPNextTestSuite):
 		)
 
 
+class TestDokosBankCashAccountAnnotations(ERPNextTestSuite):
+	"""get_bank_cash_account stays a typed endpoint (the #68604 port dropped the hints).
+
+	Dodock's require_type_annotated_api_methods makes an untyped whitelisted method raise on
+	every request, so the mode-of-payment account fetch in accounts.js would die silently.
+	"""
+
+	def test_bank_cash_account_annotations(self):
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_bank_cash_account
+
+		self.assertEqual(
+			get_bank_cash_account.__annotations__,
+			{"mode_of_payment": str, "company": str},
+		)
+
+	def test_mode_of_payment_check_honours_ignore_permissions(self):
+		"""The #68604 Mode of Payment check must keep the payments#29 webhook exemption."""
+		from erpnext.accounts.doctype.journal_entry.journal_entry import get_default_bank_cash_account
+
+		mop = frappe.get_doc(
+			{
+				"doctype": "Mode of Payment",
+				"mode_of_payment": "_Test Dokos Webhook MoP",
+				"type": "Cash",
+				"accounts": [{"company": "_Test Company", "default_account": "Cash - _TC"}],
+			}
+		).insert(ignore_if_duplicate=True)
+
+		previous_flag = frappe.flags.ignore_permissions
+		frappe.set_user("Guest")
+		try:
+			frappe.flags.ignore_permissions = True
+			result = get_default_bank_cash_account(
+				"_Test Company", "Cash", mode_of_payment=mop.name, fetch_balance=False
+			)
+			self.assertEqual(result.get("account"), "Cash - _TC")
+		finally:
+			frappe.flags.ignore_permissions = previous_flag
+			frappe.set_user("Administrator")
+
+
 class TestDokosVersion1660Port(ERPNextTestSuite):
 	"""@dokos: preserve fork integrations when the 16.60 rollup is ported."""
 
@@ -16739,8 +17149,16 @@ class TestDokosVersion1660Port(ERPNextTestSuite):
 
 		root = Path(__file__).resolve().parents[2]
 		project = json.loads((root / "erpnext/projects/doctype/project/project.json").read_text())
+		# @dokos: check the field definitions too, a port can drop them and keep field_order (!15987)
+		fieldnames = {field["fieldname"] for field in project["fields"]}
 		for field in ("cost_estimate_section", "cost_estimate", "cost_by_type_html", "costing_dashboard"):
 			self.assertIn(field, project["field_order"])
+			self.assertIn(field, fieldnames)
+		# @dokos: the project task manager owns tasks_html; refresh must not build the upstream Tasks list
+		project_js = (root / "erpnext/projects/doctype/project/project.js").read_text()
+		refresh = project_js.split("\trefresh: function (frm) {", 1)[1].split("\n\t},\n", 1)[0]
+		self.assertIn('frm.trigger("setup_project_ui")', refresh)
+		self.assertNotIn('frm.trigger("load_tasks_tab")', refresh)
 		payment = json.loads((root / "erpnext/accounts/doctype/payment_entry/payment_entry.json").read_text())
 		self.assertEqual(payment.get("is_sealed"), 1)
 		package = json.loads((root / "package.json").read_text())
@@ -16966,6 +17384,153 @@ class TestDokosStockEntryWarehouseCompany(ERPNextTestSuite):
 			StockEntry.validate_warehouses_company(doc)
 
 
+class TestDokosStockEntryConsumedCancelPort(ERPNextTestSuite):
+	"""@dokos: upstream #68795 refuses to cancel a Material to Supplier entry whose material the
+	order's receipts already consumed. Upstream adds the check to the ``StockEntry`` monolith; on
+	v5-dev the cancel path of that purpose is ``SendToSubcontractorStockEntry.on_cancel``. The
+	-Xtheirs port (MR !15967) re-added upstream's pre-refactor ``update_subcontract_order_supplied_items``
+	/ ``get_stock_in_transferred_qty`` / ``update_transferred_qty`` and replaced
+	``item.validate_batch()`` with upstream's inline batch check, all on ``StockEntry``."""
+
+	def _handler(self, consumed_qty, total_supplied_qty):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.subcontracting import (
+			SendToSubcontractorStockEntry,
+		)
+
+		class FakeEntry:  # frappe._dict(items=...) would shadow dict.items
+			subcontracting_order = "SCO-TEST"
+			items = (frappe._dict(sco_rm_detail="RM-ROW"),)
+			subcontract_data = frappe._dict(
+				order_doctype="Subcontracting Order",
+				order_field="subcontracting_order",
+				rm_detail_field="sco_rm_detail",
+				order_supplied_items_field="Subcontracting Order Supplied Item",
+			)
+
+			def get(self, key, default=None):
+				return getattr(self, key, default)
+
+		doc = FakeEntry()
+		handler = SendToSubcontractorStockEntry.__new__(SendToSubcontractorStockEntry)
+		handler.doc = doc
+		rows = [
+			frappe._dict(
+				idx=1, rm_item_code="RM", consumed_qty=consumed_qty, total_supplied_qty=total_supplied_qty
+			)
+		]
+		return handler, rows
+
+	def test_handler_cancel_refuses_consumed_material(self):
+		# discriminator: without the handler check, on_cancel just recomputes the order and passes.
+		handler, rows = self._handler(consumed_qty=5, total_supplied_qty=0)
+		with (
+			patch.object(type(handler), "update_subcontract_order_supplied_items"),
+			patch("frappe.get_all", return_value=rows),
+		):
+			self.assertRaisesRegex(frappe.ValidationError, "already consumed", handler.on_cancel)
+
+		handler, rows = self._handler(consumed_qty=5, total_supplied_qty=5)
+		with (
+			patch.object(type(handler), "update_subcontract_order_supplied_items"),
+			patch("frappe.get_all", return_value=rows),
+		):
+			handler.on_cancel()
+
+	def test_stock_entry_carries_no_monolith_subcontract_copy(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		for name in (
+			"update_subcontract_order_supplied_items",
+			"get_stock_in_transferred_qty",
+			"update_transferred_qty",
+			"validate_consumed_qty_is_still_supplied",
+		):
+			self.assertNotIn(
+				name,
+				vars(StockEntry),
+				f"StockEntry.{name} is an upstream monolith copy: v5-dev runs it in stock_entry_handler",
+			)
+		self.assertIn("item.validate_batch()", inspect.getsource(StockEntry.validate_batch))
+
+
+class TestDokosStockEntryReturnOfComponentsPort(ERPNextTestSuite):
+	"""@dokos: upstream #68852 refuses a Return of Components above what the Subcontracting Order
+	still has at the supplier, counted in stock UOM (row.transfer_qty). Upstream adds it to the
+	``StockEntry`` monolith; on v5-dev Material Transfer runs in ``MaterialTransferStockEntry``,
+	whose ``validate()`` runs *before* ``set_transfer_qty()``. The -Xtheirs port (MR !16021)
+	re-added ~1100 lines of the monolith to stock_entry.py and, through a version-16-hotfix merge
+	commit, reverted the fork Project task manager / cost estimate fields."""
+
+	def _check(self, returned_qty, qty_at_supplier):
+		from collections import defaultdict
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer import (
+			MaterialTransferStockEntry,
+		)
+
+		class FakeRow(frappe._dict):
+			def precision(self, fieldname):
+				return 6
+
+		class FakeEntry:  # frappe._dict(items=...) would shadow dict.items
+			purpose = "Material Transfer"
+			is_return = 1
+			subcontracting_order = "SCO-TEST"
+			items = [FakeRow(idx=1, item_code="RM", transfer_qty=returned_qty)]
+
+			def get(self, key, default=None):
+				return getattr(self, key, default)
+
+		handler = MaterialTransferStockEntry.__new__(MaterialTransferStockEntry)
+		handler.doc = FakeEntry()
+		at_supplier = defaultdict(float, RM=qty_at_supplier)
+		order = frappe._dict(name="SCO-TEST", get_raw_material_qty_at_supplier=lambda: at_supplier)
+		real_get_doc = frappe.get_doc
+
+		def get_doc(doctype, *args, **kwargs):
+			# only the order: flt(..., precision) reads System Settings through get_doc too
+			return order if doctype == "Subcontracting Order" else real_get_doc(doctype, *args, **kwargs)
+
+		with patch("frappe.get_doc", side_effect=get_doc):
+			handler.validate_returned_qty_within_subcontracting_order()
+
+	def test_handler_refuses_return_above_qty_at_supplier(self):
+		self.assertRaisesRegex(frappe.ValidationError, "can be returned against", self._check, 11, 10)
+		self._check(10, 10)
+
+	def test_return_check_runs_after_set_transfer_qty(self):
+		# discriminator: called from MaterialTransferStockEntry.validate() it reads the stale
+		# transfer_qty (the user raised qty after the mapper filled it) and lets the excess through.
+		import ast
+		import textwrap
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer import (
+			MaterialTransferStockEntry,
+		)
+
+		self.assertNotIn(
+			"validate_returned_qty_within_subcontracting_order",
+			vars(StockEntry),
+			"StockEntry carries an upstream monolith copy: v5-dev runs it in stock_entry_handler",
+		)
+		self.assertNotIn(
+			"validate_returned_qty_within_subcontracting_order",
+			inspect.getsource(MaterialTransferStockEntry.validate),
+			"MaterialTransferStockEntry.validate() runs before set_transfer_qty()",
+		)
+		calls = [
+			node.func.attr
+			for node in ast.walk(ast.parse(textwrap.dedent(inspect.getsource(StockEntry.validate))))
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+		]
+		self.assertIn("validate_returned_qty_within_subcontracting_order", calls)
+		self.assertLess(
+			calls.index("set_transfer_qty"),
+			calls.index("validate_returned_qty_within_subcontracting_order"),
+		)
+
+
 class TestDokosStockEntryReferenceCompanyPort(ERPNextTestSuite):
 	"""@dokos: upstream PR #67037 adds validate_reference_companies / validate_row_reference_parents
 	at the top of StockEntry.validate. Its -Xtheirs port (MR !15411) took upstream's validate
@@ -16997,6 +17562,60 @@ class TestDokosStockEntryReferenceCompanyPort(ERPNextTestSuite):
 		self.assertIn(
 			"self.purpose_cls(self).validate()", source, "@dokos: validate lost its purpose_cls dispatch."
 		)
+
+
+class TestDokosStockEntryOutgoingPostingPort(ERPNextTestSuite):
+	"""@dokos: upstream PR #69570 rejects an End Transit entry dated before its transit entry.
+	Its -Xtheirs port (MR !16287) called upstream's validate_purpose (absent on the fork, where
+	purpose_cls validates), deleted validate_purchase_order, re-added monolith methods, and kept
+	upstream's bare ``bold``, which stock_entry.py does not import (NameError instead of the
+	message)."""
+
+	def test_validate_calls_the_check(self):
+		import ast
+		import inspect
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		tree = ast.parse(inspect.getsource(StockEntry))
+		validate = next(
+			n for n in tree.body[0].body if isinstance(n, ast.FunctionDef) and n.name == "validate"
+		)
+		calls = {
+			node.func.attr
+			for node in ast.walk(validate)
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+		}
+		self.assertIn("validate_posting_datetime_with_outgoing_entry", calls)
+		self.assertIn("validate_posting_datetime_with_source_entry", calls)
+		self.assertNotIn("validate_purpose", calls, "@dokos: purpose checks run in purpose_cls.")
+		self.assertTrue(hasattr(StockEntry, "validate_purchase_order"))
+
+	def test_earlier_posting_raises_validation_error(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		doc = types.SimpleNamespace(
+			outgoing_stock_entry="STE-OUT", posting_date="2026-01-02", posting_time="10:29:59"
+		)
+		outgoing = frappe._dict(posting_date="2026-01-02", posting_time="10:30:00")
+		with patch("frappe.db.get_value", return_value=outgoing):
+			with self.assertRaisesRegex(frappe.ValidationError, "cannot be before"):
+				StockEntry.validate_posting_datetime_with_outgoing_entry(doc)
+			doc.posting_time = "10:30:00"
+			StockEntry.validate_posting_datetime_with_outgoing_entry(doc)
+
+	def test_disassembly_before_source_manufacture_raises_validation_error(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		doc = types.SimpleNamespace(
+			source_stock_entry="STE-MFG", posting_date="2026-01-02", posting_time="10:29:59"
+		)
+		source = frappe._dict(posting_date="2026-01-02", posting_time="10:30:00")
+		with patch("frappe.db.get_value", return_value=source):
+			with self.assertRaisesRegex(frappe.ValidationError, "cannot be before"):
+				StockEntry.validate_posting_datetime_with_source_entry(doc)
+			doc.posting_time = "10:30:00"
+			StockEntry.validate_posting_datetime_with_source_entry(doc)
 
 
 class TestDokosStockEntryGetItemsPermissionPort(ERPNextTestSuite):
@@ -17031,7 +17650,14 @@ class TestDokosStockEntryGetItemsPermissionPort(ERPNextTestSuite):
 			raise Stop
 
 		for method in (StockEntry.get_items, StockEntry.get_stock_and_rate):
-			doc = types.SimpleNamespace(pick_list=None, check_source_documents_permission=lambda: refuse(0))
+			# job_card/purpose: upstream #68586 refuses Get Items on a Job Card output entry
+			# from the document's own fields before the permission check.
+			doc = types.SimpleNamespace(
+				pick_list=None,
+				job_card=None,
+				purpose=None,
+				check_source_documents_permission=lambda: refuse(0),
+			)
 			with self.assertRaises(Stop):
 				method(doc)
 
@@ -17185,6 +17811,38 @@ class TestDokosBlanketOrderEndpointAnnotations(FrappeTestCase):
 		self.assertIs(parameters["filters"].annotation, dict)
 
 
+class TestDokosAddressTaxCategoryPort(ERPNextTestSuite):
+	"""@dokos: the #69621 port (-Xtheirs) took upstream's untyped get_address_tax_category,
+	which require_type_annotated_api_methods rejects on every desk call, and deleted the dokos
+	disabled-contact test of test_party."""
+
+	def test_whitelisted_arguments_are_annotated(self):
+		from erpnext.accounts.party import get_address_tax_category
+
+		parameters = inspect.signature(get_address_tax_category).parameters
+		for name in (
+			"tax_category",
+			"billing_address",
+			"shipping_address",
+			"party_type",
+			"party",
+			"pos_profile",
+		):
+			self.assertEqual(parameters[name].annotation, str | None, name)
+
+	def test_disabled_contact_test_is_preserved(self):
+		import ast
+		from pathlib import Path
+
+		path = Path(__file__).parents[1] / "accounts" / "test_party.py"
+		tree = ast.parse(path.read_text())
+		case = next(
+			node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "PartyTestCase"
+		)
+		names = [node.name for node in case.body if isinstance(node, ast.FunctionDef)]
+		self.assertEqual(names.count("test_disabled_contact_should_not_be_the_default_contact"), 1)
+
+
 class TestDokosItemSelectionGuard(ERPNextTestSuite):
 	"""@dokos: preserve the unknown-item validation regression test."""
 
@@ -17200,6 +17858,29 @@ class TestDokosItemSelectionGuard(ERPNextTestSuite):
 		names = [node.name for node in case.body if isinstance(node, ast.FunctionDef)]
 		self.assertEqual(names.count("test_item_selection_with_unknown_item_code_is_a_validation_error"), 1)
 		self.assertEqual(names.count("make_batched_item_with_stock"), 1)
+
+
+class TestDokosRefreshItemTaxRatesJS(ERPNextTestSuite):
+	"""@dokos: the #69615 port (-Xtheirs) rebuilt item_tax_rate on the client from
+	account_head/rate only, while the dokos _get_item_tax_map list also reads charge_type,
+	add_deduct_tax, description and included_in_print_rate; and it dropped the step that adds
+	the item tax rows back after a tax template replaces the taxes table."""
+
+	def method_body(self):
+		from pathlib import Path
+
+		path = Path(frappe.get_app_path("erpnext", "public", "js", "controllers", "transaction.js"))
+		source = path.read_text()
+		start = source.index("\trefresh_item_tax_rates() {")
+		return source[start : source.index("\n\t}\n", start)]
+
+	def test_tax_rows_carry_the_dokos_tax_map_fields(self):
+		body = self.method_body()
+		for field in ("charge_type", "add_deduct_tax", "description", "included_in_print_rate"):
+			self.assertIn(field, body)
+
+	def test_item_tax_rows_are_added_back(self):
+		self.assertIn("this.add_taxes_from_item_tax_template(item.item_tax_rate)", self.method_body())
 
 
 class TestDokosStockEntryBatchSplit(ERPNextTestSuite):
@@ -17236,6 +17917,17 @@ class TestDokosStockEntryBatchSplit(ERPNextTestSuite):
 		self.assertEqual(len(rows), 1)
 		self.assertEqual(rows[0].batch_no, "B")
 		self.assertEqual(rows[0].use_serial_batch_fields, 1)
+
+
+class TestDokosSalesOrderCollectionSummaryJS(ERPNextTestSuite):
+	"""The Sales Order form calls render_collection_summary on refresh: its definition must stay."""
+
+	def test_collection_summary_renderer_is_defined(self):
+		path = Path(frappe.get_app_path("erpnext", "selling", "doctype", "sales_order", "sales_order.js"))
+		source = path.read_text()
+		self.assertIn("render_collection_summary(frm)", source)
+		self.assertRegex(source, r"(?m)^function render_collection_summary\(frm\) \{")
+		self.assertIn("payment_collection.get_collection_summary", source)
 
 
 class TestDokosRegionalOverridesIntegrity(ERPNextTestSuite):
@@ -17276,3 +17968,482 @@ class TestDokosRegionalOverridesIntegrity(ERPNextTestSuite):
 			france.get("erpnext.accounts.utils.get_payment_gateway_account_placement"),
 			"erpnext.regional.france.payment_gateways.get_payment_gateway_account_placement",
 		)
+
+
+class TestDokosItemGrossProfitKeepsCostRules(ERPNextTestSuite):
+	"""@dokos (#666): the port of PR #67427 (MR !16032) replaced set_gross_profit with upstream's
+	per-row version, which subtracts the bare valuation_rate and skips the Sales Invoice, and
+	deleted the cost-rule helpers of get_item_details with upstream's get_gross_profit."""
+
+	def test_row_in_another_uom_keeps_unit_cost_price(self):
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(item_code="_Test Item", qty=1, rate=1200, do_not_save=True)
+		row = so.items[0]
+		row.update(
+			{
+				"conversion_factor": 12,
+				"stock_qty": 12,
+				"gross_profit_calculation_rule": "Manual",
+				"base_unit_cost_price": 70,
+				"valuation_rate": 80,
+			}
+		)
+
+		so.set_gross_profit()
+
+		# (1200 / 12 rate per stock unit - 70 manual cost) x 12, never the valuation rate of 80
+		self.assertEqual(row.gross_profit, 360)
+
+	def test_sales_invoice_gets_gross_profit(self):
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		si = create_sales_invoice(item_code="_Test Item", qty=2, rate=50, do_not_save=True)
+		row = si.items[0]
+		row.update(
+			{
+				"gross_profit_calculation_rule": "Manual",
+				"base_unit_cost_price": 37,
+				"stock_qty": 2,
+				"gross_profit": 0,
+			}
+		)
+
+		si.set_gross_profit()
+
+		# (50 rate - 37 manual cost) x 2
+		self.assertEqual(row.gross_profit, 26)
+
+	def test_item_details_set_the_rule_cost(self):
+		from erpnext.stock.get_item_details import set_unit_cost_price
+
+		out = set_unit_cost_price(
+			frappe._dict(
+				gross_profit_calculation_rule="Supplier Cost Price",
+				supplier_unit_cost_price=60,
+				valuation_rate=80,
+				additional_costs_amount=5,
+			)
+		)
+
+		self.assertEqual(out.base_unit_cost_price, 60)
+		self.assertEqual(out.unit_cost_price, 65)
+		# the gross profit is not computed here: the row has no rate yet (PR #67427)
+		self.assertNotIn("gross_profit", out)
+
+	def test_markup_of_a_row_in_another_uom_uses_the_stock_uom_rate(self):
+		"""unit_cost_price is per stock UOM: the row markup compares it with the rate per stock
+		UOM, not with the price of a box of 12."""
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(item_code="_Test Item", qty=1, rate=1200, do_not_save=True)
+		row = so.items[0]
+		row.update(
+			{
+				"conversion_factor": 12,
+				"stock_qty": 12,
+				"base_rate": 1200,
+				"base_amount": 1200,
+				"gross_profit_calculation_rule": "Manual",
+				"base_unit_cost_price": 70,
+			}
+		)
+
+		so.set_gross_profit()
+		so.set_profit_margins()
+
+		# (1200 / 12 - 70) / (1200 / 12): 30 %, not (1200 - 70) / 1200 = 94.17 %
+		self.assertEqual(row.markup_percentage, 30)
+		# the document markup is built from amounts and agrees with the row
+		self.assertEqual(so.markup_percentage, 30)
+
+	def test_margin_handlers_compare_the_cost_with_the_stock_uom_rate(self):
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), "public/js/utils/sales_common.js")
+		with open(path) as f:
+			source = f.read()
+
+		# the rate set from a margin goes back to the row UOM and the document currency
+		self.assertEqual(source.count("this.row_rate_from_stock_uom_cost_rate("), 2)
+		self.assertIn("((stock_uom_rate - item.unit_cost_price) / stock_uom_rate) * 100.0", source)
+		self.assertNotIn("((rate - item.unit_cost_price) / rate) * 100.0", source)
+
+	def test_item_details_keep_the_dokos_cost_lookups(self):
+		import inspect
+
+		from erpnext.stock import get_item_details as gid
+
+		source = inspect.getsource(gid._get_item_details)
+		for call in (
+			"get_product_bundle_name",
+			"get_supplier_cost",
+			"get_activity_cost_rate",
+			"set_unit_cost_price",
+		):
+			self.assertIn(call, source, f"@dokos: _get_item_details must still call {call} (#666).")
+
+
+class TestDokosStockEntryJobCardTransferShare(unittest.TestCase):
+	"""@dokos: upstream #67460 spreads a Job Card transfer over the qty it was moved for, in
+	``StockEntry.add_transfered_raw_materials_in_items``. On the fork that loop lives in
+	``ManufactureStockEntry.add_raw_materials_based_on_transfer`` (dokos!9526). The forktool port
+	pasted the upstream method over ``StockEntry._build_item_ret`` (MR !16048): the fix landed in
+	dead code and every Stock Entry item lookup raised AttributeError."""
+
+	def make_handler(self, consumed_for):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ManufactureStockEntry,
+		)
+
+		handler = ManufactureStockEntry(frappe._dict(work_order="WO-TEST", fg_completed_qty=1))
+		handler._wo_doc = frappe._dict(
+			transfer_material_against="Job Card",
+			qty=10,
+			required_items=[frappe._dict(item_code="RM", required_qty=20)],
+		)
+		# 10 of the 20 required units were moved: they are for 5 finished goods
+		handler._transfer_entries = [frappe._dict(item_code="RM", original_item=None, transfer_qty=10)]
+		handler.available_materials = frappe._dict(
+			{("RM", "WIP", None): frappe._dict(consumed_for=consumed_for)}
+		)
+		return handler
+
+	def test_job_card_material_pending_qty_is_its_moved_share(self):
+		handler = self.make_handler({"SE-1": 2})
+		# the work order counts 10 transferred (all operations), the material is for 5, 2 consumed
+		self.assertEqual(handler.get_material_pending_qty(("RM", "WIP", None), 10, 8), (3, 3))
+
+	def test_share_is_not_on_a_monolith_copy(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		for name in (
+			"add_transfered_raw_materials_in_items",
+			"get_material_pending_qty",
+			"get_job_card_material_pending_qty",
+			"transferred_qty_by_item",
+			"get_batches_to_consume",
+		):
+			with self.subTest(name=name):
+				self.assertNotIn(name, vars(StockEntry), f"{name} belongs on ManufactureStockEntry")
+
+		self.assertIn("_build_item_ret", vars(StockEntry))
+
+
+class TestDokosSalesOrderStatusRefreshesCollection(ERPNextTestSuite):
+	"""@dokos: every Sales Order status change refreshes its payment collection figures."""
+
+	def test_update_status_refreshes_collection(self):
+		from unittest.mock import MagicMock, patch
+
+		from erpnext.selling.doctype.sales_order import sales_order
+
+		for status in ("Closed", "On Hold", "Draft"):
+			doc = MagicMock(name="SalesOrder", status="To Bill", docstatus=1, is_subcontracted=0)
+			doc.name = "SO-GUARD-0001"
+			with (
+				patch.object(sales_order, "update_sales_order_collection") as refresh,
+				patch.object(sales_order, "clear_doctype_notifications"),
+				patch(
+					"erpnext.manufacturing.doctype.blanket_order.blanket_order.validate_reopen_against_blanket_order"
+				),
+			):
+				sales_order.SalesOrder.update_status(doc, status)
+			refresh.assert_called_once_with(["SO-GUARD-0001"])
+
+
+class TestDokosInvoiceDiscountingAnnotations(ERPNextTestSuite):
+	"""Sales Invoice -> Invoice Discounting endpoint keeps whitelist argument validation."""
+
+	def test_create_invoice_discounting_annotations(self):
+		from frappe.model.document import Document
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import create_invoice_discounting
+
+		self.assertEqual(
+			create_invoice_discounting.__annotations__,
+			{"source_name": str, "target_doc": str | Document | None},
+		)
+
+
+class TestDokosManufactureTransferredQtyGuardPlacement(ERPNextTestSuite):
+	"""Upstream #67354 adds StockEntry.validate_qty_against_transferred_qty on the monolith;
+	on v5-dev the Manufacture purpose logic lives on the handler, so the check must be wired
+	into ManufactureStockEntry.validate and must not reappear on the StockEntry controller."""
+
+	def test_check_lives_on_manufacture_handler(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ManufactureStockEntry,
+		)
+
+		self.assertFalse(hasattr(StockEntry, "validate_qty_against_transferred_qty"))
+		self.assertIn(
+			"self.validate_qty_against_transferred_qty()",
+			inspect.getsource(ManufactureStockEntry.validate),
+		)
+
+
+class TestDokosPOSItemQueryAnnotations(ERPNextTestSuite):
+	"""POS Invoice item_query keeps its typed whitelist signature (untyped = refused on every request)."""
+
+	def test_pos_item_query_annotations(self):
+		from erpnext.accounts.doctype.pos_invoice.pos_invoice import item_query
+
+		self.assertEqual(
+			typing.get_type_hints(item_query),
+			{
+				"doctype": str,
+				"txt": str,
+				"searchfield": str,
+				"start": int,
+				"page_len": int,
+				"filters": dict,
+				"as_dict": bool,
+			},
+		)
+
+
+class TestDokosBootSessionDefaults(ERPNextTestSuite):
+	"""boot_session keeps the fork-only boot keys next to the permission-scoped company defaults.
+
+	-> inline ``# @dokos`` in erpnext/startup/boot.py
+	"""
+
+	def test_boot_keeps_fork_keys(self):
+		from erpnext.startup import boot
+
+		self.assertTrue(callable(getattr(boot, "set_linked_transaction_amounts", None)))
+		self.assertIn("default_letter_head_report", boot.BOOT_COMPANY_FIELDS)
+		source = inspect.getsource(boot.boot_session)
+		for key in ("default_payment_days", "default_bank_account_name", "set_linked_transaction_amounts"):
+			self.assertIn(key, source, f"@dokos: boot_session must still set {key}")
+
+
+class TestDokosCrmActivitiesTaskLayout(ERPNextTestSuite):
+	"""@dokos: public/js/templates/crm_activities.html keeps the dokos task row (avatar + date
+	+ checkbox header, description below) and its completed-tasks history.
+
+	The PR #67187 port (upstream escape of task descriptions) was resolved with -Xtheirs on a
+	file whose upstream layout v5-dev never took (PR #59443): the upstream task row was
+	inserted inside the dokos one, leaving a second checkbox per task and unbalanced divs.
+	The port must only route both descriptions through task_text()."""
+
+	def _read(self) -> str:
+		return Path(
+			frappe.get_app_path("erpnext", "public", "js", "templates", "crm_activities.html")
+		).read_text()
+
+	def test_task_descriptions_are_escaped_plain_text(self):
+		content = self._read()
+		self.assertIn("const task_text = (html) => frappe.utils.escape_html(", content)
+		for expr in ("tasks[i].description", "t.description"):
+			self.assertIn(f"{{%= task_text({expr}) %}}", content, f"{expr} rendered as raw HTML")
+			self.assertNotIn(f"{{%= {expr} %}}", content, f"{expr} rendered as raw HTML")
+
+	def test_dokos_task_layout_survives(self):
+		content = self._read()
+		self.assertIn(
+			"{%= frappe.avatar(tasks[i].allocated_to) %}", content, "@dokos assignee avatar dropped"
+		)
+		self.assertIn("tasks_history", content, "@dokos completed-tasks history dropped")
+		self.assertNotIn('__("Allocated To:")', content, "upstream task row merged into the dokos one")
+		self.assertEqual(
+			content.count('class="completion-checkbox" name="{{ frappe.utils.escape_html(tasks[i].name) }}"'),
+			1,
+			"open task row duplicated by a botched merge",
+		)
+
+
+class TestDokosSCRRejectedReturnTestKept(ERPNextTestSuite):
+	"""@dokos: the #69721 port (-Xtheirs) replaced the dokos rejected-qty return test of
+	test_subcontracting_receipt with upstream's new divisional-loss test."""
+
+	def test_rejected_qty_return_test_is_preserved(self):
+		import ast
+		from pathlib import Path
+
+		path = Path(
+			frappe.get_app_path(
+				"erpnext",
+				"subcontracting",
+				"doctype",
+				"subcontracting_receipt",
+				"test_subcontracting_receipt.py",
+			)
+		)
+		tree = ast.parse(path.read_text())
+		case = next(
+			node
+			for node in tree.body
+			if isinstance(node, ast.ClassDef) and node.name == "TestSubcontractingReceipt"
+		)
+		names = [node.name for node in case.body if isinstance(node, ast.FunctionDef)]
+		self.assertEqual(names.count("test_return_of_a_row_with_rejected_qty_takes_the_accepted_rate"), 1)
+
+
+class TestDokosSecondaryItemsHandler(ERPNextTestSuite):
+	"""@dokos: upstream #69017 fixed StockEntry.get_secondary_items and bom.get_secondary_items_from_sub_assemblies.
+	On dokos the Manufacture and Disassemble handlers build the secondary rows with their own
+	stock_entry_handler.manufacturing.get_secondary_items, so the fix is applied there: the
+	sub-assembly rows come from the bom.py walk (which StockEntry.get_sub_assembly_component_cost
+	also values them on), and each row is net of the BOM's loss qty, not of its loss percentage."""
+
+	def test_secondary_qty_is_net_of_the_bom_loss_qty(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			get_secondary_item_qty,
+		)
+
+		row = frappe._dict(qty=0.5, process_loss_qty=0.1, process_loss_per=50)
+		self.assertEqual(get_secondary_item_qty(row, 10), 4)
+		self.assertEqual(get_secondary_item_qty(frappe._dict(qty=0.5, process_loss_qty=0.5), 10), 0)
+
+	def test_sub_assembly_secondary_items_come_from_the_bom_walk(self):
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler import manufacturing
+
+		walked = {"row": frappe._dict(name="row", qty=2)}
+		with (
+			patch.object(frappe.db, "get_single_value", return_value=1),
+			patch.object(frappe, "get_cached_value", return_value=1),
+			patch.object(
+				manufacturing, "get_bom_secondary_items_from_sub_assemblies", return_value=walked
+			) as walk,
+		):
+			rows = manufacturing.get_secondary_items("_Test BOM", "_Test WO", "_Test Company")
+
+		walk.assert_called_once_with("_Test BOM", "_Test Company", 1)
+		self.assertEqual(rows, [walked["row"]])
+
+
+class TestDokosJobCardReturnHandler(ERPNextTestSuite):
+	"""@dokos: upstream #68917 scopes a Job Card return by passing job_card to
+	get_available_materials / get_stock_entry_data in stock_entry.py. On dokos the return entry is
+	filled, and its returnable qty computed, by the ManufactureStockEntry handler
+	(stock_entry_handler/manufacturing.py), so its transfer and consumption queries take the filter.
+	Without it a Job Card returns the components other Job Cards of the Work Order moved."""
+
+	def get_handler_sql(self, job_card):
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ManufactureStockEntry,
+		)
+
+		doc = frappe._dict(work_order="_Test WO", job_card="_Test JC", is_return=1)
+		handler = ManufactureStockEntry(doc, job_card=job_card)
+		with patch.object(frappe.db, "sql", return_value=[]) as sql:
+			handler.get_transfer_entries()
+			handler.get_consumption_entries()
+
+		return [(str(call.args[0]), call.args[1] or {}) for call in sql.call_args_list]
+
+	def test_job_card_return_filters_transfers_and_consumptions(self):
+		queries = self.get_handler_sql("_Test JC")
+		self.assertEqual(len(queries), 2)
+		for query, params in queries:
+			self.assertIn("`tabStock Entry`.`job_card`=", query)
+			self.assertIn("_Test JC", params.values())
+
+	def test_work_order_return_reads_every_job_card(self):
+		for query, params in self.get_handler_sql(None):
+			self.assertNotIn("`job_card`", query)
+			self.assertNotIn("_Test JC", params.values())
+
+
+class TestDokosPort69860(ERPNextTestSuite):
+	"""Standard Cost valuation port (upstream PR #69860, MR !16329): fork code the -Xtheirs
+	conflicts overwrote."""
+
+	def test_purchase_invoice_non_stock_row_keeps_the_dokos_gl_dict(self):
+		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import PurchaseInvoice
+
+		source = inspect.getsource(PurchaseInvoice.make_item_gl_entries)
+		end = source.index('gl_dict.update({"party_type": "Supplier", "party": self.supplier})')
+		start = source.rindex("if not self.is_internal_transfer():", 0, end)
+		block = source[start:end]
+		# the dict the down payment branch updates and appends must be built right here,
+		# otherwise a stale gl_dict from an earlier row is booked a second time
+		self.assertEqual(block.count("gl_dict = self.get_gl_dict("), 1)
+		self.assertNotIn("gl_entries.append(", block)
+		self.assertIn('"accounting_journal": self.accounting_journal', block)
+		self.assertIn('"remarks": item.get("remarks")', block)
+
+	def test_item_default_keeps_the_deferred_revenue_account(self):
+		path = Path(frappe.get_app_path("erpnext", "stock", "doctype", "item_default", "item_default.json"))
+		doctype = json.loads(path.read_text())
+		fields = {field["fieldname"]: field for field in doctype["fields"]}
+
+		self.assertEqual(fields["deferred_revenue_account"]["label"], "Deferred Revenue Account")
+		self.assertEqual(
+			fields["deferred_revenue_account"]["depends_on"], "eval: parent.enable_deferred_revenue"
+		)
+		self.assertEqual(fields["default_inventory_account"]["label"], "Inventory Account")
+		self.assertEqual(set(doctype["field_order"]), set(fields))
+
+	def test_asset_capitalization_warehouse_details_check_the_ctx_company(self):
+		from erpnext.assets.doctype.asset_capitalization import asset_capitalization
+
+		ctx = {"warehouse": "_Test Warehouse - _TC", "item_code": "_Test Item", "company": "_Test Company"}
+		with (
+			patch.object(asset_capitalization, "check_company") as check_company,
+			patch.object(asset_capitalization, "get_previous_sle", return_value={"qty_after_transaction": 3}),
+			patch.object(asset_capitalization, "_get_incoming_rate", return_value=7),
+		):
+			details = asset_capitalization._get_warehouse_details(ctx)
+
+		check_company.assert_called_once_with("_Test Company")
+		self.assertEqual(details, {"actual_qty": 3, "valuation_rate": 7})
+
+	def test_stock_entry_purposes_resolve_to_their_handler(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.base import BaseStockEntry
+
+		# the subcontracting inward purposes run on SubcontractingInwardController, not a handler
+		purposes = (
+			"Manufacture",
+			"Repack",
+			"Material Transfer",
+			"Material Transfer for Manufacture",
+			"Material Consumption for Manufacture",
+			"Disassemble",
+			"Send to Subcontractor",
+			"Material Issue",
+			"Material Receipt",
+		)
+		for purpose in purposes:
+			with self.subTest(purpose=purpose):
+				stock_entry = frappe.get_doc({"doctype": "Stock Entry", "purpose": purpose, "items": []})
+				stock_entry._configure_purpose_class()
+				self.assertTrue(issubclass(stock_entry.purpose_cls, BaseStockEntry))
+
+	def test_stock_entry_defines_each_method_once(self):
+		from erpnext.stock.doctype.stock_entry import stock_entry
+
+		tree = ast.parse(Path(stock_entry.__file__).read_text())
+		controller = next(
+			node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "StockEntry"
+		)
+		names = [node.name for node in controller.body if isinstance(node, ast.FunctionDef)]
+		self.assertEqual(sorted({name for name in names if names.count(name) > 1}), [])
+
+
+
+class TestDokosProductionPlanPlannedQtyPrecision(ERPNextTestSuite):
+	"""``validate_sales_order_planned_qty`` rounds the planned qty before it compares it.
+
+	The #70032 port (MR !16365) took upstream's ``if qty > unplanned_qty``, which relies on a
+	``qty = flt(qty, precision)`` line from #70013 that v5-dev did not have yet: float noise
+	in the summed planned qty then blocked the submit.
+	"""
+
+	def test_float_noise_does_not_exceed_sales_order_qty(self):
+		plan = frappe.new_doc("Production Plan")
+		so_row = frappe._dict(stock_qty=10, reserved_qty=0, stock_uom="Nos", item_code="ITEM")
+		cls = type(plan)
+		with (
+			patch.object(cls, "get_so_item_planned_qty", return_value={("SO-1", "SOI-1"): 0.1 * 3 + 9.7 + 1e-9}),
+			patch.object(cls, "get_so_wise_planned_qty", return_value={}),
+			patch.object(cls, "get_so_items_to_validate", return_value={"SOI-1": so_row}),
+		):
+			plan.validate_sales_order_planned_qty()

@@ -614,6 +614,7 @@ erpnext.patches.v16_0.enable_book_stock_expense_gl_entries
 erpnext.patches.v16_0.mirror_select_perms_to_custom_docperm
 erpnext.patches.v16_0.mirror_release_perms_to_custom_docperm #2026-10-05
 erpnext.patches.v16_0.remove_all_role_from_payment_terms_template
+erpnext.patches.v16_0.restrict_customer_group_permissions
 execute:from erpnext.setup.install import grant_address_read_to_accounts_manager; grant_address_read_to_accounts_manager()
 execute:frappe.db.set_value("Report", "Negative Batch Report", "prepared_report", 1)
 # @dokos
@@ -674,3 +675,14 @@ erpnext.patches.v16_0.restrict_employee_project_perms_to_select
 erpnext.patches.dokos.v5_0.clear_redundant_transaction_titles
 erpnext.patches.dokos.v5_0.remove_obsolete_title_list_column
 erpnext.patches.dokos.v5_0.remove_duplicate_accounting_journal_rules
+erpnext.patches.dokos.v5_0.move_myunisoft_run_history_to_integration_log
+erpnext.patches.v16_0.recalculate_returned_qty_of_customer_material_returned_in_parts
+erpnext.patches.v16_0.recalculate_transferred_qty_of_work_orders_with_mixed_transfers
+erpnext.patches.v16_0.set_reserved_components_return_cutoff
+erpnext.patches.v16_0.encrypt_bank_plaid_access_token
+erpnext.patches.v16_0.enable_operations_and_job_cards
+# @dokos
+erpnext.patches.dokos.v5_0.set_receipt_status_for_existing_bank_transactions
+erpnext.patches.dokos.v5_0.set_fec_import_status
+erpnext.patches.v16_0.set_accounting_dimension_filter_options
+erpnext.patches.v16_0.drop_warehouse_serial_no_index_from_serial_and_batch_entry

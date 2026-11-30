@@ -34,7 +34,7 @@ from frappe import _
 from frappe.utils import flt, getdate
 
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
-from erpnext.regional.france.integrations.myunisoft.connection import get_client, get_connection
+from erpnext.regional.france.integrations.myunisoft.connection import check_access, get_client, get_connection
 from erpnext.regional.france.integrations.myunisoft.exporter import EntryBuilder, truncate_label
 from erpnext.regional.france.integrations.myunisoft.mapping import get_exercice_for_date
 from erpnext.regional.france.opening_balances import get_opening_block
@@ -269,7 +269,7 @@ def opening_lines(builder: EntryBuilder, balances: dict[str, float]) -> tuple[li
 @frappe.whitelist()
 def preview_opening_entry(company: str, fiscal_year: str) -> dict:
 	"""What the opening entry would contain. Writes nothing."""
-	frappe.has_permission("MyUnisoft Connection", "read", throw=True)
+	check_access(company, "read")
 	built = build_opening_entry(company, fiscal_year)
 	payload = built["payload"]
 	return {
@@ -290,7 +290,7 @@ def push_opening_entry(company: str, fiscal_year: str) -> dict:
 	corrected or removed through the API, only in MyUnisoft itself. The partner-id probe
 	still runs first so the action is safe to repeat.
 	"""
-	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
+	check_access(company, "write")
 
 	connection = get_connection(company)
 	client = get_client(company)
@@ -320,8 +320,15 @@ def push_opening_entry(company: str, fiscal_year: str) -> dict:
 	try:
 		created = client.create_entry(resolved)
 	except MyUnisoftAPIError as exc:
+		log_opening(company, fiscal_year, "Failed", _("Opening entry {0} refused").format(fiscal_year), exc)
 		return {"pushed": False, "error": exc.as_message(), "code": exc.code, "request_id": exc.request_id}
 
+	log_opening(
+		company,
+		fiscal_year,
+		"Success",
+		_("Opening entry {0} sent as entry {1}").format(fiscal_year, extract_entry_id(created)),
+	)
 	return {
 		"pushed": True,
 		"myunisoft_entry_id": extract_entry_id(created),
@@ -329,3 +336,19 @@ def push_opening_entry(company: str, fiscal_year: str) -> dict:
 		"source": built["source"],
 		"voucher": built["voucher"],
 	}
+
+
+def log_opening(company: str, fiscal_year: str, status: str, summary: str, exc=None) -> None:
+	"""About one fiscal year, so it carries a reference and never moves the scheduled push."""
+	from erpnext.regional.doctype.accounting_integration_log.accounting_integration_log import record_run
+	from erpnext.regional.france.integrations.myunisoft.connection import PROVIDER
+
+	record_run(
+		company,
+		PROVIDER,
+		"Send",
+		status,
+		summary,
+		reference=("Fiscal Year", fiscal_year),
+		error=exc.as_message() if exc else None,
+	)

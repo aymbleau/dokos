@@ -50,6 +50,7 @@ frappe.ui.form.on("Bank Transaction", {
 	},
 	refresh(frm) {
 		frm.page.clear_actions_menu();
+		frm.events.add_receipt_buttons(frm); // @dokos
 		if (frm.doc.docstatus == 1 && frm.doc.unallocated_amount > 0) {
 			frm.page.add_action_item(__("Make payment entry"), function () {
 				make_new_doc(frm.doc, "Payment Entry");
@@ -75,6 +76,16 @@ frappe.ui.form.on("Bank Transaction", {
 				__("Actions")
 			);
 		}
+	},
+	// @dokos: the requested holder sends the receipt from here; the rest is under View > Receipts
+	add_receipt_buttons(frm) {
+		const is_holder = frm.doc.receipt_holder === frappe.session.user;
+		if (frm.doc.docstatus !== 1 || !is_holder) return;
+		if (!["Requested", "Received"].includes(frm.doc.receipt_status)) return;
+
+		frm.add_custom_button(__("Upload receipt"), () =>
+			erpnext.accounts.upload_bank_transaction_receipt(frm.doc.name, () => frm.reload_doc())
+		).addClass("btn-primary");
 	},
 	close_bank_transaction(frm) {
 		return frappe
