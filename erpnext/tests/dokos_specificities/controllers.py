@@ -156,6 +156,32 @@ class TestDokosPaymentScheduleServiceExtraction(ERPNextTestSuite):
 		)
 
 
+class TestDokosPaymentTermDueDateFloor(ERPNextTestSuite):
+	"""@dokos: the fork computes a term's due date from the delivery date, the bill date or the
+	posting date. The PR #69998 port took upstream's floor on ``date`` without the line that sets
+	it, so every Payment Terms Template raised NameError. The floor applies to all three cases."""
+
+	def test_due_date_floor_per_anchor_date(self):
+		from erpnext.accounts.services.payment_schedule import get_payment_term_details
+
+		term = frappe._dict(
+			payment_term=None,
+			invoice_portion=100,
+			due_date_based_on="Day(s) after invoice date",
+			credit_days=0,
+			count_from_delivery_date=1,
+		)
+		for kwargs, expected in (
+			({"posting_date": "2026-04-23"}, "2026-04-23"),
+			({"posting_date": "2026-04-23", "bill_date": "2026-04-22"}, "2026-04-22"),
+			({"posting_date": "2026-04-23", "delivery_date": "2026-05-10"}, "2026-05-10"),
+			({"posting_date": "2026-04-23", "delivery_date": "2026-04-10"}, "2026-04-23"),
+		):
+			with self.subTest(**kwargs):
+				details = get_payment_term_details(term, grand_total=100, base_grand_total=100, **kwargs)
+				self.assertEqual(str(details.due_date)[:10], expected)
+
+
 class TestDokosPaymentTermsCountedFromDeliveryDate(ERPNextTestSuite):
 	"""@dokos: a Payment Term can be counted from the delivery date on an order.
 

@@ -236,6 +236,31 @@ class PartyTestCase(ERPNextTestSuite):
 			"_Test Tax Category 3",
 		)
 
+	# @dokos: a disabled (former) billing contact is not the default contact of the party
+	def test_disabled_contact_should_not_be_the_default_contact(self):
+		customer = self.create_customer()
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": frappe.generate_hash(length=10),
+				"is_billing_contact": 1,
+				"links": [{"link_doctype": "Customer", "link_name": customer.name}],
+			}
+		).insert(ignore_permissions=True)
+		self.assertEqual(get_default_contact("Customer", customer.name), contact.name)
+
+		contact.disabled = 1
+		contact.save(ignore_permissions=True)
+		self.assertIsNone(get_default_contact("Customer", customer.name))
+
+		# disabling the contact also clears the customer's primary contact
+		customer.db_set("customer_primary_contact", contact.name)
+		contact.disabled = 0
+		contact.save(ignore_permissions=True)
+		contact.disabled = 1
+		contact.save(ignore_permissions=True)
+		self.assertIsNone(frappe.db.get_value("Customer", customer.name, "customer_primary_contact"))
+
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"credit_controller": ""})
 	def test_zero_credit_days_template_should_limit_the_due_date(self):
 		template = frappe.new_doc("Payment Terms Template")
