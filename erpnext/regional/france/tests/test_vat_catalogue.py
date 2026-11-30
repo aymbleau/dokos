@@ -6,6 +6,7 @@ import copy
 from erpnext.regional.france.vat_forms.catalogue import (
 	FORM_ANNEX,
 	FORM_CA3,
+	FORM_CA12,
 	FORM_REFUND,
 	Form,
 	check_form,
@@ -21,7 +22,7 @@ class TestVatCatalogue(ERPNextTestSuite):
 	"""The box catalogue of the French VAT forms, without a database."""
 
 	def test_every_shipped_catalogue_is_sound(self):
-		for form_code in (FORM_CA3, FORM_REFUND, FORM_ANNEX):
+		for form_code in (FORM_CA3, FORM_CA12, FORM_REFUND, FORM_ANNEX):
 			forms = get_forms(form_code)
 			self.assertTrue(forms, form_code)
 			for form in forms:

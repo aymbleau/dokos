@@ -712,3 +712,4 @@ erpnext.patches.v16_0.set_posting_date_in_payment_entry_reference
 erpnext.patches.v16_0.drop_warehouse_serial_no_index_from_serial_and_batch_entry
 # @dokos
 erpnext.patches.dokos.v6_0.set_fec_import_status
+erpnext.patches.dokos.v5_0.set_period_of_legacy_vat_returns

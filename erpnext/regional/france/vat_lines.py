@@ -51,6 +51,7 @@ line carries and how line 23 adds up — is data: the box catalogue of
 """
 
 from collections import OrderedDict
+from dataclasses import dataclass
 
 import frappe
 from frappe import _
@@ -195,44 +196,65 @@ FIXED_ASSETS_VAT_PREFIX = "44562"
 #: Order in which the lines are typed on the current form, from the catalogue.
 LINE_ORDER = (*get_form(FORM_CA3).lines(), LINE_UNMAPPED)
 
-#: CA3 line -> CA12 (form 3517-S, régime simplifié) line. The annual form declares the same
-#: operations under its own numbering; keeping the correspondence in one table means the
-#: controller, the print format and the report only ever deal in CA3 codes. The rate lines keep
-#: the CA12 code each *rate* had before the CA3 rate lines were corrected (10 % -> 5B,
-#: 5.5 % -> 6A, 2.1 % -> 6B): the CA12 ends with 2026 and is not reworked.
-CA12_LINES: dict[str, str] = {
-	LINE_A1: "01",
-	LINE_A2: "02",
-	LINE_A3: "02A",
-	LINE_B2: "03",
-	LINE_B4: "03B",
-	LINE_E1: "04",
-	LINE_E2: "05",
-	LINE_F2: "06",
-	LINE_08: "5A",
-	LINE_09: "6A",
-	LINE_9B: "5B",
-	LINE_11: "6B",
-	LINE_T6: "6B",
-	LINE_17: "17",
-	LINE_19: "20",
-	LINE_20: "21",
-	LINE_21: "22",
-	LINE_22: "24",
-	LINE_23: "25",
-	LINE_25: "26",
-	LINE_26: "27",
-	LINE_27: "28",
-	LINE_28: "29",
-	LINE_32: "32",
-	LINE_UNMAPPED: LINE_UNMAPPED,
-}
-
 DECLARATION_TYPE_CA3 = "CA3"
 DECLARATION_TYPE_CA12 = "CA12"
 DECLARATION_TYPE_INSTALMENT = "Instalment"
 #: the take-over of the VAT declared outside Dokos: no form, it stamps the history
 DECLARATION_TYPE_OPENING = "Opening"
+
+
+@dataclass(frozen=True)
+class ReturnLines:
+	"""The lines of a form the declaration reads its totals from."""
+
+	tax_due: str
+	gross: str
+	deductible: str
+	credit: str
+	credit_in: str
+	credit_out: str
+	refund: str
+	due: str
+	net_due: str
+	to_pay: str
+
+	def get_printed(self, amounts: dict) -> tuple[str, ...]:
+		"""The totals printed even when they are zero."""
+		if amounts.get(self.due):
+			return (self.tax_due, self.gross, self.deductible, self.due, self.net_due, self.to_pay)
+		return (self.tax_due, self.gross, self.deductible, self.credit, self.refund, self.credit_out)
+
+
+CA3_RETURN_LINES = ReturnLines(
+	tax_due=LINE_16,
+	gross=LINE_16,
+	deductible=LINE_23,
+	credit=LINE_25,
+	credit_in=LINE_22,
+	credit_out=LINE_27,
+	refund=LINE_26,
+	due=LINE_TD,
+	net_due=LINE_28,
+	to_pay=LINE_32,
+)
+
+#: See :mod:`erpnext.regional.france.vat_ca12`.
+CA12_RETURN_LINES = ReturnLines(
+	tax_due="16",
+	gross="19",
+	deductible="26",
+	credit="49",
+	credit_in="24",
+	credit_out="51",
+	refund="50",
+	due="33",
+	net_due="54",
+	to_pay="56",
+)
+
+
+def get_return_lines(declaration_type: str | None) -> ReturnLines:
+	return CA12_RETURN_LINES if declaration_type == DECLARATION_TYPE_CA12 else CA3_RETURN_LINES
 
 
 def get_line_label(line_code: str, form: Form | None = None) -> str:
@@ -245,13 +267,6 @@ def get_line_label(line_code: str, form: Form | None = None) -> str:
 def get_line_order(form: Form | None = None) -> tuple[str, ...]:
 	"""Lines in the order of ``form``, the "to be allocated" pseudo-line last."""
 	return (*(form or get_form(FORM_CA3)).lines(), LINE_UNMAPPED)
-
-
-def get_line_code(line_code: str, declaration_type: str = DECLARATION_TYPE_CA3) -> str:
-	"""The code as printed on the form of ``declaration_type``."""
-	if declaration_type == DECLARATION_TYPE_CA12:
-		return CA12_LINES.get(line_code, line_code)
-	return line_code
 
 
 def resolve_operation_line(
@@ -323,6 +338,8 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 
 	``context`` carries:
 
+	``declaration_type``
+	    a ``CA12`` has its own form: see :mod:`erpnext.regional.france.vat_ca12`.
 	``period_end``
 	    end of the declared period; picks the millésime of the form. Without it, the current form.
 	``collected`` / ``deductible``
@@ -348,12 +365,17 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 	    its credit (line AA) and has its total paid by the head of the group (line AB), and requests
 	    no refund (see :mod:`erpnext.regional.france.vat_group`).
 
-	Returns ``form``, the ``amounts`` of every amount box in whole euros (totals included, keyed
+	Returns ``form``, its total ``lines``, the ``amounts`` of every amount box in whole euros (totals included, keyed
 	as in the catalogue: ``A1``, ``08-base``, ``08-tax``, ``16``…) and ``unmapped``, the
 	``(base, tax)`` nothing could place. The VAT "to be allocated" is still owed: it is added to
 	the total of the VAT due (line 16), so the amount to pay matches the ledger.
 	"""
 	context = frappe._dict(context or {})
+	if context.get("declaration_type") == DECLARATION_TYPE_CA12:
+		from erpnext.regional.france.vat_ca12 import evaluate_ca12
+
+		return evaluate_ca12(context)
+
 	form = get_form(FORM_CA3, context.get("period_end"))
 	acc = _Accumulator()
 
@@ -366,12 +388,23 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 	for row in context.get("untaxed_purchases") or []:
 		_add_untaxed_purchase_row(acc, frappe._dict(row))
 
-	inputs = {
-		LINE_22: flt(context.get("credit_carried_in")),
-		# the head of a consolidated payment group requests the refunds, not its members
-		LINE_26: 0.0 if is_member(context.get("group_role")) else flt(context.get("refund_requested")),
-		LINE_29: flt(context.get("annex_total")),
-	}
+	inputs, unmapped = get_inputs(form, acc, context.get("manual"))
+	inputs[LINE_22] = flt(inputs.get(LINE_22)) + flt(context.get("credit_carried_in"))
+	# the head of a consolidated payment group requests the refunds, not its members
+	if not is_member(context.get("group_role")):
+		inputs[LINE_26] = flt(inputs.get(LINE_26)) + flt(context.get("refund_requested"))
+	inputs[LINE_29] = flt(context.get("annex_total"))
+	values = form.evaluate(inputs, additions={LINE_16: unmapped[1]})
+	if group_inputs := get_group_inputs(context.get("group_role"), values):
+		# lines AA and AB repeat totals of the form, and change the totals after them (27, 32)
+		values = form.evaluate({**inputs, **group_inputs}, additions={LINE_16: unmapped[1]})
+	_balance_rounded_bases(form, values)
+	return frappe._dict(form=form, lines=CA3_RETURN_LINES, amounts=values, unmapped=unmapped)
+
+
+def get_inputs(form: Form, acc: "_Accumulator", manual=None) -> tuple[dict, tuple[float, float]]:
+	"""``(box key -> amount, (base, tax) nothing could place)``, the manual amounts included."""
+	inputs = {}
 	unmapped_base = unmapped_tax = 0.0
 	for code in acc.base:
 		base, tax = acc.get(code)
@@ -385,7 +418,7 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 			unmapped_base += base
 			unmapped_tax += tax
 
-	for row in context.get("manual") or []:
+	for row in manual or []:
 		code = row.get("line_code")
 		if form.get(f"{code}-base"):
 			inputs[f"{code}-base"] = flt(inputs.get(f"{code}-base")) + flt(row.get("base_amount"))
@@ -397,13 +430,7 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 			unmapped_base += flt(row.get("base_amount"))
 			unmapped_tax += flt(row.get("tax_amount"))
 
-	unmapped = (unmapped_base, unmapped_tax)
-	values = form.evaluate(inputs, additions={LINE_16: unmapped[1]})
-	if group_inputs := get_group_inputs(context.get("group_role"), values):
-		# lines AA and AB repeat totals of the form, and change the totals after them (27, 32)
-		values = form.evaluate({**inputs, **group_inputs}, additions={LINE_16: unmapped[1]})
-	_balance_rounded_bases(form, values)
-	return frappe._dict(form=form, amounts=values, unmapped=unmapped)
+	return inputs, (unmapped_base, unmapped_tax)
 
 
 def get_box_amounts(form: Form, lines) -> dict[str, int]:
@@ -461,11 +488,16 @@ def manual_line_needs_account(box) -> bool:
 
 	Not a share ("dont…": it repeats a part of its line), not the credit carried in (it is
 	already on the credit account), and only the VAT due and deductible frames: a base books
-	nothing.
+	nothing. A box of the result says it books its amount with ``books``.
 	"""
-	return bool(
-		box and box["frame"] in ("B_due", "B_deductible") and not box.get("part_of") and box.key != LINE_22
-	)
+	if not box or box.get("part_of") or box.get("credit_in") or box.key == LINE_22:
+		return False
+	return box["frame"] in ("B_due", "B_deductible") or bool(box.get("books"))
+
+
+def get_manual_sign(box) -> int:
+	"""1 when the account of a manual amount is debited, -1 when it is credited."""
+	return 1 if box["frame"] == "B_due" or box.get("books") == "debit" else -1
 
 
 def _balance_rounded_bases(form: Form, values: dict[str, int]) -> None:
@@ -490,28 +522,21 @@ def _balance_rounded_bases(form: Form, values: dict[str, int]) -> None:
 def build_lines(context: frappe._dict) -> list[dict]:
 	"""Build the CA3 / CA12 lines of one declaration, in whole euros.
 
-	``context`` is the one of :func:`evaluate_return`, plus ``declaration_type`` (``CA3`` by
-	default, ``CA12`` or ``Instalment``), which only changes the printed code.
+	``context`` is the one of :func:`evaluate_return`.
 
-	Returns a list of ``{line_code, label, base_amount, tax_amount, source}`` dicts, ready to
+	Returns a list of ``{line_code, label, base_amount, tax_amount, source, form}`` dicts, ready to
 	be set on the ``lines`` child table. Only the lines that carry an amount are returned,
-	plus the totals of the form: 16 and 23 always, then 25 / 26 / 27 for a credit or TD / 28 /
-	32 for a VAT to pay.
+	plus the totals of the form: see :meth:`ReturnLines.get_printed`.
 	"""
 	context = frappe._dict(context or {})
-	declaration_type = context.get("declaration_type") or DECLARATION_TYPE_CA3
 	result = evaluate_return(context)
 	form, values = result.form, result.amounts
 	manual_codes = {row.get("line_code") for row in context.get("manual") or []}
 
-	always_printed = [LINE_16, LINE_23]
-	if values.get(LINE_TD):
-		always_printed += [LINE_TD, LINE_28, LINE_32]
-	else:
-		always_printed += [LINE_25, LINE_26, LINE_27]
+	always_printed = result.lines.get_printed(values)
 	if is_member(context.get("group_role")):
 		# the head of the group takes the credit and pays the total
-		always_printed += [LINE_AB] if values.get(LINE_TD) else [LINE_AA]
+		always_printed += (LINE_AB,) if values.get(LINE_TD) else (LINE_AA,)
 
 	lines = []
 	for line_code in get_line_order(form):
@@ -528,7 +553,8 @@ def build_lines(context: frappe._dict) -> list[dict]:
 			continue
 		lines.append(
 			{
-				"line_code": get_line_code(line_code, declaration_type),
+				"form": form.code,
+				"line_code": line_code,
 				"label": get_line_label(line_code, form),
 				"base_amount": flt(base, 2),
 				"tax_amount": flt(tax, 2),

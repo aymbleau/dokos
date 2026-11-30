@@ -19,12 +19,12 @@
   {
    "columns": 1,
    "default": "3310CA3",
-   "description": "3310CA3: a line of the return. 3310A: a tax of the annex (taxes assimilées); their total is line 29 of the return.",
+   "description": "3310CA3: a line of the CA3. 3517S: a line of the CA12. 3310A: a tax of the annex (taxes assimilées); their total is line 29 of the return.",
    "fieldname": "form",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Form",
-   "options": "3310CA3\n3310A"
+   "options": "3310CA3\n3310A\n3517S"
   },
   {
    "columns": 1,
@@ -81,7 +81,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-10-16 09:00:00.000000",
+ "modified": "2026-12-01 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "VAT Declaration Line",

@@ -27,7 +27,7 @@ the ledger, rounded. The rate control here is a warning.
 
 import frappe
 from frappe import _
-from frappe.utils import flt, fmt_money, formatdate, getdate
+from frappe.utils import add_days, add_months, flt, fmt_money, formatdate, getdate
 
 # The shape of a result is shared with the other French declarations; re-exported here so the
 # existing imports keep working.
@@ -48,6 +48,7 @@ from erpnext.regional.france.vat_accounts import (
 	ROLE_CREDIT,
 	ROLE_INSTALMENT,
 )
+from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, FORM_CA12
 from erpnext.regional.france.vat_group import LINE_AA
 from erpnext.regional.france.vat_lines import (
 	LINE_16,
@@ -62,6 +63,7 @@ from erpnext.regional.france.vat_lines import (
 	LINE_B5,
 	ROUNDING_TOLERANCE,
 	TAXED_OPERATION_LINES,
+	get_return_lines,
 )
 from erpnext.regional.france.vat_refund import REASON_EVENT, files_refund_request, get_problems
 
@@ -77,6 +79,9 @@ MAX_AMOUNT_TO_PAY = 999_999_999
 REFUND_THRESHOLD = 760
 REFUND_THRESHOLD_YEAR_END = 150
 
+#: The VAT of a document is rounded line by line: a smaller difference is not worth a look.
+DOCUMENT_RATE_TOLERANCE = 1.0
+MAX_LISTED_DOCUMENTS = 10
 
 DRAFT_DOCTYPES = ("Sales Invoice", "Purchase Invoice", "Journal Entry")
 
@@ -92,6 +97,8 @@ def check_amounts(result: frappe._dict, context: dict | None = None) -> list[dic
 	context = context or {}
 	form, amounts = result.form, result.amounts
 	period_end = getdate(context.get("period_end")) if context.get("period_end") else None
+	if form.code == FORM_CA12:
+		return _check_ca12_amounts(result, context)
 
 	controls = [
 		_check_unmapped(result.unmapped),
@@ -120,6 +127,61 @@ def check_amounts(result: frappe._dict, context: dict | None = None) -> list[dic
 			)
 		)
 	return controls
+
+
+def _check_ca12_amounts(result: frappe._dict, context: dict) -> list[dict]:
+	form, amounts = result.form, result.amounts
+	controls = [
+		_check_unmapped(result.unmapped),
+		_check_outside_form(result.outside_form),
+		_check_signs(form, amounts),
+		_check_refund_of_ca12(amounts),
+		_check_rates(form, amounts),
+	]
+	if amounts.get(result.lines.refund):
+		controls.append(
+			_check_minimum_refund(
+				amounts[result.lines.refund],
+				REFUND_THRESHOLD_YEAR_END,
+				result.lines.refund,
+				context.get("refund_event"),
+			)
+		)
+	if context.get("prefilled"):
+		controls.append(_check_prefilled(form, amounts, context["prefilled"]))
+	return controls
+
+
+def _check_outside_form(tax: float) -> dict:
+	"""The CA12 has no line for an import or an intra-EU acquisition of goods."""
+	return control(
+		"outside_form",
+		LEVEL_WARNING,
+		_("The form has a line for every operation"),
+		failed=bool(tax),
+		detail=_(
+			"{0} of VAT on imports or intra-EU acquisitions of goods is on line 13: the CA12 has no line for them. A company that imports files a CA3."
+		).format(fmt_money(tax, currency="EUR"))
+		if tax
+		else None,
+	)
+
+
+def _check_refund_of_ca12(amounts) -> dict:
+	"""Frame VII: the refund requested is not above the credit (29) and the overpayment (34)."""
+	refund, available = amounts.get("50", 0), amounts.get("49", 0)
+	failed = refund + amounts.get("52", 0) > available
+	return control(
+		"refund",
+		LEVEL_BLOCKING,
+		_("The refund requested is not above the VAT credit"),
+		failed=failed,
+		detail=_("Lines 50 + 52: {0}. Line 49: {1}.").format(
+			euros(refund + amounts.get("52", 0)), euros(available)
+		)
+		if failed
+		else None,
+	)
 
 
 def _check_unmapped(unmapped) -> dict:
@@ -233,14 +295,16 @@ def _check_signs(form, amounts) -> dict:
 		for box in form.boxes
 		if amounts.get(box.key, 0) < 0
 	]
-	if amounts.get(LINE_32, 0) > MAX_AMOUNT_TO_PAY:
+	if form.code == FORM_CA3 and amounts.get(LINE_32, 0) > MAX_AMOUNT_TO_PAY:
 		problems.append(_("Line 32 has more than nine digits"))
 	return control(
 		"amounts",
 		LEVEL_BLOCKING,
 		_("No negative amount"),
 		failed=bool(problems),
-		detail=_("{0}. Declare a decrease on a regularisation line (B5, 15, 21).").format(", ".join(problems))
+		detail=_("{0}. Declare a decrease on a regularisation line ({1}).").format(
+			", ".join(problems), "B5, 15, 21" if form.code == FORM_CA3 else "18, 25"
+		)
 		if problems
 		else None,
 		reference="227",
@@ -267,15 +331,19 @@ def _check_refund_threshold(amounts, period_end, event: bool = False) -> dict:
 	"""3519 control B604: no minimum after a transfer, cessation, death or entry into a VAT group."""
 	year_end = bool(period_end and period_end.month == 12)
 	threshold = REFUND_THRESHOLD_YEAR_END if year_end else REFUND_THRESHOLD
-	failed = not event and amounts.get(LINE_26, 0) < threshold
+	return _check_minimum_refund(amounts.get(LINE_26, 0), threshold, LINE_26, event)
+
+
+def _check_minimum_refund(refund, threshold, line: str, event: bool = False) -> dict:
+	failed = not event and refund < threshold
 	return control(
 		"refund_threshold",
 		LEVEL_WARNING,
 		_("The refund requested reaches the legal minimum"),
 		failed=failed,
 		detail=_(
-			"Line 26: {0}. A refund needs at least {1} on this return. Raise the refund threshold in France Tax Settings to carry the credit forward."
-		).format(euros(amounts.get(LINE_26, 0)), euros(threshold))
+			"Line {2}: {0}. A refund needs at least {1} on this return. Raise the refund threshold in France Tax Settings to carry the credit forward."
+		).format(euros(refund), euros(threshold), line)
 		if failed
 		else None,
 	)
@@ -377,9 +445,9 @@ def check_document(doc, result: frappe._dict) -> list[dict]:
 	"""The controls that read the ledger. Only before the return entry is booked: the entry
 	clears the VAT accounts, so their balance then says nothing about the return."""
 	if doc.is_rectificative:
-		return _check_rectificative(doc, result.amounts)
+		return _check_rectificative(doc, result)
 
-	controls = [*_check_credit_carried_in(doc, result.amounts), _check_ledger(doc)]
+	controls = [*_check_credit_carried_in(doc, result), _check_ledger(doc)]
 	if drafts := _check_drafts(doc):
 		controls.append(drafts)
 	if omissions := _check_prior_year_omissions(doc):
@@ -388,7 +456,12 @@ def check_document(doc, result: frappe._dict) -> list[dict]:
 		controls.append(_check_late_entries(doc))
 	if deadline := _check_deduction_deadline(doc):
 		controls.append(deadline)
-	if instalments := _check_instalments(doc):
+	if rates := _check_document_rates(doc):
+		controls.append(rates)
+	if doc.is_ca12:
+		if older := _check_older_instalments(doc):
+			controls.append(older)
+	elif instalments := _check_instalments(doc):
 		controls.append(instalments)
 	if receipts := _check_receipts_basis(doc):
 		controls.append(receipts)
@@ -421,14 +494,14 @@ def _check_prior_year_omissions(doc) -> dict | None:
 	)
 
 
-def _check_rectificative(doc, amounts) -> list[dict]:
+def _check_rectificative(doc, result) -> list[dict]:
 	"""The controls of a rectificative return.
 
 	The entry of the rectified return cleared the VAT accounts: the balances say nothing about
 	this return, so the ledger controls do not run.
 	"""
 	rectified = doc.get_rectified()
-	controls = [row for row in _check_credit_carried_in(doc, amounts) if row["code"] == "credit_carried_in"]
+	controls = [row for row in _check_credit_carried_in(doc, result) if row["code"] == "credit_carried_in"]
 
 	old, new = _net_vat(rectified), _net_vat(doc)
 	lower = new < old
@@ -456,8 +529,12 @@ def _check_rectificative(doc, amounts) -> list[dict]:
 			LEVEL_WARNING,
 			_("The credit carried forward is the one the next return used"),
 			failed=changed,
-			detail=_("Line 27 of this return: {0}. Line 22 of {1}: {2}. Rectify {1} too.").format(
-				euros(doc.credit_carried_out), following.name, euros(following.credit_carried_in)
+			detail=_("Line {3} of this return: {0}. Line {4} of {1}: {2}. Rectify {1} too.").format(
+				euros(doc.credit_carried_out),
+				following.name,
+				euros(following.credit_carried_in),
+				result.lines.credit_out,
+				result.lines.credit_in,
 			)
 			if changed
 			else None,
@@ -516,23 +593,39 @@ def _check_deduction_deadline(doc) -> dict | None:
 	)
 
 
-def _check_credit_carried_in(doc, amounts) -> list[dict]:
-	"""Line 22 = line 27 of the previous return = balance of the VAT credit account."""
+def _check_credit_carried_in(doc, result) -> list[dict]:
+	"""Line 22 (CA12: 24) = line 27 (51) of the previous return = balance of the VAT credit account."""
 	controls = []
-	carried_in = amounts.get(LINE_22, 0)
+	line_in = result.lines.credit_in
+	carried_in = result.amounts.get(line_in, 0)
 
 	previous = doc.get_previous_declaration()
-	if previous:
+	if previous and doc.is_legacy(previous.name):
+		controls.append(
+			control(
+				"credit_carried_in",
+				LEVEL_WARNING,
+				_("The credit of the previous return is known"),
+				failed=not carried_in,
+				detail=_(
+					"{0} was made before Dokos computed the lines of the form: its credit is not known. If it had one, type it on a manual line {1}."
+				).format(previous.name, line_in)
+				if not carried_in
+				else None,
+			)
+		)
+	elif previous:
+		previous_line_out = get_return_lines(previous.declaration_type).credit_out
 		expected = round(flt(previous.credit_carried_out))
 		failed = carried_in != expected
 		controls.append(
 			control(
 				"credit_carried_in",
 				LEVEL_BLOCKING,
-				_("Line 22 = line 27 of the previous return"),
+				_("Line {0} = line {1} of the previous return").format(line_in, previous_line_out),
 				failed=failed,
-				detail=_("Line 22: {0}. Line 27 of {1}: {2}.").format(
-					euros(carried_in), previous.name, euros(expected)
+				detail=_("Line {0}: {1}. Line {2} of {3}: {4}.").format(
+					line_in, euros(carried_in), previous_line_out, previous.name, euros(expected)
 				)
 				if failed
 				else None,
@@ -547,11 +640,13 @@ def _check_credit_carried_in(doc, amounts) -> list[dict]:
 			control(
 				"credit_account",
 				LEVEL_WARNING,
-				_("Line 22 = balance of the VAT credit account"),
+				_("Line {0} = balance of the VAT credit account").format(line_in),
 				failed=failed,
 				detail=_(
-					"Line 22: {0}. Balance of {1} on {2}: {3}. Book the entry of the previous return, or type the credit on a manual line 22."
-				).format(euros(carried_in), credit_account, formatdate(doc.period_end), euros(balance))
+					"Line {4}: {0}. Balance of {1} on {2}: {3}. Book the entry of the previous return, or type the credit on a manual line {4}."
+				).format(
+					euros(carried_in), credit_account, formatdate(doc.period_end), euros(balance), line_in
+				)
 				if failed
 				else None,
 				action=_ledger_action(doc, [credit_account]),
@@ -649,6 +744,53 @@ def _check_instalments(doc) -> dict | None:
 	)
 
 
+def _check_older_instalments(doc) -> dict | None:
+	"""Line 30 takes the instalments due in the year of the return: an older one is on an older CA12."""
+	balances = _get_balances(doc, doc.get_instalment_accounts(), add_days(doc.period_start, -1))
+	older = {account: balance for account, balance in balances.items() if balance > 0}
+	if not older:
+		return None
+	currency = doc.get_currency()
+	return control(
+		"older_instalments",
+		LEVEL_WARNING,
+		_("The instalments of line 30 are those of the year"),
+		failed=True,
+		detail=_(
+			"Paid before {0} and still on their account: {1}. An instalment due in an earlier year is deducted on the CA12 of that year."
+		).format(
+			formatdate(doc.period_start),
+			", ".join(
+				f"{account} ({fmt_money(balance, currency=currency)})" for account, balance in older.items()
+			),
+		),
+		action=_ledger_action(doc, list(older), from_start=False),
+	)
+
+
+def _check_document_rates(doc) -> dict | None:
+	"""Deductible VAT below the rate of its account: another tax, or a wrong rate."""
+	numbers = []
+	for row in doc.deductible_vat:
+		expected = flt(row.taxable_amount) * flt(row.tax_rate) / 100
+		if expected and abs(expected - flt(row.vat_amount)) > DOCUMENT_RATE_TOLERANCE:
+			if row.voucher_no not in numbers:
+				numbers.append(row.voucher_no)
+	if not numbers:
+		return None
+	return control(
+		"document_rates",
+		LEVEL_WARNING,
+		_("The deductible VAT follows its rate"),
+		failed=True,
+		detail=_(
+			"The VAT is not the net total at the rate of the account: {0}. Check that the amount is VAT and that its rate is right."
+		).format(
+			", ".join(numbers[:MAX_LISTED_DOCUMENTS]) + (" …" if len(numbers) > MAX_LISTED_DOCUMENTS else "")
+		),
+	)
+
+
 def _check_drafts(doc) -> dict | None:
 	"""Draft invoices and journal entries dated in the period are not in the return."""
 	if not (doc.period_start and doc.period_end):
@@ -690,8 +832,8 @@ def _check_drafts(doc) -> dict | None:
 	)
 
 
-def _get_balances(doc, accounts: list[str]) -> dict[str, float]:
-	"""``account -> debit - credit`` at the period end, in one query."""
+def _get_balances(doc, accounts: list[str], date=None) -> dict[str, float]:
+	"""``account -> debit - credit`` at ``date`` (the period end), in one query."""
 	if not accounts:
 		return {}
 	from frappe.query_builder.functions import Sum
@@ -702,14 +844,14 @@ def _get_balances(doc, accounts: list[str]) -> dict[str, float]:
 		.select(gl_entry.account, (Sum(gl_entry.debit) - Sum(gl_entry.credit)).as_("balance"))
 		.where(gl_entry.company == doc.company)
 		.where(gl_entry.is_cancelled == 0)
-		.where(gl_entry.posting_date <= doc.period_end)
+		.where(gl_entry.posting_date <= (date or doc.period_end))
 		.where(gl_entry.account.isin(accounts))
 		.groupby(gl_entry.account)
 	).run(as_dict=True)
 	return {row.account: flt(row.balance, 2) for row in rows}
 
 
-def _ledger_action(doc, accounts: list[str]) -> dict | None:
+def _ledger_action(doc, accounts: list[str], from_start: bool = True) -> dict | None:
 	if not accounts:
 		return None
 	return {
@@ -718,7 +860,7 @@ def _ledger_action(doc, accounts: list[str]) -> dict | None:
 		"route_options": {
 			"company": doc.company,
 			"account": accounts,
-			"from_date": str(doc.period_start),
+			"from_date": str(doc.period_start if from_start else add_months(doc.period_start, -36)),
 			"to_date": str(doc.period_end),
 		},
 	}
