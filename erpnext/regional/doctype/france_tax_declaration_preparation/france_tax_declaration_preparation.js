@@ -2,8 +2,8 @@
 // For license information, please see license.txt
 
 // @dokos: the worksheet became a real VAT declaration — a period, a status, CA3 lines and
-// the two accounting follow-through buttons. The summary DataTable is kept on its own tab
-// for the per-account / per-rate detail the accountant checks against the ledger.
+// the two accounting follow-through buttons. The summary keeps its own tab for the per-account
+// / per-rate detail the accountant checks against the ledger.
 
 frappe.ui.form.on("France Tax Declaration Preparation", {
 	setup(frm) {
@@ -14,6 +14,20 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 				is_company_account: 1,
 			},
 		}));
+		frm.events.set_formatters(frm);
+		for (const table of ["deductible_vat", "collected_vat"]) {
+			frm.get_field(table).$wrapper.on("page_change", () => highlight_inconsistencies(frm, table));
+		}
+	},
+
+	set_formatters(frm) {
+		const money = (value) =>
+			format_currency(value, frappe.get_doc(":Company", frm.doc.company)?.default_currency);
+		// Data fields that hold an amount
+		const fields = frappe.meta.docfield_map["France Tax Declaration Preparation Details"];
+		for (const fieldname of ["taxable_amount", "vat_amount"]) {
+			fields[fieldname].formatter = (value) => `<div class="text-right">${money(value)}</div>`;
+		}
 	},
 
 	onload(frm) {
@@ -32,18 +46,17 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 			frm.trigger("render_opening");
 			return;
 		}
+		// a year takes no thousands separator
+		frm.set_df_property("millesime", "formatter", (value) => cstr(value || ""));
+		frm.set_df_property(
+			"deductible_total",
+			"description",
+			frm.doc.declaration_type === "CA12" ? __("Without the instalments, deducted on line 30.") : ""
+		);
 		frm.trigger("render_controls");
 		frm.trigger("render_late_entries");
 		frm.trigger("highlight_inconsistencies");
-		frm.trigger("get_summary");
-
-		frm.get_field("deductible_vat").$wrapper.on("page_change", () => {
-			frm.trigger("highlight_inconsistencies");
-		});
-
-		frm.get_field("collected_vat").$wrapper.on("page_change", () => {
-			frm.trigger("highlight_inconsistencies");
-		});
+		if (!frm.is_new()) frm.trigger("get_summary");
 	},
 
 	// The default period is the previous one, according to the company periodicity: the CA3
@@ -352,7 +365,7 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 				});
 		});
 
-		if (frm.doc.status !== "Paid") {
+		if (frm.doc.status !== "Paid" && frm.doc.amount_to_pay > 0) {
 			frm.add_custom_button(__("Mark as paid"), () => {
 				frappe
 					.call({
@@ -396,79 +409,51 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 	},
 
 	highlight_inconsistencies(frm) {
-		(frm.doc.deductible_vat || []).map((d) => {
-			highlight_inconsistencies(frm, d.doctype, d.name);
-		});
-
-		(frm.doc.collected_vat || []).map((d) => {
-			highlight_inconsistencies(frm, d.doctype, d.name);
-		});
+		for (const table of ["deductible_vat", "collected_vat"]) highlight_inconsistencies(frm, table);
 	},
 
 	get_summary(frm) {
-		frappe
-			.call({
-				method: "get_summary",
-				doc: frm.doc,
-				freeze: true,
-			})
-			.then((res) => {
-				if (res.message) {
-					let columns = res.message.columns.map((column) => {
-						return Object.assign(column, {
-							format: (value, row, col, data) => {
-								if (data.bold) {
-									return value.bold();
-								}
-								return value || "";
-							},
-						});
-					});
-
-					new frappe.DataTable(frm.get_field("summary").$wrapper.get(0), {
-						columns: columns,
-						data: res.message.data,
-						serialNoColumn: false,
-						checkboxColumn: false,
-						noDataMessage: __("No Data"),
-						disableReorderColumn: true,
-						cellHeight: 35,
-						language: frappe.boot.lang,
-						layout: "fixed",
-					});
-				}
-			});
+		frappe.call({ method: "get_summary", doc: frm.doc }).then(({ message }) => {
+			if (message) render_summary(frm.get_field("summary").$wrapper.get(0), message);
+		});
 	},
 });
 
-frappe.ui.form.on("France Tax Declaration Preparation Details", {
-	collectible_vat_add(frm, cdt, cdn) {
-		highlight_inconsistencies(frm, cdt, cdn);
-	},
-	deductible_vat_add(frm, cdt, cdn) {
-		highlight_inconsistencies(frm, cdt, cdn);
-	},
-	collectible_vat_remove(frm, cdt, cdn) {
-		highlight_inconsistencies(frm, cdt, cdn);
-	},
-	deductible_vat_remove(frm, cdt, cdn) {
-		highlight_inconsistencies(frm, cdt, cdn);
-	},
-	collectible_vat_move(frm, cdt, cdn) {
-		highlight_inconsistencies(frm, cdt, cdn);
-	},
-	deductible_vat_move(frm, cdt, cdn) {
-		highlight_inconsistencies(frm, cdt, cdn);
-	},
-});
+// below this difference, in the currency of the company, the VAT follows its rate
+const RATE_TOLERANCE = 1;
 
-const highlight_inconsistencies = (frm, cdt, cdn) => {
-	const row = locals[cdt][cdn];
-	if (Math.round(row.tax_rate * row.taxable_amount, 2) != Math.round(row.vat_amount * 100, 2)) {
-		frm.get_field(row.parentfield)
-			.$wrapper.find(`[data-idx="${row.idx}"]`)
-			.css("background-color", "var(--surface-red-1)"); // @dokos: Espresso surface token
-	} else {
-		frm.get_field(row.parentfield).$wrapper.find(`[data-idx="${row.idx}"]`).css("background-color", "");
+const highlight_inconsistencies = (frm, table) => {
+	const wrapper = frm.get_field(table).$wrapper.get(0);
+	for (const row of frm.doc[table] || []) {
+		const expected = (flt(row.tax_rate) * flt(row.taxable_amount)) / 100;
+		const is_inconsistent = Math.abs(expected - flt(row.vat_amount)) > RATE_TOLERANCE;
+		// @dokos: Espresso surface token
+		wrapper.querySelectorAll(`[data-idx="${row.idx}"]`).forEach((element) => {
+			element.style.backgroundColor = is_inconsistent ? "var(--surface-red-1)" : "";
+		});
 	}
+};
+
+// @dokos: the shared dk-table primitive, whose wrap scrolls sideways
+const render_summary = (parent, { columns, data }) => {
+	const element = (tag, className, text) => {
+		const node = document.createElement(tag);
+		node.className = className || "";
+		if (text) node.textContent = text;
+		return node;
+	};
+	const cell = (tag, column, text) => element(tag, column.id === "account" ? "" : "dk-r", text);
+
+	const table = element("table", "dk-table");
+	const head = table.createTHead().insertRow();
+	columns.forEach((column) => head.append(cell("th", column, column.name)));
+	const body = table.createTBody();
+	for (const row of data.filter((row) => row.account)) {
+		const line = body.insertRow();
+		if (row.bold) line.className = "dk-tot";
+		columns.forEach((column) => line.append(cell("td", column, row[column.id])));
+	}
+	const wrap = element("div", "dk-table-wrap");
+	wrap.append(table);
+	parent.replaceChildren(wrap);
 };
