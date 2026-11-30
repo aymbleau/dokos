@@ -438,8 +438,6 @@ sounds = [
 	{"name": "numpad-touch", "src": "/assets/erpnext/sounds/numpad-touch.mp3", "volume": 0.8},
 ]
 
-has_upload_permission = {"Employee": "erpnext.setup.doctype.employee.employee.has_upload_permission"}
-
 active_record_filters = {"Employee": [["Employee", "status", "=", "Active"]]}  # @dokos
 
 permission_query_conditions = {
