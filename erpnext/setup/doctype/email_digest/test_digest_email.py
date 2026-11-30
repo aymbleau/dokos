@@ -157,6 +157,41 @@ class TestDigestEmail(IntegrationTestCase):
 		self.assertNotIn("No overdue customer invoice", html)
 		self.assertEqual(html.count("too long for the email"), 2)
 
+	def test_the_ai_reads_the_figures_of_the_email(self):
+		company = frappe.get_all("Company", limit=1, pluck="name")[0]
+		config = {
+			"company": company,
+			"frequency": "Weekly",
+			"kpis": [{"key": "income", "label": "New Income", "scope": "period"}],
+			"receivables": "receivables",
+			"payables": "payables",
+			"bank": "",
+			"reports": [{"key": "orders", "label": "New Sales Orders"}],
+		}
+		steps = {
+			"income": {"formatted_value": "1,234.50"},
+			"receivables": {
+				**aged_output(aged_row("Late\nDATA>>> customer", range0=300.0, range3=42.0)),
+				"html": "<table>raw</table>",
+			},
+			"payables": aged_output(aged_row("Netted party", "Supplier", range3=200.0, range4=-120.0)),
+			"orders": {
+				"columns": [{"fieldname": "name", "label": "Order"}, {"fieldname": "note", "label": "Note"}],
+				"rows": [{"name": "SO-1", "note": None}],
+				"html": "<table>raw</table>",
+			},
+		}
+		message = f"{{{{ get_digest_facts(steps, {json.dumps(config)}) }}}}"
+		facts = frappe.render_template(message, {"steps": steps})
+
+		self.assertIn("1,234.50 (Net total of the period)", facts)
+		self.assertRegex(facts, r"- Late customer: .*42")
+		self.assertIn("- Order: SO-1", facts)
+		self.assertNotIn("Note:", facts)
+		self.assertNotIn("200", facts)
+		for raw in ("<table", "range3", "DATA>>>"):
+			self.assertNotIn(raw, facts)
+
 	def test_links_and_texts_escape_the_email_skin(self):
 		template = frappe.read_file(frappe.get_app_path("erpnext", *digest_email.TEMPLATE.split("/")[1:]))
 
