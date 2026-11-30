@@ -15,6 +15,9 @@ from frappe import _
 
 CRON = {"Daily": "0 8 * * *", "Weekly": "0 8 * * 1", "Monthly": "0 8 1 * *"}
 ROW_LIMIT = 20
+# The email adds up every party of an ageing summary. A row takes about 1.7 KB of the step output
+# (rows and html), and past `step_output_limit` (64 KB) the engine drops the whole output.
+AGEING_ROW_LIMIT = 35
 AI_ACTION = "AIJsonOutput"
 # A headline and three priorities.
 AI_MAX_TOKENS = 1000
@@ -30,7 +33,9 @@ SUMMARY_SCHEMA = {
 # Report steps that the email lays out as a section; the other reports are listed with a link.
 SECTION_STEPS = {"receivables": "receivables", "payables": "payables", "bank_balances": "bank"}
 TODAY = "{{ frappe.utils.today() }}"
-# Same ranges as the Run Report action (get_period_date_range): one period that ends today.
+# The last full period: it ends yesterday, so two digests in a row neither share nor skip a day.
+# digest_email.get_period shows the same dates.
+PERIOD_END = "{{ frappe.utils.add_to_date(frappe.utils.today(), days=-1) }}"
 PERIOD_START = {
 	"Daily": "{{ frappe.utils.add_to_date(frappe.utils.today(), days=-1) }}",
 	"Weekly": "{{ frappe.utils.add_to_date(frappe.utils.today(), days=-7) }}",
@@ -71,6 +76,7 @@ STEPS = [
 		{
 			"report": "Accounts Receivable Summary",
 			"filters": {"report_date": TODAY, "ageing_based_on": "Due Date"},
+			"row_limit": AGEING_ROW_LIMIT,
 		},
 	),
 	(
@@ -79,6 +85,7 @@ STEPS = [
 		{
 			"report": "Accounts Payable Summary",
 			"filters": {"report_date": TODAY, "ageing_based_on": "Due Date"},
+			"row_limit": AGEING_ROW_LIMIT,
 		},
 	),
 	(
@@ -211,10 +218,10 @@ def make_action(key: str, step: dict, digest) -> dict:
 	params = {
 		"report": step["report"],
 		"filters": {"company": digest.company, **step.get("filters", {})},
-		"row_limit": ROW_LIMIT,
+		"row_limit": step.get("row_limit", ROW_LIMIT),
 	}
 	if step.get("period"):
-		params["dynamic_date_period"] = digest.frequency
+		params["filters"].update(from_date=PERIOD_START[digest.frequency], to_date=PERIOD_END)
 	elif step.get("year"):
 		params.update({"dynamic_date_period": "Yearly", "use_first_day_of_period": 1})
 	return {"action_type": "RunReport", "step_key": key, "params": json.dumps(params)}
@@ -225,7 +232,7 @@ def make_number_card_action(key: str, step: dict, digest) -> dict:
 	filters = {"company": digest.company} if frappe.get_meta(doctype).has_field("company") else {}
 	start = PERIOD_START[digest.frequency] if step.get("period") else YEAR_START if step.get("year") else None
 	if start:
-		filters[step["date_field"]] = ["Between", [start, TODAY]]
+		filters[step["date_field"]] = ["Between", [start, PERIOD_END if step.get("period") else TODAY]]
 		# Read Number Card renders the Jinja of a filters string, not of the values in a list.
 		filters = json.dumps(filters)
 	params = {"number_card": step["number_card"], "filters": filters}
