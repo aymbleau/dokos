@@ -107641,6 +107641,14 @@ msgstr "À relancer"
 msgid "{0} customers · {1} overdue"
 msgstr "{0} clients · {1} en retard"
 
+#: erpnext/setup/doctype/email_digest/digest_email.py
+msgid "This section is too long for the email. Open the report."
+msgstr "Cette section est trop longue pour l'e-mail. Ouvrez le rapport."
+
+#: erpnext/setup/doctype/email_digest/digest_email.py
+msgid "Only the first {0} lines of the report are counted here."
+msgstr "Seules les {0} premières lignes du rapport sont comptées ici."
+
 msgid "No overdue customer invoice."
 msgstr "Aucune facture client en retard."
 
