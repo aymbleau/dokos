@@ -32,6 +32,67 @@ def render_digest_email(steps: dict, config: dict) -> str:
 	return frappe.render_template(TEMPLATE, get_email_context(steps, config))
 
 
+def get_digest_facts(steps: dict, config: dict) -> str:
+	"""The figures of the email as text, for the prompt of the AI step.
+
+	The model gets what the reader sees, with the same totals, and not the raw step outputs.
+	"""
+	steps = steps or {}
+	config = frappe._dict(config or {})
+	context = get_email_context(steps, config)
+	blocks = [get_kpi_facts(context["kpis"])]
+	if receivables := context["receivables"]:
+		totals = _("{0} customers · {1} overdue").format(receivables["count"], receivables["overdue"])
+		if receivables["not_due"]:
+			totals += " · " + _("{0} not due yet.").format(receivables["not_due"])
+		blocks.append(get_party_facts(f"{_('To chase')}: {totals}", receivables["rows"], receivables))
+	if payables := context["payables"]:
+		totals = _("{0} overdue · {1} in total").format(payables["overdue"], payables["total"])
+		rows = [row for group in payables["groups"] for row in group["rows"]]
+		blocks.append(get_party_facts(f"{_('To pay')}: {totals}", rows, payables))
+	if bank := context["bank"]:
+		lines = [f"- {one_line(account['name'])}: {account['amount']}" for account in bank["accounts"]]
+		blocks.append("\n".join([f"{_('Treasury')}: {bank['total']}", *lines]))
+	blocks += [get_report_facts(steps, report) for report in config.reports or []]
+	return "\n\n".join(block for block in blocks if block)
+
+
+def get_kpi_facts(kpis: list[dict]) -> str:
+	return "\n".join(
+		f"{kpi['label']}: {kpi['value']}" + (f" ({kpi['note']})" if kpi["note"] else "") for kpi in kpis
+	)
+
+
+def get_party_facts(title: str, rows: list[dict], section: dict) -> str:
+	lines = [f"- {one_line(row['name'])}: {row['amount']} ({row['badge']['label']})" for row in rows]
+	if section["more"]:
+		lines.append(_("And {0} more in the report").format(section["more"]))
+	if section["incomplete"]:
+		lines.append(section["incomplete"])
+	return "\n".join([title, *lines])
+
+
+def get_report_facts(steps: dict, report: dict) -> str:
+	"""The first rows of a report the email only links to, with the filled columns only."""
+	output = steps.get(report["key"]) or {}
+	rows = output.get("rows") or []
+	if not rows:
+		return ""
+	labels = {column.get("fieldname"): column.get("label") for column in output.get("columns") or []}
+	lines = [
+		"- " + "; ".join(f"{label}: {one_line(row[key])}" for key, label in labels.items() if row.get(key))
+		for row in rows[:MAX_ROWS]
+	]
+	if len(rows) > MAX_ROWS:
+		lines.append(_("And {0} more in the report").format(len(rows) - MAX_ROWS))
+	return "\n".join([_(report["label"]), *lines])
+
+
+def one_line(value) -> str:
+	"""A value of a record on one line, unable to close the DATA block of the prompt."""
+	return " ".join(str(value).replace("DATA>>>", "").split())
+
+
 def get_email_context(steps: dict, config) -> dict:
 	currency = frappe.get_cached_value("Company", config.company, "default_currency")
 	bank = get_bank_balances(steps.get(config.bank), currency) if config.bank else None

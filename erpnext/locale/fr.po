@@ -24179,10 +24179,6 @@ msgstr "Configuration des imports de données"
 msgid "Data Source"
 msgstr "Source de données"
 
-#: erpnext/setup/doctype/email_digest/digest_flow.py:272
-msgid "Data blocks, by step key:"
-msgstr "Blocs de données, par clé d'étape :"
-
 #. Label of the receivable_payable_fetch_method (Select) field in DocType
 #. 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json:593

@@ -170,7 +170,9 @@ def get_actions(digest, use_ai: bool) -> list[dict]:
 					{
 						"prompt": get_prompt(digest, steps),
 						"json_schema": json.dumps(SUMMARY_SCHEMA, indent=1),
-						"inputs": ",".join(key for key, _step, _label in steps),
+						# The prompt holds the figures of the email: a step output also has the report's
+						# html and raw ageing columns, which the model misread or received cut.
+						"inputs": "",
 						"max_tokens": AI_MAX_TOKENS,
 					}
 				),
@@ -248,6 +250,10 @@ def get_recipients(digest) -> list[str]:
 
 def get_message(digest, steps, use_ai: bool) -> str:
 	"""A call of render_digest_email with what each step is for; it renders at each run."""
+	return f"{{{{ render_digest_email(steps, {get_config(digest, steps, use_ai)}) }}}}"
+
+
+def get_config(digest, steps, use_ai: bool) -> str:
 	config = {
 		"company": digest.company,
 		"frequency": digest.frequency,
@@ -264,7 +270,7 @@ def get_message(digest, steps, use_ai: bool) -> str:
 		else:
 			config["reports"].append({"key": key, "label": label})
 	# JSON with no true, false or null is also a Jinja dict literal.
-	return f"{{{{ render_digest_email(steps, {json.dumps(config, ensure_ascii=False)}) }}}}"
+	return json.dumps(config, ensure_ascii=False)
 
 
 def get_prompt(digest, steps) -> str:
@@ -275,8 +281,8 @@ def get_prompt(digest, steps) -> str:
 		" each naming the customer, supplier or document and its amount."
 		" Use only the figures of the data. Write in the language of these instructions."
 	).format(_(digest.frequency).lower(), digest.company)
-	blocks = "\n".join(f"- {key}: {_(label)}{get_scope_hint(step)}" for key, step, label in steps)
-	return f"{intro}\n\n{_('Data blocks, by step key:')}\n{blocks}"
+	facts = f"{{{{ get_digest_facts(steps, {get_config(digest, steps, use_ai=True)}) }}}}"
+	return f"{intro}\n\n<<<DATA\n{facts}\nDATA>>>"
 
 
 def get_scope(step) -> str:
@@ -286,10 +292,3 @@ def get_scope(step) -> str:
 	if step.get("year"):
 		return "year"
 	return ""
-
-
-def get_scope_hint(step) -> str:
-	from erpnext.setup.doctype.email_digest.digest_email import get_scope_label
-
-	scope = get_scope_label(get_scope(step))
-	return f" ({scope.lower()})" if scope else ""
