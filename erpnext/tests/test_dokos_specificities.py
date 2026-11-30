@@ -1687,6 +1687,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosBomRmCostBaseRatePersist,
 	TestDokosBomSecondaryItemCostAllocation,
 	TestDokosBomSecondaryItemLegacyFields,
+	TestDokosJobCardEditedMaterials,
 	TestDokosJobCardOperatorTestsKept,
 	TestDokosJobCardWorkingHoursAlignment,
 	TestDokosMRPCoverage,
