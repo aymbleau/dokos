@@ -1072,9 +1072,9 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 			"grand_total": 0,
 		}
 
-		for role in ("Purchase User", "Auditor"):
-			with self.set_user(create_user(f"advance-{frappe.scrub(role)}@example.com", role).name):
-				self.assertRaises(frappe.PermissionError, frappe.get_doc(dict(invoice)).set_advances)
+		# @dokos: Auditor is not refused here, it can read Payment Entry in Dokos
+		with self.set_user(create_user("advance-purchase-user@example.com", "Purchase User").name):
+			self.assertRaises(frappe.PermissionError, frappe.get_doc(dict(invoice)).set_advances)
 
 		with self.set_user(create_user("advance-accounts-user@example.com", "Accounts User").name):
 			purchase_invoice = frappe.get_doc(dict(invoice))
