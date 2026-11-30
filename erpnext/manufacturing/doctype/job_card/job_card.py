@@ -276,7 +276,8 @@ class JobCard(Document):
 				self.get_qty_with_uom(row.transferred_qty, row.item_code),
 				self.get_qty_with_uom(row.required_qty, row.item_code),
 			)
-			for row in self.get_rows_to_move()
+			# @dokos: also list the Work Order materials edited out of this Job Card
+			for row in [*self.get_rows_to_move(), *self.get_short_materials_off_card()]
 		]
 
 		message = _(
@@ -1623,9 +1624,17 @@ class JobCard(Document):
 		if not (self.work_order and flt(self.for_quantity)):
 			return False
 
+		# @dokos: the materials edited on the Job Card are the reference unless the BOM is enforced
+		if not self.is_bom_enforced():
+			return self.has_short_transferred_row()
+
+		return bool(self.get_short_work_order_materials())  # @dokos: the error lists them
+
+	# @dokos: Work Order check extracted from has_short_transferred_material
+	def get_short_work_order_materials(self):
 		wo_qty = self.get_work_order_qty_details().operation_qty
 		if not wo_qty:
-			return False
+			return []  # @dokos
 
 		wo_items = frappe.get_all(
 			"Work Order Item",
@@ -1642,13 +1651,41 @@ class JobCard(Document):
 		)
 		other_job_cards_qty = self.get_other_job_cards_qty()
 		precision = self.precision("transferred_qty", "items")
+		short_materials = []  # @dokos
 		for row in wo_items:
 			if not self.is_own_material(row):
 				continue
 			expected = self.get_required_qty(row, wo_qty, other_job_cards_qty)
-			if flt(transferred.get(row.item_code), precision) < flt(expected, precision):
-				return True
-		return False
+			transferred_qty = flt(transferred.get(row.item_code), precision)  # @dokos
+			if transferred_qty < flt(expected, precision):
+				# @dokos: collect the short materials instead of stopping at the first one
+				short_materials.append(
+					frappe._dict(
+						item_code=row.item_code, transferred_qty=transferred_qty, required_qty=expected
+					)
+				)
+		return short_materials  # @dokos
+
+	# @dokos
+	def is_bom_enforced(self):
+		return cint(
+			frappe.db.get_single_value("Manufacturing Settings", "validate_components_quantities_per_bom")
+		)
+
+	# @dokos
+	def has_short_transferred_row(self):
+		precision = self.precision("transferred_qty", "items")
+		return any(
+			flt(row.transferred_qty, precision) < flt(row.required_qty, precision) for row in self.items
+		)
+
+	# @dokos: materials that block the submission without a Job Card row left to move
+	def get_short_materials_off_card(self):
+		if not self.work_order or self.track_semi_finished_goods or not self.is_bom_enforced():
+			return []
+
+		listed = {row.item_code for row in self.get_rows_to_move()}
+		return [row for row in self.get_short_work_order_materials() if row.item_code not in listed]
 
 	def is_own_material(self, row):
 		if row.operation_row_id and self.operation_row_id:

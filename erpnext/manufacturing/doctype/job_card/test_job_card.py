@@ -6002,6 +6002,96 @@ class TestJobCard(ERPNextTestSuite):
 		job_card.append("time_logs", jc_review_log("2031-03-07 08:00:00", 60, 10))
 		self.assertRaisesRegex(frappe.ValidationError, "Move the raw materials", job_card.submit)
 
+	# @dokos: the Job Card materials are the reference unless the BOM is enforced
+	@ERPNextTestSuite.change_settings(
+		"Manufacturing Settings",
+		{"disable_capacity_planning": 1, "validate_components_quantities_per_bom": 0},
+	)
+	def test_job_card_with_edited_materials_can_be_submitted(self):
+		for edit in JC_MATERIAL_EDITS:
+			with self.subTest(edit=edit.__name__):
+				job_card = make_jc_edited_job_card(edit)
+				job_card.submit()
+				self.assertEqual(job_card.docstatus, 1)
+
+	# @dokos: with consumption based on transfers, Manufacture follows the edited Job Card
+	@ERPNextTestSuite.change_settings(
+		"Manufacturing Settings",
+		{
+			"disable_capacity_planning": 1,
+			"validate_components_quantities_per_bom": 0,
+			"backflush_raw_materials_based_on": "Material Transferred for Manufacture",
+		},
+	)
+	def test_manufacture_entry_after_edited_job_card_materials(self):
+		from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry as make_wo_entry
+
+		for edit in JC_MATERIAL_EDITS:
+			with self.subTest(edit=edit.__name__):
+				job_card = make_jc_edited_job_card(edit)
+				job_card.submit()
+				transferred = {row.item_code: row.transferred_qty for row in job_card.items}
+
+				entry = frappe.get_doc(make_wo_entry(job_card.work_order, "Manufacture", 10))
+				consumed = {row.item_code: row.qty for row in entry.items if row.s_warehouse}
+				self.assertEqual(consumed, transferred)
+
+	# @dokos: an alternative item transferred from the Job Card satisfies the original material
+	def test_job_card_with_alternative_item_can_be_submitted(self):
+		from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry as make_wo_entry
+
+		for enforce_bom in (0, 1):
+			with (
+				self.subTest(enforce_bom=enforce_bom),
+				self.change_settings(
+					"Manufacturing Settings",
+					{
+						"disable_capacity_planning": 1,
+						"backflush_raw_materials_based_on": "BOM",
+						"validate_components_quantities_per_bom": enforce_bom,
+					},
+				),
+			):
+				job_card, alternative = make_jc_alternative_job_card()
+				job_card.submit()
+				self.assertEqual(job_card.docstatus, 1)
+
+				entry = frappe.get_doc(make_wo_entry(job_card.work_order, "Manufacture", 10))
+				self.assertEqual(
+					{row.item_code: row.qty for row in entry.items if row.s_warehouse}, {alternative: 20}
+				)
+
+	# @dokos: an enforced BOM refuses the edit and names the materials that are missing
+	@ERPNextTestSuite.change_settings(
+		"Manufacturing Settings",
+		{
+			"disable_capacity_planning": 1,
+			"backflush_raw_materials_based_on": "BOM",
+		},
+	)
+	def test_enforced_bom_names_the_material_removed_from_the_job_card(self):
+		job_card = make_jc_edited_job_card(remove_jc_material)
+		removed = get_jc_removed_material(job_card)
+
+		with self.change_settings("Manufacturing Settings", {"validate_components_quantities_per_bom": 1}):
+			with self.assertRaises(frappe.ValidationError) as error:
+				job_card.submit()
+
+		self.assertIn("Move the raw materials", str(error.exception))
+		self.assertIn(removed, str(error.exception))
+
+	# @dokos: raising For Quantity after the transfer must not slip through the row check
+	@ERPNextTestSuite.change_settings(
+		"Manufacturing Settings",
+		{"disable_capacity_planning": 1, "validate_components_quantities_per_bom": 0},
+	)
+	def test_raised_for_quantity_still_needs_its_materials(self):
+		job_card = make_jc_review_transferred_job_card()
+		job_card.for_quantity = 4
+		job_card.append("time_logs", jc_review_log("2031-03-07 08:00:00", 60, 4))
+		job_card.save()
+		self.assertRaisesRegex(frappe.ValidationError, "Move the raw materials", job_card.submit)
+
 	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"disable_capacity_planning": 1})
 	def test_job_card_with_fractional_material_can_be_submitted_after_full_transfer(self):
 		workstation = make_jc_review_workstation()
@@ -7150,6 +7240,107 @@ def make_jc_review_shortage_job_card():
 		transfer_material_against="Job Card",
 	)
 	return get_jc_review_job_cards(wo.name)[0], first_item, second_item
+
+
+# @dokos
+def make_jc_edited_job_card(edit):
+	"""Job Card for 10 whose materials were edited, then fully transferred."""
+	job_card, _first_item, second_item = make_jc_review_shortage_job_card()
+	make_stock_entry(item_code=second_item, target="_Test Warehouse - _TC", qty=50, basic_rate=100)
+	edit(job_card)
+	job_card.save()
+	frappe.get_doc(make_stock_entry_from_jc(job_card.name)).submit()
+
+	job_card.reload()
+	job_card.append("time_logs", jc_review_log("2031-03-07 08:00:00", 60, 10))
+	job_card.save()
+	return job_card
+
+
+# @dokos
+def remove_jc_material(job_card):
+	job_card.remove(job_card.items[-1])
+
+
+# @dokos
+def reduce_jc_material(job_card):
+	job_card.items[-1].required_qty -= 5
+
+
+# @dokos
+def add_jc_material(job_card):
+	item_code = make_jc_review_item()
+	make_stock_entry(item_code=item_code, target="_Test Warehouse - _TC", qty=50, basic_rate=100)
+	job_card.append(
+		"items",
+		{
+			"item_code": item_code,
+			"source_warehouse": job_card.items[0].source_warehouse,
+			"uom": "Nos",
+			"stock_uom": "Nos",
+			"required_qty": 10,
+		},
+	)
+
+
+# @dokos
+def replace_jc_material(job_card):
+	remove_jc_material(job_card)
+	add_jc_material(job_card)
+
+
+# @dokos
+def increase_jc_material(job_card):
+	job_card.items[-1].required_qty += 5
+
+
+# @dokos
+JC_MATERIAL_EDITS = (
+	remove_jc_material,
+	replace_jc_material,
+	reduce_jc_material,
+	increase_jc_material,
+	add_jc_material,
+)
+
+
+# @dokos
+def make_jc_alternative_job_card():
+	"""Job Card for 10 whose only material was replaced by its alternative on the transfer."""
+	workstation = make_jc_review_workstation()
+	operation = make_jc_review_operation(workstation)
+	original, alternative = (make_jc_review_item(allow_alternative_item=1) for _i in range(2))
+	make_stock_entry(item_code=alternative, target="_Test Warehouse - _TC", qty=50, basic_rate=100)
+	frappe.get_doc(
+		{"doctype": "Item Alternative", "item_code": original, "alternative_item_code": alternative}
+	).insert()
+
+	wo = make_jc_review_work_order(
+		make_jc_review_item(),
+		[{"item_code": original, "qty": 2, "operation": operation}],
+		[{"operation": operation, "workstation": workstation, "time_in_mins": 60}],
+		transfer_material_against="Job Card",
+	)
+	# the Work Order allows alternatives before it is submitted
+	wo.db_set("allow_alternative_item", 1)
+	job_card = get_jc_review_job_cards(wo.name)[0]
+
+	transfer = frappe.get_doc(make_stock_entry_from_jc(job_card.name))
+	transfer.items[0].update({"original_item": original, "item_code": alternative})
+	transfer.submit()
+
+	job_card.reload()
+	job_card.append("time_logs", jc_review_log("2031-03-07 08:00:00", 60, 10))
+	job_card.save()
+	return job_card, alternative
+
+
+# @dokos
+def get_jc_removed_material(job_card):
+	kept = [row.item_code for row in job_card.items]
+	return frappe.db.get_value(
+		"Work Order Item", {"parent": job_card.work_order, "item_code": ("not in", kept)}, "item_code"
+	)
 
 
 def make_jc_review_transferred_job_card():
