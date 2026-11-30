@@ -305,7 +305,21 @@ erpnext.accounts.mark_receipts_not_needed = function (transactions, on_done) {
 	frappe.confirm(
 		__("No receipt will be asked for {0} transaction(s). Continue?", [transactions.length]),
 		() =>
-			frappe.xcall(`${RECEIPT_API}.mark_receipts_not_needed`, { transactions }).then(() => on_done?.())
+			frappe.xcall(`${RECEIPT_API}.mark_receipts_not_needed`, { transactions }).then((marked) => {
+				const skipped = transactions.length - marked.length;
+				if (skipped) {
+					frappe.show_alert(
+						{
+							message: __("{0} transaction(s) skipped: receipt received or not needed", [
+								skipped,
+							]),
+							indicator: "orange",
+						},
+						7
+					);
+				}
+				on_done?.();
+			})
 	);
 };
 
