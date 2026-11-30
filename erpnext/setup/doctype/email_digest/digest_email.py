@@ -13,6 +13,8 @@ import frappe
 from frappe import _
 from frappe.utils import add_to_date, cint, flt, fmt_money, format_date, get_url, get_url_to_form, today
 
+from erpnext.setup.doctype.email_digest.digest_flow import AGEING_ROW_LIMIT
+
 TEMPLATE = "erpnext/setup/doctype/email_digest/templates/digest_flow_email.html"
 MAX_ROWS = 10
 # Rounding leftovers (a few cents on a supplier) are not worth a line.
@@ -20,6 +22,7 @@ MIN_AMOUNT = 1
 PERIOD_DELTA = {"Daily": {"days": -1}, "Weekly": {"days": -7}, "Monthly": {"months": -1}}
 # An ageing bucket from this position on (0 = the first overdue range) is late, then very late.
 LATE_FROM, VERY_LATE_FROM = 2, 3
+PARTY_NAME_FIELDS = {"Customer": "customer_name", "Supplier": "supplier_name", "Employee": "employee_name"}
 
 
 def render_digest_email(steps: dict, config: dict) -> str:
@@ -27,6 +30,67 @@ def render_digest_email(steps: dict, config: dict) -> str:
 	steps = steps or {}
 	config = frappe._dict(config or {})
 	return frappe.render_template(TEMPLATE, get_email_context(steps, config))
+
+
+def get_digest_facts(steps: dict, config: dict) -> str:
+	"""The figures of the email as text, for the prompt of the AI step.
+
+	The model gets what the reader sees, with the same totals, and not the raw step outputs.
+	"""
+	steps = steps or {}
+	config = frappe._dict(config or {})
+	context = get_email_context(steps, config)
+	blocks = [get_kpi_facts(context["kpis"])]
+	if receivables := context["receivables"]:
+		totals = _("{0} customers · {1} overdue").format(receivables["count"], receivables["overdue"])
+		if receivables["not_due"]:
+			totals += " · " + _("{0} not due yet.").format(receivables["not_due"])
+		blocks.append(get_party_facts(f"{_('To chase')}: {totals}", receivables["rows"], receivables))
+	if payables := context["payables"]:
+		totals = _("{0} overdue · {1} in total").format(payables["overdue"], payables["total"])
+		rows = [row for group in payables["groups"] for row in group["rows"]]
+		blocks.append(get_party_facts(f"{_('To pay')}: {totals}", rows, payables))
+	if bank := context["bank"]:
+		lines = [f"- {one_line(account['name'])}: {account['amount']}" for account in bank["accounts"]]
+		blocks.append("\n".join([f"{_('Treasury')}: {bank['total']}", *lines]))
+	blocks += [get_report_facts(steps, report) for report in config.reports or []]
+	return "\n\n".join(block for block in blocks if block)
+
+
+def get_kpi_facts(kpis: list[dict]) -> str:
+	return "\n".join(
+		f"{kpi['label']}: {kpi['value']}" + (f" ({kpi['note']})" if kpi["note"] else "") for kpi in kpis
+	)
+
+
+def get_party_facts(title: str, rows: list[dict], section: dict) -> str:
+	lines = [f"- {one_line(row['name'])}: {row['amount']} ({row['badge']['label']})" for row in rows]
+	if section["more"]:
+		lines.append(_("And {0} more in the report").format(section["more"]))
+	if section["incomplete"]:
+		lines.append(section["incomplete"])
+	return "\n".join([title, *lines])
+
+
+def get_report_facts(steps: dict, report: dict) -> str:
+	"""The first rows of a report the email only links to, with the filled columns only."""
+	output = steps.get(report["key"]) or {}
+	rows = output.get("rows") or []
+	if not rows:
+		return ""
+	labels = {column.get("fieldname"): column.get("label") for column in output.get("columns") or []}
+	lines = [
+		"- " + "; ".join(f"{label}: {one_line(row[key])}" for key, label in labels.items() if row.get(key))
+		for row in rows[:MAX_ROWS]
+	]
+	if len(rows) > MAX_ROWS:
+		lines.append(_("And {0} more in the report").format(len(rows) - MAX_ROWS))
+	return "\n".join([_(report["label"]), *lines])
+
+
+def one_line(value) -> str:
+	"""A value of a record on one line, unable to close the DATA block of the prompt."""
+	return " ".join(str(value).replace("DATA>>>", "").split())
 
 
 def get_email_context(steps: dict, config) -> dict:
@@ -65,8 +129,8 @@ def get_scope_label(scope: str) -> str:
 
 
 def get_period(frequency: str) -> str:
-	end = today()
-	start = add_to_date(end, **PERIOD_DELTA.get(frequency, PERIOD_DELTA["Weekly"]))
+	start = add_to_date(today(), **PERIOD_DELTA.get(frequency, PERIOD_DELTA["Weekly"]))
+	end = add_to_date(today(), days=-1)
 	return f"{format_date(start)} – {format_date(end)}"
 
 
@@ -95,6 +159,15 @@ def get_kpis(steps: dict, kpis: list, bank: dict | None) -> list[dict]:
 	return cards
 
 
+def get_incomplete_note(output) -> str | None:
+	"""The engine replaces an output over its size limit, and Run Report stops at the row limit."""
+	if output.get("truncated"):
+		return _("This section is too long for the email. Open the report.")
+	if cint(output.get("count")) >= AGEING_ROW_LIMIT:
+		return _("Only the first {0} lines of the report are counted here.").format(AGEING_ROW_LIMIT)
+	return None
+
+
 def get_receivables(output, currency: str) -> dict | None:
 	if not output:
 		return None
@@ -112,6 +185,7 @@ def get_receivables(output, currency: str) -> dict | None:
 		"overdue": money(sum(party["overdue"] for party in parties), currency),
 		"not_due": money(not_due, currency) if not_due > 0 else None,
 		"report_url": output.get("report_url"),
+		"incomplete": get_incomplete_note(output),
 	}
 
 
@@ -134,6 +208,7 @@ def get_payables(output, currency: str) -> dict | None:
 		"overdue": money(sum(party["overdue"] for party in parties), currency),
 		"total": money(sum(party["outstanding"] for party in parties), currency),
 		"report_url": output.get("report_url"),
+		"incomplete": get_incomplete_note(output),
 	}
 
 
@@ -147,22 +222,26 @@ def get_aged_parties(output, currency: str) -> list[dict]:
 		for column in output.get("columns") or []
 		if re.fullmatch(r"range[1-9]\d*", column.get("fieldname") or "")
 	]
+	rows = [row for row in output.get("rows") or [] if row.get("party") and not cint(row.get("bold"))]
+	names = get_party_names(rows)
 	parties = []
-	for row in output.get("rows") or []:
-		if not row.get("party") or cint(row.get("bold")):
-			continue
+	for row in rows:
 		overdue = flt(sum(max(flt(row.get(fieldname)), 0) for fieldname, _label in ranges), 2)
+		# An advance or a credit in another bucket reduces what the party really owes.
+		overdue = min(overdue, max(flt(row.get("outstanding"), 2), 0))
 		oldest = next(
 			(
 				index
 				for index, (fieldname, _label) in reversed(list(enumerate(ranges)))
-				if flt(row.get(fieldname)) > 0
+				if flt(row.get(fieldname)) >= MIN_AMOUNT
 			),
 			None,
 		)
 		parties.append(
 			{
-				"name": row.get("party_name") or row["party"],
+				"name": names.get((row.get("party_type"), row["party"]))
+				or row.get("party_name")
+				or row["party"],
 				"url": get_url_to_form(row.get("party_type") or "Customer", row["party"]),
 				"party_type": row.get("party_type") or "",
 				"currency": row.get("currency") or currency,
@@ -173,6 +252,18 @@ def get_aged_parties(output, currency: str) -> list[dict]:
 			}
 		)
 	return parties
+
+
+def get_party_names(rows: list[dict]) -> dict:
+	"""The party names by (party type, party): the summaries give them only when parties use a series."""
+	names = {}
+	for party_type, field in PARTY_NAME_FIELDS.items():
+		parties = [row["party"] for row in rows if row.get("party_type") == party_type]
+		if not parties:
+			continue
+		records = frappe.get_all(party_type, filters={"name": ("in", parties)}, fields=["name", field])
+		names.update({(party_type, record.name): record[field] for record in records})
+	return names
 
 
 def get_age_badge(oldest: int | None, ranges: list) -> dict:
