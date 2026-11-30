@@ -3,6 +3,7 @@
 
 
 import json
+from datetime import datetime
 
 import frappe
 from frappe import _, throw
@@ -412,7 +413,7 @@ class Task(NestedSet):
 					break
 
 	def reschedule_dependent_tasks(self):
-		end_date = self.exp_end_date or self.act_end_date
+		end_date = self.get_schedule_end_date()
 		if not end_date or self.flags.ignore_reschedule:
 			return
 
