@@ -9,7 +9,10 @@ from erpnext.accounts.doctype.payment_request.payment_request import (
 	PORTAL_PAYABLE_DOCTYPES,
 	get_amount,
 )
-from erpnext.controllers.website_list_for_contact import has_website_permission
+from erpnext.controllers.website_list_for_contact import has_website_permission, is_desk_user_access
+
+# @dokos: the numbers get_amount reads
+PAYMENT_FIELDS = ("grand_total", "rounded_total", "advance_paid", "outstanding_amount", "conversion_rate")
 
 
 def get_context(context):
@@ -35,8 +38,13 @@ def get_context(context):
 	else:
 		context.print_format = "Standard"
 
-	if not (context.doc.has_permission("read") or frappe.has_website_permission(context.doc)):
-		frappe.throw(_("Not Permitted"), frappe.PermissionError)
+	if not frappe.has_website_permission(context.doc):
+		if not context.doc.has_permission("read"):
+			frappe.throw(_("Not Permitted"), frappe.PermissionError)
+		context.doc.apply_fieldlevel_read_permissions()
+	# @dokos: has_website_permission is also true for Desk users who can read the document
+	elif is_desk_user_access(context.doc, frappe.session.user):
+		context.doc.apply_fieldlevel_read_permissions()
 
 	context.available_loyalty_points = 0.0
 	if context.doc.get("customer"):
@@ -78,8 +86,16 @@ def get_payment_details(doc):
 		# @dokos: portal customers pay through the Shopping Cart flow without Payment Request
 		# permissions (get_portal_payment_args); desk users keep their regular read permission.
 		or not has_website_permission(doc, "read", frappe.session.user)
+		# @dokos: a Desk user passes the check above, but must not see a total hidden from them
+		or not has_visible_payment_fields(doc)
 	):
 		return False, 0
 
 	amount = get_amount(doc)
 	return (True, amount) if amount > 0 else (False, 0)
+
+
+def has_visible_payment_fields(doc):  # @dokos
+	"""Field-level permissions delete a hidden value and replace a masked one with text."""
+	fields = [fieldname for fieldname in PAYMENT_FIELDS if doc.meta.has_field(fieldname)]
+	return not any(isinstance(doc.get(fieldname, "hidden"), str) for fieldname in fields)
