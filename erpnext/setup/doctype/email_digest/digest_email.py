@@ -52,6 +52,8 @@ def get_digest_facts(steps: dict, config: dict) -> str:
 		blocks.append(get_party_facts(f"{_('To pay')}: {totals}", rows, payables))
 	if bank := context["bank"]:
 		lines = [f"- {one_line(account['name'])}: {account['amount']}" for account in bank["accounts"]]
+		if bank["unreconciled"]:
+			lines.append(bank["unreconciled"])
 		blocks.append("\n".join([f"{_('Treasury')}: {bank['total']}", *lines]))
 	blocks += [get_report_facts(steps, report) for report in config.reports or []]
 	return "\n\n".join(block for block in blocks if block)
@@ -96,6 +98,8 @@ def one_line(value) -> str:
 def get_email_context(steps: dict, config) -> dict:
 	currency = frappe.get_cached_value("Company", config.company, "default_currency")
 	bank = get_bank_balances(steps.get(config.bank), currency) if config.bank else None
+	if bank:
+		bank["unreconciled"] = get_unreconciled_note(steps[config.bank], config.company)
 	return {
 		"title": get_title(config.frequency),
 		"company": config.company,
@@ -317,6 +321,44 @@ def get_bank_balances(output, currency: str) -> dict | None:
 		"empty": len(ledgers) - len(held),
 		"total": money(sum(account["balance"] for account in held), currency),
 	}
+
+
+def get_unreconciled_note(output, company: str) -> str | None:
+	"""The bank transactions left to reconcile on the accounts of the report.
+
+	It gives no balance after reconciliation: a transaction may already be in the ledger, only not
+	matched. `frappe.get_list` applies the permissions of the user the flow runs as.
+	"""
+	if not frappe.has_permission("Bank Transaction", "read"):
+		return None
+	accounts = [row["account"] for row in output.get("rows") or [] if row.get("account")]
+	bank_accounts = frappe.get_all(
+		"Bank Account", filters={"company": company, "account": ("in", accounts or [""])}, pluck="name"
+	)
+	transactions = frappe.get_list(
+		"Bank Transaction",
+		filters={
+			"company": company,
+			"bank_account": ("in", bank_accounts or [""]),
+			"docstatus": 1,
+			"status": "Unreconciled",
+			"unallocated_amount": ("!=", 0),
+			"date": ("<=", today()),
+		},
+		fields=["currency", "credit", "debit", "unallocated_amount"],
+		limit_page_length=0,
+	)
+	if not transactions:
+		return None
+	net = {}
+	for row in transactions:
+		# The unallocated amount has no sign.
+		sign = -1 if flt(row.debit) > flt(row.credit) else 1
+		net[row.currency] = net.get(row.currency, 0) + sign * abs(flt(row.unallocated_amount))
+	amounts = ", ".join(money(flt(amount, 2), currency) for currency, amount in net.items())
+	return _("Bank transactions to reconcile: {0} (net {1}). The bank may show another balance.").format(
+		len(transactions), amounts
+	)
 
 
 def get_account_name(account: str, record) -> str:
