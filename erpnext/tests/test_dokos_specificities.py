@@ -17029,11 +17029,10 @@ class TestDokosItemMergeError(ERPNextTestSuite):
 			is_stock_item=1,
 			has_serial_no=0,
 			has_batch_no=0,
-			variant_of="",
 		)
 		with (
 			patch("frappe.db.exists", return_value=True),
-			patch("frappe.db.get_value", side_effect=[("Nos", 1, 0, 0, 0, ""), 0]),
+			patch("frappe.db.get_value", side_effect=[("Nos", 1, 0, 0), 0]),
 			patch("frappe.throw") as throw,
 		):
 			Item.validate_properties_before_merge(item, "NEW")
