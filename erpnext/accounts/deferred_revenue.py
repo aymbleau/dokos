@@ -258,13 +258,9 @@ def calculate_monthly_amount(
 				amount = item.net_amount - already_booked_amount_in_account_currency
 
 		if get_first_day(start_date) != start_date or get_last_day(end_date) != end_date:
-			partial_month = (flt(date_diff(end_date, start_date)) + 1) / flt(  # @dokos
-				date_diff(get_last_day(end_date), get_first_day(start_date))
-			)
-
-			precision = frappe.get_system_settings("float_precision") or 2  # @dokos
-			base_amount = rounded(partial_month, precision) * base_amount  # @dokos
-			amount = rounded(partial_month, precision) * amount  # @dokos
+			partial_month = get_part_of_month(start_date, end_date)
+			base_amount = flt(partial_month * base_amount, item.precision("base_net_amount"))
+			amount = flt(partial_month * amount, item.precision("net_amount"))
 	else:
 		already_booked_amount, already_booked_amount_in_account_currency = get_already_booked_amount(
 			doc, item
@@ -278,6 +274,12 @@ def calculate_monthly_amount(
 			)
 
 	return amount, base_amount
+
+
+def get_part_of_month(start_date, end_date):
+	"""Days from start date to end date, both included, over the days in that month.
+	Both dates are in one month. The parts of a month add up to one, however many runs book it."""
+	return flt(date_diff(end_date, start_date) + 1) / get_last_day(start_date).day
 
 
 def calculate_amount(doc, item, last_gl_entry, total_days, total_booking_days, account_currency):
