@@ -878,6 +878,12 @@ Production Plan compares the planned qty of a Sales Order line at its precision 
 the #70032 port (MR !16365) compared the raw float, so 10.0000001 failed against 10
                                                                         -> HERE (TestDokosProductionPlanPlannedQtyPrecision)
 
+Job Card completed qty check skips subcontracted semi finished good cards (#70193, MR !16418)
+- JobCard.validate_completed_qty_matches_for_quantity
+                                                                        -> HERE (TestDokosSubcontractedJobCardQtyCheck)
+  + manufacturing/doctype/job_card/test_job_card.py
+    (test_subcontracted_job_card_received_qty_counts_for_later_operations)
+
 Blanket Order multi-currency port (#58630, MR !13440)
 - blanket_order_pricing prices rows through get_price_list_rate_for (dokos Item Price
   priority), not upstream's get_item_prices_for_stock_uom                   -> HERE (TestDokosBlanketOrderPort)
@@ -10793,6 +10799,30 @@ class TestDokosProductionPlanMaterialRequestSalesOrderItem(ERPNextTestSuite):
 			)
 
 		self.assertEqual(item["sales_order_item"], "SOI-DOKOS-GUARD")
+
+
+class TestDokosSubcontractedJobCardQtyCheck(ERPNextTestSuite):
+	"""A subcontracted semi finished good Job Card submits without any completed qty.
+
+	Its output comes back as ``manufactured_qty``. Upstream checks the qty split at the end of
+	``validate_time_logs_present``, after the exemption; dokos extracted the check into its own
+	method, which then blocked the submit of these cards (found by the #70193 port, MR !16418).
+	"""
+
+	def get_job_card(self, **kwargs):
+		return frappe.get_doc({"doctype": "Job Card", "for_quantity": 6, **kwargs})
+
+	def test_subcontracted_semi_fg_card_skips_completed_qty_check(self):
+		card = self.get_job_card(track_semi_finished_goods=1, is_subcontracted=1)
+		card.validate_completed_qty_matches_for_quantity()
+
+	def test_other_cards_keep_completed_qty_check(self):
+		for flags in ({"track_semi_finished_goods": 1}, {"is_subcontracted": 1}, {}):
+			with self.subTest(flags=flags):
+				card = self.get_job_card(**flags)
+				self.assertRaises(
+					frappe.ValidationError, card.validate_completed_qty_matches_for_quantity
+				)
 
 
 class TestDokosBlanketOrderPort(ERPNextTestSuite):
