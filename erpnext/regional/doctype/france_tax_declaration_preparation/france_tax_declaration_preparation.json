@@ -8,25 +8,35 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "return_tab",
+  "header_section",
   "naming_series",
-  "title",
   "company",
-  "status",
-  "column_break_2",
   "period_start",
   "period_end",
-  "date",
-  "due_date",
-  "period_settings_section",
+  "column_break_2",
   "declaration_type",
-  "regime",
-  "column_break_regime",
-  "periodicity",
-  "exigibility",
+  "due_date",
+  "status",
+  "date",
   "opening_section",
   "opening_exclusions",
   "opening_report_html",
   "opening_report",
+  "totals_section",
+  "collected_total",
+  "deductible_total",
+  "credit_carried_in",
+  "not_yet_exigible_total",
+  "late_entries_count",
+  "column_break_totals",
+  "net_due",
+  "amount_to_pay",
+  "payment_due_date",
+  "credit_carried_out",
+  "refund_requested",
+  "credit_transferred",
+  "paid_by_group",
   "controls_section",
   "controls_html",
   "controls",
@@ -35,49 +45,39 @@
   "lines",
   "manual_lines_section",
   "manual_lines",
-  "totals_section",
-  "collected_total",
-  "deductible_total",
-  "not_yet_exigible_total",
-  "late_entries_count",
-  "column_break_totals",
-  "credit_carried_in",
-  "net_due",
-  "credit_carried_out",
-  "refund_requested",
-  "credit_transferred",
-  "paid_by_group",
-  "amount_to_pay",
-  "payment_due_date",
   "refund_section",
   "refund_reason",
   "refund_event_date",
   "refund_comments",
   "refund_column_break",
   "refund_bank_account",
+  "period_settings_section",
+  "regime",
+  "periodicity",
+  "column_break_regime",
+  "exigibility",
+  "title",
+  "filing_tab",
   "filing_section",
+  "filed_on",
+  "filing_reference",
+  "filing_fingerprint",
+  "correspondence",
+  "column_break_filing",
   "millesime",
   "nil_return",
   "express_mention",
   "vat_group_role",
   "is_rectificative",
   "rectifies",
-  "column_break_filing",
-  "filed_on",
-  "filing_reference",
-  "filing_fingerprint",
-  "correspondence",
   "follow_up_section",
   "journal_entry",
-  "bank_transaction",
   "column_break_follow_up",
   "payment_voucher_type",
   "payment_voucher",
+  "bank_transaction",
   "deductible_vat_section",
   "get_deductible_vat",
-  "deductible_vat",
-  "section_break_9",
-  "deductible_tax_adjustments",
   "section_break_7",
   "deductible_taxable_amount",
   "column_break_9",
@@ -85,11 +85,11 @@
   "section_break_11",
   "deductible_tax_details",
   "deductible_details",
+  "section_break_9",
+  "deductible_vat",
+  "deductible_tax_adjustments",
   "collected_vat_section",
   "get_collected_vat",
-  "collected_vat",
-  "section_break_21",
-  "collected_tax_adjustments",
   "section_break_16",
   "collected_taxable_amount",
   "column_break_18",
@@ -97,129 +97,22 @@
   "section_break_20",
   "collected_tax_details",
   "collected_details",
+  "section_break_21",
+  "collected_vat",
+  "collected_tax_adjustments",
   "summary_tab",
   "summary",
   "amended_from"
  ],
  "fields": [
   {
-   "fieldname": "title",
-   "fieldtype": "Data",
-   "in_list_view": 0,
-   "label": "Title",
-   "reqd": 1
-  },
-  {
-   "fieldname": "amended_from",
-   "fieldtype": "Link",
-   "label": "Amended From",
-   "no_copy": 1,
-   "options": "France Tax Declaration Preparation",
-   "print_hide": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "column_break_2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "depends_on": "eval:!doc.__islocal && doc.declaration_type!=\"Opening\"",
-   "fieldname": "deductible_vat_section",
+   "fieldname": "return_tab",
    "fieldtype": "Tab Break",
-   "label": "Deductible VAT"
+   "label": "VAT Return"
   },
   {
-   "depends_on": "eval:!doc.__islocal && doc.declaration_type!=\"Opening\"",
-   "fieldname": "collected_vat_section",
-   "fieldtype": "Tab Break",
-   "label": "Collected VAT"
-  },
-  {
-   "fieldname": "get_deductible_vat",
-   "fieldtype": "Button",
-   "label": "Get Deductible VAT"
-  },
-  {
-   "fieldname": "deductible_vat",
-   "fieldtype": "Table",
-   "label": "Deductible VAT",
-   "options": "France Tax Declaration Preparation Details",
-   "read_only": 1
-  },
-  {
-   "fieldname": "get_collected_vat",
-   "fieldtype": "Button",
-   "label": "Get Collected VAT"
-  },
-  {
-   "fieldname": "collected_vat",
-   "fieldtype": "Table",
-   "label": "Collected VAT Data",
-   "options": "France Tax Declaration Preparation Details",
-   "read_only": 1
-  },
-  {
-   "description": "Kept for backward compatibility: always equal to period_end.",
-   "fieldname": "date",
-   "fieldtype": "Date",
-   "in_list_view": 0,
-   "label": "Declaration Date",
-   "read_only": 1,
-   "reqd": 1
-  },
-  {
-   "fieldname": "section_break_7",
-   "fieldtype": "Section Break",
-   "hide_border": 1
-  },
-  {
-   "fieldname": "deductible_taxable_amount",
-   "fieldtype": "Currency",
-   "label": "Taxable Amount",
-   "options": "Company:company:default_currency",
-   "read_only": 1
-  },
-  {
-   "fieldname": "column_break_9",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "deductible_tax_amount",
-   "fieldtype": "Currency",
-   "label": "Tax Amount",
-   "options": "Company:company:default_currency",
-   "read_only": 1
-  },
-  {
-   "fieldname": "section_break_11",
-   "fieldtype": "Section Break",
-   "label": "Details"
-  },
-  {
-   "fieldname": "deductible_details",
-   "fieldtype": "Text Editor",
-   "label": "Details",
-   "read_only": 1
-  },
-  {
-   "fieldname": "section_break_16",
+   "fieldname": "header_section",
    "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "column_break_18",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "section_break_20",
-   "fieldtype": "Section Break",
-   "label": "Details"
-  },
-  {
-   "fieldname": "company",
-   "fieldtype": "Link",
-   "label": "Company",
-   "options": "Company",
-   "reqd": 1
   },
   {
    "default": "TVA-.YYYY.-.MM.-",
@@ -231,70 +124,47 @@
    "reqd": 1
   },
   {
-   "depends_on": "eval:doc.declaration_type!=\"Opening\"",
-   "fieldname": "summary_tab",
-   "fieldtype": "Tab Break",
-   "label": "Summary"
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
   },
   {
-   "fieldname": "deductible_tax_details",
-   "fieldtype": "JSON",
-   "hidden": 1,
-   "label": "Tax Details"
+   "fieldname": "period_start",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Period Start",
+   "reqd": 1
   },
   {
-   "fieldname": "collected_taxable_amount",
-   "fieldtype": "Currency",
-   "label": "Taxable Amount",
-   "options": "Company:company:default_currency",
+   "description": "Entries dated up to this day are declared, with the older ones no return has declared.",
+   "fieldname": "period_end",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Period End",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "CA3: monthly or quarterly return. CA12: annual return of the simplified regime. Left empty, it follows the VAT regime of the company.",
+   "fieldname": "declaration_type",
+   "fieldtype": "Select",
+   "label": "Declaration Type",
+   "options": "\nCA3\nCA12\nInstalment\nOpening"
+  },
+  {
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Filing and Payment Deadline",
    "read_only": 1
-  },
-  {
-   "fieldname": "collected_tax_amount",
-   "fieldtype": "Currency",
-   "label": "Tax Amount",
-   "options": "Company:company:default_currency",
-   "read_only": 1
-  },
-  {
-   "fieldname": "collected_tax_details",
-   "fieldtype": "JSON",
-   "hidden": 1,
-   "label": "Tax Details"
-  },
-  {
-   "fieldname": "collected_details",
-   "fieldtype": "Text Editor",
-   "label": "Details",
-   "read_only": 1
-  },
-  {
-   "fieldname": "summary",
-   "fieldtype": "HTML"
-  },
-  {
-   "fieldname": "section_break_9",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "deductible_tax_adjustments",
-   "fieldtype": "Table",
-   "label": "Deductible Tax Adjustments",
-   "options": "France Tax Declaration Preparation Details"
-  },
-  {
-   "fieldname": "section_break_21",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "collected_tax_adjustments",
-   "fieldtype": "Table",
-   "label": "Collected Tax Adjustments",
-   "options": "France Tax Declaration Preparation Details"
   },
   {
    "default": "Draft",
-   "description": "Draft -> Prepared (amounts computed) -> Declared (submitted, GL entries stamped) -> Paid (the bank debit is reconciled).",
    "fieldname": "status",
    "fieldtype": "Select",
    "in_list_view": 1,
@@ -305,97 +175,55 @@
    "read_only": 1
   },
   {
-   "description": "First day of the declared period. Drives the name of the document and the CA3 lines.",
-   "fieldname": "period_start",
+   "fieldname": "date",
    "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Period Start",
-   "reqd": 1
+   "hidden": 1,
+   "in_list_view": 0,
+   "label": "Declaration Date",
+   "read_only": 1,
+   "reqd": 0
   },
   {
-   "description": "Last day of the declared period. Every unstamped entry posted on or before that date is a candidate, including the late ones of the previous periods.",
-   "fieldname": "period_end",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Period End",
-   "reqd": 1
-  },
-  {
-   "description": "Computed from the period end and France Tax Settings.vat_due_day.",
-   "fieldname": "due_date",
-   "fieldtype": "Date",
-   "label": "Due Date",
-   "read_only": 1
-  },
-  {
-   "fieldname": "period_settings_section",
+   "depends_on": "eval:doc.declaration_type==\"Opening\"",
+   "fieldname": "opening_section",
    "fieldtype": "Section Break",
-   "label": "Regime"
+   "label": "VAT Take-over"
   },
   {
-   "default": "CA3",
-   "description": "CA3 (reel normal), CA12 (reel simplifie), an instalment of the regime simplifie, or the opening return of the VAT declared outside Dokos.",
-   "fieldname": "declaration_type",
-   "fieldtype": "Select",
-   "label": "Declaration Type",
-   "options": "CA3\nCA12\nInstalment\nOpening"
+   "description": "Vouchers dated up to the end of the period whose VAT was never declared. The opening return leaves them out: the first return made in Dokos takes them as late entries.",
+   "fieldname": "opening_exclusions",
+   "fieldtype": "Table",
+   "label": "Vouchers Never Declared",
+   "options": "France VAT Opening Exclusion"
   },
   {
-   "description": "Snapshot of France Tax Settings.vat_regime when the declaration was created.",
-   "fieldname": "regime",
-   "fieldtype": "Select",
-   "label": "VAT Regime",
-   "options": "\nFranchise en base\nRéel simplifié\nRéel normal",
+   "fieldname": "opening_report_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "opening_report",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Take-over Report",
+   "no_copy": 1,
    "read_only": 1
   },
   {
-   "fieldname": "column_break_regime",
-   "fieldtype": "Column Break"
-  },
-  {
-   "description": "Snapshot of France Tax Settings.vat_periodicity.",
-   "fieldname": "periodicity",
-   "fieldtype": "Select",
-   "label": "Periodicity",
-   "options": "\nMonthly\nQuarterly\nAnnual",
-   "read_only": 1
-  },
-  {
-   "description": "Snapshot of France Tax Settings.vat_exigibility.",
-   "fieldname": "exigibility",
-   "fieldtype": "Select",
-   "label": "Exigibility",
-   "options": "\nDébits\nEncaissements\nMixte",
-   "read_only": 1
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Result"
   },
   {
    "depends_on": "eval:doc.declaration_type!=\"Opening\"",
-   "fieldname": "ca3_section",
-   "fieldtype": "Section Break",
-   "label": "Declaration Lines"
-  },
-  {
-   "description": "CA3 / CA12 lines built by erpnext.regional.france.vat_lines.build_lines().",
-   "fieldname": "lines",
-   "fieldtype": "Table",
-   "label": "Lines",
-   "options": "VAT Declaration Line"
-  },
-  {
-   "fieldname": "totals_section",
-   "fieldtype": "Section Break",
-   "label": "Totals"
-  },
-  {
-   "description": "Frozen on submit.",
    "fieldname": "collected_total",
    "fieldtype": "Currency",
-   "label": "Collected VAT",
+   "label": "VAT Due",
    "options": "Company:company:default_currency",
    "read_only": 1
   },
   {
-   "description": "Frozen on submit.",
+   "depends_on": "eval:doc.declaration_type!=\"Opening\"",
    "fieldname": "deductible_total",
    "fieldtype": "Currency",
    "label": "Deductible VAT",
@@ -403,7 +231,16 @@
    "read_only": 1
   },
   {
-   "description": "Balance of the suspense accounts at the period end. Informational: never part of the CA3 totals.",
+   "depends_on": "eval:doc.credit_carried_in",
+   "fieldname": "credit_carried_in",
+   "fieldtype": "Currency",
+   "label": "Credit Carried In",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.not_yet_exigible_total",
+   "description": "VAT of the invoices that wait for their payment. It is not in this return.",
    "fieldname": "not_yet_exigible_total",
    "fieldtype": "Currency",
    "label": "VAT Not Yet Exigible",
@@ -411,7 +248,8 @@
    "read_only": 1
   },
   {
-   "description": "Number of consumed entries posted before the period start (reports de la periode precedente).",
+   "depends_on": "eval:doc.late_entries_count",
+   "description": "Entries dated before the period, declared in this return.",
    "fieldname": "late_entries_count",
    "fieldtype": "Int",
    "label": "Late Entries",
@@ -422,18 +260,27 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Credit_carried_out of the latest submitted declaration of the company before this period.",
-   "fieldname": "credit_carried_in",
-   "fieldtype": "Currency",
-   "label": "Credit Carried In",
-   "options": "Company:company:default_currency",
-   "read_only": 1
-  },
-  {
+   "depends_on": "eval:doc.declaration_type!=\"Opening\"",
    "fieldname": "net_due",
    "fieldtype": "Currency",
    "label": "Net VAT Due",
    "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "depends_on": "eval:doc.declaration_type!=\"Opening\"",
+   "fieldname": "amount_to_pay",
+   "fieldtype": "Currency",
+   "label": "Amount to Pay",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "payment_due_date",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Payment Due Date",
    "read_only": 1
   },
   {
@@ -444,7 +291,8 @@
    "read_only_depends_on": "eval:doc.declaration_type!=\"Opening\""
   },
   {
-   "description": "Set from France Tax Settings.vat_refund_policy / vat_refund_threshold.",
+   "depends_on": "eval:doc.refund_requested",
+   "description": "From the refund policy of France Tax Settings.",
    "fieldname": "refund_requested",
    "fieldtype": "Currency",
    "label": "Refund Requested",
@@ -452,36 +300,78 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.vat_group_role==\"Member of a consolidated payment group\"",
+   "description": "Line AA: the VAT credit of a member of a consolidated payment group, transferred to the head of the group.",
    "fieldname": "credit_transferred",
    "fieldtype": "Currency",
    "label": "Credit Transferred to the Group",
    "options": "Company:company:default_currency",
-   "read_only": 1,
-   "depends_on": "eval:doc.vat_group_role==\"Member of a consolidated payment group\"",
-   "description": "Line AA: the VAT credit of a member of a consolidated payment group, transferred to the head of the group."
+   "read_only": 1
   },
   {
+   "depends_on": "eval:doc.vat_group_role==\"Member of a consolidated payment group\"",
+   "description": "Line AB: the total to pay of a member of a consolidated payment group, paid by the head of the group.",
    "fieldname": "paid_by_group",
    "fieldtype": "Currency",
    "label": "Paid by the Head of the Group",
    "options": "Company:company:default_currency",
-   "read_only": 1,
-   "depends_on": "eval:doc.vat_group_role==\"Member of a consolidated payment group\"",
-   "description": "Line AB: the total to pay of a member of a consolidated payment group, paid by the head of the group."
-  },
-  {
-   "description": "Read by the cash flow forecast provider together with payment_due_date. On a rectificative return: what is left to pay after the rectified return.",
-   "fieldname": "amount_to_pay",
-   "fieldtype": "Currency",
-   "label": "Amount to Pay",
-   "options": "Company:company:default_currency",
    "read_only": 1
   },
   {
-   "fieldname": "payment_due_date",
-   "fieldtype": "Date",
-   "label": "Payment Due Date",
+   "fieldname": "controls_section",
+   "fieldtype": "Section Break",
+   "label": "Controls"
+  },
+  {
+   "fieldname": "controls_html",
+   "fieldtype": "HTML",
+   "label": "Controls"
+  },
+  {
+   "fieldname": "controls",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Control Results",
+   "no_copy": 1,
+   "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "late_entries",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Late Entries Details",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:!doc.__islocal && doc.declaration_type!=\"Opening\"",
+   "fieldname": "ca3_section",
+   "fieldtype": "Section Break",
+   "label": "Declaration Lines"
+  },
+  {
+   "fieldname": "lines",
+   "fieldtype": "Table",
+   "label": "Lines",
+   "options": "VAT Declaration Line",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "collapsible_depends_on": "eval:(doc.manual_lines || []).length",
+   "depends_on": "eval:doc.declaration_type!=\"Opening\"",
+   "fieldname": "manual_lines_section",
+   "fieldtype": "Section Break",
+   "label": "Manual Lines"
+  },
+  {
+   "description": "Amounts the ledger cannot give. Manual: added to its line. Prefilled: the figure the DGFiP prefilled, kept to compare.",
+   "fieldname": "manual_lines",
+   "fieldtype": "Table",
+   "label": "Amounts to Add",
+   "options": "VAT Declaration Line"
   },
   {
    "depends_on": "eval:doc.refund_requested>0",
@@ -521,116 +411,55 @@
    "options": "Bank Account"
   },
   {
-   "fieldname": "follow_up_section",
+   "collapsible": 1,
+   "description": "From France Tax Settings when the return was created.",
+   "fieldname": "period_settings_section",
    "fieldtype": "Section Break",
-   "label": "Accounting Follow-up"
+   "label": "VAT Regime"
   },
   {
-   "description": "Clearing entry generated by \"Book the VAT return\".",
-   "fieldname": "journal_entry",
-   "fieldtype": "Link",
-   "label": "VAT Return Journal Entry",
-   "no_copy": 1,
-   "options": "Journal Entry",
+   "fieldname": "regime",
+   "fieldtype": "Select",
+   "label": "VAT Regime",
+   "options": "\nFranchise en base\nRéel simplifié\nRéel normal",
    "read_only": 1
   },
   {
-   "description": "Reconciled DGFiP debit that settled the declaration.",
-   "fieldname": "bank_transaction",
-   "fieldtype": "Link",
-   "label": "Bank Transaction",
-   "no_copy": 1,
-   "options": "Bank Transaction",
+   "fieldname": "periodicity",
+   "fieldtype": "Select",
+   "label": "Periodicity",
+   "options": "\nMonthly\nQuarterly\nAnnual",
    "read_only": 1
   },
   {
-   "fieldname": "column_break_follow_up",
+   "fieldname": "column_break_regime",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "payment_voucher_type",
-   "fieldtype": "Link",
-   "label": "Payment Voucher Type",
-   "no_copy": 1,
-   "options": "DocType",
+   "fieldname": "exigibility",
+   "fieldtype": "Select",
+   "label": "Exigibility",
+   "options": "\nDébits\nEncaissements\nMixte",
    "read_only": 1
   },
   {
-   "description": "Journal Entry or Payment Entry that settles the declaration.",
-   "fieldname": "payment_voucher",
-   "fieldtype": "Dynamic Link",
-   "label": "Payment Voucher",
-   "no_copy": 1,
-   "options": "payment_voucher_type",
-   "read_only": 1
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 0,
+   "label": "Title",
+   "reqd": 0
   },
   {
-   "depends_on": "eval:doc.declaration_type!=\"Opening\"",
-   "fieldname": "manual_lines_section",
-   "fieldtype": "Section Break",
-   "label": "Manual Lines"
-  },
-  {
-   "description": "Amounts the ledger cannot give: regularisations (15, 21, 5B, 2C), DOM or Corsica rates, operations Dokos does not compute. A Manual amount is added to its line. A Prefilled amount is the figure the DGFiP prefilled (imports): it is kept to compare and does not enter the declaration.",
-   "fieldname": "manual_lines",
-   "fieldtype": "Table",
-   "label": "Manual Lines",
-   "options": "VAT Declaration Line"
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "filing_tab",
+   "fieldtype": "Tab Break",
+   "label": "Filing and Follow-up"
   },
   {
    "depends_on": "eval:doc.declaration_type!=\"Opening\"",
    "fieldname": "filing_section",
    "fieldtype": "Section Break",
    "label": "Filing"
-  },
-  {
-   "description": "Year of the DGFiP form that applies to the period.",
-   "fieldname": "millesime",
-   "fieldtype": "Int",
-   "label": "Form Year",
-   "read_only": 1
-  },
-  {
-   "default": "0",
-   "description": "Box 0010: the declaration carries no amount.",
-   "fieldname": "nil_return",
-   "fieldtype": "Check",
-   "label": "Nil Return",
-   "read_only": 1
-  },
-  {
-   "default": "0",
-   "description": "Mention expresse: the reason must be written in the correspondence.",
-   "fieldname": "express_mention",
-   "fieldtype": "Check",
-   "label": "Express Mention"
-  },
-  {
-   "fieldname": "vat_group_role",
-   "fieldtype": "Select",
-   "label": "VAT Group Role",
-   "options": "\nMember of a consolidated payment group\nRepresentative of a single taxable person",
-   "read_only": 1,
-   "description": "From France Tax Settings when the return is computed: box 0005 for a member of a consolidated payment group, box 0001 for the representative of an assujetti unique."
-  },
-  {
-   "default": "0",
-   "fieldname": "is_rectificative",
-   "fieldtype": "Check",
-   "label": "Rectificative Return",
-   "read_only": 1
-  },
-  {
-   "depends_on": "is_rectificative",
-   "fieldname": "rectifies",
-   "fieldtype": "Link",
-   "label": "Rectifies",
-   "options": "France Tax Declaration Preparation",
-   "read_only": 1
-  },
-  {
-   "fieldname": "column_break_filing",
-   "fieldtype": "Column Break"
   },
   {
    "allow_on_submit": 1,
@@ -646,7 +475,8 @@
    "label": "Filing Reference"
   },
   {
-   "description": "SHA-256 of the declared data, written when the data file is exported. The same data always gives the same fingerprint.",
+   "depends_on": "filing_fingerprint",
+   "description": "The same data always gives the same fingerprint.",
    "fieldname": "filing_fingerprint",
    "fieldtype": "Data",
    "label": "Fingerprint of the Declared Data",
@@ -654,69 +484,266 @@
    "read_only": 1
   },
   {
-   "description": "Cadre réservé à la correspondance: 5 lines of 512 characters at most.",
+   "description": "5 lines of 512 characters at most.",
    "fieldname": "correspondence",
    "fieldtype": "Small Text",
    "label": "Correspondence"
   },
   {
-   "fieldname": "controls_section",
-   "fieldtype": "Section Break",
-   "label": "Controls"
+   "fieldname": "column_break_filing",
+   "fieldtype": "Column Break"
   },
   {
-   "fieldname": "controls_html",
-   "fieldtype": "HTML",
-   "label": "Controls"
-  },
-  {
-   "fieldname": "controls",
-   "fieldtype": "JSON",
-   "hidden": 1,
-   "label": "Control Results",
-   "no_copy": 1,
-   "print_hide": 1,
+   "fieldname": "millesime",
+   "fieldtype": "Int",
+   "label": "Form Year",
    "read_only": 1
   },
   {
-   "fieldname": "late_entries",
-   "fieldtype": "JSON",
-   "hidden": 1,
-   "label": "Late Entries Details",
-   "no_copy": 1,
-   "print_hide": 1,
+   "default": "0",
+   "depends_on": "nil_return",
+   "fieldname": "nil_return",
+   "fieldtype": "Check",
+   "label": "Nil Return",
    "read_only": 1
   },
   {
-   "depends_on": "eval:doc.declaration_type==\"Opening\"",
-   "fieldname": "opening_section",
-   "fieldtype": "Section Break",
-   "label": "VAT Take-over"
+   "default": "0",
+   "description": "The reason must be written in the correspondence.",
+   "fieldname": "express_mention",
+   "fieldtype": "Check",
+   "label": "Express Mention"
   },
   {
-   "description": "Vouchers dated up to the end of the period whose VAT was never declared. The opening return leaves them out: the first return made in Dokos takes them as late entries.",
-   "fieldname": "opening_exclusions",
+   "depends_on": "vat_group_role",
+   "fieldname": "vat_group_role",
+   "fieldtype": "Select",
+   "label": "VAT Group Role",
+   "options": "\nMember of a consolidated payment group\nRepresentative of a single taxable person",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "depends_on": "is_rectificative",
+   "fieldname": "is_rectificative",
+   "fieldtype": "Check",
+   "label": "Rectificative Return",
+   "read_only": 1
+  },
+  {
+   "depends_on": "is_rectificative",
+   "fieldname": "rectifies",
+   "fieldtype": "Link",
+   "label": "Rectifies",
+   "options": "France Tax Declaration Preparation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "follow_up_section",
+   "fieldtype": "Section Break",
+   "label": "Accounting Follow-up"
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "VAT Return Journal Entry",
+   "no_copy": 1,
+   "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_follow_up",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "payment_voucher_type",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Payment Voucher Type",
+   "no_copy": 1,
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "payment_voucher",
+   "fieldtype": "Dynamic Link",
+   "label": "Payment Entry of the Return",
+   "no_copy": 1,
+   "options": "payment_voucher_type",
+   "read_only": 1
+  },
+  {
+   "depends_on": "bank_transaction",
+   "fieldname": "bank_transaction",
+   "fieldtype": "Link",
+   "label": "Bank Transaction",
+   "no_copy": 1,
+   "options": "Bank Transaction",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:!doc.__islocal && doc.declaration_type!=\"Opening\"",
+   "fieldname": "deductible_vat_section",
+   "fieldtype": "Tab Break",
+   "label": "Deductible VAT"
+  },
+  {
+   "depends_on": "eval:doc.docstatus==0",
+   "fieldname": "get_deductible_vat",
+   "fieldtype": "Button",
+   "label": "Get Deductible VAT"
+  },
+  {
+   "fieldname": "section_break_7",
+   "fieldtype": "Section Break",
+   "hide_border": 1
+  },
+  {
+   "fieldname": "deductible_taxable_amount",
+   "fieldtype": "Currency",
+   "label": "Taxable Amount",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "deductible_tax_amount",
+   "fieldtype": "Currency",
+   "label": "Tax Amount",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_11",
+   "fieldtype": "Section Break",
+   "label": "Total per Account"
+  },
+  {
+   "fieldname": "deductible_tax_details",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Tax Details"
+  },
+  {
+   "fieldname": "deductible_details",
+   "fieldtype": "Text Editor",
+   "read_only": 1
+  },
+  {
+   "collapsible": 0,
+   "fieldname": "section_break_9",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "deductible_vat",
    "fieldtype": "Table",
-   "label": "Vouchers Never Declared",
-   "options": "France VAT Opening Exclusion"
+   "label": "Entries With a Base",
+   "options": "France Tax Declaration Preparation Details",
+   "read_only": 1
   },
   {
-   "fieldname": "opening_report_html",
+   "fieldname": "deductible_tax_adjustments",
+   "fieldtype": "Table",
+   "label": "Entries Without a Base",
+   "options": "France Tax Declaration Preparation Details",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:!doc.__islocal && doc.declaration_type!=\"Opening\"",
+   "fieldname": "collected_vat_section",
+   "fieldtype": "Tab Break",
+   "label": "Collected VAT"
+  },
+  {
+   "depends_on": "eval:doc.docstatus==0",
+   "fieldname": "get_collected_vat",
+   "fieldtype": "Button",
+   "label": "Get Collected VAT"
+  },
+  {
+   "fieldname": "section_break_16",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "collected_taxable_amount",
+   "fieldtype": "Currency",
+   "label": "Taxable Amount",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "collected_tax_amount",
+   "fieldtype": "Currency",
+   "label": "Tax Amount",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_20",
+   "fieldtype": "Section Break",
+   "label": "Total per Account"
+  },
+  {
+   "fieldname": "collected_tax_details",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Tax Details"
+  },
+  {
+   "fieldname": "collected_details",
+   "fieldtype": "Text Editor",
+   "read_only": 1
+  },
+  {
+   "collapsible": 0,
+   "fieldname": "section_break_21",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "collected_vat",
+   "fieldtype": "Table",
+   "label": "Entries With a Base",
+   "options": "France Tax Declaration Preparation Details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "collected_tax_adjustments",
+   "fieldtype": "Table",
+   "label": "Entries Without a Base",
+   "options": "France Tax Declaration Preparation Details",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:!doc.__islocal && doc.declaration_type!=\"Opening\"",
+   "fieldname": "summary_tab",
+   "fieldtype": "Tab Break",
+   "label": "Summary per Account"
+  },
+  {
+   "fieldname": "summary",
    "fieldtype": "HTML"
   },
   {
-   "fieldname": "opening_report",
-   "fieldtype": "JSON",
-   "hidden": 1,
-   "label": "Take-over Report",
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
    "no_copy": 1,
+   "options": "France Tax Declaration Preparation",
+   "print_hide": 1,
    "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-15 10:00:00.000000",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Declaration Preparation",

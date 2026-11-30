@@ -19,7 +19,7 @@
   {
    "columns": 1,
    "default": "3310CA3",
-   "description": "3310CA3: a line of the return. 3310A: a tax of the annex (taxes assimilées); their total is line 29 of the return.",
+   "description": "3310CA3: the CA3. 3517S: the CA12. 3310A: the annex of the taxes assimilées, whose total is line 29 of the CA3.",
    "fieldname": "form",
    "fieldtype": "Select",
    "in_list_view": 1,
@@ -28,15 +28,15 @@
   },
   {
    "columns": 1,
-   "description": "CA3 / CA12 line number as printed on the DGFiP form (\"08\", \"20\", \"A1\"...). \"??\" carries the amounts no mapping rule could place. On the 3310A: the line of the tax (\"47\", \"117\", \"116-1A\").",
+   "description": "Number of the line on the form. \"??\" holds the amounts no line takes.",
    "fieldname": "line_code",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Line",
+   "label": "Line No",
    "reqd": 1
   },
   {
-   "columns": 3,
+   "columns": 6,
    "fieldname": "label",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -51,14 +51,16 @@
    "fieldname": "base_amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Base"
+   "label": "Base",
+   "options": "Company:company:default_currency"
   },
   {
    "columns": 2,
    "fieldname": "tax_amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "VAT"
+   "label": "VAT",
+   "options": "Company:company:default_currency"
   },
   {
    "columns": 1,
@@ -71,7 +73,7 @@
    "options": "Computed\nManual\nPrefilled"
   },
   {
-   "description": "Account of a manual VAT amount in the VAT return entry: debited for VAT due, credited for deductible VAT. For a tax of the 3310A annex: the account debited with the tax (its expense, or the account where it was set aside).",
+   "description": "Account of a manual amount in the VAT return entry.",
    "fieldname": "account",
    "fieldtype": "Link",
    "label": "Account",
@@ -81,7 +83,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-10-16 09:00:00.000000",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "VAT Declaration Line",
