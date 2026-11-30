@@ -1440,6 +1440,21 @@ class TestSalesOrder(ERPNextTestSuite):
 
 		self.assertEqual(row.conversion_factor, conversion_factor)
 
+	def test_update_child_rate_refreshes_gross_profit(self):
+		# @dokos: the gross profit must use the new rate, not the one from submission
+		so = make_sales_order(item_code="_Test Item", qty=2, rate=100)
+		trans_item = json.dumps(
+			[{"item_code": "_Test Item", "rate": 150, "qty": 2, "docname": so.items[0].name}]
+		)
+		update_child_qty_rate("Sales Order", trans_item, so.name)
+
+		so.reload()
+		row = so.items[0]
+		self.assertEqual(row.stock_uom_rate, 150)
+		self.assertEqual(
+			row.gross_profit, flt((150 - row.unit_cost_price) * row.stock_qty, row.precision("amount"))
+		)
+
 	def test_update_child_respects_max_discount(self):
 		item_code = make_item("_Test Item Max Discount Update", {"is_stock_item": 1, "max_discount": 10}).name
 		so = make_sales_order(item_code=item_code, qty=3, rate=100, do_not_save=True)
