@@ -803,3 +803,19 @@ class TestDokosOperationComponentCost(ERPNextTestSuite):  # @dokos
 					entry, order, operation, [component], "Expense"
 				)
 			)
+
+
+class TestDokosJobCardEditedMaterials(ERPNextTestSuite):
+	"""@dokos: without "Validate Components and Quantities Per BOM", a Job Card is checked against
+	its own materials. Upstream #60650 checks the Work Order materials only, so a Job Card whose
+	materials were replaced, removed or reduced could never be submitted.
+	"""
+
+	def test_edited_materials_are_the_reference_unless_the_bom_is_enforced(self):
+		src = inspect.getsource(job_card.JobCard.has_short_transferred_material)
+		self.assertIn("is_bom_enforced", src)
+		self.assertIn("has_short_transferred_row", src)
+
+	def test_error_lists_the_materials_edited_out_of_the_job_card(self):
+		src = inspect.getsource(job_card.JobCard.throw_materials_not_moved)
+		self.assertIn("get_short_materials_off_card", src)
