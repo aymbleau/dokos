@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 import frappe
 from bs4 import BeautifulSoup
+from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 from frappe.utils import get_html_for_route
 from frappe.website.page_renderers.template_page import TemplatePage
 
@@ -150,6 +151,27 @@ class TestOrder(ERPNextTestSuite):
 				"csrf_token": 'portal-csrf-token"<&',
 			},
 		)
+
+	def test_desk_user_does_not_see_fields_above_their_permlevel(self):
+		make_property_setter("Sales Order Item", "qty", "permlevel", 1, "Int")  # @dokos
+		make_property_setter("Sales Order Item", "item_name", "permlevel", 1, "Int")  # @dokos
+		make_property_setter("Sales Order Item", "rate", "permlevel", 1, "Int")
+		make_property_setter("Sales Order Item", "amount", "permlevel", 1, "Int")
+		make_property_setter("Sales Order", "grand_total", "permlevel", 1, "Int")
+		so = make_sales_order(qty=3, rate=987.65)
+		user = make_fenced_user("_test_portal_sales_user@example.com", ["Sales User"])
+
+		restore_local_request(self)  # @dokos
+		with as_user(user), render_erpnext_order_page():  # @dokos
+			html = get_html_for_route(f"/orders/{so.name}")
+
+		page = BeautifulSoup(html, "html.parser")
+		self.assertEqual(page.select_one(".order-rate").get_text(strip=True), "")
+		# @dokos: the macro is in order_macros.html, shared with the material request page
+		self.assertEqual(page.select_one(".order-qty").get_text(strip=True), "Qty ()")
+		self.assertEqual(page.select_one(".no-image-cart-item").get_text(strip=True), "NA")
+		self.assertNotIn("987.65", html)
+		self.assertNotIn("2,962.95", html)
 
 
 def restore_local_request(test_case):  # @dokos

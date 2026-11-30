@@ -7,6 +7,8 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import frappe
 from frappe.permissions import add_permission, update_permission_property
+from frappe.utils.jinja import get_jenv
+from jinja2 import nodes
 
 from erpnext.portal.contact_invitation import invite_user
 from erpnext.tests.utils import ERPNextTestSuite
@@ -102,3 +104,18 @@ def make_inviter(email):
 
 def is_portal_user(customer, user):
 	return bool(frappe.db.exists("Portal User", {"parent": customer, "parenttype": "Customer", "user": user}))
+
+
+class TestDokosOrderPortalTemplate(ERPNextTestSuite):
+	def test_order_page_uses_the_shared_item_macro(self):
+		# A macro defined in order.html shadows the imported one, so a fix to the shared file
+		# would silently stop applying to the order page (PR #70100).
+		source = frappe.read_file(frappe.get_app_path("erpnext", "templates", "pages", "order.html"))
+		tree = get_jenv().parse(source)
+		macro = "item_name_and_description"
+
+		self.assertNotIn(macro, [node.name for node in tree.find_all(nodes.Macro)])
+		imports = {
+			name: node.template.value for node in tree.find_all(nodes.FromImport) for name in node.names
+		}
+		self.assertEqual(imports.get(macro), "erpnext/templates/includes/order/order_macros.html")
