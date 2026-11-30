@@ -102,11 +102,7 @@ class TestGetItemDetail(ERPNextTestSuite):
 
 		template = "_Test Account Excise Duty @ 10 - _TC"
 		item = make_item(properties={"taxes": [{"item_tax_template": template}]})
-		kwargs = {
-			"doc": frappe.as_json({"doctype": "Sales Order", "company": "_Test Company"}),
-			"tax_category": "",
-			"item_tax_templates": {"row": "x"},
-		}
+		kwargs = {"doc": {"company": "_Test Company"}, "tax_category": "", "item_tax_templates": {"row": "x"}}
 
 		self.assertRaisesRegex(
 			frappe.ValidationError,
@@ -117,18 +113,8 @@ class TestGetItemDetail(ERPNextTestSuite):
 		)
 		details = get_item_tax_info(item_codes=[[item.name, "row"]], **kwargs)
 		self.assertEqual(details["row"]["item_tax_template"], template)
-		# @dokos: item tax rates are a list of tax records, not an account-to-rate mapping.
 		self.assertEqual(
-			frappe.parse_json(details["row"]["item_tax_rate"]),
-			[
-				{
-					"account": "_Test Account Excise Duty - _TC",
-					"rate": 10,
-					"add_deduct_tax": "Add",
-					"description": "",
-					"included_in_print_rate": 0,
-				}
-			],
+			frappe.parse_json(details["row"]["item_tax_rate"]), {"_Test Account Excise Duty - _TC": 10}
 		)
 
 	def test_bin_details_for_selling_doctypes(self):
@@ -361,9 +347,7 @@ class TestGetItemDetail(ERPNextTestSuite):
 
 		item = make_item(properties={"is_stock_item": 0, "enable_deferred_revenue": 1, "no_of_months": 12})
 		ctx = {"doctype": "Sales Invoice", "company": "_Test Company", "service_start_date": "2026-01-15"}
-		# @dokos: `item` is typed `Document | None` on dokos (upstream leaves it untyped),
-		# so pass the Item document instead of a plain dict of its values.
-		item_values = item
+		item_values = {"enable_deferred_revenue": 1, "no_of_months": 12}
 
 		self.assertRaisesRegex(
 			frappe.ValidationError,
@@ -997,6 +981,52 @@ class TestGetItemDetail(ERPNextTestSuite):
 		self.assertEqual(dn.items[0].batch_no, batches[0])
 		self.assertEqual(dn.items[0].rate, 100)
 
+	def make_batched_item_with_stock(self, quantities, uoms=None, **properties):
+		from erpnext.stock.doctype.item.test_item import make_item
+		from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import (
+			get_batch_from_bundle,
+		)
+
+		pr_doc = {
+			"doctype": "Purchase Receipt",
+			"company": po.company,
+			"represents_company": "_Test Company 1",
+		}
+
+		self.assertEqual(get_rate_locked_source_row(ctx.copy(), pr_doc).rate, 90)
+
+		pr_doc["represents_company"] = po.company
+		self.assertIsNone(get_rate_locked_source_row(ctx.copy(), pr_doc))
+
+	@ERPNextTestSuite.change_settings(
+		"Selling Settings", {"maintain_same_sales_rate": 1, "maintain_same_rate_action": "Stop"}
+	)
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings", {"auto_create_serial_and_batch_bundle_for_outward": 1}
+	)
+	def test_auto_picked_batch_keeps_sales_order_rate(self):
+		from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		item_code, batches = self.make_batched_item_with_stock([1])
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"price_list": "Standard Selling",
+				"item_code": item_code,
+				"batch_no": batches[0],
+				"price_list_rate": 200,
+			}
+		).insert()
+
+		so = make_sales_order(item_code=item_code, qty=1, rate=100)
+		dn = make_delivery_note(so.name)
+		dn.items[0].use_serial_batch_fields = 1
+		dn.save()
+
+		self.assertEqual(dn.items[0].batch_no, batches[0])
+		self.assertEqual(dn.items[0].rate, 100)
+
 	def test_item_selection_with_unknown_item_code_is_a_validation_error(self):
 		"""@dokos: an unknown item code must not answer 404, which the desk reads as a missing page."""
 		sales_order = frappe.new_doc("Sales Order")
@@ -1589,7 +1619,7 @@ class TestGetItemDetail(ERPNextTestSuite):
 			properties={"taxes": [{"item_tax_template": "_Test Account Excise Duty @ 10 - _TC"}]}
 		)
 		kwargs = {
-			"doc": frappe.as_json({"doctype": "Sales Order", "company": "_Test Company"}),
+			"doc": {"company": "_Test Company"},
 			"tax_category": "",
 			"item_codes": [[item.name, "row"]],
 			"item_tax_templates": {"row": "x"},

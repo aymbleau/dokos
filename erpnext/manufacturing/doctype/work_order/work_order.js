@@ -948,14 +948,14 @@ erpnext.work_order = {
 							precision("qty")
 						);
 						if (remaining_qty > 0) {
-							let finish_btn = frm.add_custom_button(__("Finish"), function () {
-								erpnext.work_order.make_se(frm, "Manufacture");
-							});
-
-							if (doc.material_transferred_for_manufacturing >= doc.qty) {
-								// all materials transferred for manufacturing, make this primary
-								finish_btn.addClass("btn-primary");
-							}
+							frm.add_custom_button(
+								__("Finish"),
+								function () {
+									erpnext.work_order.make_se(frm, "Manufacture");
+								},
+								null,
+								doc.material_transferred_for_manufacturing >= doc.qty ? "primary" : "default"
+							);
 						} else if (frm.doc.__onload && frm.doc.__onload.overproduction_percentage) {
 							let allowance_percentage = frm.doc.__onload.overproduction_percentage;
 

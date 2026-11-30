@@ -596,6 +596,20 @@ msgstr "1 naročilo"
 msgid "1 quotation"
 msgstr "1 ponudba"
 
+#: erpnext/public/js/party_items.js:308
+msgid "1 item"
+msgstr ""
+
+#: erpnext/public/js/customer_overview.js:5
+#: erpnext/public/js/supplier_overview.js:4
+msgid "1 order"
+msgstr "1 naročilo"
+
+#: erpnext/public/js/customer_overview.js:4
+#: erpnext/public/js/supplier_overview.js:3
+msgid "1 quotation"
+msgstr "1 ponudba"
+
 #: erpnext/manufacturing/doctype/bom/bom.js:228
 msgid "1 raw material"
 msgstr ""
@@ -58538,6 +58552,10 @@ msgstr ""
 msgid "Selected Qty Does Not Match Picked Qty"
 msgstr ""
 
+#: erpnext/stock/doctype/pick_list/pick_list.py:387
+msgid "Selected Qty Does Not Match Picked Qty"
+msgstr ""
+
 #: erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.py:163
 msgid "Selected Serial and Batch Bundle entries have been fixed."
 msgstr "Izbrani vnosi paketa serijskih številk in šarž so bili popravljeni."
@@ -62646,6 +62664,11 @@ msgstr "Zaloge ni mogoče posodobiti, ker račun vsebuje artikel z neposredno do
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:909
 #, python-brace-format
 msgid "Stock cannot be updated for Purchase Invoice {0} because a Purchase Receipt {1} has already been created for this transaction. Please disable the 'Update Stock' checkbox in the Purchase Invoice and save the invoice."
+msgstr ""
+
+#: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:358
+#, python-brace-format
+msgid "Stock cannot exist for Item {0} since it has variants"
 msgstr ""
 
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:358

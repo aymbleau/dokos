@@ -67,31 +67,6 @@ QI_OUTGOING_PURPOSES = (
 )
 
 
-def stock_entry_row_requires_inspection(purpose, row):
-	"""Check if this Stock Entry row need a Quality Inspection."""
-	if purpose in SECONDARY_ITEM_PURPOSES and (row.get("secondary_item_type") or row.get("valuation_type")):
-		return False
-	if purpose == "Manufacture":
-		return bool(row.is_finished_item)
-	if purpose in QI_INCOMING_PURPOSES:
-		return bool(row.t_warehouse)
-	if purpose in QI_OUTGOING_PURPOSES:
-		return bool(row.s_warehouse and row.s_warehouse != row.t_warehouse)
-	return False
-
-
-class QualityInspectionRequiredError(frappe.ValidationError):
-	pass
-
-
-class QualityInspectionRejectedError(frappe.ValidationError):
-	pass
-
-
-class QualityInspectionNotSubmittedError(frappe.ValidationError):
-	pass
-
-
 SECONDARY_ITEM_PURPOSES = ("Manufacture", "Repack", "Disassemble")
 
 
@@ -106,25 +81,17 @@ def is_inspection_exempt_secondary_row(doc, row) -> bool:
 	return doc.doctype == "Subcontracting Receipt"
 
 
-# Doctype -> the document-level "inspection required" flag, used by
-# check_item_quality_inspection (the guided dialog).
-# @dokos: dokos adds "Stock Entry" here so the guided quality-inspection dialog
-# offers QI for Stock Entry rows. On v5-dev the QI service was not yet extracted,
-# so this map lives in the controller (upstream/develop moved it to
-# erpnext/stock/services/quality_inspection_service.py — do NOT import from there
-# on this branch, that module does not exist here).
-INSPECTION_FIELDNAME_MAP = {
-	"Purchase Receipt": "inspection_required_before_purchase",
-	"Purchase Invoice": "inspection_required_before_purchase",
-	"Subcontracting Receipt": "inspection_required_before_purchase",
-	"Sales Invoice": "inspection_required_before_delivery",
-	"Delivery Note": "inspection_required_before_delivery",
-	"Stock Entry": "inspection_required_before_delivery",  # @dokos
-}
-
-
-class BatchExpiredError(frappe.ValidationError):
-	pass
+def stock_entry_row_requires_inspection(purpose, row):
+	"""Check if this Stock Entry row need a Quality Inspection."""
+	if purpose in SECONDARY_ITEM_PURPOSES and (row.get("secondary_item_type") or row.get("valuation_type")):
+		return False
+	if purpose == "Manufacture":
+		return bool(row.is_finished_item)
+	if purpose in QI_INCOMING_PURPOSES:
+		return bool(row.t_warehouse)
+	if purpose in QI_OUTGOING_PURPOSES:
+		return bool(row.s_warehouse and row.s_warehouse != row.t_warehouse)
+	return False
 
 
 STOCK_ITEM_TABLES = ("items", "packed_items", "supplied_items", "stock_items")
@@ -172,7 +139,7 @@ class StockController(AccountsController):
 		self.set_rate_of_stock_uom()
 		self.validate_internal_transfer()
 		self.validate_putaway_capacity()
-		# @dokos: v5-dev has no validate_inventory_dimension_mandatory method.
+		self.validate_inventory_dimension_mandatory()
 
 	def on_update(self):
 		super().on_update()
@@ -663,6 +630,10 @@ class StockController(AccountsController):
 		bundle_details["ignore_serial_nos"] = list(picked_serial_nos[item_code])
 		bundle_details["already_picked_batches"] = picked_batches
 		sn_doc = self.create_serial_batch_bundle(bundle_details, row)
+		if row.doctype == "Packed Item":
+			from erpnext.stock.doctype.packed_item.packed_item import set_incoming_rate_from_bundle
+
+			set_incoming_rate_from_bundle(row, sn_doc)
 		entries = sn_doc.get("entries") or []
 		picked_serial_nos[item_code].extend(d.serial_no for d in entries if d.serial_no)
 		# a row's own batch no is already counted in picked_batches
@@ -1434,6 +1405,56 @@ class StockController(AccountsController):
 			exclude_serial_nos=exclude_serial_nos,
 			total_qty=total_qty,
 		)
+		posted_qty = get_posted_stock_qty_by_row([d.name for d in rows], warehouses)
+		if original_row not in posted_qty:
+			return None
+
+		left = frappe._dict(
+			unrounded_stock_qty=0.0, stock_qty=sum(posted_qty.values()) * self.get_stock_qty_sign()
+		)
+		for d in rows:
+			if not d.get("update_stock", 1):
+				continue  # a return without Update Stock moves no stock
+			if d.warehouse in warehouses:
+				left.unrounded_stock_qty += flt(d.qty) * flt(d.conversion_factor)
+			if d.get("rejected_warehouse") in warehouses:
+				left.unrounded_stock_qty += flt(d.rejected_qty) * flt(d.conversion_factor)
+
+		left.stock_qty = max(flt(left.stock_qty, row.precision("stock_qty")), 0)
+
+		# the earlier rows of this return post their entries first
+		for d in earlier_rows:
+			if d.warehouse not in warehouses:
+				continue
+			if self.posts_stock_ledger_entry(d.item_code, d.stock_qty):
+				self.take_from_row_left_to_return(left, d, d.qty)
+			else:  # takes nothing, and counts like a return that took nothing
+				left.unrounded_stock_qty += flt(d.qty) * flt(d.conversion_factor)
+
+		return left
+
+	def get_posted_return_qty(self, row, warehouse):
+		"""Qty the return row's entry moved in the warehouse, signed as its qty."""
+		sign = self.get_stock_qty_sign()
+		actual_qty = frappe.db.get_value(
+			"Stock Ledger Entry",
+			{
+				"voucher_detail_no": row.name,
+				"warehouse": warehouse,
+				"is_cancelled": 0,
+				"actual_qty": ("<", 0) if sign > 0 else (">", 0),
+			},
+			"actual_qty",
+		)
+		return flt(actual_qty) * sign
+
+	def posts_stock_ledger_entry(self, item_code, stock_qty) -> bool:
+		"""Whether a row of a stock item posts its stock ledger entries."""
+		return True
+
+	def get_stock_qty_sign(self) -> int:
+		"""1 where a row's stock qty goes into the warehouse, as on a receipt, -1 where it goes out."""
+		return 1 if self.is_stock_receipt() else -1
 
 	def get_return_stock_qty(self, row, qty, warehouse) -> float:
 		"""Stock qty a return row moves, signed as its qty: no more than its original row moved in the

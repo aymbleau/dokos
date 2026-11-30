@@ -20,6 +20,7 @@ from frappe.utils import (
 	get_link_to_form,
 	get_string_between,
 	get_time,
+	get_url,
 	getdate,
 	nowtime,
 	today,
@@ -33,8 +34,6 @@ from erpnext.controllers.queries import get_filters_cond
 from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from erpnext.projects.doctype.project.costing.queries import CONSUMPTION_VOUCHER_TYPES, ProjectCostQueries
 from erpnext.setup.doctype.holiday_list.holiday_list import is_holiday
-
-COST_TYPES = ("Materials", "Labour", "Subcontracting", "Expenses", "Overhead")  # @dokos
 
 PORTAL_LIST_FIELDS = ["name", "project_name", "status", "percent_complete", "_assign", "modified"]
 
@@ -184,7 +183,6 @@ class Project(Document):
 			color=task_details.color,
 			template_task=task_details.name,
 			priority=task_details.priority,
-			duration=task_details.duration,  # @dokos
 			expected_time=task_details.expected_time,
 			is_milestone=task_details.is_milestone,
 		).insert()
@@ -487,14 +485,6 @@ class Project(Document):
 
 	def update_sales_amount(self):
 		self.total_sales_amount = ProjectCostQueries(self.name).sales_order_amount()
-		self.calculate_expected_margin()  # @dokos
-
-	def calculate_expected_margin(self):
-		"""@dokos: margin expected before billing, as a share of the sales amount."""
-		self.expected_margin = flt(self.total_sales_amount) - flt(self.estimated_costing)
-		self.expected_margin_percentage = (
-			self.expected_margin / flt(self.total_sales_amount) * 100 if flt(self.total_sales_amount) else 0
-		)
 
 	def update_billed_amount(self):
 		self.total_billed_amount = ProjectCostQueries(self.name).billed_amount()

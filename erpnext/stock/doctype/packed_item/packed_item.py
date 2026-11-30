@@ -20,6 +20,7 @@ from erpnext.stock.get_item_details import (
 	get_item_details,
 	get_price_list_rate,
 )
+from erpnext.stock.utils import is_serial_no_wise_valuation_disabled
 
 if TYPE_CHECKING:
 	from erpnext.selling.doctype.product_bundle.product_bundle import ProductBundle
@@ -93,7 +94,10 @@ def make_packing_list(doc, order_packed_items=None):
 		return
 
 	parent_items_price, reset = {}, False
-	# set_price_from_children = frappe.get_single_value("Selling Settings", "editable_bundle_item_rates") # @dokos
+	# a return keeps its original's rates
+	set_price_from_children = not doc.get("return_against") and frappe.get_single_value(
+		"Selling Settings", "editable_bundle_item_rates"
+	)
 
 	stale_packed_items_table = get_indexed_packed_items_table(doc)
 	if order_packed_items is None:
@@ -103,11 +107,8 @@ def make_packing_list(doc, order_packed_items=None):
 	reset = reset_packing_list(doc)
 
 	for item_row in doc.get("items"):
-		# @dokos: resolve the bundle through the row-selected product_bundle_name (several
-		# bundles per item); upstream's is_product_bundle/item_code lookup ignores it.
-		if product_bundle_name := get_row_product_bundle_name(item_row):
-			bundle: "ProductBundle" = frappe.get_cached_doc("Product Bundle", product_bundle_name)  # type: ignore
-			component_rows = get_bundle_components(doc, item_row, order_packed_items, bundle.items)
+		if is_product_bundle(item_row.item_code):
+			component_rows = get_bundle_components(doc, item_row, order_packed_items)
 			return_qty = get_return_qty(doc, item_row, component_rows, returned_packed_qty)
 			for bundle_item, so_packed_item in component_rows:
 				item_data = get_packed_item_details(bundle_item.item_code, doc.company)
@@ -137,30 +138,32 @@ def make_packing_list(doc, order_packed_items=None):
 						update_packed_item_with_pick_list_info(item_row, pi_row, location)
 
 					# a zero qty row has no component amount to price it from
-					# @dokos: per-bundle setting, not Selling Settings
-					# a return keeps its original's rates (upstream #67449)
-					if not doc.get("return_against") and bundle.editable_bundle_item_rates and item_row.qty:
+					if set_price_from_children and item_row.qty:
 						update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if not reset:
 		remove_unused_pick_list_rows(doc, stale_packed_items_table)
 
-	if parent_items_price:
-		set_product_bundle_rate_amount(doc, parent_items_price)  # set price in bundle item
-		doc.calculate_taxes_and_totals()
+
+def get_product_bundle_name(item_code="", *, product_bundle_name="") -> str:
+	if item_code and product_bundle_name:
+		if name := frappe.db.exists(
+			"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "disabled": 0}
+		):
+			return name  # type: ignore
+	elif item_code:
+		if name := frappe.db.exists("Product Bundle", {"new_item_code": item_code, "disabled": 0}):
+			return name  # type: ignore
+	return ""
 
 
-def get_bundle_components(doc, item_row, order_packed_items, bundle_items=None):
+def get_bundle_components(doc, item_row, order_packed_items):
 	"""Components of ``item_row``'s bundle, each with the order's packed row it delivers."""
 	order_row = item_row.name if doc.doctype == "Sales Order" else get_order_row(doc, item_row)
 	so_packed_items = list(order_packed_items.get(order_row, []))
-	# @dokos: each row can select a different bundle for the same item, so pack the
-	# components of the row's bundle, not those of the item's first active bundle.
-	if bundle_items is None:
-		bundle_items = get_product_bundle_items(
-			item_row.item_code, product_bundle_name=item_row.get("product_bundle_name")
-		)
-	return get_component_order_rows(doc, item_row.item_code, bundle_items, so_packed_items)
+	return get_component_order_rows(
+		doc, item_row.item_code, get_product_bundle_items(item_row.item_code), so_packed_items
+	)
 
 
 def get_kept_packed_items(doc):
@@ -191,35 +194,8 @@ def get_kept_packed_items(doc):
 				)
 
 
-def get_row_product_bundle_name(item_row) -> str:
-	return get_product_bundle_name(
-		item_row.item_code, product_bundle_name=item_row.get("product_bundle_name")
-	)
-
-
-def get_product_bundle_name(item_code="", *, product_bundle_name="") -> str:
-	if item_code and product_bundle_name:
-		if name := frappe.db.exists(
-			"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "disabled": 0}
-		):
-			return name  # type: ignore
-	elif item_code:
-		if name := frappe.db.exists("Product Bundle", {"new_item_code": item_code, "disabled": 0}):
-			return name  # type: ignore
-	return ""
-
-
-def get_product_bundle(item_code="", *, product_bundle_name="") -> "ProductBundle | None":
-	try:
-		if item_code and product_bundle_name:
-			return frappe.get_last_doc(
-				"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "disabled": 0}
-			)  # type: ignore
-		elif item_code:
-			return frappe.get_last_doc("Product Bundle", {"new_item_code": item_code, "disabled": 0})  # type: ignore
-	except frappe.exceptions.DoesNotExistError:
-		frappe.clear_last_message()
-		return None
+def is_product_bundle(item_code: str) -> bool:
+	return bool(frappe.db.exists("Product Bundle", {"new_item_code": item_code, "disabled": 0}))
 
 
 def get_indexed_packed_items_table(doc):
@@ -236,10 +212,8 @@ def get_indexed_packed_items_table(doc):
 	need exactly these rows, e.g. no item row was removed after mapping. Rows made from a
 	Sales Order are matched by that order's packed row instead.
 	"""
-	from collections import defaultdict
-
 	link_field = get_packed_item_link_field(doc)
-	indexed_table = defaultdict(list)  # @dokos
+	indexed_table = {}
 	for packed_item in doc.get("packed_items"):
 		parent_row = None if doc.is_new() else packed_item.parent_detail_docname
 		if doc.is_new() and packed_item.get(link_field):
@@ -382,6 +356,13 @@ def get_stale_row_idx(stale_rows, location=None):
 	if not location:
 		return 0
 	return next((idx for idx, row in enumerate(stale_rows) if is_packed_from(row, location)), 0)
+
+
+def set_incoming_rate_from_bundle(row, bundle):
+	"""Rate of the serial or batch nos picked on submit; validate looked it up before they were picked."""
+	# serial nos valued as one pool carry no rate of their own
+	if not is_serial_no_wise_valuation_disabled(row.item_code):
+		row.db_set("incoming_rate", flt(bundle.avg_rate, row.precision("incoming_rate")))
 
 
 def get_location_filters(row) -> dict:

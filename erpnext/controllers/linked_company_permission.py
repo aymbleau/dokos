@@ -39,9 +39,9 @@ COMPANY_LINKS = {
 	"Packing Slip": (CompanyLink("delivery_note", "Delivery Note"),),
 	"Process Payment Reconciliation Log": (CompanyLink("process_pr", "Process Payment Reconciliation"),),
 	"Process Period Closing Voucher": (CompanyLink("parent_pcv", "Period Closing Voucher"),),
+	"Process Subscription": (CompanyLink("subscription", "Subscription"),),
 	"Project Update": (CompanyLink("project", "Project"),),
 }
-# @dokos: no "Process Subscription" (Dokos has no such DocType; Subscription runs on its own scheduler)
 
 # Permission types that can save new link values over the stored ones
 WRITE_PTYPES = frozenset({"write", "submit", "cancel"})

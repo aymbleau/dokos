@@ -1462,9 +1462,7 @@ def get_default_bank_cash_account(
 		frappe.has_permission("Company", ptype="select", doc=company, throw=True)
 
 	if mode_of_payment:
-		# @dokos: same ignore_permissions exemption as the Company check above (payments#29)
-		if not frappe.flags.ignore_permissions:
-			frappe.has_permission("Mode of Payment", "select", mode_of_payment, throw=True)
+		frappe.has_permission("Mode of Payment", "select", mode_of_payment, throw=True)
 		account = get_mode_of_payment_account(mode_of_payment, company).get("account")
 
 	if not account:
@@ -1877,15 +1875,15 @@ def get_account_details_and_party_type(
 @frappe.whitelist()
 # @dokos: preserve whitelist argument validation on hotfix ports.
 def get_exchange_rate(
-	posting_date: str | date_type,
+	posting_date,
 	account: str | None = None,
-	account_currency: str | None = None,
-	company: str | None = None,
-	reference_type: str | None = None,
-	reference_name: str | None = None,
-	debit: float | str | None = None,
-	credit: float | str | None = None,
-	exchange_rate: str | float | None = None,
+	account_currency=None,
+	company=None,
+	reference_type=None,
+	reference_name=None,
+	debit=None,
+	credit=None,
+	exchange_rate=None,
 ):
 	# Ensure exchange_rate is always numeric to avoid calculation errors
 	if isinstance(exchange_rate, str):

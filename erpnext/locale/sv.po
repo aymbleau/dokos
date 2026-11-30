@@ -38800,6 +38800,29 @@ msgstr "Inte köpt från denna leverantör ännu"
 msgid "Not due"
 msgstr "Ej förfallen"
 
+#: erpnext/public/js/party_overview.js:446
+msgid "Not available"
+msgstr "Ej tillgängligt"
+
+#: erpnext/public/js/customer_overview.js:96
+#: erpnext/public/js/supplier_overview.js:98
+msgid "Not available with your permissions"
+msgstr "Ej tillgänglig med dina behörigheter"
+
+#: islands/src/project_costing/components/BillingCard.vue:144
+msgid "Not billed yet"
+msgstr "Inte fakturerad än"
+
+#: erpnext/selling/doctype/party_specific_item/party_specific_item.py:270
+msgid "Not bought from this supplier yet"
+msgstr "Inte köpt från denna leverantör ännu"
+
+#: erpnext/buying/doctype/supplier/supplier_overview.py:466
+#: erpnext/public/js/customer_overview.js:192
+#: erpnext/selling/doctype/customer/customer_overview.py:239
+msgid "Not due"
+msgstr "Ej förfallen"
+
 #: erpnext/templates/form_grid/stock_entry_grid.html:26
 msgid "Not in Stock"
 msgstr "Ej på Lager "

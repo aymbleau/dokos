@@ -6,7 +6,7 @@ from frappe.utils import add_days, today
 
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.stock.doctype.item.test_item import make_item
-from erpnext.stock.get_item_details import _get_item_tax_template, get_item_tax_map, get_item_tax_template
+from erpnext.stock.get_item_details import get_item_tax_map, get_item_tax_template
 from erpnext.tests.permission_test_utils import (
 	as_user,
 	assert_refused,
@@ -339,10 +339,8 @@ class TestItemTaxTemplate(ERPNextTestSuite):
 	def test_item_tax_map_needs_template_permission(self):
 		template = self.make_tax_template(18)
 		kwargs = {"doc": {"company": COMPANY}, "tax_template": template, "as_json": False}
-		expected = get_item_tax_map(**kwargs)
-		self.assertEqual(len(expected), 1)
-		self.assertEqual(expected[0]["account"], TAX_ACCOUNT)
-		self.assertEqual(expected[0]["rate"], 18)
+		expected = {TAX_ACCOUNT: 18}
+		self.assertEqual(get_item_tax_map(**kwargs), expected)
 
 		sales_user = make_fenced_user("_test_itt_sales@example.com", ["Sales User"])
 		other_company_user = make_company_fenced_user(

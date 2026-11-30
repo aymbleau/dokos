@@ -124,9 +124,7 @@ class TestModeofPayment(ERPNextTestSuite):
 			with self.assertRaises(frappe.PermissionError):
 				get_bank_cash_account(mop.name, COMPANY)
 
-		# @dokos: Auditor reads Mode of Payment on dokos (7690c01b333), and read implies select:
-		# use Desk User, which only selects Company, for the Journal Entry path
-		with self.set_user(self.make_user("mop-je-desk-user@example.com", "Desk User")):
+		with self.set_user(self.make_user("mop-auditor@example.com", "Auditor")):
 			with self.assertRaises(frappe.PermissionError):
 				get_default_bank_cash_account(COMPANY, "Cash", mode_of_payment=mop.name)
 

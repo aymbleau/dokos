@@ -3647,6 +3647,9 @@ def make_stock_entry(
 	stock_entry.is_additional_transfer_entry = is_additional_transfer_entry
 	stock_entry.get_items()
 
+	if purpose != "Disassemble":
+		stock_entry.set_serial_no_batch_for_finished_good()
+
 	return stock_entry.as_dict()
 
 
@@ -3700,7 +3703,7 @@ def get_disassembly_available_qty(stock_entry_name: str, current_se_name: str | 
 
 # @dokos: keep `company: str`, Dodock rejects untyped whitelisted methods (require_type_annotated_api_methods)
 @frappe.whitelist()
-def get_default_warehouse(company: str):
+def get_default_warehouse(company):
 	require_permission("Company", company, "select")
 	wip, fg, scrap = frappe.get_cached_value(
 		"Company", company, ["default_wip_warehouse", "default_fg_warehouse", "default_scrap_warehouse"]

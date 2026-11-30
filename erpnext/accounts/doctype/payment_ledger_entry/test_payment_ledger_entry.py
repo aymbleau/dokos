@@ -630,7 +630,6 @@ class TestPaymentLedgerEntry(ERPNextTestSuite):
 			)
 		)
 
-	@unittest.skip("Not implemented in Dokos")  # @dokos: immutable ledger is disabled
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1})
 	def test_immutable_ledger_reversal_ignores_request_posting_date(self):
 		si = self.create_sales_invoice(posting_date=add_days(nowdate(), -5))

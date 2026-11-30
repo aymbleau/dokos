@@ -15,6 +15,8 @@ from erpnext.stock.get_item_details import get_price_list_rate_for
 
 BLANKET_RATE_DOCTYPES = ("Sales Order", "Quotation", "Purchase Order")
 
+BLANKET_RATE_DOCTYPES = ("Sales Order", "Quotation", "Purchase Order")
+
 _ORDER_TYPE_CONFIG = {
 	"Selling": {
 		"exchange_rate_type": "for_selling",

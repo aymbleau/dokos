@@ -2642,6 +2642,545 @@ class TestSubcontractingOrder(ERPNextTestSuite):
 		)
 
 	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_closing_keeps_reservations_of_transferred_material(self):
+		sco = get_subcontracting_order(do_not_submit=1)
+		sco.reserve_stock = 1
+		rm_items = get_rm_items(sco.supplied_items)
+		itemwise_details = make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		make_stock_transfer_entry(
+			sco_no=sco.name, rm_items=rm_items[:1], itemwise_details=copy.deepcopy(itemwise_details)
+		)
+
+		update_subcontracting_order_status(sco.name, "Closed")
+
+		reservations = frappe.get_all(
+			"Stock Reservation Entry",
+			filters={"voucher_type": sco.doctype, "voucher_no": sco.name},
+			fields=["transferred_qty", "docstatus"],
+		)
+		self.assertTrue([row for row in reservations if row.transferred_qty])
+		for row in reservations:
+			self.assertEqual(row.docstatus, 1 if row.transferred_qty else 2)
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_used_reservation_is_kept_on_unreserve_and_close(self):
+		sco = get_subcontracting_order(do_not_submit=1)
+		sco.reserve_stock = 1
+		rm_items = get_rm_items(sco.supplied_items)
+		itemwise_details = make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		make_stock_transfer_entry(
+			sco_no=sco.name, rm_items=rm_items, itemwise_details=copy.deepcopy(itemwise_details)
+		)
+		receipt = make_subcontracting_receipt(sco.name)
+		receipt.items[0].qty = 5
+		receipt.submit()
+
+		consumed = frappe.get_all(
+			"Stock Reservation Entry",
+			filters={"voucher_no": sco.name, "docstatus": 1, "consumed_qty": (">", 0)},
+			pluck="name",
+		)
+		self.assertTrue(consumed)
+		sre = frappe.get_doc("Stock Reservation Entry", consumed[0])
+		self.assertRaisesRegex(frappe.ValidationError, "Close the Subcontracting Order", sre.cancel)
+
+		update_subcontracting_order_status(sco.name, "Closed")
+		sre = frappe.get_doc("Stock Reservation Entry", consumed[0])
+		self.assertEqual(sre.docstatus, 1)
+		self.assertRaisesRegex(frappe.ValidationError, "is already used by", sre.cancel)
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_closing_releases_unused_balance_of_partly_transferred_reservation(self):
+		sco = get_subcontracting_order(do_not_submit=1)
+		sco.reserve_stock = 1
+		rm_items = get_rm_items(sco.supplied_items)
+		itemwise_details = make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		half_transfer = copy.deepcopy(rm_items[:1])
+		half_transfer[0]["qty"] /= 2
+		make_stock_transfer_entry(
+			sco_no=sco.name, rm_items=half_transfer, itemwise_details=copy.deepcopy(itemwise_details)
+		)
+
+		update_subcontracting_order_status(sco.name, "Closed")
+
+		reservation = frappe.get_all(
+			"Stock Reservation Entry",
+			filters={"voucher_type": sco.doctype, "voucher_no": sco.name, "docstatus": 1},
+			fields=["reserved_qty", "transferred_qty", "status"],
+		)
+		self.assertEqual(len(reservation), 1)
+		self.assertEqual(reservation[0].transferred_qty, half_transfer[0]["qty"])
+		self.assertEqual(reservation[0].reserved_qty, reservation[0].transferred_qty)
+		self.assertEqual(reservation[0].status, "Closed")
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_closing_releases_unused_batches_of_partly_transferred_reservation(self):
+		service_items = [
+			{
+				"warehouse": "_Test Warehouse - _TC",
+				"item_code": "Subcontracted Service Item 4",
+				"qty": 4,
+				"rate": 100,
+				"fg_item": "Subcontracted Item SA4",
+				"fg_item_qty": 4,
+			}
+		]
+		sco = get_subcontracting_order(service_items=service_items, do_not_submit=1)
+		sco.reserve_stock = 1
+		rm_items = get_rm_items(sco.supplied_items)
+		itemwise_details = make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		half_transfer = copy.deepcopy(rm_items)
+		for item in half_transfer:
+			item["qty"] /= 2
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=half_transfer, itemwise_details=itemwise_details)
+
+		update_subcontracting_order_status(sco.name, "Closed")
+
+		reservations = frappe.get_all(
+			"Stock Reservation Entry",
+			filters={
+				"voucher_type": sco.doctype,
+				"voucher_no": sco.name,
+				"docstatus": 1,
+				"reservation_based_on": "Serial and Batch",
+			},
+			pluck="name",
+		)
+		self.assertTrue(reservations)
+		for name in reservations:
+			for entry in frappe.get_doc("Stock Reservation Entry", name).sb_entries:
+				self.assertEqual(entry.qty, entry.delivered_qty)
+
+		update_subcontracting_order_status(sco.name)
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=half_transfer, itemwise_details=itemwise_details)
+		for name in reservations:
+			reservation = frappe.get_doc("Stock Reservation Entry", name)
+			self.assertLessEqual(reservation.transferred_qty, reservation.reserved_qty)
+
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings", {"enable_stock_reservation": 1, "allow_partial_reservation": 1}
+	)
+	def test_transfer_keeps_the_supplier_warehouse_reservation_of_an_earlier_transfer(self):
+		sco = make_reserving_order_with_new_items("Split Reserve")
+		rm_items = get_rm_items(sco.supplied_items)
+		rm_items[0]["qty"] = 2
+		make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		make_stock_in_entry(rm_items=rm_items)
+
+		first_transfer = make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
+
+		reservation = frappe.get_value(
+			"Stock Reservation Entry",
+			{"voucher_no": sco.name, "docstatus": 1, "from_voucher_no": first_transfer.name},
+			["reserved_qty", "transferred_qty", "status"],
+			as_dict=True,
+		)
+		self.assertEqual(reservation.reserved_qty, 2)
+		self.assertEqual(reservation.transferred_qty, 0)
+		self.assertEqual(reservation.status, "Reserved")
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_transfer_from_another_warehouse_uses_the_order_reservation(self):
+		sco = make_reserving_order_with_new_items("Other Source")
+		rm_items = get_rm_items(sco.supplied_items)
+		make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		rm_items[0]["warehouse"] = "_Test Warehouse 2 - _TC"
+		make_stock_in_entry(rm_items=rm_items)
+
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
+
+		reservation = frappe.get_value(
+			"Stock Reservation Entry",
+			{"voucher_no": sco.name, "docstatus": 1, "warehouse": "_Test Warehouse - _TC"},
+			["transferred_qty", "status"],
+			as_dict=True,
+		)
+		self.assertEqual(reservation.transferred_qty, 4)
+		self.assertEqual(reservation.status, "Closed")
+
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings",
+		{"enable_stock_reservation": 1, "auto_reserve_serial_and_batch": 1, "allow_partial_reservation": 1},
+	)
+	def test_transfer_cancel_reopens_the_reservations_of_the_remaining_transfers(self):
+		sco = make_reserving_order_with_new_items(
+			"Batch Cancel",
+			qty=10,
+			rm_properties={"has_batch_no": 1, "create_new_batch": 1, "batch_number_series": "SCOBC-.####"},
+		)
+		row = sco.supplied_items[0]
+		rm_items = get_rm_items(sco.supplied_items)
+		rm_items[0]["qty"] = 6
+		batch_no = next(iter(make_stock_in_entry(rm_items=rm_items)[row.rm_item_code].batch_no))
+		sco.submit()
+		make_stock_entry(
+			item_code=row.rm_item_code, qty=4, to_warehouse=row.reserve_warehouse, batch_no=batch_no, rate=100
+		)
+		sco.reserve_raw_materials(
+			items=[{"name": row.name, "qty_to_reserve": 4, "warehouse": row.reserve_warehouse}]
+		)
+
+		itemwise_details = {
+			row.rm_item_code: frappe._dict(
+				{"qty": 10, "serial_no": [], "batch_no": defaultdict(float, {batch_no: 10})}
+			)
+		}
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details=itemwise_details)
+		rm_items[0]["qty"] = 4
+		make_stock_transfer_entry(
+			sco_no=sco.name, rm_items=rm_items, itemwise_details=itemwise_details
+		).cancel()
+
+		reservations = frappe.get_all(
+			"Stock Reservation Entry",
+			filters={"voucher_no": sco.name, "docstatus": 1, "warehouse": row.reserve_warehouse},
+			fields=["reserved_qty", "transferred_qty"],
+			order_by="creation",
+			as_list=True,
+		)
+		self.assertEqual([tuple(reservation) for reservation in reservations], [(6, 6), (4, 0)])
+
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings", {"enable_stock_reservation": 1, "auto_reserve_serial_and_batch": 1}
+	)
+	def test_receipt_cancel_reopens_only_its_own_consumption(self):
+		self.assertEqual(cancel_one_of_two_receipts(-1), [(6, 6), (4, 0)])
+
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings", {"enable_stock_reservation": 1, "auto_reserve_serial_and_batch": 1}
+	)
+	def test_first_receipt_cancel_reopens_only_its_own_consumption(self):
+		self.assertEqual(cancel_one_of_two_receipts(0), [(6, 0), (4, 4)])
+
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings", {"enable_stock_reservation": 1, "auto_reserve_serial_and_batch": 1}
+	)
+	def test_receipt_cancel_replays_an_earlier_cancelled_receipt(self):
+		sco = make_order_with_two_batch_transfers()
+		first = make_receipt_of_qty(sco, 6)
+		second = make_receipt_of_qty(sco, 4)
+		first.cancel()
+		make_receipt_of_qty(sco, 6)
+		second.cancel()
+
+		self.assertEqual(get_supplier_warehouse_consumption(sco), [(6, 6), (4, 0)])
+
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings", {"enable_stock_reservation": 1, "auto_reserve_serial_and_batch": 1}
+	)
+	def test_transfer_takes_every_batch_the_order_reserved(self):
+		sco = make_reserving_order_with_new_items(
+			"Reserved Batches",
+			rm_properties={"has_batch_no": 1, "create_new_batch": 1, "batch_number_series": "SCORB-.####"},
+		)
+		row = sco.supplied_items[0]
+		# the order reserves 2 + 2, so the second batch has only 1 free
+		for qty, rate in ((2, 100), (3, 120)):
+			make_stock_entry(
+				item_code=row.rm_item_code, qty=qty, to_warehouse=row.reserve_warehouse, rate=rate
+			)
+		sco.submit()
+
+		transfer = make_stock_transfer_entry(
+			sco_no=sco.name, rm_items=get_rm_items(sco.supplied_items), itemwise_details={}
+		)
+
+		reservation = frappe.get_doc(
+			"Stock Reservation Entry",
+			{"voucher_no": sco.name, "docstatus": 1, "warehouse": row.reserve_warehouse},
+		)
+		picked = frappe.get_all(
+			"Serial and Batch Bundle",
+			filters={"voucher_no": transfer.name, "docstatus": 1},
+			fields=["entries.batch_no", "entries.qty"],
+		)
+		self.assertEqual(
+			{entry.batch_no: abs(entry.qty) for entry in picked},
+			{entry.batch_no: entry.qty for entry in reservation.sb_entries},
+		)
+		self.assertEqual(reservation.status, "Closed")
+
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings", {"enable_stock_reservation": 1, "auto_reserve_serial_and_batch": 0}
+	)
+	def test_transfer_uses_batched_raw_material_reservation_made_without_auto_reserve(self):
+		service_item = make_item("Subcontracted Service Item Batch Reserve", {"is_stock_item": 0}).name
+		fg_item = make_item(
+			"Subcontracted FG Item Batch Reserve", {"is_stock_item": 1, "is_sub_contracted_item": 1}
+		).name
+		rm_item = make_item(
+			"Subcontracted Batch RM Item Reserve",
+			{
+				"is_stock_item": 1,
+				"has_batch_no": 1,
+				"create_new_batch": 1,
+				"batch_number_series": "BATCH-RMRS-.####",
+			},
+		).name
+		make_bom(item=fg_item, raw_materials=[rm_item], rate=100, currency="INR")
+
+		service_items = [
+			{
+				"warehouse": "_Test Warehouse - _TC",
+				"item_code": service_item,
+				"qty": 2,
+				"rate": 100,
+				"fg_item": fg_item,
+				"fg_item_qty": 2,
+			}
+		]
+		sco = get_subcontracting_order(service_items=service_items, do_not_submit=1)
+		sco.reserve_stock = 1
+		rm_items = get_rm_items(sco.supplied_items)
+		itemwise_details = make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details=itemwise_details)
+
+		reservation = frappe.get_value(
+			"Stock Reservation Entry",
+			{"voucher_no": sco.name, "docstatus": 1, "warehouse": sco.supplied_items[0].reserve_warehouse},
+			["reserved_qty", "transferred_qty"],
+			as_dict=True,
+		)
+		self.assertEqual(reservation.reserved_qty, 2)
+		self.assertEqual(reservation.transferred_qty, 2)
+
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings", {"enable_stock_reservation": 1, "allow_partial_reservation": 1}
+	)
+	def test_transfer_cancel_keeps_earlier_unreserved_qty_off_a_later_reservation(self):
+		sco, row, _first, second = make_transfers_around_a_later_reservation("Later Reservation")
+		second.cancel()
+
+		self.assertEqual(get_reserved_and_transferred_qty(sco, row.reserve_warehouse), [(6, 6), (2, 0)])
+
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings", {"enable_stock_reservation": 1, "allow_partial_reservation": 1}
+	)
+	def test_transfer_cancel_times_a_transfer_by_its_first_ledger_entry(self):
+		sco, row, first, second = make_transfers_around_a_later_reservation("Recreated Ledger")
+		frappe.get_doc(
+			{
+				"doctype": "Repost Item Valuation",
+				"based_on": "Transaction",
+				"voucher_type": first.doctype,
+				"voucher_no": first.name,
+				"posting_date": first.posting_date,
+				"posting_time": first.posting_time,
+				"company": first.company,
+				"recreate_stock_ledgers": 1,
+			}
+		).submit()
+		second.cancel()
+
+		self.assertEqual(get_reserved_and_transferred_qty(sco, row.reserve_warehouse), [(6, 6), (2, 0)])
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_return_of_components_reserves_the_returned_qty_again(self):
+		sco = make_reserving_order_with_new_items("Return Reserved", qty=10)
+		row = sco.supplied_items[0]
+		rm_items = get_rm_items(sco.supplied_items)
+		make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
+		warehouses = [row.reserve_warehouse, sco.supplier_warehouse]
+
+		return_entry = make_return_of_components(sco, qty=4)
+		self.assertEqual(get_reserved_stock(row.rm_item_code, warehouses), [4, 6])
+
+		return_entry.cancel()
+		self.assertEqual(get_reserved_stock(row.rm_item_code, warehouses), [0, 10])
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	@ERPNextTestSuite.change_settings("Buying Settings", {"over_transfer_allowance": 50})
+	def test_return_of_components_releases_the_qty_the_order_does_not_need(self):
+		sco = make_reserving_order_with_new_items("Return Surplus", qty=10)
+		row = sco.supplied_items[0]
+		rm_items = get_rm_items(sco.supplied_items)
+		rm_items[0]["qty"] = 12
+		make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
+
+		make_return_of_components(sco, qty=4)
+
+		self.assertEqual(
+			get_reserved_stock(row.rm_item_code, [row.reserve_warehouse, sco.supplier_warehouse]), [2, 8]
+		)
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_return_of_components_reserves_each_warehouse_it_returns_to(self):
+		sco = make_reserving_order_with_new_items("Return Split", qty=10)
+		row = sco.supplied_items[0]
+		rm_items = get_rm_items(sco.supplied_items)
+		make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
+
+		return_entry = make_return_of_components(sco, qty=2, do_not_submit=True)
+		return_entry.append("items", frappe.copy_doc(return_entry.items[0]))
+		return_entry.items[1].t_warehouse = "_Test Warehouse 2 - _TC"
+		return_entry.submit()
+
+		self.assertEqual(
+			get_reserved_stock(row.rm_item_code, [row.reserve_warehouse, "_Test Warehouse 2 - _TC"]), [2, 2]
+		)
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_transfer_cancels_only_after_the_return_of_its_stock(self):
+		sco = make_reserving_order_with_new_items("Return Before Cancel", qty=10)
+		rm_items = get_rm_items(sco.supplied_items)
+		make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		transfer = make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
+		return_entry = make_return_of_components(sco, qty=4)
+
+		self.assertRaisesRegex(frappe.ValidationError, "later entry", transfer.cancel)
+
+		return_entry.cancel()
+		frappe.get_doc("Stock Entry", transfer.name).cancel()
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_return_cancels_only_after_the_resend_of_its_stock(self):
+		sco = make_reserving_order_with_new_items("Resend Before Cancel", qty=10)
+		rm_items = get_rm_items(sco.supplied_items)
+		make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
+		return_entry = make_return_of_components(sco, qty=4)
+		rm_items[0]["qty"] = 4
+		resend = make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
+
+		self.assertRaisesRegex(frappe.ValidationError, "later entry", return_entry.cancel)
+
+		resend.cancel()
+		frappe.get_doc("Stock Entry", return_entry.name).cancel()
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_receipt_cancel_gives_back_only_its_own_batch_consumption(self):
+		sco = make_reserving_order_with_new_items(
+			"Return Batch",
+			qty=10,
+			rm_properties={"has_batch_no": 1, "create_new_batch": 1, "batch_number_series": "SCORB-.####"},
+		)
+		row = sco.supplied_items[0]
+		rm_items = get_rm_items(sco.supplied_items)
+		batch_no = next(iter(make_stock_in_entry(rm_items=rm_items)[row.rm_item_code].batch_no))
+		sco.submit()
+		itemwise_details = {
+			row.rm_item_code: frappe._dict(
+				{"qty": 10, "serial_no": [], "batch_no": defaultdict(float, {batch_no: 10})}
+			)
+		}
+		rm_items[0]["qty"] = 5
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details=itemwise_details)
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details=itemwise_details)
+		make_return_of_components(sco, qty=5)
+		scr = make_subcontracting_receipt(sco.name)
+		scr.items[0].qty = 5
+		scr.save()
+		scr.submit()
+
+		scr.cancel()
+
+		reservations = frappe.get_all(
+			"Stock Reservation Entry",
+			filters={"voucher_no": sco.name, "docstatus": 1, "warehouse": sco.supplier_warehouse},
+			fields=["transferred_qty", "consumed_qty"],
+			order_by="creation",
+			as_list=True,
+		)
+		self.assertEqual([tuple(reservation) for reservation in reservations], [(5, 0), (0, 0)])
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	@ERPNextTestSuite.change_settings("Buying Settings", {"over_transfer_allowance": 50})
+	def test_first_receipt_cancel_keeps_the_later_returns_and_receipts(self):
+		sco = make_reserving_order_with_new_items(
+			"Return Resend",
+			qty=10,
+			rm_properties={"has_batch_no": 1, "create_new_batch": 1, "batch_number_series": "SCORR-.####"},
+		)
+		row = sco.supplied_items[0]
+		rm_items = get_rm_items(sco.supplied_items)
+		batches = []
+		for qty in (10, 5, 5):
+			rm_items[0]["qty"] = qty
+			batches.append(next(iter(make_stock_in_entry(rm_items=rm_items)[row.rm_item_code].batch_no)))
+		a, b, c = batches
+		sco.submit()
+
+		def send(*batch_nos):
+			itemwise_details = {
+				row.rm_item_code: frappe._dict(
+					{"qty": 10, "serial_no": [], "batch_no": defaultdict(float, dict.fromkeys(batch_nos, 5))}
+				)
+			}
+			rows = [{**rm_items[0], "qty": 5} for _batch_no in batch_nos]
+			make_stock_transfer_entry(sco_no=sco.name, rm_items=rows, itemwise_details=itemwise_details)
+
+		def receive(batch_no):
+			receipt = make_subcontracting_receipt(sco.name)
+			receipt.items[0].qty = 5
+			receipt.save()
+			receipt.supplied_items[0].batch_no = batch_no
+			receipt.save()
+			return receipt.submit()
+
+		send(a, b)
+		first_receipt = receive(a)
+		make_return_of_components(sco, qty=5)
+		send(a, c)
+		second_receipt = receive(c)
+		make_return_of_components(sco, qty=5)
+
+		first_receipt.cancel()
+
+		self.assertEqual(
+			get_supplier_warehouse_reservations(sco),
+			[(5, 0, {a: 0, b: 5}), (5, 5, {a: 5, c: 5})],
+		)
+
+		second_receipt.cancel()
+
+		self.assertEqual([reservation[1] for reservation in get_supplier_warehouse_reservations(sco)], [0, 0])
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_cancel_replay_skips_returns_from_before_the_upgrade(self):
+		sco = make_reserving_order_with_new_items("Return Before Upgrade", qty=10)
+		row = sco.supplied_items[0]
+		rm_items = get_rm_items(sco.supplied_items)
+		make_stock_in_entry(rm_items=rm_items)
+		sco.submit()
+		rm_items[0]["qty"] = 5
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
+		# unreserved stock at the supplier let a return submit before the upgrade
+		make_stock_entry(item_code=row.rm_item_code, target=sco.supplier_warehouse, qty=4, basic_rate=100)
+		with patch.object(
+			StockEntry, "is_reserved_components_return", new_callable=PropertyMock, return_value=False
+		):
+			legacy_return = make_return_of_components(sco, qty=4)
+		set_reserved_components_return_cutoff()
+		receipt = make_subcontracting_receipt(sco.name)
+		receipt.items[0].qty = 5
+		receipt.save()
+		receipt.submit()
+
+		legacy_return.cancel()
+
+		self.assertEqual(
+			[reservation[:2] for reservation in get_supplier_warehouse_reservations(sco)], [(0, 5), (0, 0)]
+		)
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
 	def test_reservation_counts_supplied_qty(self):
 		service_items = [
 			{

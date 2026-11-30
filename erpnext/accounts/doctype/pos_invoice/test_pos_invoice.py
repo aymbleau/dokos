@@ -1215,8 +1215,7 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 
 		self.assertTrue(query(self.pos_profile.name))
 		assert_refused(self, query, {"warehouse": ["like", "%"]})
-		with as_user(make_fenced_user("pos-items@example.com", ["Stock User"])):
-			# @dokos: Sales User holds select on POS Profile (fork DocPerm), so use a role with none
+		with as_user(make_fenced_user("pos-items@example.com", ["Sales User"])):
 			assert_refused(self, query, self.pos_profile.name)
 			assert_refused(self, query, "_Test Missing POS Profile")
 

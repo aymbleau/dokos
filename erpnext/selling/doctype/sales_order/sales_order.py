@@ -746,7 +746,6 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		# hold and reopen leave the inward orders as they are: a user may have closed them on purpose
 		if status == "Closed":
 			self.close_inward_orders()
-		update_sales_order_collection([self.name])  # @dokos: a closed order owes only what was billed
 		self.notify_update()
 		clear_doctype_notifications(self)
 		self.update_blanket_order()
@@ -1897,12 +1896,6 @@ def make_sales_invoice(
 		)
 
 	def set_missing_values(source, target):
-		# @dokos: the mapper privileges the target, but client-provided rows are untrusted.
-		if isinstance(target_doc, (str, dict)):
-			client_target = json.loads(target_doc) if isinstance(target_doc, str) else target_doc
-			for row in client_target.get("items", []):
-				if row.get("item_code"):
-					frappe.get_cached_doc("Item", row["item_code"]).check_permission()
 		target.flags.ignore_permissions = ignore_permissions
 		target.run_method("set_missing_values")
 		target.run_method("set_po_nos")
@@ -2171,29 +2164,37 @@ def get_events(start: str, end: str, filters: str | dict | None = None):
 	:param end: End date-time.
 	:param filters: Filters (JSON).
 	"""
+	from frappe.desk.calendar import get_event_conditions
+	from frappe.desk.reportview import get_match_cond
+
 	if frappe.only_has_select_perm("Sales Order"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
-	SalesOrder = frappe.qb.DocType("Sales Order")
-	SalesOrderItem = frappe.qb.DocType("Sales Order Item")
+	conditions = get_event_conditions("Sales Order", filters)
+	match_conditions = get_match_cond("Sales Order")
 
-	query = (
-		frappe.get_query("Sales Order", filters=filters, ignore_permissions=False)
-		.join(SalesOrderItem)
-		.on(SalesOrder.name == SalesOrderItem.parent)
-		.select(
-			SalesOrder.name,
-			SalesOrder.customer_name,
-			SalesOrder.status,
-			SalesOrder.delivery_status,
-			SalesOrder.billing_status,
-			SalesOrderItem.delivery_date,
-		)
-		.distinct()
-		.where(SalesOrder.skip_delivery_note == 0)
-		.where(SalesOrder.docstatus < 2)
-		.where(SalesOrderItem.delivery_date.between(start, end))
-		.where(SalesOrderItem.delivery_date.isnotnull())
+	data = frappe.db.sql(
+		f"""
+		select
+			distinct `tabSales Order`.name, `tabSales Order`.customer_name, `tabSales Order`.status,
+			`tabSales Order`.delivery_status, `tabSales Order`.billing_status,
+			`tabSales Order Item`.delivery_date
+		from
+			`tabSales Order`, `tabSales Order Item`
+		where `tabSales Order`.name = `tabSales Order Item`.parent
+			and `tabSales Order`.skip_delivery_note = 0
+			and (ifnull(`tabSales Order Item`.delivery_date, '0000-00-00')!= '0000-00-00') \
+			and (`tabSales Order Item`.delivery_date between %(start)s and %(end)s)
+			and `tabSales Order`.docstatus < 2
+			{conditions}
+			{match_conditions}
+		""",
+		{"start": start, "end": end},
+		as_dict=True,
+		update={
+			"allDay": 0,
+			"convertToUserTz": 0,
+		},
 	)
 
 	data = query.run(as_dict=True)
@@ -2292,9 +2293,7 @@ def make_purchase_order(
 	def filter_items(item, supplier):
 		if (
 			qty_to_order[item.name] > 0
-			and not is_product_bundle(
-				item.item_code, product_bundle_name=item.get("product_bundle_name")
-			)  # @dokos
+			and not is_product_bundle(item.item_code)
 			and item.name in items_to_map
 			and items_to_map[item.name] == supplier
 		):

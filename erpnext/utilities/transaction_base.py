@@ -21,11 +21,10 @@ from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import g
 from erpnext.accounts.doctype.pricing_rule.pricing_rule import validate_pricing_context
 from erpnext.controllers.status_updater import StatusUpdater
 from erpnext.setup.doctype.uom.uom import validate_uoms_are_enabled
-from erpnext.stock.get_item_details import (  # @dokos: validate_item_exists, used by the item selection
+from erpnext.stock.get_item_details import (
 	NOT_APPLICABLE_TAX,
 	_get_item_details,
 	has_source_doc_permission,
-	validate_item_exists,
 )
 from erpnext.stock.utils import _get_incoming_rate
 
