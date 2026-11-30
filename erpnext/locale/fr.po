@@ -13267,6 +13267,11 @@ msgstr "Erreur de création d'une transaction bancaire"
 msgid "Bank transactions creation in progress. Please wait..."
 msgstr "Création des transactions bancaire en cours. Veuillez patienter..."
 
+#: erpnext/setup/doctype/email_digest/digest_email.py:359
+#, python-brace-format
+msgid "Bank transactions to reconcile: {0} (net {1}). The bank may show another balance."
+msgstr "Transactions bancaires à rapprocher : {0} (net {1}). Le solde affiché par la banque peut être différent."
+
 #. Label of the bank_cash_account (Link) field in DocType 'Process Payment
 #. Reconciliation'
 #: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json:119
@@ -107665,6 +107670,10 @@ msgstr "{0} échus · {1} au total"
 
 msgid "Open the payables"
 msgstr "Ouvrir les comptes fournisseurs"
+
+#: erpnext/setup/doctype/email_digest/templates/digest_flow_email.html:185
+msgid "Open bank reconciliation"
+msgstr "Ouvrir le rapprochement bancaire"
 
 #, python-brace-format
 msgid "Bank accounts at zero: {0}"

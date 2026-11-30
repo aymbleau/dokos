@@ -14,7 +14,7 @@ near-black text on every other link (`.email-body a:not(.btn)`), so each one set
 {%- macro link(url, label, style="") -%}
 <a class="btn" href="{{ url | e }}" style="display:inline;margin:0;padding:0;border:0;border-radius:0;background-color:transparent;font-family:{{ font }};font-size:14px;line-height:20px;font-weight:500;color:#171717;text-decoration:none;{{ style }}">{{ label | e }}</a>
 {%- endmacro -%}
-{%- macro incomplete(text) -%}
+{%- macro notice(text) -%}
 {%- if text %}<div style="margin-top:12px;padding:10px 12px;border-radius:8px;{{ tones.amber }}font-family:{{ font }};font-size:13px;line-height:20px;">{{ text | e }}</div>{% endif -%}
 {%- endmacro -%}
 {%- macro strong(text) -%}
@@ -130,7 +130,7 @@ near-black text on every other link (`.email-body a:not(.btn)`), so each one set
 			{%- if receivables.not_due %}
 			<div style="margin:10px 0 0;font-family:{{ font }};font-size:12px;line-height:18px;color:#525252;">{{ _("{0} not due yet.").format(receivables.not_due | e) }}</div>
 			{%- endif %}
-			{{ incomplete(receivables.incomplete) }}
+			{{ notice(receivables.incomplete) }}
 			{%- if receivables.report_url %}{{ button(receivables.report_url, _("Open the receivables")) }}{% endif %}
 		</td></tr>
 		{%- endif %}
@@ -152,7 +152,7 @@ near-black text on every other link (`.email-body a:not(.btn)`), so each one set
 			{%- else %}
 			{{ section_header(_("To pay"), "") }}
 			{%- endif %}
-			{{ incomplete(payables.incomplete) }}
+			{{ notice(payables.incomplete) }}
 			{%- if payables.report_url %}{{ button(payables.report_url, _("Open the payables")) }}{% endif %}
 		</td></tr>
 		{%- endif %}
@@ -179,6 +179,10 @@ near-black text on every other link (`.email-body a:not(.btn)`), so each one set
 			</table>
 			{%- if bank.empty %}
 			<div style="margin:10px 0 0;font-family:{{ font }};font-size:12px;line-height:18px;color:#525252;">{{ _("Bank accounts at zero: {0}").format(bank.empty) }}</div>
+			{%- endif %}
+			{%- if bank.unreconciled %}
+			{{ notice(bank.unreconciled) }}
+			{{ button(site_url ~ "/app/bank-reconciliation", _("Open bank reconciliation")) }}
 			{%- endif %}
 		</td></tr>
 		{%- endif %}
