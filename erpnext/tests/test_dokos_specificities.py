@@ -15629,7 +15629,7 @@ class TestDokosPort62519(ERPNextTestSuite):
 		# customers never have: they pay through the Shopping Cart flow (get_portal_payment_args).
 		from erpnext.templates.pages import order
 
-		doc = frappe._dict(doctype="Sales Order", name="SO-GUARD", docstatus=1)
+		doc = frappe.get_doc(doctype="Sales Order", name="SO-GUARD", docstatus=1)
 		with (
 			patch("frappe.get_installed_apps", return_value=["frappe", "erpnext", "payments"]),
 			patch("frappe.has_permission", return_value=False),
