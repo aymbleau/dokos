@@ -2,11 +2,8 @@ from unittest.mock import patch
 
 import frappe
 from bs4 import BeautifulSoup
-<<<<<<< HEAD
-=======
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 from frappe.utils import get_html_for_route
->>>>>>> 75305fc (test: order page hides fields above a Desk user's permlevel)
 
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_invoice
