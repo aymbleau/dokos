@@ -359,6 +359,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 		if (me.frm.doc.company) {
 			frappe.call({
 				method: "erpnext.controllers.taxes_and_totals.get_round_off_applicable_accounts",
+				type: "QUERY",
 				args: {
 					company: me.frm.doc.company,
 					account_list: frappe.flags.round_off_applicable_accounts,
@@ -375,6 +376,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 
 		frappe.call({
 			method: "erpnext.controllers.taxes_and_totals.get_rounding_tax_settings",
+			type: "GET",
 			callback: function (r) {
 				frappe.flags.round_row_wise_tax = r.message;
 			},
@@ -1370,6 +1372,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 		if (this.frm.doc.return_against) {
 			let { message: return_against_mop } = await frappe.call({
 				method: "erpnext.controllers.sales_and_purchase_return.get_payment_data",
+				type: "GET",
 				args: {
 					invoice: this.frm.doc.return_against,
 				},

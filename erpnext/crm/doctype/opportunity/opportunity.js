@@ -276,10 +276,22 @@ frappe.ui.form.on("Opportunity Item", {
 		get_item_details(frm, cdt, cdn);
 	},
 	item_code: function (frm, cdt, cdn) {
-		get_item_details(frm, cdt, cdn);
-	},
-	items_remove: function (frm, cdt, cdn) {
-		frm.trigger("calculate_total");
+		let d = locals[cdt][cdn];
+		if (d.item_code) {
+			return frappe.call({
+				method: "erpnext.crm.doctype.opportunity.opportunity.get_item_details",
+				type: "GET",
+				args: { item_code: d.item_code },
+				callback: function (r) {
+					if (r.message) {
+						$.each(r.message, function (k, v) {
+							frappe.model.set_value(cdt, cdn, k, v);
+						});
+						refresh_field("image_view", d.name, "items");
+					}
+				},
+			});
+		}
 	},
 });
 

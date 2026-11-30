@@ -211,7 +211,8 @@ $.extend(erpnext.utils, {
 				if (!names.length) return;
 				const numbers = await frappe.xcall(
 					"erpnext.stock.doctype.serial_and_batch_bundle.api.get_serial_batch_numbers",
-					{ item_code, doctype, names }
+					{ item_code, doctype, names },
+					"GET"
 				);
 				for (const [name, number] of Object.entries(numbers)) {
 					frappe.utils.add_link_title(doctype, name, number);
@@ -376,6 +377,7 @@ $.extend(erpnext.utils, {
 		if (tc_name) {
 			return frappe.call({
 				method: "erpnext.setup.doctype.terms_and_conditions.terms_and_conditions.get_terms_and_conditions",
+				type: "QUERY",
 				args: {
 					template_name: tc_name,
 					doc: doc,
@@ -435,6 +437,7 @@ $.extend(erpnext.utils, {
 
 		frappe.call({
 			method: "erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions_for_user",
+			type: "GET",
 			callback: function (r) {
 				let accounting_dimensions = r.message[0];
 				accounting_dimensions.forEach((dimension) => {
@@ -473,6 +476,7 @@ $.extend(erpnext.utils, {
 
 		frappe.call({
 			method: "erpnext.stock.doctype.inventory_dimension.inventory_dimension.get_inventory_dimensions",
+			type: "GET",
 			callback: function (r) {
 				if (r.message && r.message.length) {
 					r.message.forEach((dimension) => {
@@ -823,6 +827,7 @@ erpnext.utils.select_alternate_items = function (opts) {
 							if (item_code && warehouse) {
 								frappe.call({
 									method: "erpnext.stock.utils.get_latest_stock_qty",
+									type: "GET",
 									args: {
 										item_code: item_code,
 										warehouse: warehouse,
@@ -857,6 +862,7 @@ erpnext.utils.select_alternate_items = function (opts) {
 							if (item_code && warehouse) {
 								frappe.call({
 									method: "erpnext.stock.utils.get_latest_stock_qty",
+									type: "GET",
 									args: {
 										item_code: item_code,
 										warehouse: warehouse,
@@ -1081,6 +1087,7 @@ erpnext.utils.update_child_items = function (opts) {
 			onchange: function () {
 				frappe.call({
 					method: "erpnext.stock.get_item_details.get_conversion_factor",
+					type: "GET",
 					args: { item_code: this.doc.item_code, uom: this.value },
 					callback: (r) => {
 						if (!r.exc) {
@@ -1482,6 +1489,7 @@ $(document).on("app_ready", function () {
 
 				frappe.call({
 					method: "erpnext.support.doctype.service_level_agreement.service_level_agreement.get_service_level_agreement_filters",
+					type: "GET",
 					args: {
 						doctype: frm.doc.doctype,
 						name: frm.doc.service_level_agreement,
@@ -1516,6 +1524,7 @@ $(document).on("app_ready", function () {
 				) {
 					frappe.call({
 						method: "frappe.client.get",
+						type: "GET",
 						args: {
 							doctype: "Service Level Agreement",
 							name: frm.doc.service_level_agreement,

@@ -105,6 +105,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			if (item.item_code && item.rate) {
 				frappe.call({
 					method: "erpnext.stock.get_item_details.get_item_tax_template",
+					type: "GET",
 					args: {
 						ctx: {
 							item_code: item.item_code,
@@ -393,6 +394,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 	toggle_enable_for_stock_uom(field) {
 		frappe.call({
 			method: "erpnext.stock.doctype.stock_settings.stock_settings.get_enable_stock_uom_editing",
+			type: "GET",
 			callback: (r) => {
 				if (r.message) {
 					var value = r.message[field];
@@ -533,6 +535,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		let frm = this.frm;
 		const { message: schedules } = await frappe.call({
 			method: "erpnext.accounts.doctype.payment_request.payment_request.get_available_payment_schedules",
+			type: "GET",
 			args: {
 				reference_doctype: frm.doctype,
 				reference_name: frm.doc.name,
@@ -739,6 +742,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (taxes_and_charges_field) {
 			return frappe.call({
 				method: "erpnext.controllers.accounts_controller.get_default_taxes_and_charges",
+				type: "GET",
 				args: {
 					master_doctype: taxes_and_charges_field.options,
 					tax_template: me.frm.doc.taxes_and_charges || "",
@@ -1120,6 +1124,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 		frappe.call({
 			method: "erpnext.stock.utils.get_incoming_rate",
+			type: "QUERY",
 			args: {
 				args: item_args,
 			},
@@ -1236,6 +1241,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 		frappe.call({
 			method: "erpnext.accounts.doctype.sales_invoice.mapper.get_received_items",
+			type: "GET",
 			args: {
 				reference_name: this.frm.doc.name,
 				doctype: target_doctype,
@@ -1338,6 +1344,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			if (party_name) {
 				frappe.call({
 					method: "frappe.client.get_value",
+					type: "GET",
 					args: {
 						doctype: party_type,
 						filters: { name: party_name },
@@ -1406,6 +1413,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				) {
 					return frappe.call({
 						method: "erpnext.accounts.party.get_party_account",
+						type: "GET",
 						args: {
 							company: me.frm.doc.company,
 							party_type: party_type,
@@ -1469,6 +1477,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			) {
 				return frappe.call({
 					method: "erpnext.accounts.party.get_due_date",
+					type: "GET",
 					args: {
 						posting_date: me.frm.doc.posting_date,
 						party_type: me.frm.doc.doctype == "Sales Invoice" ? "Customer" : "Supplier",
@@ -1850,6 +1859,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (!transaction_date || !from_currency || !to_currency) return;
 		return frappe.call({
 			method: "erpnext.setup.utils.get_exchange_rate",
+			type: "GET",
 			args: {
 				transaction_date: transaction_date,
 				from_currency: from_currency,
@@ -1910,7 +1920,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (item.item_code && item.uom) {
 			return this.frm.call({
 				method: "erpnext.stock.get_item_details.get_conversion_factor",
-				child: item,
+				type: "GET",
 				args: {
 					item_code: item.item_code,
 					uom: item.uom,
@@ -2066,6 +2076,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (child.service_start_date) {
 			frappe.call({
 				method: "erpnext.stock.get_item_details.calculate_service_end_date",
+				type: "GET",
 				args: { ctx: child },
 				callback: function (r) {
 					frappe.model.set_value(cdt, cdn, "service_end_date", r.message.service_end_date);
@@ -2350,6 +2361,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 			frappe.call({
 				method: "erpnext.stock.get_item_details.get_batch_based_item_price",
+				type: "GET",
 				args: {
 					ctx: params,
 					item_code: row.item_code,
@@ -2427,6 +2439,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			});
 			return this.frm.call({
 				method: "erpnext.accounts.doctype.pricing_rule.pricing_rule.remove_pricing_rules",
+				type: "GET",
 				args: { item_list: item_list },
 				callback: function (r) {
 					if (!r.exc && r.message) {
@@ -2451,6 +2464,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			let me = this;
 			return this.frm.call({
 				method: "erpnext.accounts.doctype.pricing_rule.pricing_rule.remove_pricing_rule_for_item",
+				type: "GET",
 				args: {
 					pricing_rules: item.pricing_rules,
 					item_details: {
@@ -2503,6 +2517,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 		return this.frm.call({
 			method: "erpnext.accounts.doctype.pricing_rule.pricing_rule.apply_pricing_rule",
+			type: "QUERY",
 			args: { args: args, doc: me.frm.doc },
 			callback: function (r) {
 				if (!r.exc && r.message) {
@@ -2912,6 +2927,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (this.frm.doc.taxes_and_charges) {
 			return this.frm.call({
 				method: "erpnext.controllers.accounts_controller.get_taxes_and_charges",
+				type: "GET",
 				args: {
 					master_doctype: frappe.meta.get_docfield(
 						this.frm.doc.doctype,
@@ -3011,6 +3027,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (item_codes.length) {
 			return this.frm.call({
 				method: "erpnext.stock.get_item_details.get_item_tax_info",
+				type: "GET",
 				args: {
 					doc: me.frm.doc,
 					tax_category: cstr(me.frm.doc.tax_category),
@@ -3081,6 +3098,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (item.item_tax_template) {
 			return this.frm.call({
 				method: "erpnext.stock.get_item_details.get_item_tax_map",
+				type: "GET",
 				args: {
 					doc: me.frm.doc,
 					tax_template: item.item_tax_template,
@@ -3392,6 +3410,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 		frappe.call({
 			method: "erpnext.controllers.stock_controller.check_item_quality_inspection",
+			type: "GET",
 			args: {
 				doctype: this.frm.doc.doctype,
 				docstatus: this.frm.doc.docstatus,
@@ -3545,6 +3564,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			var posting_date = doc.posting_date || doc.transaction_date;
 			frappe.call({
 				method: "erpnext.controllers.accounts_controller.get_payment_terms",
+				type: "GET",
 				args: {
 					terms_template: doc.payment_terms_template,
 					posting_date: posting_date,
@@ -3590,6 +3610,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (row.payment_term) {
 			frappe.call({
 				method: "erpnext.controllers.accounts_controller.get_payment_term_details",
+				type: "GET",
 				args: {
 					term: row.payment_term,
 					bill_date: this.frm.doc.bill_date,
@@ -3628,6 +3649,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (item.blanket_order && (item.parenttype == "Sales Order" || item.parenttype == "Purchase Order")) {
 			frappe.call({
 				method: "erpnext.stock.get_item_details.get_blanket_order_details",
+				type: "GET",
 				args: {
 					ctx: {
 						doctype: doc.doctype,
@@ -3714,6 +3736,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 	setup_accounting_dimension_triggers() {
 		frappe.call({
 			method: "erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions_for_user",
+			type: "GET",
 			callback: (r) => {
 				if (r.message && r.message[0]) {
 					let dimensions = r.message[0].map((d) => d.fieldname);
@@ -3805,6 +3828,7 @@ erpnext.apply_putaway_rule = (frm, purpose = null) => {
 
 	frappe.call({
 		method: "erpnext.stock.doctype.putaway_rule.putaway_rule.apply_putaway_rule",
+		type: "GET",
 		args: {
 			doctype: frm.doctype,
 			items: frm.doc.items,

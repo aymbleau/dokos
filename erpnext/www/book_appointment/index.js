@@ -17,11 +17,13 @@ async function get_global_variables() {
 	window.appointment_settings = (
 		await frappe.call({
 			method: "erpnext.www.book_appointment.index.get_appointment_settings",
+			type: "GET",
 		})
 	).message;
 	window.timezones = (
 		await frappe.call({
 			method: "erpnext.www.book_appointment.index.get_timezones",
+			type: "GET",
 		})
 	).message;
 }
@@ -80,6 +82,7 @@ async function get_time_slots(date, timezone) {
 	let slots = (
 		await frappe.call({
 			method: "erpnext.www.book_appointment.index.get_appointment_slots",
+			type: "GET",
 			args: {
 				date: date,
 				timezone: timezone,
