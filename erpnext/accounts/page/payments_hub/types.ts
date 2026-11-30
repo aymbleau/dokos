@@ -18,6 +18,8 @@ export interface BankAccount {
 export interface HubContext {
   company: string;
   companies: string[];
+  /** the company the hub opens on: the sidebar counts its items */
+  default_company: string | null;
   currency: string;
   bank_accounts: BankAccount[];
   default_bank_account: string | null;

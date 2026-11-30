@@ -143,7 +143,7 @@ import LucideListChecks from "~icons/lucide/list-checks";
 import LucideActivity from "~icons/lucide/activity";
 import { api } from "./api";
 import { __ } from "./translation";
-import { desk, errorMessage, getRoute, PAGE, setRoute, toast } from "./lib/desk";
+import { desk, errorMessage, getRoute, PAGE, setRoute, setSidebarCount, toast } from "./lib/desk";
 import { HubKey } from "./lib/hub";
 import {
 	hasScreens,
@@ -294,8 +294,10 @@ function onLiveUpdate(message: { company?: string; kind?: string } | null) {
 	updates.value++;
 }
 
-// the sidebar has no counter for a page: the title says how many items need action
-watch(actionCount, (count) => emit("title", count ? `${__("Payments")} (${count})` : __("Payments")));
+// the sidebar counts the items of the user's default company: keep it in step with the hub
+watch(actionCount, (count) => {
+	if (count !== null && company.value === context.value?.default_company) setSidebarCount(count);
+});
 
 // Needs action sets the count when it loads; opened on another tab, the hub asks for it
 let countTicket = 0;

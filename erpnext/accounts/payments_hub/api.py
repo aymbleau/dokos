@@ -27,6 +27,7 @@ from erpnext.accounts.payments_hub.common import (
 	get_company_bank_accounts,
 	get_company_currency,
 	get_default_bank_account,
+	get_default_company,
 	has_transit_account,
 	parse_list,
 	validate_company,
@@ -45,15 +46,16 @@ def get_context(company: str | None = None) -> dict:
 
 	check_hub_access()
 	companies = get_allowed_companies()
-	if not company:
-		default = frappe.defaults.get_user_default("Company")
-		company = default if default in companies else (companies[0] if companies else None)
+	default_company = get_default_company(companies)
+	company = company or default_company
 	validate_company(company)
 
 	bank_accounts = get_company_bank_accounts(company)
 	return {
 		"company": company,
 		"companies": companies,
+		# @dokos: the sidebar counts what needs action in this company
+		"default_company": default_company,
 		"currency": get_company_currency(company),
 		"bank_accounts": [
 			{key: value for key, value in account.items() if key not in ("is_default", "has_iban")}
