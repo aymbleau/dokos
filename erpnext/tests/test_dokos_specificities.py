@@ -728,6 +728,12 @@ unported-prerequisite hotspot, hit three times)
 - project_row also escapes project_name with | e (PR #58286)               -> HERE (TestDokosProjectPortalTemplates)
 - project_tasks escapes task.subject with | e (PR #58286, clean diff)      -> HERE (TestDokosProjectPortalTemplates)
 
+Order portal page (PR #70100 pasted upstream's inline macro and column classes back)
+- order.html imports item_name_and_description from order_macros.html, shared with the
+  material request page, and never redefines it                  -> HERE (TestDokosOrderPortalTemplate)
+- the shared macro hides a qty / item name the Desk user cannot read -> templates/pages/test_order.py
+- restore_local_request / render_erpnext_order_page test helpers -> templates/pages/test_order.py
+
 Manufacturing / CRM portal templates (PR #58273 "escape interpolated values" clobber, PR
 #58286 "escape event subject" clobber — same file, hit twice)
 - work_order_preview keeps /app/work-order & /app/item routes, not the legacy hash route
@@ -1736,7 +1742,10 @@ from erpnext.tests.dokos_specificities.payment_request import (
 )
 from erpnext.tests.dokos_specificities.payments_hub import TestDokosPaymentsHub
 from erpnext.tests.dokos_specificities.permission_scoping_port import TestDokosPermissionScopingPort
-from erpnext.tests.dokos_specificities.portal import TestDokosContactInvitationPortalAccess
+from erpnext.tests.dokos_specificities.portal import (
+	TestDokosContactInvitationPortalAccess,
+	TestDokosOrderPortalTemplate,
+)
 from erpnext.tests.dokos_specificities.pos import (
 	TestDokosPOSCustomerEmailValidation,
 	TestDokosPOSEmptyUOMItemPrice,
@@ -1993,6 +2002,7 @@ __all__ = [
 	"TestDokosPlanningFields",
 	"TestDokosPortalRoleMessageTranslation",
 	"TestDokosContactInvitationPortalAccess",
+	"TestDokosOrderPortalTemplate",
 	"TestDokosPortalPartyDoctypesListOwnParty",
 	"TestDokosPortalRowKeepsDocumentDate",
 	"TestDokosPostgresQueryParity",
