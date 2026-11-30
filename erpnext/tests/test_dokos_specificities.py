@@ -440,6 +440,9 @@ Portal website permission (erpnext/controllers/website_list_for_contact.py)
   created without a linked customer, 0dcee74d21b) and the desk-user has_permission branch
   (webshop's order page only checks website permission) through the #60910 port
                                                              -> HERE (TestDokosPortalWebsitePermissionPort)
+- the order page applies field-level permissions to Desk users too, although
+  has_website_permission is true for them, and hides the Pay button when they cannot see the
+  total (#70179 port)                                        -> erpnext/templates/pages/test_order.py
 
 Payment Request
 - gateway_account gated on payment_gateway/payment_gateway_account/mode_of_payment (no
@@ -15656,7 +15659,7 @@ class TestDokosPort62519(ERPNextTestSuite):
 		# customers never have: they pay through the Shopping Cart flow (get_portal_payment_args).
 		from erpnext.templates.pages import order
 
-		doc = frappe._dict(doctype="Sales Order", name="SO-GUARD", docstatus=1)
+		doc = frappe.get_doc(doctype="Sales Order", name="SO-GUARD", docstatus=1)
 		with (
 			patch("frappe.get_installed_apps", return_value=["frappe", "erpnext", "payments"]),
 			patch("frappe.has_permission", return_value=False),

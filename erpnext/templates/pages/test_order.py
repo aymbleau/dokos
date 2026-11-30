@@ -2,6 +2,7 @@ from unittest.mock import patch
 
 import frappe
 from bs4 import BeautifulSoup
+from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_invoice
@@ -141,6 +142,68 @@ class TestOrder(ERPNextTestSuite):
 				"csrf_token": 'portal-csrf-token"<&',
 			},
 		)
+
+	def test_desk_user_does_not_see_fields_above_their_permlevel(self):
+		make_property_setter("Sales Order Item", "qty", "permlevel", 1, "Int")  # @dokos
+		make_property_setter("Sales Order Item", "item_name", "permlevel", 1, "Int")  # @dokos
+		make_property_setter("Sales Order Item", "rate", "permlevel", 1, "Int")
+		make_property_setter("Sales Order Item", "amount", "permlevel", 1, "Int")
+		make_property_setter("Sales Order", "grand_total", "permlevel", 1, "Int")
+		so = make_sales_order(qty=3, rate=987.65)
+		user = make_fenced_user("_test_portal_sales_user@example.com", ["Sales User"])
+
+		with as_user(user):
+			html = get_order_page_content(so)  # @dokos
+
+		page = BeautifulSoup(html, "html.parser")
+		self.assertEqual(page.select_one(".order-rate").get_text(strip=True), "")
+		# @dokos: the macro is in order_macros.html, shared with the material request page
+		self.assertEqual(page.select_one(".order-qty").get_text(strip=True), "Qty ()")
+		self.assertEqual(page.select_one(".no-image-cart-item").get_text(strip=True), "NA")
+		self.assertNotIn("987.65", html)
+		self.assertNotIn("2,962.95", html)
+
+	def test_pay_button_is_hidden_when_a_desk_user_cannot_see_the_total(self):  # @dokos
+		make_property_setter("Sales Order", "grand_total", "permlevel", 1, "Int")
+		make_property_setter("Sales Order", "rounded_total", "permlevel", 1, "Int")
+		make_property_setter("Sales Order", "advance_paid", "permlevel", 1, "Int")
+		so = make_sales_order(qty=3, rate=987.65)
+		user = make_fenced_user("_test_portal_sales_user@example.com", ["Sales User"])
+
+		installed_apps = [*frappe.get_installed_apps(), "payments"]
+		with (
+			as_user(user),
+			patch.object(frappe, "get_installed_apps", return_value=installed_apps),
+			patch.dict(frappe.form_dict, {"doctype": so.doctype, "name": so.name}),
+		):
+			context = frappe._dict()
+			get_context(context)
+
+		self.assertFalse(context.show_pay_button)
+		self.assertEqual(context.pay_amount, 0)
+
+	def test_portal_customer_sees_fields_above_their_permlevel(self):  # @dokos
+		make_property_setter("Sales Order", "grand_total", "permlevel", 1, "Int")
+		so = make_sales_order(qty=3, rate=987.65)
+		user = make_portal_user("_test_portal_customer@example.com", so.customer)
+
+		with as_user(user), patch.dict(frappe.form_dict, {"doctype": so.doctype, "name": so.name}):
+			context = frappe._dict()
+			get_context(context)
+
+		self.assertEqual(context.doc.grand_total, so.grand_total)
+
+
+def get_order_page_content(doc):  # @dokos
+	"""Render erpnext's own order page: webshop ships one for the same route and would hide it."""
+	with patch.dict(frappe.form_dict, {"doctype": doc.doctype, "name": doc.name}):
+		context = frappe._dict()
+		get_context(context)
+
+	macros = frappe.get_template("erpnext/templates/includes/order/order_macros.html").module
+	context.item_name_and_description = macros.item_name_and_description
+	template = frappe.get_template("erpnext/templates/pages/order.html")
+	return "".join(template.blocks["page_content"](template.new_context(context)))
 
 
 def make_portal_user(email, customer):  # @dokos

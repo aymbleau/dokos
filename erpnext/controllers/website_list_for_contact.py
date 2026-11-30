@@ -331,6 +331,28 @@ def get_parents_for_user(parenttype: str, user: str | None = None) -> list[str]:
 
 def has_website_permission(doc, ptype, user, verbose=False):
 	doctype = doc.doctype
+	party_access = get_party_access(doc, user)
+	if party_access is not None:
+		return party_access
+
+	# @dokos: desk users keep their regular permission on portal pages that only check website
+	# permission (e.g. webshop's order page), with their User Permissions applied.
+	if not is_website_user(user):
+		return frappe.has_permission(doctype=doctype, ptype=ptype or "read", doc=doc, user=user)
+
+	# @dokos: a website user without a linked customer or supplier keeps access to the documents
+	# they created, matching the `owner` filter of get_transaction_list (0dcee74d21b).
+	return doc.owner == user
+
+
+def is_desk_user_access(doc, user) -> bool:  # @dokos
+	"""Whether the user reads `doc` through Desk permissions, not through their Customer / Supplier."""
+	return not is_website_user(user) and not get_party_access(doc, user)
+
+
+def get_party_access(doc, user) -> bool | None:  # @dokos
+	"""Access through the user's Customer / Supplier, None when the user has neither."""
+	doctype = doc.doctype
 	# only portal users get access through their Customer / Supplier, everyone else
 	# goes through `has_permission`, which applies their User Permissions
 	if has_common(["Supplier", "Customer"], frappe.get_roles(user)):
@@ -345,14 +367,7 @@ def has_website_permission(doc, ptype, user, verbose=False):
 		if customers:
 			return False
 
-	# @dokos: desk users keep their regular permission on portal pages that only check website
-	# permission (e.g. webshop's order page), with their User Permissions applied.
-	if not is_website_user(user):
-		return frappe.has_permission(doctype=doctype, ptype=ptype or "read", doc=doc, user=user)
-
-	# @dokos: a website user without a linked customer or supplier keeps access to the documents
-	# they created, matching the `owner` filter of get_transaction_list (0dcee74d21b).
-	return doc.owner == user
+	return None
 
 
 def get_customer_filter(doc, customers):
