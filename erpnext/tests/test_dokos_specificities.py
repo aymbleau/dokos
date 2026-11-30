@@ -884,6 +884,10 @@ Blanket Order multi-currency port (#58630, MR !13440)
 - blanket_order(.json) / blanket_order_item(.json) keep restrict_to_domain + row_format
                                                                         -> HERE (TestDokosBlanketOrderPort)
 
+Repost Payment Ledger form port (#69874, MR !16414)
+- repost_payment_ledger(.json) / repost_payment_ledger_items(.json) keep restrict_to_domain
+                                                                        -> HERE (TestDokosRepostPaymentLedgerDomain)
+
 Material Request raw-material traceability exemption (upstream PR#58443/#58470 SO-item
 identity check vs. dokos's make_raw_material_request back-link, MR !11575)
 - MaterialRequest.validate_with_previous_doc skips the Sales Order Item identity check when
@@ -10815,6 +10819,21 @@ class TestDokosBlanketOrderPort(ERPNextTestSuite):
 				meta = json.loads((base / doctype / f"{doctype}.json").read_text())
 				self.assertEqual(meta.get("restrict_to_domain"), "Manufacturing")
 				self.assertEqual(meta.get("row_format"), "Dynamic")
+
+
+class TestDokosRepostPaymentLedgerDomain(ERPNextTestSuite):
+	"""Repost Payment Ledger and its items keep ``restrict_to_domain: Accounting``.
+
+	v5-dev still ships the ERPNext domains (removed on develop only). The #69874 port
+	(MR !16414) resolved the JSON conflict to the upstream side, which dropped the key.
+	"""
+
+	def test_doctype_json_keeps_accounting_domain(self):
+		base = Path(frappe.get_app_path("erpnext", "accounts", "doctype"))
+		for doctype in ("repost_payment_ledger", "repost_payment_ledger_items"):
+			with self.subTest(doctype=doctype):
+				meta = json.loads((base / doctype / f"{doctype}.json").read_text())
+				self.assertEqual(meta.get("restrict_to_domain"), "Accounting")
 
 
 class TestDokosDocumentProviders(ERPNextTestSuite):
