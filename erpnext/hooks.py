@@ -127,6 +127,8 @@ extend_doctype_class = {"Address": "erpnext.accounts.custom.address.ERPNextAddre
 override_whitelisted_methods = {
 	"frappe.www.contact.send_message": "erpnext.templates.utils.send_message",
 	"erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions": "erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions_for_user",
+	# @dokos: inviting a contact as user makes them a portal user of its customer
+	"frappe.contacts.doctype.contact.contact.invite_user": "erpnext.portal.contact_invitation.invite_user",
 }
 
 welcome_email = "erpnext.setup.utils.welcome_email"
