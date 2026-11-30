@@ -103,7 +103,7 @@ def is_inspection_exempt_secondary_row(doc, row) -> bool:
 	if doc.doctype == "Stock Entry":
 		return doc.purpose in SECONDARY_ITEM_PURPOSES
 
-	return True
+	return doc.doctype == "Subcontracting Receipt"
 
 
 # Doctype -> the document-level "inspection required" flag, used by
@@ -2013,7 +2013,7 @@ class StockController(AccountsController):
 				] and frappe.get_single_value(
 					"Stock Settings", "allow_to_make_quality_inspection_after_purchase_or_delivery"
 				):
-					return
+					continue
 
 				self.validate_qi_presence(row)
 				if self.docstatus == 1:
