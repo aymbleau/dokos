@@ -316,6 +316,9 @@ CRM / i18n
 - "Invite as User" on a contact of one customer makes the user a portal user of that customer
   (contact_invitation.invite_user overrides frappe's; webshop !471 dropped contact-link access)
                                                             -> HERE (TestDokosContactInvitationPortalAccess)
+- order page tests keep restore_local_request and render_erpnext_order_page: the PR #70125 port
+  overwrote both (F821), and webshop's order page hides erpnext's one without the second
+                                                            -> inline # @dokos in templates/pages/test_order.py
 - Asset Capitalization "Target Asset {0} cannot be {1}" keeps _(target_asset.status) (FR); the
   PR #59924 port (ft-pr-59924) took upstream's bare status  -> HERE (TestDokosAssetCapitalizationStatusTranslation)
 - Asset Depreciation Ledger finance book error says "Include Default Book Assets", the fork's

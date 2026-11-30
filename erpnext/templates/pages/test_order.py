@@ -176,7 +176,7 @@ class TestOrder(ERPNextTestSuite):
 	def test_refused_and_missing_documents_render_the_same_page(self):
 		portal_user = make_portal_user("_test_portal_payer@example.com", "_Test Customer")
 		other_customers_order = make_sales_order(customer="_Test Customer 1").name
-		self.addCleanup(setattr, frappe.local, "request", None)
+		restore_local_request(self)  # @dokos
 
 		for user, doctype, name in (
 			("Guest", "Sales Order", other_customers_order),
@@ -190,8 +190,46 @@ class TestOrder(ERPNextTestSuite):
 				)
 
 
+def restore_local_request(test_case):  # @dokos
+	"""Put frappe.local.request back as it was: setting it to None breaks later print tests."""
+	had_request = hasattr(frappe.local, "request")
+	previous = getattr(frappe.local, "request", None)
+
+	def restore():
+		if had_request:
+			frappe.local.request = previous
+		elif hasattr(frappe.local, "request"):
+			del frappe.local.request
+
+	test_case.addCleanup(restore)
+
+
+@contextmanager
+def render_erpnext_order_page():  # @dokos
+	"""Serve erpnext's order page even when webshop, which ships its own order page, is installed.
+
+	The last installed app wins both the page lookup and the template load (by the relative
+	path templates/pages/order.html), so webshop's page would hide erpnext's one.
+	"""
+	page_apps = [app for app in frappe.get_active_apps() if app != "webshop"]
+	set_page_properties = TemplatePage.set_page_properties
+
+	def set_app_template(page):
+		set_page_properties(page)
+		page.context.template = f"{page.app}/{page.template_path}"
+
+	with (
+		patch.object(frappe, "get_active_apps", return_value=page_apps),
+		patch.object(TemplatePage, "set_page_properties", set_app_template),
+	):
+		yield
+
+
 def render_order_page(doctype, name):
-	with patch.dict(frappe.form_dict, {"doctype": doctype, "name": name}):
+	with (
+		patch.dict(frappe.form_dict, {"doctype": doctype, "name": name}),
+		render_erpnext_order_page(),  # @dokos
+	):
 		html = get_html_for_route("/order")
 
 	# only the page body; the first render in a process can add footer scripts
