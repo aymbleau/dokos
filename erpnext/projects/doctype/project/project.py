@@ -20,7 +20,6 @@ from frappe.utils import (
 	get_link_to_form,
 	get_string_between,
 	get_time,
-	get_url,
 	getdate,
 	nowtime,
 	today,
