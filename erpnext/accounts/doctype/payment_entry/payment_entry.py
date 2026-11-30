@@ -2799,6 +2799,11 @@ def get_outstanding_reference_documents(args: str | dict, validate: bool = False
 	if isinstance(args, str):
 		args = json.loads(args)
 
+	# @dokos: trusted server-side callers (frappe.flags.ignore_permissions) skip the endpoint
+	# gate and the voucher read filter, like the party read check below (3fcddaac805).
+	if frappe.flags.ignore_permissions:
+		return _get_outstanding_reference_documents(args, validate)
+
 	frappe.has_permission("Payment Entry", "create", throw=True)
 	if args.get("company"):
 		frappe.has_permission("Company", doc=args["company"], throw=True)
@@ -4088,27 +4093,18 @@ def set_pending_discount_loss(pe, doc, discount_amount, base_total_discount_loss
 	discount_amount = flt(discount_amount - base_total_discount_loss, doc.precision("grand_total"))
 
 	# Set base discount amount (discount loss/pending rounding loss) in deductions
-	if discount_amount:
+	if discount_amount > 0.0:
 		positive_negative = -1 if pe.payment_type == "Pay" else 1
 
 		# If tax loss booking is enabled, pending loss will be rounding loss.
 		# Otherwise it will be the total discount loss.
 		book_tax_loss = frappe.get_single_value("Accounts Settings", "book_tax_discount_loss")
 		account_type = "round_off_account" if book_tax_loss else "default_discount_account"
-		account = frappe.get_cached_value("Company", pe.company, account_type)
-
-		if book_tax_loss and not account:
-			label = frappe.get_meta("Company").get_translated_label(account_type)
-			frappe.throw(
-				_("Please set {0} in Company {1}").format(
-					frappe.bold(label), get_link_to_form("Company", pe.company)
-				)
-			)
 
 		pe.append(
 			"deductions",
 			{
-				"account": account,
+				"account": frappe.get_cached_value("Company", pe.company, account_type),
 				"cost_center": pe.cost_center
 				or frappe.get_cached_value("Company", pe.company, "cost_center"),
 				"amount": discount_amount * positive_negative,
@@ -4136,7 +4132,8 @@ def get_early_payment_discount_loss(
 	Does not need a Payment Entry, so that other documents can book the same discount.
 
 	Returns the rows (`account`, `cost_center`, `amount`) and the total loss. Amounts are
-	negative for payment type "Pay".
+	negative for payment type "Pay". The total loss can differ from the sum of the rows
+	by a rounding difference.
 	"""
 	total_discount_percent = get_total_discount_percent(doc, valid_discounts)
 
@@ -4175,9 +4172,9 @@ def get_early_payment_discount_loss(
 			}
 		)
 
-	base_total_discount_loss = flt(
-		sum(flt(row["amount"]) for row in rows) * positive_negative, doc.precision("grand_total")
-	)
+	# Round off total loss rather than individual losses to reduce rounding error
+	base_loss_on_taxes = sum(base_loss_by_tax_account.values())
+	base_total_discount_loss = flt(base_loss_on_income + base_loss_on_taxes, doc.precision("grand_total"))
 
 	return rows, base_total_discount_loss
 

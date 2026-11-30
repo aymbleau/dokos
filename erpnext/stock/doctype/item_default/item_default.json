@@ -355,26 +355,8 @@
    "show_description_on_click": 1
   },
   {
-   "description": "For Standard Cost items: the purchase price vs standard rate difference is booked here. Falls back to the Company's Default Purchase Price Variance Account.",
-   "fieldname": "purchase_price_variance_account",
-   "fieldtype": "Link",
-   "ignore_user_permissions": 1,
-   "label": "Purchase Price Variance Account",
-   "options": "Account",
-   "show_description_on_click": 1
-  },
-  {
-   "description": "For Standard Cost items: the Manufacture/Repack consumed cost vs standard rate difference is booked here. Falls back to the Company's Default Manufacturing Variance Account.",
-   "fieldname": "manufacturing_variance_account",
-   "fieldtype": "Link",
-   "ignore_user_permissions": 1,
-   "label": "Manufacturing Variance Account",
-   "options": "Account",
-   "show_description_on_click": 1
-  },
-  {
-   "description": "Stock account where inventory value for this item will be tracked",
-   "fieldname": "default_inventory_account",
+   "depends_on": "eval: parent.enable_deferred_revenue",
+   "fieldname": "deferred_revenue_account",
    "fieldtype": "Link",
    "ignore_user_permissions": 1,
    "label": "Deferred Revenue Account",

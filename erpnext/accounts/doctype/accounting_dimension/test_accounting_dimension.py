@@ -1,6 +1,6 @@
 # Copyright (c) 2019, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
-import unittest
+
 from unittest.mock import patch
 
 import frappe
@@ -70,7 +70,7 @@ class TestAccountingDimension(ERPNextTestSuite):
 		stock_user = make_fenced_user("_test_dimension_stock@example.com", ["Stock User"])
 		dimensions = get_dimensions()[0]
 
-		self.addCleanup(setattr, frappe.local, "request", None)
+		self.addCleanup(reset_request)
 		with as_user(limited_user):
 			limited_dimensions, limited_defaults = get_dimensions_for_user()
 			# client scripts call the old path, which the hooks send to get_dimensions_for_user
@@ -89,7 +89,7 @@ class TestAccountingDimension(ERPNextTestSuite):
 
 	def test_client_dimension_lookup_refuses_website_users(self):
 		website_user = make_fenced_user("_test_dimension_website@example.com", [])
-		self.addCleanup(setattr, frappe.local, "request", None)
+		self.addCleanup(reset_request)
 
 		with as_user(website_user):
 			self.assertRaises(frappe.PermissionError, get_dimensions_for_user)
@@ -229,3 +229,9 @@ def add_dimension_default(dimension, company, default_dimension):
 			"default_dimension": default_dimension,
 		}
 	).db_insert()
+
+
+def reset_request():
+	# @dokos: delete rather than set to None, the Dodock router reads frappe.local.request.environ
+	if hasattr(frappe.local, "request"):
+		del frappe.local.request

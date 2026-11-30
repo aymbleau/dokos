@@ -534,7 +534,21 @@ def find_party_account(
 
 		account = frappe.get_cached_value("Company", company, default_account_name)
 	else:
-		account = get_party_account_from_settings(party_type, party, company)
+		# @dokos: resolve the party account from the Tax Category first (explicit `tax_category`
+		# argument, then the party's own tax_category field). A Party Account can be mapped per
+		# Tax Category in dokos; upstream ERPNext has no such lookup, so a straight port drops it.
+		# Live caller: erpnext.accounts.doctype.payment_entry.payment_entry.set_party_account
+		# passes `tax_category=doc.get("tax_category")`.
+		account = None  # @dokos
+		if tax_category:  # @dokos
+			account = get_party_account_from_tax_category(party_type, company, tax_category)
+
+		if party_type in ["Customer", "Supplier"]:  # @dokos
+			if party_tax_category := frappe.get_cached_value(party_type, party, "tax_category"):
+				account = get_party_account_from_tax_category(party_type, company, party_tax_category)
+
+		if not account:  # @dokos
+			account = get_party_account_from_settings(party_type, party, company)
 
 		if not account and party_type in ["Customer", "Supplier"]:
 			party_group_doctype = "Customer Group" if party_type == "Customer" else "Supplier Group"
@@ -867,12 +881,13 @@ def validate_due_date_with_template(posting_date, due_date, bill_date, template_
 
 @frappe.whitelist()
 def get_address_tax_category(
-	tax_category=None,
-	billing_address=None,
-	shipping_address=None,
-	party_type=None,
-	party=None,
-	pos_profile=None,
+	# @dokos: typed for require_type_annotated_api_methods (untyped = rejected on every call)
+	tax_category: str | None = None,
+	billing_address: str | None = None,
+	shipping_address: str | None = None,
+	party_type: str | None = None,
+	party: str | None = None,
+	pos_profile: str | None = None,
 ):
 	if party and not tax_category:
 		tax_category = get_party_tax_category(party_type, party, pos_profile)

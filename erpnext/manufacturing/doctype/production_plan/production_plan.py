@@ -720,7 +720,7 @@ class ProductionPlan(Document):
 				- flt(already_planned.get((sales_order, so_item))),
 				precision,
 			)
-			if qty > unplanned_qty:
+			if flt(qty, precision) > unplanned_qty:
 				throw_sales_order_qty_exceeded(qty, row.stock_uom, row.item_code, sales_order, unplanned_qty)
 
 	def validate_bundle_component_planned_qty(self):

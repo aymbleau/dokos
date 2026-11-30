@@ -3133,7 +3133,8 @@ def get_list_context(context=None):
 
 
 @frappe.whitelist()
-def get_bank_cash_account(mode_of_payment, company):
+# @dokos: keep the annotations, require_type_annotated_api_methods rejects untyped endpoints
+def get_bank_cash_account(mode_of_payment: str, company: str):
 	frappe.has_permission("Company", "select", company, throw=True)
 	frappe.has_permission("Mode of Payment", "select", mode_of_payment, throw=True)
 	return get_mode_of_payment_account(mode_of_payment, company)
@@ -3797,7 +3798,8 @@ def get_loyalty_programs(customer: str):
 
 
 @frappe.whitelist()
-def create_invoice_discounting(source_name, target_doc=None):
+# @dokos: keep the annotations, require_type_annotated_api_methods rejects untyped endpoints
+def create_invoice_discounting(source_name: str, target_doc: str | Document | None = None):
 	frappe.has_permission("Sales Invoice", doc=source_name, throw=True)
 	frappe.has_permission("Invoice Discounting", ptype="create", throw=True)
 

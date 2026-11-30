@@ -2328,6 +2328,7 @@ def create_payment_ledger_entry(
 				else:
 					ple.delinked = 0
 					ple.posting_date = posting_date or getdate()
+				ple.flags.ignore_links = True
 
 			ple.flags.ignore_permissions = 1
 			ple.flags.adv_adj = adv_adj

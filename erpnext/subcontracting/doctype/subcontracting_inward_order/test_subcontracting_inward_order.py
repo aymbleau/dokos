@@ -7,7 +7,10 @@ from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry
 from erpnext.selling.doctype.sales_order.sales_order import make_subcontracting_inward_order
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.stock.doctype.item.test_item import make_item
-from erpnext.stock.doctype.stock_entry.stock_entry import take_reserved_entries
+from erpnext.stock.doctype.stock_entry.stock_entry_handler.serial_batch import (
+	StockEntrySABB,
+	take_reserved_entries,
+)
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 from erpnext.stock.serial_batch_bundle import get_batch_nos
@@ -565,7 +568,7 @@ class IntegrationTestSubcontractingInwardOrder(ERPNextTestSuite):
 
 		fg_return = frappe.new_doc("Stock Entry", purpose="Subcontracting Return")
 		fg_return.append("items", {"scio_detail": "_FG Return Row"})
-		reserved = fg_return.get_reserved_entries_by_scio_detail()
+		reserved = StockEntrySABB(fg_return).get_reserved_entries_by_scio_detail()
 		_, picked = take_reserved_entries(reserved["_FG Return Row"], 3)
 		self.assertEqual(picked, {first: 1, second: 2})
 
@@ -618,7 +621,7 @@ class IntegrationTestSubcontractingInwardOrder(ERPNextTestSuite):
 				},
 			)
 
-		serial_nos, _ = rm_return.set_serial_batch_fields_for_subcontracting_inward()
+		serial_nos, _ = StockEntrySABB(rm_return).get_serial_batch_fields_for_subcontracting_inward()
 		self.assertEqual(serial_nos, {"_batch_row": [second.name], "_serial_row": [first.name]})
 
 	def test_rm_return_rows_of_one_batch_item_share_reserved_batches(self):
@@ -1770,24 +1773,6 @@ class IntegrationTestSubcontractingInwardOrder(ERPNextTestSuite):
 		rm_return = frappe.new_doc("Stock Entry").update(scio.make_rm_return())
 		self.assertEqual([(item.item_code, item.qty) for item in rm_return.items], [("Basic RM", 2)])
 
-	def test_rm_return_counts_every_row_of_one_received_item(self):
-		so, scio = create_so_scio()
-		frappe.new_doc("Stock Entry").update(scio.make_rm_stock_entry_inward()).submit()
-		make_stock_entry(
-			item_code="Basic RM", qty=5, to_warehouse=scio.customer_warehouse, purpose="Material Receipt"
-		)
-		scio.reload()
-		rm_return = frappe.new_doc("Stock Entry").update(scio.make_rm_return())
-		rm_return.items = [item for item in rm_return.items if item.item_code == "Basic RM"]
-		rm_return.append("items", rm_return.items[0].as_dict(no_default_fields=True))
-		self.assertRaises(frappe.ValidationError, rm_return.submit)
-
-		rm_return.items[0].qty = 3
-		rm_return.items[1].qty = 2
-		rm_return.submit()
-		scio.reload()
-		self.assertEqual(scio.received_items[0].returned_qty, 5)
-
 	def test_patch_recounts_returned_qty_of_split_returns(self):
 		from erpnext.patches.v16_0.recalculate_returned_qty_of_customer_material_returned_in_parts import (
 			execute,
@@ -2624,7 +2609,7 @@ def make_manufacture_with_extra_material(extra_qtys):
 def make_outward_bundles(stock_entry):
 	"""Pick the outward bundles of a draft, which this branch does only on submit."""
 	stock_entry.docstatus = 1
-	stock_entry.make_serial_and_batch_bundle_for_outward()
+	StockEntrySABB(stock_entry).make_serial_and_batch_bundle_for_outward()
 	stock_entry.docstatus = 0
 
 

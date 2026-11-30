@@ -20,7 +20,6 @@ from frappe.utils import (
 	get_link_to_form,
 	get_string_between,
 	get_time,
-	get_url,
 	getdate,
 	nowtime,
 	today,
@@ -185,6 +184,7 @@ class Project(Document):
 			color=task_details.color,
 			template_task=task_details.name,
 			priority=task_details.priority,
+			duration=task_details.duration,  # @dokos
 			expected_time=task_details.expected_time,
 			is_milestone=task_details.is_milestone,
 		).insert()

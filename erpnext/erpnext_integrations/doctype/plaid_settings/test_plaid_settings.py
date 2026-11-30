@@ -200,7 +200,9 @@ class TestPlaidSettings(ERPNextTestSuite):
 		response = {"institution": {"institution_id": "ins_7", "name": "Plaid Token Test Bank"}}
 		with patch(f"{PLAID_SETTINGS}.PlaidConnector") as connector:
 			connector.return_value.get_access_token.return_value = token
-			add_institution("public-token", response)
+			# @dokos: add_institution is annotated `response: str` (the desk sends JSON), so the
+			# test passes it serialized like the form does.
+			add_institution("public-token", frappe.as_json(response))
 
 		bank = frappe.get_doc("Bank", "Plaid Token Test Bank")
 		self.assertNotEqual(frappe.db.get_value("Bank", bank.name, "plaid_access_token"), token)

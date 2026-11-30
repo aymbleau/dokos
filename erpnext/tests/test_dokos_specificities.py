@@ -15890,6 +15890,35 @@ class TestDokosPort64260(ERPNextTestSuite):
 			)
 		from_tax_category.assert_any_call("Customer", "_Test Company", "TC-1")
 
+	def test_party_account_preserves_tax_category_precedence(self):  # @dokos
+		from erpnext.accounts.party import find_party_account
+
+		for party_type in ("Customer", "Supplier"):
+			for explicit, default, mappings, expected in (
+				("Explicit", None, {"Explicit": "Explicit Account"}, "Explicit Account"),
+				(
+					"Explicit",
+					"Default",
+					{"Explicit": "Explicit Account", "Default": "Default Account"},
+					"Default Account",
+				),
+				("Explicit", "Default", {"Explicit": "Explicit Account"}, "Party Account"),
+				(None, None, {}, "Party Account"),
+			):
+				with (  # @dokos
+					self.subTest(party_type=party_type, explicit=explicit, default=default),
+					patch("erpnext.accounts.party.frappe.get_cached_value", return_value=default),
+					patch(
+						"erpnext.accounts.party.get_party_account_from_tax_category",
+						side_effect=lambda _type, _company, category: mappings.get(category),
+					),
+					patch(
+						"erpnext.accounts.party.get_party_account_from_settings", return_value="Party Account"
+					),
+					patch("erpnext.accounts.party.get_party_gle_currency", return_value=None),
+				):
+					self.assertEqual(find_party_account(party_type, "Party", "Company", explicit), expected)
+
 	def test_party_account_api_forwards_tax_category(self):
 		from erpnext.accounts import party
 
