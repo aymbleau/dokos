@@ -2496,7 +2496,10 @@ def get_pick_list_query(doctype: Any, txt: str, searchfield: Any, start: int, pa
 		.where(PICK_LIST.status.isin(["Open", "Partly Delivered"]))
 		.where(PICK_LIST.company == filters.get("company"))
 		.where(customer == filters.get("customer"))
-		.groupby(PICK_LIST.name)
+		# @dokos: customer is not Pick List's PK, so Postgres rejects it as a bare select under
+		# GROUP BY pick_list.name; it is pinned to one value by the filter above, so adding it to
+		# the GROUP BY is valid on Postgres and identical on MariaDB.
+		.groupby(PICK_LIST.name, customer)
 	)
 
 	if filters.get("sales_order"):
