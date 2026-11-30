@@ -29,6 +29,7 @@ from frappe.utils import cint, flt, getdate
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france.vat_forms.catalogue import FORM_REFUND, get_form, round_to_euro
+from erpnext.regional.france.vat_lines import DECLARATION_TYPE_CA12
 
 REASON_FIRST = "First request"
 REASON_EVENT = "Transfer, cessation, death or entry into a VAT group"
@@ -55,7 +56,9 @@ IBAN_MAX_LENGTH = 34
 
 
 def files_refund_request(doc) -> bool:
-	"""A refund is requested, and this return files its 3519."""
+	"""A refund is requested, and this return files its 3519. A CA12 requests it on its frame VII."""
+	if doc.get("declaration_type") == DECLARATION_TYPE_CA12:
+		return False
 	return flt(doc.refund_requested) > 0 and not cint(doc.is_rectificative)
 
 
