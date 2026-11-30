@@ -190,20 +190,21 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		self.assertEqual(broken, [], "scheduler_events entries that no longer resolve")
 
 	def test_hooks_keep_pappers_after_migrate(self):
-		# @dokos: `after_migrate` is a dokos-only hook -- upstream erpnext has no such line, so
-		# every port that adds a hook in the after_install region lands right on top of it.
-		# PR #56674 *replaced* it with after_app_install/after_app_uninstall. Nothing crashes:
-		# pappers.api.after_migrate stays defined (and unit-tested), it just never runs again,
-		# so the Public Information tab silently merges into a standard tab on migrate.
+		# @dokos: the pappers entry of `after_migrate` is dokos-only, so every port that adds a
+		# hook in the after_install region lands right on top of it. PR #56674 *replaced* it with
+		# after_app_install/after_app_uninstall; PR #67235 added a second `after_migrate = ...`
+		# line that overrode it. Nothing crashes: pappers.api.after_migrate stays defined (and
+		# unit-tested), it just never runs again, so the Public Information tab silently merges
+		# into a standard tab on migrate.
 		from erpnext import hooks
 
-		self.assertEqual(
-			getattr(hooks, "after_migrate", None),
+		for method in (
 			"erpnext.regional.france.pappers.api.after_migrate",
-			"@dokos after_migrate hook (pappers tab re-anchoring) dropped from hooks.py",
-		)
-		# the hook target must resolve -- a renamed/moved function fails the same way
-		self.assertTrue(callable(frappe.get_attr(hooks.after_migrate)))
+			"erpnext.setup.doctype.territory.territory.restrict_customer_territory_permissions",
+		):
+			self.assertIn(method, hooks.after_migrate, "after_migrate hook dropped from hooks.py")
+			# the hook target must resolve -- a renamed/moved function fails the same way
+			self.assertTrue(callable(frappe.get_attr(method)))
 
 	def test_hooks_keep_payment_reference_doctypes(self):
 		# @dokos: `payment_reference_doctypes` is a dokos-only hook — it registers Payment

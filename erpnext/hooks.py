@@ -158,15 +158,16 @@ before_install = [  # @dokos
 
 after_install = "erpnext.setup.install.after_install"
 
-# @dokos: re-anchors the Pappers "Public Information" tab on Customer/Supplier after every
-# migrate. Upstream has no after_migrate hook, so ports that add hooks in this region tend to
-# overwrite this line instead of appending (PR #56674 replaced it with the two below). Dropping
-# it fails silently -- the tab merges into a standard tab on affected installs.
-after_migrate = "erpnext.regional.france.pappers.api.after_migrate"  # @dokos
+# @dokos: one list for both hooks. A second `after_migrate = ...` line replaces the first one without
+# an error. The Pappers hook re-anchors the "Public Information" tab on Customer/Supplier after every
+# migrate; without it, the tab merges into a standard tab on affected installs.
+after_migrate = [  # @dokos
+	"erpnext.regional.france.pappers.api.after_migrate",  # @dokos
+	"erpnext.setup.doctype.territory.territory.restrict_customer_territory_permissions",
+]
 
 after_app_install = "erpnext.setup.install.after_app_install"
 after_app_uninstall = "erpnext.setup.install.after_app_uninstall"
-after_migrate = "erpnext.setup.doctype.territory.territory.restrict_customer_territory_permissions"
 
 # patches that must stop the migration when they fail, even with `bench migrate --skip-failing`
 never_skip_patches = [
