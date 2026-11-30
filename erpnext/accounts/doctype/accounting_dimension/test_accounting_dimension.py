@@ -1,22 +1,18 @@
 # Copyright (c) 2019, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
-
+import unittest
 from unittest.mock import patch
 
 import frappe
 from frappe.handler import execute_cmd
 from frappe.utils import set_request
 
-<<<<<<< HEAD
-=======
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
-	BLANK_ACCOUNTING_DIMENSION,
 	get_accounting_dimensions,
 	get_checks_for_pl_and_bs_accounts,
-	get_dimension_filter_sql_condition,
-	get_dimension_filter_values,
+	get_dimensions,
+	get_dimensions_for_user,
 )
->>>>>>> 08ce4fa (test(accounts): cover transaction lookup cache invalidation)
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.tests.permission_test_utils import as_user, make_fenced_user
@@ -26,8 +22,6 @@ GET_DIMENSIONS = "erpnext.accounts.doctype.accounting_dimension.accounting_dimen
 
 
 class TestAccountingDimension(ERPNextTestSuite):
-<<<<<<< HEAD
-=======
 	def test_dimension_lookups_refresh_after_changes(self):
 		dimension = frappe.get_doc("Accounting Dimension", "Location")
 		original_disabled = dimension.disabled
@@ -68,30 +62,44 @@ class TestAccountingDimension(ERPNextTestSuite):
 			dimension.dimension_defaults[0].mandatory_for_bs = original_mandatory
 			dimension.save()
 
-	def test_blank_dimension_filter_sql_condition(self):
-		condition, values = get_dimension_filter_sql_condition(
-			"department",
-			f'["_Test Department - _TC", "{BLANK_ACCOUNTING_DIMENSION}"]',
+	def test_client_dimension_defaults_only_for_companies_the_user_can_see(self):
+		add_dimension_default("Department", "_Test Company 1", "_Test Department - _TC")
+		limited_user = make_fenced_user(
+			"_test_dimension_limited@example.com", ["Accounts User"], [("Company", "_Test Company")]
 		)
+		stock_user = make_fenced_user("_test_dimension_stock@example.com", ["Stock User"])
+		dimensions = get_dimensions()[0]
 
+		self.addCleanup(setattr, frappe.local, "request", None)
+		with as_user(limited_user):
+			limited_dimensions, limited_defaults = get_dimensions_for_user()
+			# client scripts call the old path, which the hooks send to get_dimensions_for_user
+			set_request(method="GET", path=f"/api/method/{GET_DIMENSIONS}")
+			self.assertEqual(execute_cmd(GET_DIMENSIONS)[1], limited_defaults)
+		self.assertEqual(limited_dimensions, dimensions)
+		self.assertEqual(set(limited_defaults), {"_Test Company"})
+
+		with as_user(stock_user):
+			stock_dimensions, stock_defaults = get_dimensions_for_user(with_cost_center_and_project="true")
+		self.assertEqual(stock_defaults["_Test Company 1"], {"department": "_Test Department - _TC"})
 		self.assertEqual(
-			condition,
-			"(department IN (?) OR (department IS NULL OR department = ''))",
+			[d.fieldname for d in stock_dimensions][-2:],
+			["cost_center", "project"],
 		)
-		self.assertEqual(values, ["_Test Department - _TC"])
 
-	def test_dimension_filter_values_preserve_plain_string_names(self):
-		values, include_blank = get_dimension_filter_values("null")
+	def test_client_dimension_lookup_refuses_website_users(self):
+		website_user = make_fenced_user("_test_dimension_website@example.com", [])
+		self.addCleanup(setattr, frappe.local, "request", None)
 
-		self.assertEqual(values, ["null"])
-		self.assertFalse(include_blank)
+		with as_user(website_user):
+			self.assertRaises(frappe.PermissionError, get_dimensions_for_user)
 
-		values, include_blank = get_dimension_filter_values("__blank__")
+			set_request(method="GET", path=f"/api/method/{GET_DIMENSIONS}")
+			self.assertRaises(frappe.PermissionError, execute_cmd, GET_DIMENSIONS)
 
-		self.assertEqual(values, ["__blank__"])
-		self.assertFalse(include_blank)
+			# server code keeps the unscoped lookup for any user
+			self.assertIn("_Test Company", get_dimensions()[1])
 
->>>>>>> 08ce4fa (test(accounts): cover transaction lookup cache invalidation)
 	def test_dimension_against_sales_invoice(self):
 		si = create_sales_invoice(do_not_save=1)
 
@@ -221,9 +229,3 @@ def add_dimension_default(dimension, company, default_dimension):
 			"default_dimension": default_dimension,
 		}
 	).db_insert()
-
-
-def reset_request():
-	# @dokos: delete rather than set to None, the Dodock router reads frappe.local.request.environ
-	if hasattr(frappe.local, "request"):
-		del frappe.local.request

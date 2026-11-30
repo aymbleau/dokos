@@ -1418,20 +1418,19 @@ class PurchaseInvoice(BuyingController):
 						# Variance. Here we only clear "Stock Received But Not Billed" at the full billed
 						# amount against the supplier - booking PPV again would double count it and leave
 						# SRBNB partially uncleared.
-						gl_dict = self.get_gl_dict(  # @dokos
-							{
-								"account": expense_account,
-								"against": self.supplier,
-								"debit": base_amount,
-								"debit_in_transaction_currency": amount,
-								"cost_center": item.cost_center,
-								"project": item.project or self.project,
-								"remarks": item.get("remarks")
-								or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
-								"accounting_journal": self.accounting_journal,
-							},
-							account_currency,
-							item=item,
+						gl_entries.append(
+							self.get_gl_dict(
+								{
+									"account": expense_account,
+									"against": self.supplier,
+									"debit": base_amount,
+									"debit_in_transaction_currency": amount,
+									"cost_center": item.cost_center,
+									"project": item.project or self.project,
+								},
+								account_currency,
+								item=item,
+							)
 						)
 
 						# @dokos: down payment invoices (and their debit notes) book the expense

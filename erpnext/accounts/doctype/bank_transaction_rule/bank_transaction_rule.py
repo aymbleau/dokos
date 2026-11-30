@@ -15,7 +15,6 @@ PLAIN_NUMBER_PATTERN = re.compile(r"^-?\d+(\.\d+)?$")
 # Tokens accepted by safe-expr-eval on the frontend (must stay in sync).
 ALLOWED_FORMULA_TOKEN = re.compile(r"\s+|transaction_amount|\d+(?:\.\d+)?|[+\-*/%^()]")
 PYTHON_ONLY_OPERATORS = ("**", "//")
-AUTO_ENTRY_SAVEPOINT = "bank_transaction_rule_entry"  # @dokos
 DESCRIPTION_REGEX_TIMEOUT = 0.1  # seconds
 
 
@@ -311,7 +310,6 @@ class BankTransactionRule(Document):
 					return True
 
 			if rule_desc_rule.check == "Regex":
-				# @dokos: match the pattern as typed; lowercasing it turns \D, \S, \W into \d, \s, \w
 				if self.matches_description_regex(rule_desc_rule.value or "", transaction):
 					return True
 

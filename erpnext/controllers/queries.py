@@ -26,12 +26,12 @@ from erpnext.stock.utils import get_combine_datetime
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
 def employee_query(
-	doctype: str,
-	txt: str,
-	searchfield: str,
-	start: int,
-	page_len: int,
-	filters: dict | str | None = None,
+	doctype,
+	txt,
+	searchfield,
+	start,
+	page_len,
+	filters,
 ):
 	doctype = "Employee"
 	conditions = []

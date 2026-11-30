@@ -304,15 +304,6 @@ def get_accounting_dimensions(as_list=True):
 
 
 def get_checks_for_pl_and_bs_accounts():
-<<<<<<< HEAD
-	return frappe.db.sql(
-		"""SELECT p.label, p.disabled, p.fieldname, c.default_dimension, c.company, c.mandatory_for_pl, c.mandatory_for_bs
-			FROM `tabAccounting Dimension`p ,`tabAccounting Dimension Detail` c
-			WHERE p.name = c.parent AND p.disabled = 0""",
-		as_dict=1,
-	)
-
-=======
 	cache = frappe.db.value_cache["Accounting Dimension"]
 	detail_cache = frappe.db.value_cache["Accounting Dimension Detail"]
 	cache_key = ("get_checks_for_pl_and_bs_accounts",)
@@ -320,29 +311,14 @@ def get_checks_for_pl_and_bs_accounts():
 	if cache_key in cache and cache[cache_key] is detail_cache.get(cache_key):
 		return [d.copy() for d in cache[cache_key]]
 
-	AccountingDimension = frappe.qb.DocType("Accounting Dimension")
-	AccountingDimensionDetail = frappe.qb.DocType("Accounting Dimension Detail")
-
-	query = (
-		frappe.qb.from_(AccountingDimension)
-		.join(AccountingDimensionDetail)
-		.on(AccountingDimension.name == AccountingDimensionDetail.parent)
-		.select(
-			AccountingDimension.label,
-			AccountingDimension.disabled,
-			AccountingDimension.fieldname,
-			AccountingDimensionDetail.default_dimension,
-			AccountingDimensionDetail.company,
-			AccountingDimensionDetail.mandatory_for_pl,
-			AccountingDimensionDetail.mandatory_for_bs,
-		)
-		.where(AccountingDimension.disabled == 0)
+	cache[cache_key] = detail_cache[cache_key] = frappe.db.sql(
+		"""SELECT p.label, p.disabled, p.fieldname, c.default_dimension, c.company, c.mandatory_for_pl, c.mandatory_for_bs
+			FROM `tabAccounting Dimension`p ,`tabAccounting Dimension Detail` c
+			WHERE p.name = c.parent AND p.disabled = 0""",
+		as_dict=1,
 	)
-
-	cache[cache_key] = detail_cache[cache_key] = query.run(as_dict=1)
 	return [d.copy() for d in cache[cache_key]]
 
->>>>>>> 5162452 (fix(accounts): cache repeated transaction lookups)
 
 def get_dimension_with_children(doctype, dimensions):
 	if isinstance(dimensions, str):
@@ -358,7 +334,7 @@ def get_dimension_with_children(doctype, dimensions):
 	return all_dimensions
 
 
-def get_dimensions(with_cost_center_and_project: str | bool = False):
+def get_dimensions(with_cost_center_and_project=False):
 	c = frappe.qb.DocType("Accounting Dimension Detail")
 	p = frappe.qb.DocType("Accounting Dimension")
 	dimension_filters = (
@@ -395,9 +371,7 @@ def get_dimensions(with_cost_center_and_project: str | bool = False):
 
 
 @frappe.whitelist()
-def get_dimensions_for_user(
-	with_cost_center_and_project: str | bool = False,
-):  # @dokos: typed, require_type_annotated_api_methods
+def get_dimensions_for_user(with_cost_center_and_project=False):
 	"""`get_dimensions` for client scripts, with defaults only for the companies the user can see.
 
 	`override_whitelisted_methods` sends calls to `get_dimensions` here.

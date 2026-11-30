@@ -93,7 +93,10 @@ def make_packing_list(doc, order_packed_items=None):
 		return
 
 	parent_items_price, reset = {}, False
-	# set_price_from_children = frappe.get_single_value("Selling Settings", "editable_bundle_item_rates") # @dokos
+	# a return keeps its original's rates
+	set_price_from_children = not doc.get("return_against") and frappe.get_single_value(
+		"Selling Settings", "editable_bundle_item_rates"
+	)
 
 	stale_packed_items_table = get_indexed_packed_items_table(doc)
 	if order_packed_items is None:
@@ -103,11 +106,8 @@ def make_packing_list(doc, order_packed_items=None):
 	reset = reset_packing_list(doc)
 
 	for item_row in doc.get("items"):
-		# @dokos: resolve the bundle through the row-selected product_bundle_name (several
-		# bundles per item); upstream's is_product_bundle/item_code lookup ignores it.
-		if product_bundle_name := get_row_product_bundle_name(item_row):
-			bundle: "ProductBundle" = frappe.get_cached_doc("Product Bundle", product_bundle_name)  # type: ignore
-			component_rows = get_bundle_components(doc, item_row, order_packed_items, bundle.items)
+		if is_product_bundle(item_row.item_code):
+			component_rows = get_bundle_components(doc, item_row, order_packed_items)
 			return_qty = get_return_qty(doc, item_row, component_rows, returned_packed_qty)
 			for bundle_item, so_packed_item in component_rows:
 				item_data = get_packed_item_details(bundle_item.item_code, doc.company)
@@ -209,17 +209,45 @@ def get_product_bundle_name(item_code="", *, product_bundle_name="") -> str:
 	return ""
 
 
-def get_product_bundle(item_code="", *, product_bundle_name="") -> "ProductBundle | None":
-	try:
-		if item_code and product_bundle_name:
-			return frappe.get_last_doc(
-				"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "disabled": 0}
-			)  # type: ignore
-		elif item_code:
-			return frappe.get_last_doc("Product Bundle", {"new_item_code": item_code, "disabled": 0})  # type: ignore
-	except frappe.exceptions.DoesNotExistError:
-		frappe.clear_last_message()
-		return None
+def get_bundle_components(doc, item_row, order_packed_items):
+	"""Components of ``item_row``'s bundle, each with the order's packed row it delivers."""
+	order_row = item_row.name if doc.doctype == "Sales Order" else get_order_row(doc, item_row)
+	so_packed_items = list(order_packed_items.get(order_row, []))
+	return get_component_order_rows(
+		doc, item_row.item_code, get_product_bundle_items(item_row.item_code), so_packed_items
+	)
+
+
+def get_kept_packed_items(doc):
+	"""Yield (packed row, bundle row, stock qty per bundle unit) for each packed row of the last
+	build that make_packing_list keeps for the bundle rows as they are now."""
+	packed_items_table = get_indexed_packed_items_table(doc)
+	order_packed_items = get_order_packed_items(doc)
+	# only a bundle row that has packed rows can keep one
+	parent_items = {row.parent_item for row in doc.get("packed_items")}
+	for item_row in doc.get("items"):
+		if item_row.item_code not in parent_items:
+			continue
+
+		for bundle_item, so_packed_item in get_bundle_components(doc, item_row, order_packed_items):
+			stale_rows = get_stale_packed_rows(
+				doc,
+				item_row,
+				bundle_item,
+				packed_items_table,
+				get_linked_packed_item(doc, so_packed_item),
+			)
+			if stale_rows:
+				packed_row = stale_rows.pop(0)
+				yield (
+					packed_row,
+					item_row,
+					get_component_stock_qty_per_unit(bundle_item, packed_row.uom, so_packed_item),
+				)
+
+
+def is_product_bundle(item_code: str) -> bool:
+	return bool(frappe.db.exists("Product Bundle", {"new_item_code": item_code, "disabled": 0}))
 
 
 def get_indexed_packed_items_table(doc):

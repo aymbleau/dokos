@@ -1462,9 +1462,7 @@ def get_default_bank_cash_account(
 		frappe.has_permission("Company", ptype="select", doc=company, throw=True)
 
 	if mode_of_payment:
-		# @dokos: same ignore_permissions exemption as the Company check above (payments#29)
-		if not frappe.flags.ignore_permissions:
-			frappe.has_permission("Mode of Payment", "select", mode_of_payment, throw=True)
+		frappe.has_permission("Mode of Payment", "select", mode_of_payment, throw=True)
 		account = get_mode_of_payment_account(mode_of_payment, company).get("account")
 
 	if not account:

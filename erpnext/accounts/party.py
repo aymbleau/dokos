@@ -867,13 +867,12 @@ def validate_due_date_with_template(posting_date, due_date, bill_date, template_
 
 @frappe.whitelist()
 def get_address_tax_category(
-	# @dokos: typed for require_type_annotated_api_methods (untyped = rejected on every call)
-	tax_category: str | None = None,
-	billing_address: str | None = None,
-	shipping_address: str | None = None,
-	party_type: str | None = None,
-	party: str | None = None,
-	pos_profile: str | None = None,
+	tax_category=None,
+	billing_address=None,
+	shipping_address=None,
+	party_type=None,
+	party=None,
+	pos_profile=None,
 ):
 	if party and not tax_category:
 		tax_category = get_party_tax_category(party_type, party, pos_profile)

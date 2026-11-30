@@ -828,13 +828,11 @@ def _get_warehouse_details(ctx) -> frappe._dict:
 		return frappe._dict()
 
 	# the caller-supplied company selects the standard rate of a Standard Cost item
-	check_company(ctx.get("company"))
-	return frappe._dict(
-		{
-			"actual_qty": get_previous_sle(ctx).get("qty_after_transaction") or 0,
-			"valuation_rate": _get_incoming_rate(ctx, raise_error_if_no_rate=False),
-		}
-	)
+	check_company(args.get("company"))
+	return {
+		"actual_qty": get_previous_sle(args).get("qty_after_transaction") or 0,
+		"valuation_rate": _get_incoming_rate(args, raise_error_if_no_rate=False),
+	}
 
 
 @frappe.whitelist()

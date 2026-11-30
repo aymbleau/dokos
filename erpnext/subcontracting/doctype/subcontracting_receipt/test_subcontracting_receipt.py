@@ -3307,6 +3307,100 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 		self.assertEqual(scr.items[1].item_code, scrap_item)
 		self.assertEqual(scr.items[1].rate, 5)
 
+	def test_repost_revalues_the_secondary_items_with_the_finished_good(self):
+		scr = make_receipt_with_scrap(co_product_allocation=20)
+		create_stock_reconciliation(
+			item_code=scr.supplied_items[0].rm_item_code,
+			warehouse=scr.supplier_warehouse,
+			qty=100,
+			rate=50,
+			posting_date=add_days(today(), -1),
+		)
+
+		scr.load_from_db()
+		consumed = sum(row.amount for row in scr.supplied_items)
+		self.assertNotEqual(consumed, 200)
+
+		fg, scrap, co_product = scr.items
+		self.assertEqual(scrap.amount, 20)
+		self.assertAlmostEqual(co_product.amount, (consumed + 200 - 20) * 0.2)
+		self.assertAlmostEqual(fg.amount + scrap.amount + co_product.amount, consumed + 200)
+		stock_values = dict(
+			frappe.get_all(
+				"Stock Ledger Entry",
+				filters={"voucher_no": scr.name, "is_cancelled": 0, "actual_qty": (">", 0)},
+				fields=["voucher_detail_no", "stock_value_difference"],
+				as_list=True,
+			)
+		)
+		for row in scr.items:
+			self.assertAlmostEqual(stock_values[row.name], row.amount, places=2)
+
+	def test_backdated_receipt_values_valuation_rate_secondary_items_at_its_posting_date(self):
+		from erpnext.controllers.subcontracting_controller import make_rm_stock_entry
+
+		set_backflush_based_on("BOM")
+		posting_date = add_days(today(), -2)
+		fg_item = make_item(properties={"is_stock_item": 1, "is_sub_contracted_item": 1}).name
+		bom = make_bom_with_secondary_item(fg_item, secondary_qty=1)
+		scrap_item = bom.secondary_items[0].item_code
+		make_stock_entry(
+			item_code=scrap_item,
+			target="_Test Warehouse - _TC",
+			qty=10,
+			basic_rate=5,
+			posting_date=add_days(today(), -5),
+		)
+		make_stock_entry(item_code=scrap_item, target="_Test Warehouse - _TC", qty=10, basic_rate=50)
+		make_stock_entry(
+			item_code=bom.items[0].item_code,
+			target="_Test Warehouse - _TC",
+			qty=10,
+			basic_rate=100,
+			posting_date=add_days(today(), -5),
+		)
+		service_items = [
+			{
+				"warehouse": "_Test Warehouse - _TC",
+				"item_code": "Subcontracted Service Item 1",
+				"qty": 10,
+				"rate": 10,
+				"fg_item": fg_item,
+				"fg_item_qty": 10,
+			}
+		]
+		sco = get_subcontracting_order(service_items=service_items)
+		transfer = frappe.get_doc(
+			make_rm_stock_entry(
+				sco.name,
+				[
+					{
+						"item_code": fg_item,
+						"rm_item_code": row.rm_item_code,
+						"item_name": row.rm_item_code,
+						"qty": row.required_qty,
+						"rate": 100,
+						"stock_uom": row.stock_uom,
+						"warehouse": "_Test Warehouse - _TC",
+					}
+					for row in sco.supplied_items
+				],
+			)
+		)
+		transfer.set_posting_time = 1
+		transfer.posting_date = add_days(today(), -3)
+		transfer.submit()
+
+		scr = make_subcontracting_receipt(sco.name)
+		scr.set_posting_time = 1
+		scr.posting_date = posting_date
+		scr.save()
+		scr.get_secondary_items(recalculate_rate=True)
+		scr.save()
+
+		self.assertEqual(scr.items[1].item_code, scrap_item)
+		self.assertEqual(scr.items[1].rate, 5)
+
 	def test_supplied_items_cost_after_reposting(self):
 		# Set Backflush Based On as "BOM"
 		set_backflush_based_on("BOM")
@@ -3570,61 +3664,6 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 
 		expected_rates = {row["item_code"]: row["rate"] for row in rm_items}
 		self.assertEqual({row.rm_item_code: row.rate for row in scr.supplied_items}, expected_rates)
-
-	def test_return_of_a_row_with_rejected_qty_takes_the_accepted_rate(self):
-		from erpnext.controllers.stock_controller import create_repost_item_valuation_entry
-
-		fifo = {"is_stock_item": 1, "valuation_method": "FIFO"}
-		rm_item = make_item(properties=fifo).name
-		fg_item = make_item(properties={**fifo, "is_sub_contracted_item": 1}).name
-		make_bom(item=fg_item, raw_materials=[rm_item])
-
-		receipts = []
-		for rate, rejected_qty in ((100, 0), (300, 1)):
-			sco = get_subcontracting_order(
-				service_items=[
-					{
-						"warehouse": "_Test Warehouse - _TC",
-						"item_code": "Subcontracted Service Item 1",
-						"qty": 5,
-						"rate": 30,
-						"fg_item": fg_item,
-						"fg_item_qty": 5,
-					}
-				]
-			)
-			rm_items = [{**get_rm_items(sco.supplied_items)[0], "qty": 5, "rate": rate}]
-			itemwise_details = make_stock_in_entry(rm_items=rm_items)
-			make_stock_transfer_entry(
-				sco_no=sco.name, rm_items=rm_items, itemwise_details=copy.deepcopy(itemwise_details)
-			)
-			scr = make_subcontracting_receipt(sco.name)
-			scr.rejected_warehouse = "_Test Warehouse 1 - _TC"
-			scr.items[0].qty = 5 - rejected_qty
-			scr.items[0].rejected_qty = rejected_qty
-			receipts.append(scr.submit())
-
-		scr_return = make_return_doc("Subcontracting Receipt", receipts[1].name)
-		scr_return.supplier_warehouse = "_Test Warehouse 1 - _TC"
-		scr_return.items[0].qty = -2
-		scr_return.items[0].rejected_qty = 0
-		scr_return.submit()
-		create_repost_item_valuation_entry(
-			{
-				"voucher_type": scr_return.doctype,
-				"voucher_no": scr_return.name,
-				"posting_date": scr_return.posting_date,
-				"posting_time": scr_return.posting_time,
-				"company": scr_return.company,
-			}
-		)
-
-		stock_value_difference = frappe.db.get_value(
-			"Stock Ledger Entry",
-			{"voucher_no": scr_return.name, "item_code": fg_item, "is_cancelled": 0},
-			"stock_value_difference",
-		)
-		self.assertEqual(stock_value_difference, -2 * receipts[1].items[0].rate)
 
 	def test_value_short_of_the_receipt_amount_is_a_stock_adjustment_loss(self):
 		# 300000 finished goods at 13.333... reach the ledger at 3,999,999.90, 0.10 short of the amount

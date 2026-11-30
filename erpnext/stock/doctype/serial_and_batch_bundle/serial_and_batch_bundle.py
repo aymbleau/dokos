@@ -1469,7 +1469,6 @@ class SerialandBatchBundle(Document):
 
 		return flt(row.landed_cost_voucher_amount) / flt(row.stock_qty)
 
-	# @dokos
 	def get_subcontracting_return_rates(self) -> dict:
 		"""Rate the returned Subcontracting Receipt consumed each serial/batch of a supplied item at."""
 		from erpnext.stock.utils import get_valuation_method
