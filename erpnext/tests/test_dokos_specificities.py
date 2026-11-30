@@ -48,6 +48,8 @@ Accounting / GL
 - hooks.py add_to_apps_screen dokos logo (PR #59709)               -> HERE (TestDokosStructuralGuards)
 - Setup wizard has no demo-data stage/checkbox (PR #59709 F821 setup_demo) -> HERE (TestDokosStructuralGuards)
 - hooks.py treeviews keeps Bank Transaction Category (PR #60658 hooks clobber) -> HERE (TestDokosStructuralGuards)
+- hooks.py active_record_filters hides inactive employees in the planning view (PR #64850
+  hooks clobber)                                            -> HERE (TestDokosStructuralGuards)
 - hooks.py after_migrate (pappers Public Information tab)   -> HERE (TestDokosStructuralGuards)
 - DocType JSON field_order and fields stay in sync; no DocType JSON without a controller
   (MR !11966 pasted Subscription / Quality Goal from an upstream base and resurrected four

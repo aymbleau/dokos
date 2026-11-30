@@ -36,6 +36,13 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			with self.subTest(test=name):
 				self.assertTrue(callable(getattr(TestSalesOrder, name, None)), f"{name} missing")
 
+	# @dokos: Dodock's planning view reads this hook. The -Xtheirs port of PR #64850 (MR !16401)
+	# dropped it together with the neighbouring unused has_upload_permission hook.
+	def test_planning_hides_inactive_employees(self):
+		from erpnext import hooks
+
+		self.assertEqual(hooks.active_record_filters, {"Employee": [["Employee", "status", "=", "Active"]]})
+
 	# @dokos: the auto-reconcile tests of Bank Transaction Rule must survive upstream ports;
 	# the -Xtheirs port of PR #69690 (MR !16141) replaced all four with upstream's new test.
 	def test_bank_transaction_rule_auto_reconcile_tests_remain(self):
