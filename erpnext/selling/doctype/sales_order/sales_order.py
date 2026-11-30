@@ -2450,6 +2450,8 @@ def make_work_orders(items: str, sales_order: str, company: str, project: str | 
 @frappe.whitelist()
 def make_production_plan(source_name: str, target_doc: str | Document | None = None):
 	sales_order = frappe.get_doc("Sales Order", source_name)
+	sales_order.check_permission("read")
+	frappe.has_permission("Production Plan", "create", throw=True)
 
 	production_plan = frappe.new_doc(
 		"Production Plan",
