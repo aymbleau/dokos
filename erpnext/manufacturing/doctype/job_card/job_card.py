@@ -1204,6 +1204,11 @@ class JobCard(Document):
 					)
 
 	def validate_completed_qty_matches_for_quantity(self):
+		# @dokos: upstream returns before this check for these cards; keep the exemption now that
+		# the check is its own method. They record their output in manufactured_qty.
+		if self.track_semi_finished_goods and self.is_subcontracted:
+			return
+
 		precision = self.precision("total_completed_qty")
 		accounted_qty = flt(
 			flt(self.total_completed_qty, precision)
