@@ -1227,8 +1227,9 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
 - a Material to Supplier entry whose material was consumed cannot be cancelled (upstream #68795
   port, MR !15967): the check lives on SendToSubcontractorStockEntry.on_cancel; -Xtheirs pasted it
   with upstream's monolith update_subcontract_order_supplied_items / update_transferred_qty /
-  inline batch check into StockEntry (undefined get_bin, get_supplied_items, getdate)
-                                                                -> HERE (TestDokosStockEntryConsumedCancelPort)
+  inline batch check into StockEntry (undefined get_bin, get_supplied_items, getdate); the
+  #69972 port (MR !16388) repeated the clobber with update_consumed_qty_in_order, ported to the
+  same handler                                                  -> HERE (TestDokosStockEntryConsumedCancelPort)
 - a Return of Components cannot take back more than the order has at the supplier (upstream
   #68852 port, MR !16021): the check lives on MaterialTransferStockEntry and StockEntry.validate
   calls it after set_transfer_qty(); -Xtheirs re-added the monolith to stock_entry.py and a
@@ -17390,16 +17391,19 @@ class TestDokosStockEntryConsumedCancelPort(ERPNextTestSuite):
 	v5-dev the cancel path of that purpose is ``SendToSubcontractorStockEntry.on_cancel``. The
 	-Xtheirs port (MR !15967) re-added upstream's pre-refactor ``update_subcontract_order_supplied_items``
 	/ ``get_stock_in_transferred_qty`` / ``update_transferred_qty`` and replaced
-	``item.validate_batch()`` with upstream's inline batch check, all on ``StockEntry``."""
+	``item.validate_batch()`` with upstream's inline batch check, all on ``StockEntry``. The #69972
+	port (MR !16388, -Xtheirs) did it again while replacing the check with
+	``update_consumed_qty_in_order``, which v5-dev runs in the handler as well."""
 
-	def _handler(self, consumed_qty, total_supplied_qty):
+	def _handler(self):
 		from erpnext.stock.doctype.stock_entry.stock_entry_handler.subcontracting import (
 			SendToSubcontractorStockEntry,
 		)
 
 		class FakeEntry:  # frappe._dict(items=...) would shadow dict.items
+			name = "SE-TEST"
 			subcontracting_order = "SCO-TEST"
-			items = (frappe._dict(sco_rm_detail="RM-ROW"),)
+			items = (frappe._dict(item_code="RM", batch_no="BATCH-1", serial_and_batch_bundle=None),)
 			subcontract_data = frappe._dict(
 				order_doctype="Subcontracting Order",
 				order_field="subcontracting_order",
@@ -17410,31 +17414,54 @@ class TestDokosStockEntryConsumedCancelPort(ERPNextTestSuite):
 			def get(self, key, default=None):
 				return getattr(self, key, default)
 
-		doc = FakeEntry()
 		handler = SendToSubcontractorStockEntry.__new__(SendToSubcontractorStockEntry)
-		handler.doc = doc
-		rows = [
-			frappe._dict(
-				idx=1, rm_item_code="RM", consumed_qty=consumed_qty, total_supplied_qty=total_supplied_qty
-			)
-		]
-		return handler, rows
+		handler.doc = FakeEntry()
+		return handler
+
+	def _cancel(self, consumed, net_sent, unsupplied_batch_qty=None):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler import subcontracting as scmod
+
+		class FakeOrder:  # Document.get takes default= as a keyword, frappe._dict.get does not
+			doctype, name = "Subcontracting Order", "SCO-TEST"
+
+			def set_consumed_qty_in_subcontract_order(self):
+				self.unsupplied_batch_qty = unsupplied_batch_qty or {}
+
+			def get(self, key, default=None):
+				return getattr(self, key, default)
+
+		order_doc, get_doc = FakeOrder(), frappe.get_doc
+		handler = self._handler()
+		with (
+			patch.object(type(handler), "update_subcontract_order_supplied_items"),
+			patch.object(type(handler), "get_net_qty_sent", return_value={"RM": net_sent}),
+			patch.object(scmod, "get_consumed_qty_by_item", return_value={"RM": consumed}),
+			patch.object(scmod, "get_batches_from_bundle", return_value=[]),
+			patch.object(scmod.frappe.db, "exists", return_value=False),
+			# flt reads its rounding method through get_doc: fake only the order
+			patch.object(
+				scmod.frappe,
+				"get_doc",
+				side_effect=lambda *a, **kw: order_doc if a[:1] == ("Subcontracting Order",) else get_doc(*a, **kw),
+			),
+		):
+			handler.on_cancel()
 
 	def test_handler_cancel_refuses_consumed_material(self):
 		# discriminator: without the handler check, on_cancel just recomputes the order and passes.
-		handler, rows = self._handler(consumed_qty=5, total_supplied_qty=0)
-		with (
-			patch.object(type(handler), "update_subcontract_order_supplied_items"),
-			patch("frappe.get_all", return_value=rows),
-		):
-			self.assertRaisesRegex(frappe.ValidationError, "already consumed", handler.on_cancel)
-
-		handler, rows = self._handler(consumed_qty=5, total_supplied_qty=5)
-		with (
-			patch.object(type(handler), "update_subcontract_order_supplied_items"),
-			patch("frappe.get_all", return_value=rows),
-		):
-			handler.on_cancel()
+		# #69972: the order's other transfers may still supply what was consumed
+		self._cancel(consumed=5, net_sent=5)
+		self.assertRaisesRegex(
+			frappe.ValidationError, "less of Item RM", self._cancel, consumed=5, net_sent=2
+		)
+		self.assertRaisesRegex(
+			frappe.ValidationError,
+			"less of Batch BATCH-1",
+			self._cancel,
+			consumed=5,
+			net_sent=5,
+			unsupplied_batch_qty={("RM", "BATCH-1"): 3},
+		)
 
 	def test_stock_entry_carries_no_monolith_subcontract_copy(self):
 		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
@@ -17444,6 +17471,10 @@ class TestDokosStockEntryConsumedCancelPort(ERPNextTestSuite):
 			"get_stock_in_transferred_qty",
 			"update_transferred_qty",
 			"validate_consumed_qty_is_still_supplied",
+			"update_consumed_qty_in_order",
+			"validate_consumed_batches_are_supplied",
+			"validate_reservation_is_not_consumed",
+			"get_net_qty_sent",
 		):
 			self.assertNotIn(
 				name,
