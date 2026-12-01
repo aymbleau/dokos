@@ -34,9 +34,11 @@ from erpnext.accounts.payments_hub import follow_up as _follow_up
 from erpnext.accounts.payments_hub import payables as _payables
 from erpnext.accounts.payments_hub import runs as _runs
 from erpnext.accounts.payments_hub.common import (
+	check_hub_access,
 	date_str,
 	get_company_bank_accounts,
 	get_company_currency,
+	get_default_company,
 	mask_iban,
 	today,
 )
@@ -103,6 +105,14 @@ def get_action_items(company: str) -> dict:
 		"parked": _follow_up.get_snoozed(company),
 		"sides": {"customers": can_collect, "suppliers": can_pay},
 	}
+
+
+def get_sidebar_count() -> int:
+	"""The count beside the Payments link of the sidebar (hook ``sidebar_item_counts``): what needs
+	action in the company the hub opens on."""
+	check_hub_access()
+	company = get_default_company()
+	return len(get_action_items(company)["items"]) if company else 0
 
 
 def _sort_key(item: dict):

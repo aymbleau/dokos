@@ -193,6 +193,13 @@ get_help_messages = "erpnext.utilities.activation.get_help_messages"
 filters_config = "erpnext.startup.filters.get_filters_config"
 additional_print_settings = "erpnext.controllers.print_settings.get_print_settings"
 
+# @dokos: the "Needs action" count beside the Payments link
+sidebar_item_counts = {
+	"Page": {
+		"payments-hub": "erpnext.accounts.payments_hub.needs_action.get_sidebar_count",
+	},
+}
+
 treeviews = [
 	"Account",
 	"Cost Center",

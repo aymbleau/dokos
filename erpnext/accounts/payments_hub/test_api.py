@@ -5,6 +5,8 @@
 The test site holds shared data: the overview figures are asserted as deltas against a baseline
 taken in the same test, never as absolute totals."""
 
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import add_days, flt, nowdate
 
@@ -14,7 +16,8 @@ from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make
 from erpnext.accounts.doctype.sepa_direct_debit.test_sepa_direct_debit_collection import (
 	DirectDebitCollectionTestCase,
 )
-from erpnext.accounts.payments_hub import api
+from erpnext.accounts.payments_hub import api, live, needs_action
+from erpnext.accounts.payments_hub.common import get_default_company
 
 COMPANY = "_Test Company"
 SUPPLIER_IBAN = "DE89370400440532013000"
@@ -91,6 +94,7 @@ class TestPaymentsHubContext(PaymentsHubPayTestCase):
 
 		self.assertEqual(context["company"], COMPANY)
 		self.assertIn(COMPANY, context["companies"])
+		self.assertEqual(context["default_company"], get_default_company())
 		self.assertEqual(context["currency"], frappe.get_cached_value("Company", COMPANY, "default_currency"))
 		self.assertTrue(context["has_transit"])
 		self.assertEqual(context["default_bank_account"], self.bank_account)
@@ -120,6 +124,44 @@ class TestPaymentsHubContext(PaymentsHubPayTestCase):
 		account = next(a for a in api.get_context(COMPANY)["bank_accounts"] if a["name"] == self.bank_account)
 		self.assertEqual(account["balance"], 1234.5)
 		self.assertEqual(account["balance_date"], nowdate())
+
+
+class TestPaymentsHubSidebarCount(PaymentsHubPayTestCase):
+	def count(self, company: str | None) -> int:
+		with patch.object(needs_action, "get_default_company", return_value=company):
+			return needs_action.get_sidebar_count()
+
+	def test_count_is_the_one_of_needs_action(self):
+		before = self.count(COMPANY)
+		self.make_invoice(due_in=-3)
+		self.assertEqual(self.count(COMPANY), before + 1)
+		self.assertEqual(self.count(COMPANY), len(api.get_action_items(COMPANY)["items"]))
+		self.assertEqual(self.count(None), 0)
+
+	def test_default_company_is_one_the_user_can_read(self):
+		with patch.object(frappe.defaults, "get_user_default", return_value="_Test Company 1"):
+			self.assertEqual(get_default_company(["_Test Company", "_Test Company 1"]), "_Test Company 1")
+			self.assertEqual(get_default_company(["_Test Company"]), "_Test Company")
+			self.assertIsNone(get_default_company([]))
+
+	def test_hook_is_served_to_the_hub_roles_only(self):
+		from frappe.desk import sidebar_counts
+
+		link = ["Page", "payments-hub"]
+		self.assertIn("payments-hub", sidebar_counts.get_counted_links()["Page"])
+		with self.set_user(make_user(["Accounts User"])):
+			self.assertEqual(len(sidebar_counts.get_counts([link])), 1)
+		with self.set_user(make_user(["Stock User"])):
+			self.assertEqual(sidebar_counts.get_counts([link]), [])
+			self.assertRaises(frappe.PermissionError, needs_action.get_sidebar_count)
+
+	def test_live_event_refreshes_the_count(self):
+		with patch.object(frappe, "publish_realtime") as publish:
+			live.notify(COMPANY, live.FAILED)
+		events = {call.args[0]: call.args[1] for call in publish.call_args_list}
+		self.assertEqual(
+			events["sidebar_item_count_changed"], {"link_type": "Page", "link_to": "payments-hub"}
+		)
 
 
 class TestPaymentsHubPayables(PaymentsHubPayTestCase):

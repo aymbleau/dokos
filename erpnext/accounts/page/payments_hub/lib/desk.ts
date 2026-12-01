@@ -1,4 +1,5 @@
 import { __ } from "../translation";
+import { PAGE_NAME } from "./route";
 
 /** The few desk globals the widget leans on, typed loosely: they are absent in dev mode. */
 interface Desk {
@@ -6,6 +7,11 @@ interface Desk {
   get_route?: () => string[];
   new_doc?: (doctype: string, values?: Record<string, unknown>) => void;
   show_alert?: (message: { message: string; indicator?: string }, seconds?: number) => void;
+  app?: {
+    sidebar?: {
+      item_counts?: { set: (linkType: string, linkTo: string, count: number) => void };
+    };
+  };
   router?: { on: (event: string, handler: () => void) => void };
   realtime?: {
     on: (event: string, handler: (message: never) => void) => void;
@@ -19,7 +25,12 @@ export function desk(): Desk | undefined {
   return (window as unknown as { frappe?: Desk }).frappe;
 }
 
-export { PAGE_NAME as PAGE } from "./route";
+export { PAGE_NAME as PAGE };
+
+/** The count beside the hub's link in the desk sidebar. */
+export function setSidebarCount(count: number): void {
+  desk()?.app?.sidebar?.item_counts?.set("Page", PAGE_NAME, count);
+}
 
 export function setRoute(...segments: string[]): void {
   const frappe = desk();
