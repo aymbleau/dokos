@@ -530,9 +530,19 @@ class TransactionBase(StatusUpdater):
 		self.conversion_factor(item_obj, item_details)
 		self.calculate_taxes_and_totals()
 
+		# @dokos: the item details carry the cost basis (base_unit_cost_price, unit_cost_price,
+		# gross_profit) but not the margins derived from it, and calculate_taxes_and_totals() does
+		# not compute them either — set_profit_margins() only runs from SellingController.validate().
+		# Without this the markup / gross profit percentages shown right after picking an item stay
+		# at 0 until the document is saved. Both methods guard on the selling doctypes.
+		if hasattr(self, "set_profit_margins"):
+			self.set_gross_profit()
+			self.set_profit_margins()
+
 	def reset_pricing_rule_values(self, item_obj: object) -> None:
 		"""Clear the margin that the previous item's pricing rules set. Item details reset the discount."""
-		if not item_obj.pricing_rules:
+		# @dokos: Request for Quotation and Material Request rows have no pricing_rules field
+		if not item_obj.get("pricing_rules"):
 			return
 
 		reset_values = reset_pricing_rule_details(item_obj.pricing_rules, frappe._dict())
