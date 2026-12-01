@@ -38,6 +38,7 @@ frappe.ui.form.on("Payment Request", {
 		if (frm.doc.reference_doctype) {
 			frappe.call({
 				method: "erpnext.accounts.doctype.payment_request.payment_request.get_print_format_list",
+				type: "GET",
 				args: { ref_doctype: frm.doc.reference_doctype },
 				callback: function (r) {
 					set_field_options("print_format", r.message["print_format"]);
@@ -64,6 +65,7 @@ frappe.ui.form.on("Payment Request", {
 				function () {
 					frappe.call({
 						method: "erpnext.accounts.doctype.payment_request.payment_request.make_payment_entry",
+						type: "GET",
 						args: { docname: frm.doc.name },
 						freeze: true,
 						callback: function (r) {
@@ -118,6 +120,7 @@ frappe.ui.form.on("Payment Request", {
 					function () {
 						frappe.call({
 							method: "erpnext.accounts.doctype.payment_request.payment_request.make_payment_entry",
+							type: "GET",
 							args: { docname: frm.doc.name },
 							freeze: true,
 							callback: function (r) {

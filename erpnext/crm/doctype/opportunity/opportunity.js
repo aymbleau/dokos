@@ -393,6 +393,7 @@ const get_item_details = (frm, cdt, cdn) => {
 	if (d.item_code) {
 		return frappe.call({
 			method: "erpnext.crm.doctype.opportunity.opportunity.get_item_details",
+			type: "QUERY", // @dokos: QUERY keeps an empty qty null, which a GET sends as "" and the typed endpoint refuses
 			args: {
 				item_code: d.item_code,
 				qty: d.qty,

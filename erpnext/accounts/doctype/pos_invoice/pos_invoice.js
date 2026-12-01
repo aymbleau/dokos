@@ -171,6 +171,7 @@ erpnext.selling.POSInvoiceController = class POSInvoiceController extends erpnex
 
 		frappe.call({
 			method: "erpnext.selling.page.point_of_sale.point_of_sale.get_pos_profile_data",
+			type: "GET",
 			args: { pos_profile: frm.pos_profile },
 			callback: ({ message: profile }) => {
 				this.update_customer_groups_settings(profile?.customer_groups);
@@ -369,6 +370,7 @@ frappe.ui.form.on("POS Invoice", {
 		} else {
 			frappe.call({
 				method: "erpnext.accounts.doctype.loyalty_program.loyalty_program.get_redeemption_factor",
+				type: "GET",
 				args: {
 					loyalty_program: frm.doc.loyalty_program,
 				},
@@ -386,6 +388,7 @@ frappe.ui.form.on("POS Invoice", {
 		if (frm.doc.customer && frm.doc.redeem_loyalty_points) {
 			frappe.call({
 				method: "erpnext.accounts.doctype.loyalty_program.loyalty_program.get_loyalty_program_details",
+				type: "GET",
 				args: {
 					customer: frm.doc.customer,
 					loyalty_program: frm.doc.loyalty_program,
