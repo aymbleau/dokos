@@ -214,3 +214,28 @@ class TestDokosPartySpecificItemAccess(ERPNextTestSuite):
 			self.assertIn(check, manager)
 		dashboard = self._read("public/js/utils/item_pricing_dashboard.js")
 		self.assertIn('frappe.model.can_read("Item Price")', dashboard)
+
+
+class TestDokosForcedRowInTransactionForm(ERPNextTestSuite):
+	"""@dokos: a row that forces its price (row-level ``ignore_pricing_rule``) keeps it in the form.
+
+	Upstream #69197 (MR !16476) added fields next to ``ignore_pricing_rule`` in the item details
+	call and the port dropped the row-level flag. It also made the coupon handler reset the
+	rows again, which must skip the forced ones.
+	"""
+
+	def setUp(self):
+		self.source = (_app_root() / "public/js/controllers/transaction.js").read_text()
+
+	def test_item_details_call_honours_the_row_flag(self):
+		self.assertIn(
+			"ignore_pricing_rule: me.frm.doc.ignore_pricing_rule || item.ignore_pricing_rule,",
+			self.source,
+		)
+
+	def test_coupon_reset_skips_forced_rows(self):
+		self.assertIn("me._resetting_coupon && d.ignore_pricing_rule", self.source)
+		self.assertRegex(
+			self.source,
+			r"_resetting_coupon = true\)[^\n]*\n\s*\(\) => this\.frm\.trigger\(\"ignore_pricing_rule\"\)",
+		)

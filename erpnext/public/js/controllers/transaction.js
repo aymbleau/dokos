@@ -878,7 +878,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 							is_return: cint(me.frm.doc.is_return),
 							return_against: me.frm.doc.return_against,
 							is_subcontracted: me.frm.doc.is_subcontracted,
-							ignore_pricing_rule: me.frm.doc.ignore_pricing_rule,
+							// @dokos: a row that forces its price ignores pricing rules on its own
+							ignore_pricing_rule: me.frm.doc.ignore_pricing_rule || item.ignore_pricing_rule,
 							coupon_code: me.frm.doc.coupon_code,
 							sales_partner: me.frm.doc.sales_partner,
 							campaign: me.frm.doc.utm_campaign,
@@ -2418,7 +2419,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 						// Simply remove free items
 						// @dokos: the grid is not rendered when the items table is hidden
 						erpnext.utils.remove_child_row(me.frm, d);
-					} else {
+					} else if (!(me._resetting_coupon && d.ignore_pricing_rule)) {
+						// @dokos: a coupon must not reset the rate of a row that forces its price
 						item_list.push({
 							doctype: d.doctype,
 							name: d.name,
@@ -3707,7 +3709,9 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			const _ignore_pricing_rule = this.frm.doc.ignore_pricing_rule;
 			return frappe.run_serially([
 				() => (this.frm.doc.ignore_pricing_rule = 1),
+				() => (this._resetting_coupon = true), // @dokos: see ignore_pricing_rule()
 				() => this.frm.trigger("ignore_pricing_rule"),
+				() => (this._resetting_coupon = false), // @dokos
 				() => (this.frm.doc.ignore_pricing_rule = _ignore_pricing_rule),
 				() => this.apply_pricing_rule(),
 				() => (this.frm._last_coupon_code = this.frm.doc.coupon_code),
