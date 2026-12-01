@@ -834,6 +834,9 @@ Item selection margins (origin 8d0434957eb)
   reset_pricing_rule_values()
 - reset_pricing_rule_values() reads pricing_rules with .get(): Request for Quotation and Material
   Request rows have no such field (MR !16472) -> HERE (TestDokosItemSelectionWithoutPricingRules)
+- transaction.js: a row that forces its price (row-level ignore_pricing_rule) is sent as such to
+  get_item_details, and a coupon does not reset it (PR #69197 / MR !16476)
+                                                       -> HERE (TestDokosForcedRowInTransactionForm)
 
 Item rate calculation (PR #56315 "rewrite item rate calculation")
 - calculate_item_rate honours runtime flags.ignore_pricing_rule (feat d9091b7dfd; dropped again by
@@ -1631,6 +1634,7 @@ from erpnext.tests.dokos_specificities.build_integrity import (
 )
 from erpnext.tests.dokos_specificities.client_scripts import (
 	TestDokosClientScriptIntegrity,
+	TestDokosForcedRowInTransactionForm,
 	TestDokosPartyFormPanels,
 	TestDokosPartySpecificItemAccess,
 	TestDokosReportDimensionFilters,
