@@ -6167,7 +6167,16 @@ class TestSalesInvoice(ERPNextTestSuite):
 		self.addCleanup(frappe.clear_cache, doctype="Sales Invoice")
 		user = create_user("advance-invoice-clerk@example.com", "Sales User", role).name
 
-		with self.set_user(user):
+		# @dokos: CI runs a worker. It does not see the uncommitted role, and it can put a Sales Invoice
+		# meta without it in the shared cache, so this test reads the meta of its own transaction.
+		get_meta, invoice_meta = frappe.get_meta, frappe.get_meta("Sales Invoice", cached=False)  # @dokos
+
+		def get_own_meta(doctype, *args, **kwargs):  # @dokos
+			return (
+				invoice_meta if doctype == "Sales Invoice" else get_meta(doctype, *args, **kwargs)
+			)  # @dokos
+
+		with self.set_user(user), patch("frappe.get_meta", side_effect=get_own_meta):  # @dokos
 			self.assertFalse(frappe.has_permission("Payment Entry", "read"))
 			self.assertRaises(frappe.PermissionError, make_unsaved_invoice("Sales Invoice").set_advances)
 
