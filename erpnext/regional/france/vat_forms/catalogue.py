@@ -57,6 +57,7 @@ from functools import lru_cache
 FORMS_PATH = os.path.dirname(__file__)
 
 FORM_CA3 = "3310CA3"
+FORM_CA12 = "3517S"
 FORM_REFUND = "3519"
 FORM_ANNEX = "3310A"
 
@@ -117,6 +118,11 @@ class Form:
 	def print(self) -> dict | None:
 		"""How to draw the form on its official PDF, or ``None`` when the PDF is not shipped."""
 		return self.data.get("print")
+
+	@property
+	def transmitted(self) -> bool:
+		"""Dokos writes the EDI file of this form, so its boxes need their EDI zone."""
+		return self.data.get("transmitted", True)
 
 	@property
 	def edi_form_code(self) -> str:
@@ -285,7 +291,8 @@ def check_form(form: Form) -> list[str]:
 
 		edi = box.get("edi")
 		if not edi:
-			problems.append(f"{key}: no EDI zone")
+			if form.transmitted:
+				problems.append(f"{key}: no EDI zone")
 		else:
 			code, segment = edi.get("code"), edi.get("segment")
 			if not code or len(code) != 2 or not code.isalnum() or not code.isupper():

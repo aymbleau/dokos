@@ -74,8 +74,10 @@ from erpnext.regional.france.vat_annex import (
 	is_annex_row,
 	validate_annex_row,
 )
+from erpnext.regional.france.vat_ca12 import LATE_LINES
+from erpnext.regional.france.vat_ca12 import get_due_date as get_ca12_due_date
 from erpnext.regional.france.vat_controls import get_blocking, run_controls
-from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, get_form
+from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, FORM_CA12, get_form
 from erpnext.regional.france.vat_group import get_group_amounts, is_member, validate_group_line
 from erpnext.regional.france.vat_late_entries import (
 	SIDE_COLLECTED,
@@ -90,22 +92,16 @@ from erpnext.regional.france.vat_lines import (
 	DECLARATION_TYPE_CA12,
 	DECLARATION_TYPE_OPENING,
 	EXONERATED_OPERATION_LINES,
-	LINE_16,
 	LINE_21,
-	LINE_22,
-	LINE_23,
-	LINE_25,
-	LINE_26,
-	LINE_27,
-	LINE_28,
 	LINE_29,
-	LINE_32,
 	LINE_AA,
 	LINE_AB,
 	SALE_LINES,
 	UNTAXED_PURCHASE_LINES,
 	build_lines,
 	evaluate_return,
+	get_manual_sign,
+	get_return_lines,
 	is_base_box,
 	is_manual_line,
 	manual_line_needs_account,
@@ -142,6 +138,9 @@ ROUNDING_LOSS_PREFIX = "6580"
 #: A declaration rounds each box to the euro: a few euros at most separate it from the ledger.
 #: Anything larger is not a rounding and must not be booked as one.
 MAX_ROUNDING_DIFFERENCE = 10.0
+
+#: A VAT amount typed by hand matches its rate within this difference of its base.
+FIXED_VAT_TOLERANCE = 5.0
 
 SOURCE_MANUAL = "Manual"
 SOURCE_PREFILLED = "Prefilled"
@@ -188,7 +187,7 @@ class FranceTaxDeclarationPreparation(Document):
 		credit_carried_out: DF.Currency
 		credit_transferred: DF.Currency
 		date: DF.Date
-		declaration_type: DF.Literal["CA3", "CA12", "Instalment", "Opening"]
+		declaration_type: DF.Literal["", "CA3", "CA12", "Instalment", "Opening"]
 		deductible_details: DF.TextEditor | None
 		deductible_tax_adjustments: DF.Table[FranceTaxDeclarationPreparationDetails]
 		deductible_tax_amount: DF.Currency
@@ -260,6 +259,10 @@ class FranceTaxDeclarationPreparation(Document):
 		"""The opening return of the VAT declared outside Dokos; see ``vat_takeover``."""
 		return self.declaration_type == DECLARATION_TYPE_OPENING
 
+	@property
+	def is_ca12(self) -> bool:
+		return self.declaration_type == DECLARATION_TYPE_CA12
+
 	def before_insert(self):
 		self.set_period_defaults()
 		if not self.is_opening:
@@ -294,8 +297,8 @@ class FranceTaxDeclarationPreparation(Document):
 			self.vat_group_role = get_settings(self.company).get("vat_group_role")
 
 	def get_form(self):
-		"""The millésime of the CA3 that applies to the declared period."""
-		return get_form(FORM_CA3, self.period_end)
+		"""The millésime of the CA3 or the CA12 that applies to the declared period."""
+		return get_form(FORM_CA12 if self.is_ca12 else FORM_CA3, self.period_end)
 
 	def get_worksheet(self):
 		"""What the print format CA3 shows: see :mod:`erpnext.regional.france.vat_worksheet`."""
@@ -328,10 +331,11 @@ class FranceTaxDeclarationPreparation(Document):
 				annex_form = annex_form or get_annex_form(self)
 				validate_annex_row(annex_form, row)
 				continue
-			row.form = FORM_CA3
-			validate_group_line(self.vat_group_role, row)
+			row.form = form.code
+			if not self.is_ca12:
+				validate_group_line(self.vat_group_role, row)
 
-			if row.line_code == LINE_29:
+			if row.line_code == LINE_29 and not self.is_ca12:
 				frappe.throw(
 					_(
 						"Manual lines, row #{0}: line 29 is the total of the 3310A annex. Type each tax on a row of form 3310A."
@@ -605,7 +609,7 @@ class FranceTaxDeclarationPreparation(Document):
 			self.periodicity = self.periodicity or settings.get("vat_periodicity")
 			self.exigibility = self.exigibility or settings.get("vat_exigibility")
 
-		self.declaration_type = self.declaration_type or DECLARATION_TYPE_CA3
+		self.declaration_type = self.declaration_type or self.get_default_declaration_type()
 		self.validate_simplified_regime_end()
 		if self.is_opening:
 			# nothing is filed and nothing is paid
@@ -616,6 +620,12 @@ class FranceTaxDeclarationPreparation(Document):
 
 		if not self.title:
 			self.title = _("VAT Declaration") + f" {self.period_start or ''}"
+
+	def get_default_declaration_type(self) -> str:
+		"""The form of the VAT regime."""
+		if self.regime == REGIME_SIMPLIFIED and not is_after_simplified_regime(self.period_start):
+			return DECLARATION_TYPE_CA12
+		return DECLARATION_TYPE_CA3
 
 	def validate_simplified_regime_end(self):
 		"""The simplified VAT regime ends on 31 December 2026: a later period is declared on a CA3."""
@@ -647,9 +657,12 @@ class FranceTaxDeclarationPreparation(Document):
 			)
 
 	def compute_due_date(self):
-		"""Period end + 1 month, on ``France Tax Settings.vat_due_day``, capped to the month length."""
+		"""Period end + 1 month, on ``France Tax Settings.vat_due_day``, capped to the month length.
+		A CA12 has its own date."""
 		if not self.period_end:
 			return None
+		if self.is_ca12:
+			return get_ca12_due_date(self.period_end)
 		reference = add_months(get_first_day(getdate(self.period_end)), 1)
 		day = cint(get_settings(self.company).vat_due_day) if self.company else 0
 		day = day or DEFAULT_DUE_DAY
@@ -736,16 +749,19 @@ class FranceTaxDeclarationPreparation(Document):
 		year, never on a CA3: a company that leaves the simplified regime still has them on the
 		account until it files its last CA12.
 		"""
-		candidates = list(self.vat_account_map[ROLE_PAYABLE])
-		if (self.declaration_type or DECLARATION_TYPE_CA3) != DECLARATION_TYPE_CA3:
-			candidates = self.vat_account_map[ROLE_INSTALMENT] + candidates
-		return [
-			name
-			for name in candidates
-			if (self.account_details.get(name, frappe._dict()).account_number or "").startswith(
-				PENDING_VAT_PREFIX
-			)
+		return self.get_instalment_accounts() + [
+			name for name in self.vat_account_map[ROLE_PAYABLE] if self._is_pending_account(name)
 		]
+
+	def get_instalment_accounts(self) -> list[str]:
+		"""The accounts of the instalments (44581, 44582) this declaration deducts."""
+		if (self.declaration_type or DECLARATION_TYPE_CA3) == DECLARATION_TYPE_CA3:
+			return []
+		return [name for name in self.vat_account_map[ROLE_INSTALMENT] if self._is_pending_account(name)]
+
+	def _is_pending_account(self, name: str) -> bool:
+		number = self.account_details.get(name, frappe._dict()).account_number or ""
+		return number.startswith(PENDING_VAT_PREFIX)
 
 	def get_all_tax_accounts(self) -> dict[str, float]:
 		return {name: flt(row.tax_rate) for name, row in self.account_details.items()}
@@ -1071,6 +1087,7 @@ class FranceTaxDeclarationPreparation(Document):
 		doc = frappe.get_doc(gl_entry.voucher_type, gl_entry.voucher_no)
 		tax_amount = 0.0
 		last_rate = 0.0
+		is_single_fixed_vat = self._is_single_fixed_vat(doc, all_tax_accounts)
 
 		for item in doc.get("items", []):
 			for row in frappe.parse_json(item.get("item_tax_rate") or []):
@@ -1080,6 +1097,9 @@ class FranceTaxDeclarationPreparation(Document):
 				):
 					line = gl_entry.copy()
 					line["tax_rate"] = flt(row.get("rate"))
+					if not line["tax_rate"] and is_single_fixed_vat:
+						# an amount typed by hand has no rate: it is compared with the rate of its account
+						line["tax_rate"] = flt(gl_entry.tax_rate)
 					last_rate = line["tax_rate"]
 					line["taxable_amount"] = flt(row.get("taxable_amount"))
 					line["tax_amount"] = row.get("tax_amount")
@@ -1113,9 +1133,22 @@ class FranceTaxDeclarationPreparation(Document):
 			line["taxable_amount"] = (
 				flt(line["tax_amount"] / (flt(line["tax_rate"]) / 100.0), 2) if line.get("tax_rate") else 0.0
 			)
+			if not voucher_gls and is_single_fixed_vat:
+				# the base follows from the rate only when the invoice was taxed at that rate
+				net = flt(doc.base_net_total)
+				if abs(net) > abs(line["taxable_amount"]) + FIXED_VAT_TOLERANCE:
+					line["taxable_amount"] = net
 			voucher_gls.append(line)
 
 		return voucher_gls
+
+	@staticmethod
+	def _is_single_fixed_vat(doc, all_tax_accounts) -> bool:
+		"""A purchase whose only VAT is an amount typed by hand: its base is the net total."""
+		if doc.doctype != "Purchase Invoice":
+			return False
+		rows = [row for row in doc.get("taxes", []) if row.account_head in all_tax_accounts]
+		return len(rows) == 1 and rows[0].charge_type == "Actual"
 
 	def _base_from_references(self, gl_entry) -> float | None:
 		"""Base of an encaissements transfer, per referenced invoice.
@@ -1228,11 +1261,7 @@ class FranceTaxDeclarationPreparation(Document):
 					not is_deductible and row.voucher_type == "Purchase Invoice"
 				)
 				# a deduction omitted on more than the previous declaration is declared on line 21
-				omitted = (
-					is_deductible
-					and not facts.is_return
-					and is_omitted_deduction(row.date, self.period_start, self.period_end)
-				)
+				omitted = is_deductible and not facts.is_return and self._is_omitted_deduction(row.date)
 				key = (
 					row.account,
 					flt(row.tax_rate),
@@ -1260,6 +1289,12 @@ class FranceTaxDeclarationPreparation(Document):
 
 		return list(aggregated.values())
 
+	def _is_omitted_deduction(self, date) -> bool:
+		"""A CA12 declares every deduction of an earlier period apart (line 25)."""
+		if self.is_ca12:
+			return bool(date) and getdate(date) < getdate(self.period_start)
+		return is_omitted_deduction(date, self.period_start, self.period_end)
+
 	def get_credit_carried_in(self) -> float:
 		"""``credit_carried_out`` of the latest submitted declaration before this period."""
 		previous = self.get_previous_declaration()
@@ -1277,12 +1312,21 @@ class FranceTaxDeclarationPreparation(Document):
 				"period_end": ("<", self.period_start),
 				"name": ("!=", self.name or ""),
 			},
-			fields=["name", "credit_carried_out"],
+			fields=["name", "credit_carried_out", "declaration_type"],
 			# a rectificative return is created after the return it replaces
 			order_by="period_end desc, creation desc",
 			limit=1,
 		)
 		return previous[0] if previous else None
+
+	@staticmethod
+	def is_legacy(name: str) -> bool:
+		"""A return made before Dokos computed the lines of the form: it kept no credit."""
+		if frappe.db.get_value(DOCTYPE, name, "declaration_type") == DECLARATION_TYPE_OPENING:
+			return False
+		return not frappe.db.exists(
+			"VAT Declaration Line", {"parenttype": DOCTYPE, "parent": name, "parentfield": "lines"}
+		)
 
 	def get_following_declaration(self):
 		"""The return filed for the period after this one, or ``None``."""
@@ -1324,24 +1368,24 @@ class FranceTaxDeclarationPreparation(Document):
 	def get_pending_balances(self) -> dict[str, float]:
 		"""Positive balances of the 4458x accounts at the period end (acomptes already paid).
 
-		The entry of a return clears them. A rectificative return reads them as they were before
-		the entries of the returns it replaces.
+		The entry of a return clears them: they are read as they were before the entry of this
+		return, and before the entries of the returns a rectificative return replaces.
 		"""
 		accounts = self.get_pending_tax_accounts()
 		balances = {
 			account: flt(get_balance_on(account, self.period_end, company=self.company))
 			for account in accounts
 		}
-		for account, amount in self._cleared_by_rectified_returns(accounts).items():
+		for account, amount in self._cleared_by_return_entries(accounts).items():
 			balances[account] += amount
 		return {account: balance for account, balance in balances.items() if flt(balance, 2) > 0}
 
-	def _cleared_by_rectified_returns(self, accounts: list[str]) -> dict[str, float]:
-		chain = self.get_rectified_chain()
-		if not (chain and accounts):
+	def _cleared_by_return_entries(self, accounts: list[str]) -> dict[str, float]:
+		names = [name for name in (*self.get_rectified_chain(), self.name) if name]
+		if not (names and accounts):
 			return {}
 		journal_entries = frappe.get_all(
-			DOCTYPE, filters={"name": ("in", chain), "journal_entry": ("is", "set")}, pluck="journal_entry"
+			DOCTYPE, filters={"name": ("in", names), "journal_entry": ("is", "set")}, pluck="journal_entry"
 		)
 		if not journal_entries:
 			return {}
@@ -1361,8 +1405,11 @@ class FranceTaxDeclarationPreparation(Document):
 		).run(as_dict=True)
 		return {row.account: flt(row.cleared) for row in rows}
 
-	def get_pending_deduction(self) -> float:
-		return sum(self.get_pending_balances().values())
+	def get_pending_deduction(self, balances: dict[str, float]) -> tuple[float, float]:
+		"""``(regularisations, instalments)`` of the 4458x accounts; a CA12 declares them apart."""
+		instalment_accounts = self.get_instalment_accounts() if self.is_ca12 else []
+		instalments = sum(amount for account, amount in balances.items() if account in instalment_accounts)
+		return sum(balances.values()) - instalments, instalments
 
 	def get_not_yet_exigible(self) -> float:
 		"""Balance of the suspense accounts at the period end. Informational only."""
@@ -1376,7 +1423,7 @@ class FranceTaxDeclarationPreparation(Document):
 		collected_rows = self.aggregate_rows("collected")
 		deductible_rows = self.aggregate_rows("deductible")
 
-		pending = self.get_pending_deduction()
+		pending, instalments = self.get_pending_deduction(self.get_pending_balances())
 		if pending:
 			deductible_rows.append(
 				{
@@ -1401,6 +1448,7 @@ class FranceTaxDeclarationPreparation(Document):
 				for row in deductible_rows
 				if row.get("classification") in UNTAXED_PURCHASE_LINES and not row.get("tax_amount")
 			],
+			instalments=instalments,
 			credit_carried_in=self.get_credit_carried_in(),
 			refund_requested=flt(refund_requested),
 			manual=self.get_manual_rows(),
@@ -1413,32 +1461,32 @@ class FranceTaxDeclarationPreparation(Document):
 		"""Freeze the declaration: totals, refund policy, CA3 lines, controls and the late-entry count."""
 		context = self.get_return_context()
 
-		# The form computes the totals, in whole euros. The refund policy needs the credit
-		# (line 25) first; the refund (line 26) then changes the credit carried forward (27).
+		# The form computes the totals, in whole euros. The refund policy needs the credit first;
+		# the refund then changes the credit carried forward.
 		result = evaluate_return(context)
-		values = result.amounts
+		values, lines = result.amounts, result.lines
 		settings = get_settings(self.company)
 		if (
-			values[LINE_25]
+			values[lines.credit]
 			and not is_member(self.vat_group_role)
 			and settings.vat_refund_policy == REFUND_POLICY_REQUEST
-			and values[LINE_25] >= flt(settings.vat_refund_threshold)
+			and values[lines.credit] >= flt(settings.vat_refund_threshold)
 		):
-			context.refund_requested = values[LINE_25]
+			context.refund_requested = values[lines.credit]
 			result = evaluate_return(context)
 			values = result.amounts
 
-		self.collected_total = values[LINE_16]
-		self.deductible_total = values[LINE_23]
-		self.credit_carried_in = values[LINE_22]
-		self.net_due = values[LINE_28]
-		self.credit_carried_out = values[LINE_27]
-		self.refund_requested = values[LINE_26]
-		self.credit_transferred = values[LINE_AA]
-		self.paid_by_group = values[LINE_AB]
+		self.collected_total = values[lines.gross]
+		self.deductible_total = values[lines.deductible]
+		self.credit_carried_in = values[lines.credit_in]
+		self.net_due = values[lines.net_due]
+		self.credit_carried_out = values[lines.credit_out]
+		self.refund_requested = values[lines.refund]
+		self.credit_transferred = 0 if self.is_ca12 else values[LINE_AA]
+		self.paid_by_group = 0 if self.is_ca12 else values[LINE_AB]
 		if self.refund_requested and not self.refund_bank_account:
 			self.refund_bank_account = settings.get("vat_payment_bank_account")
-		self.amount_to_pay = self.get_amount_left_to_pay(values[LINE_32])
+		self.amount_to_pay = self.get_amount_left_to_pay(values[lines.to_pay])
 		self.millesime = self.get_form().millesime
 		# box 0010: no amount at all on the form
 		self.nil_return = int(not any(values.values()))
@@ -1451,19 +1499,26 @@ class FranceTaxDeclarationPreparation(Document):
 		return self.lines
 
 	def get_amount_left_to_pay(self, amount: float) -> float:
-		"""Line 32 of the form; for a rectificative return, less line 32 of the rectified one."""
+		"""The total to pay; for a rectificative return, less the total of the rectified one."""
 		rectified = self.get_rectified()
 		if not rectified:
 			return amount
-		declared = next((flt(row.tax_amount) for row in rectified.lines if row.line_code == LINE_32), 0.0)
+		to_pay = get_return_lines(rectified.declaration_type).to_pay
+		declared = next((flt(row.tax_amount) for row in rectified.lines if row.line_code == to_pay), None)
+		if declared is None:
+			# nothing to pay, or a CA12 computed before its lines were those of the form
+			declared = flt(rectified.amount_to_pay)
 		return max(flt(amount - declared, 2), 0.0)
 
 	def set_controls(self, result=None):
 		"""Run the controls and keep their results on the declaration.
 
-		The controls follow the form 3310-CA3; the other declaration types have none.
+		The controls follow the forms of the CA3 and the CA12; the other types have none.
 		"""
-		if (self.declaration_type or DECLARATION_TYPE_CA3) != DECLARATION_TYPE_CA3:
+		if (self.declaration_type or DECLARATION_TYPE_CA3) not in (
+			DECLARATION_TYPE_CA3,
+			DECLARATION_TYPE_CA12,
+		):
 			self.controls = None
 			return
 		result = result or evaluate_return(self.get_return_context(self.refund_requested))
@@ -1509,6 +1564,9 @@ class FranceTaxDeclarationPreparation(Document):
 			return
 
 		groups = group_late_entries(late_rows, self.period_start, self.period_end)
+		if self.is_ca12:
+			for group in groups:
+				group["line_code"] = LATE_LINES.get(group["line_code"])
 		self.late_entries = frappe.as_json(
 			{"groups": groups, "correspondence": build_correspondence(groups)}, indent=None
 		)
@@ -1767,8 +1825,7 @@ class FranceTaxDeclarationPreparation(Document):
 						"Manual lines, row #{0}: set the account of line {1} to book its amount in the VAT return entry."
 					).format(row.idx, frappe.bold(row.line_code))
 				)
-			sign = 1 if box["frame"] == "B_due" else -1
-			amounts[row.account] += sign * flt(row.tax_amount)
+			amounts[row.account] += get_manual_sign(box) * flt(row.tax_amount)
 		return amounts
 
 	def get_currency(self) -> str:
@@ -1998,18 +2055,16 @@ class FranceTaxDeclarationPreparation(Document):
 
 		# @dokos: the pending 4458x accounts come from the Company VAT account roles now,
 		# not from `account_type = "Payable"`, which the PCG-2025 chart no longer sets.
-		for account in self.get_pending_tax_accounts():
-			balance = get_balance_on(account, self.period_end or self.date, company=self.company)
-			if balance > 0:
-				deductions_total_tax += flt(balance)
-				summary.append(
-					{
-						"account": account,
-						"tax_rate": "",
-						"tax_amount": fmt_money(balance, currency=default_currency),
-						"adjustment_amount": "",
-					}
-				)
+		for account, balance in self.get_pending_balances().items():
+			deductions_total_tax += flt(balance)
+			summary.append(
+				{
+					"account": account,
+					"tax_rate": "",
+					"tax_amount": fmt_money(balance, currency=default_currency),
+					"adjustment_amount": "",
+				}
+			)
 
 		summary.append(
 			{
@@ -2032,7 +2087,7 @@ class FranceTaxDeclarationPreparation(Document):
 					flt(collection_total_tax) - flt(deductions_total_tax), currency=default_currency
 				),
 				"adjustment_amount": fmt_money(
-					flt(collection_adjustment_amount) + flt(deductions_adjustment_amount),
+					flt(collection_adjustment_amount) - flt(deductions_adjustment_amount),
 					currency=default_currency,
 				),
 				"bold": 1,
