@@ -972,6 +972,8 @@ Bank reconciliation: multi-currency payment entries (erpnext/accounts/doctype/ba
   and never re-derives one amount from the other: the /banking modal owns both sides and may send
   non-FX `deductions` (bank charges). Upstream's set_multi_currency_amounts() (PR#59144) belongs to
   the bulk path only, where the tool builds the entry itself                  -> HERE (TestDokosBankReconciliationMultiCurrency)
+- create_payment_entry_bts() derives both sides from abs(unallocated_amount): upstream PR#66607 uses
+  the raw value                                                               -> HERE (TestDokosBankReconciliationMultiCurrency)
 - preview_payment_entry / get_mode_of_payment_fee_account stay whitelisted: the shipped /banking
   bundle calls both, and accounts/page/bank_reconciliation imports the fee-account helper at
   module level (dropping it makes the page unimportable)                      -> HERE (TestDokosBankReconciliationMultiCurrency)
@@ -12092,6 +12094,21 @@ class TestDokosBankReconciliationMultiCurrency(ERPNextTestSuite):
 			"amount = abs(flt(bank_transaction.unallocated_amount))",
 			source,
 			"@dokos the bulk entry and its allocation must both use the magnitude",
+		)
+
+	def test_the_bts_path_converts_from_the_magnitude_of_the_bank_amount(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool
+
+		func = bank_reconciliation_tool.create_payment_entry_bts
+		self.assertIn(
+			"set_multi_currency_amounts",
+			self._calls(func),
+			"the BTS path builds the entry itself, so it must derive the party side",
+		)
+		self.assertIn(
+			"amt_in_bank_acc_currency = abs(bank_transaction.unallocated_amount)",
+			inspect.getsource(func),
+			"@dokos the BTS entry and its allocation must both use the magnitude",
 		)
 
 	def test_the_whitelisted_banking_endpoints_survive(self):
