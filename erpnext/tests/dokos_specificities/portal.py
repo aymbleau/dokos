@@ -119,3 +119,21 @@ class TestDokosOrderPortalTemplate(ERPNextTestSuite):
 			name: node.template.value for node in tree.find_all(nodes.FromImport) for name in node.names
 		}
 		self.assertEqual(imports.get(macro), "erpnext/templates/includes/order/order_macros.html")
+
+	def test_order_page_renders_the_terms_once_and_sanitized(self):
+		# The port of PR #58273 appended a sanitized block and left the raw one in the card: the
+		# terms showed twice, and the raw ones reached the page (PR #69515).
+		source = frappe.read_file(frappe.get_app_path("erpnext", "templates", "pages", "order.html"))
+		tree = get_jenv().parse(source)
+
+		outputs = [
+			node
+			for output in tree.find_all(nodes.Output)
+			for node in output.nodes
+			if any(attr.attr == "terms" for attr in node.find_all(nodes.Getattr))
+			or (isinstance(node, nodes.Getattr) and node.attr == "terms")
+		]
+		self.assertEqual(len(outputs), 1)
+		self.assertIsInstance(outputs[0], nodes.Call)
+		self.assertEqual(outputs[0].node.attr, "sanitize_html")
+		self.assertIn("always_sanitize", [kwarg.key for kwarg in outputs[0].kwargs])

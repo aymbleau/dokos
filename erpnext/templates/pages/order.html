@@ -139,7 +139,7 @@
 			{% if doc.terms %}
 				<div class="terms-and-condition text-muted small">
 					<hr>
-					<p>{{ doc.terms }}</p>
+					<p>{{ frappe.sanitize_html(doc.terms, always_sanitize=True) }}</p>{# @dokos: the terms stay in the card, rendered once #}
 				</div>
 			{% endif %}
 		</div>
@@ -161,13 +161,6 @@
 					{% endfor %}
 				</div>
 			</div>
-		</div>
-	{% endif %}
-
-	{% if doc.terms %}
-		<div class="terms-and-condition text-muted small">
-			<hr>
-			<p>{{ frappe.sanitize_html(doc.terms) }}</p>
 		</div>
 	{% endif %}
 {% endblock %}
