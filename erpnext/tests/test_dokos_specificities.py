@@ -739,6 +739,8 @@ Order portal page (PR #70100 pasted upstream's inline macro and column classes b
 - order.html imports item_name_and_description from order_macros.html, shared with the
   material request page, and never redefines it                  -> HERE (TestDokosOrderPortalTemplate)
 - the shared macro hides a qty / item name the Desk user cannot read -> templates/pages/test_order.py
+- the terms render once, inside the card, and always sanitized (PR #58273 left the raw
+  block next to the sanitized one, PR #69515)                   -> HERE (TestDokosOrderPortalTemplate)
 - restore_local_request / render_erpnext_order_page test helpers -> templates/pages/test_order.py
 
 Manufacturing / CRM portal templates (PR #58273 "escape interpolated values" clobber, PR
