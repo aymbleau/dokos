@@ -57,7 +57,7 @@ erpnext.integrations.refreshPlaidLink = class refreshPlaidLink {
 	async get_link_token_for_update() {
 		const token = frappe.xcall(
 			"erpnext.erpnext_integrations.doctype.plaid_settings.plaid_settings.get_link_token_for_update",
-			{ bank: this.bank }
+			{ bank: this.bank } // @dokos: POST only, a GET is refused
 		);
 		if (!token) {
 			frappe.throw(__("Cannot retrieve link token for update. Check Error Log for more information"));

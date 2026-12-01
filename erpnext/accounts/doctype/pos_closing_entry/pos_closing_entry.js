@@ -90,6 +90,7 @@ frappe.ui.form.on("POS Closing Entry", {
 	get_invoices(frm) {
 		return frappe.call({
 			method: "erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry.get_invoices",
+			type: "GET",
 			args: {
 				// Send the stored values: get_datetime_as_string follows the system time
 				// format and drops the seconds with "HH:mm", which leaves out invoices
