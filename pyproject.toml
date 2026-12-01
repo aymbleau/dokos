@@ -17,7 +17,7 @@ dependencies = [
 	"Unidecode~=1.4.0",
 	"barcodenumber~=0.5.0",
 	"rapidfuzz~=3.14.3",
-	"holidays~=0.87",
+	"holidays>=0.87,<0.110",  # @frappe-cloud: holidays 0.110+ requires python-dateutil>=4, Dodock pins ~=2.9
 
 	# integration dependencies
 	"ofxtools==0.9.5", # @dokos
