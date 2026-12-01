@@ -830,7 +830,10 @@ Item selection margins (origin 8d0434957eb)
   so markup / gross profit % are usable before the first save; MR !11873 (upstream PR #59068)
   anchored the new get_selected_item_row() helper on calculate_taxes_and_totals() and overwrote
   the @dokos tail block -> controllers/tests/test_profit_margins.py
-  (TestProfitMarginsOnItemSelection)
+  (TestProfitMarginsOnItemSelection). MR !16472 (upstream PR #69266) did the same with
+  reset_pricing_rule_values()
+- reset_pricing_rule_values() reads pricing_rules with .get(): Request for Quotation and Material
+  Request rows have no such field (MR !16472) -> HERE (TestDokosItemSelectionWithoutPricingRules)
 
 Item rate calculation (PR #56315 "rewrite item rate calculation")
 - calculate_item_rate honours runtime flags.ignore_pricing_rule (feat d9091b7dfd; dropped again by
@@ -1775,6 +1778,7 @@ from erpnext.tests.dokos_specificities.pricing import (
 	TestDokosItemPriceSelectionPriority,
 	TestDokosItemPricesStockItemsFilter,
 	TestDokosItemPricingDashboard,
+	TestDokosItemSelectionWithoutPricingRules,
 	TestDokosProductPriceImports,
 )
 from erpnext.tests.dokos_specificities.projects import (
