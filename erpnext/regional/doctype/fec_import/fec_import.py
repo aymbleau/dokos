@@ -192,7 +192,10 @@ class FECImport(Document):
 
 		documents = frappe.get_all("FEC Import Document", filters=filters, pluck="name")
 		for name in documents:
-			frappe.get_doc("FEC Import Document", name).process_document_in_background()
+			document = frappe.get_doc("FEC Import Document", name)
+			# @dokos: a waiting document is no longer an error, so the import stays In Progress
+			document.db_set({"status": "Pending", "error": None})
+			document.process_document_in_background()
 
 		if documents:
 			self.db_set("status", "In Progress")

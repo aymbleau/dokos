@@ -159,6 +159,21 @@ class TestFECImport(ERPNextTestSuite):
 		self.assertEqual((count, processed), (1, [failed]))
 		self.assertEqual(fec_import.status, "In Progress")
 
+	def test_a_retry_runs_until_its_last_document_is_processed(self):
+		fec_import = self.make_import(status="Partially Completed")
+		documents = [self.make_document(fec_import.name, status="Error") for _ in range(2)]
+		with patch.object(FECImportDocument, "process_document_in_background"):
+			fec_import.retry_documents()
+
+		statuses = []
+		for name in documents:
+			document = frappe.get_doc("FEC Import Document", name)
+			document.db_set("status", "Completed")
+			document.notify_import()
+			statuses.append(frappe.db.get_value("FEC Import", fec_import.name, "status"))
+
+		self.assertEqual(statuses, ["In Progress", "Completed"])
+
 	def test_patch_sets_the_status_of_existing_imports(self):
 		done = self.make_import()
 		self.make_document(done.name, status="Completed")
