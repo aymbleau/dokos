@@ -559,6 +559,8 @@ def make_sales_invoice(
 		)
 
 	def postprocess(source, target):
+		from erpnext.accounts.services.advances import set_advances
+
 		if (frappe.flags.args or {}).get("is_down_payment_invoice"):  # @dokos
 			target.is_down_payment_invoice = True
 			company = frappe.get_cached_doc("Company", target.company)
@@ -613,7 +615,7 @@ def make_sales_invoice(
 		set_missing_values(source, target)
 		# Get the advance paid Journal Entries in Sales Invoice Advance
 		if target.get("allocate_advances_automatically"):
-			target.set_advances()
+			set_advances(target)
 
 		make_packing_list(target)
 		set_serial_batch_for_bundle_reservation(
