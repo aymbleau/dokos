@@ -7,7 +7,10 @@ authors = [
 description = "Open Source ERP"
 requires-python = ">=3.14"
 readme = "README.md"
-dynamic = ["version"]
+# @mgwellness: version read by Frappe Cloud against [tool.bench.frappe-dependencies].
+# Always __version__ with the major offset by 11 (Dodock/Dokos 5 = Frappe/ERPNext 16),
+# like docli does. Do not edit by hand: run set_frappe_version.py after each upstream merge.
+version = "16.62.0"
 dependencies = [
 	"pycountry~=24.6.1", # @dokos
 	# Core dependencies
