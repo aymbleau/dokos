@@ -632,9 +632,9 @@ def run_isolated(name: str, method, error_title: str) -> None:
 			# previous subscriptions were committed, so this one only is lost.
 			frappe.db.rollback()
 		frappe.log_error(title=error_title, reference_doctype="Subscription", reference_name=name)
-	else:
-		frappe.db.release_savepoint(SUBSCRIPTION_SAVEPOINT)
 
+	# No release of the savepoint: an off-session charge commits mid-way, which already drops it,
+	# and the commit below releases it otherwise.
 	if not frappe.in_test:
 		frappe.db.commit()
 
