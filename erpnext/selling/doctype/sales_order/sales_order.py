@@ -804,6 +804,7 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 
 	def on_update_after_submit(self):
 		self.check_credit_limit()
+		update_sales_order_collection([self.name])  # @dokos: totals change on update items
 		# a row's project can change after submit
 		doc_before_save = self.get_doc_before_save()
 		self.update_project(doc_before_save.get_projects() if doc_before_save else None)

@@ -90,6 +90,9 @@ Customer naming and Sales Order collection imports -> HERE (TestDokosCustomerAnd
 Sales Order: update_status refreshes the payment collection (a closed order owes only what was
   billed); the #69000 port (-Xtheirs) replaced the call with upstream's close_inward_orders guard
   -> HERE (TestDokosSalesOrderStatusRefreshesCollection)
+Sales Order: on_update_after_submit refreshes the payment collection; the #70139 port (-Xtheirs)
+  replaced the call with upstream's project refresh
+  -> HERE (TestDokosSalesOrderStatusRefreshesCollection)
 update_child_qty_rate keeps the get_product_bundle_name import (row-selected bundle of a new
   Sales Order row); the #65103 port rewrote the import block without it -> HERE (TestDokosPort65103)
 Selling documents: a named contact_person is completed from that contact, not the customer default; the #64335 port (-Xtheirs) dropped the call -> HERE (TestDokosPort64335)
@@ -18261,6 +18264,20 @@ class TestDokosSalesOrderStatusRefreshesCollection(ERPNextTestSuite):
 			):
 				sales_order.SalesOrder.update_status(doc, status)
 			refresh.assert_called_once_with(["SO-GUARD-0001"])
+
+	def test_update_after_submit_refreshes_collection_and_projects(self):
+		# the #70139 port (-Xtheirs) replaced the collection refresh with upstream's project refresh
+		from unittest.mock import MagicMock, patch
+
+		from erpnext.selling.doctype.sales_order import sales_order
+
+		doc = MagicMock(name="SalesOrder")
+		doc.name = "SO-GUARD-0001"
+		doc.get_doc_before_save.return_value.get_projects.return_value = {"PROJ-BEFORE"}
+		with patch.object(sales_order, "update_sales_order_collection") as refresh:
+			sales_order.SalesOrder.on_update_after_submit(doc)
+		refresh.assert_called_once_with(["SO-GUARD-0001"])
+		doc.update_project.assert_called_once_with({"PROJ-BEFORE"})
 
 
 class TestDokosInvoiceDiscountingAnnotations(ERPNextTestSuite):

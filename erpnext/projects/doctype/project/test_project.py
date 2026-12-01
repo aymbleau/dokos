@@ -741,6 +741,7 @@ class TestProject(ERPNextTestSuite):
 		dependent.append("depends_on", {"task": tasks[0]})
 		dependent.save()
 		planned = frappe.db.get_value("Task", tasks[1], ["exp_start_date", "exp_end_date"])
+
 		set_project_status(project.name, "Completed")
 
 		self.assertEqual(frappe.db.get_value("Task", tasks[1], ["exp_start_date", "exp_end_date"]), planned)
