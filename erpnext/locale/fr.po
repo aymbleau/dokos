@@ -20341,7 +20341,7 @@ msgstr "Calculé à partir de la fin de période et des Paramètres de taxe fran
 #. Description of the 'Source' (Select) field in DocType 'VAT Declaration Line'
 #: erpnext/regional/doctype/vat_declaration_line/vat_declaration_line.json:66
 msgid "Computed: from the ledger. Manual: typed by the accountant, added to the line. Prefilled: the amount the DGFiP prefilled, kept to compare; it does not enter the declaration."
-msgstr "Calculé : à partir du grand livre. Manuel : saisi par le comptable, ajouté à la ligne. Prérempli : le montant prérempli par la DGFiP, conservé pour comparaison ; il n'entre pas dans la déclaration."
+msgstr "Calculé : issu de la comptabilité. Manuel : saisi par le comptable, ajouté à la ligne. Prérempli : le montant prérempli par la DGFiP, gardé pour comparaison ; il n'entre pas dans la déclaration."
 
 #. Option for the 'Call Receiving Device' (Select) field in DocType 'Voice Call
 #. Settings'
@@ -23533,14 +23533,14 @@ msgstr "Écriture de carte de crédit"
 #: erpnext/regional/france/vat_worksheet.py:226
 #: erpnext/regional/report/vat_status/vat_status.py:103
 msgid "Credit Carried Forward"
-msgstr "Crédit reporté"
+msgstr "Crédit à reporter"
 
 #. Label of the credit_carried_in (Currency) field in DocType 'France Tax
 #. Declaration Preparation'
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json:428
 #: erpnext/regional/france/vat_worksheet.py:224
 msgid "Credit Carried In"
-msgstr "Crédit à reporter"
+msgstr "Crédit antérieur repris"
 
 #. Label of the credit_days (Int) field in DocType 'Payment Schedule'
 #. Label of the credit_days (Int) field in DocType 'Payment Term'
@@ -48313,6 +48313,94 @@ msgstr "Ligne 22 : {0}. Solde de {1} au {2} : {3}. Comptabilisez l'écriture de 
 #, python-brace-format
 msgid "Line 22: {0}. Line 27 of {1}: {2}."
 msgstr "Ligne 22 : {0}. Ligne 27 de {1} : {2}."
+
+#: erpnext/regional/doctype/vat_declaration_line/vat_declaration_line.json
+msgid "Line No"
+msgstr "N° de ligne"
+
+#: erpnext/regional/doctype/vat_declaration_line/vat_declaration_line.json
+msgid "Account of a manual amount in the VAT return entry."
+msgstr "Compte d'un montant manuel dans l'écriture de déclaration de TVA."
+
+#: erpnext/regional/doctype/vat_declaration_line/vat_declaration_line.json
+msgid "Number of the line on the form. \"??\" holds the amounts no line takes."
+msgstr "Numéro de la ligne sur le formulaire. \"??\" porte les montants qu'aucune ligne ne reçoit."
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Summary per Account"
+msgstr "Récapitulatif par compte"
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Entries Without a Base"
+msgstr "Écritures sans base"
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Entries With a Base"
+msgstr "Écritures avec base"
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Total per Account"
+msgstr "Total par compte"
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Payment Entry of the Return"
+msgstr "Écriture de paiement"
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "The reason must be written in the correspondence."
+msgstr "Le motif doit figurer dans le cadre de correspondance."
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "5 lines of 512 characters at most."
+msgstr "5 lignes de 512 caractères au maximum."
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "The same data always gives the same fingerprint."
+msgstr "Les mêmes données donnent toujours la même empreinte."
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Filing and Follow-up"
+msgstr "Dépôt et suivi"
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "From France Tax Settings when the return was created."
+msgstr "Selon les paramètres fiscaux France à la création de la déclaration."
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Amounts the ledger cannot give. Manual: added to its line. Prefilled: the figure the DGFiP prefilled, kept to compare."
+msgstr "Montants que la comptabilité ne donne pas. Manuel : ajouté à sa ligne. Prérempli : le montant prérempli par la DGFiP, gardé pour comparaison."
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Amounts to Add"
+msgstr "Montants à ajouter"
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "From the refund policy of France Tax Settings."
+msgstr "Selon la politique de remboursement des paramètres fiscaux France."
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Entries dated before the period, declared in this return."
+msgstr "Écritures datées d'avant la période, reprises dans cette déclaration."
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "VAT of the invoices that wait for their payment. It is not in this return."
+msgstr "TVA des factures en attente de paiement. Elle n'est pas dans cette déclaration."
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "VAT Due"
+msgstr "TVA brute due"
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Result"
+msgstr "Résultat"
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Filing and Payment Deadline"
+msgstr "Date limite de dépôt et de paiement"
+
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
+msgid "Entries dated up to this day are declared, with the older ones no return has declared."
+msgstr "Les écritures datées jusqu'à ce jour sont déclarées, y compris les plus anciennes qu'aucune déclaration n'a reprises."
 
 #: erpnext/regional/france/vat_controls.py:277
 #, python-brace-format

@@ -187,7 +187,7 @@ class FranceTaxDeclarationPreparation(Document):
 		credit_carried_in: DF.Currency
 		credit_carried_out: DF.Currency
 		credit_transferred: DF.Currency
-		date: DF.Date
+		date: DF.Date | None
 		declaration_type: DF.Literal["CA3", "CA12", "Instalment", "Opening"]
 		deductible_details: DF.TextEditor | None
 		deductible_tax_adjustments: DF.Table[FranceTaxDeclarationPreparationDetails]
@@ -232,7 +232,7 @@ class FranceTaxDeclarationPreparation(Document):
 		refund_requested: DF.Currency
 		regime: DF.Literal["", "Franchise en base", "Réel simplifié", "Réel normal"]
 		status: DF.Literal["Draft", "Prepared", "Declared", "Paid"]
-		title: DF.Data
+		title: DF.Data | None
 		vat_group_role: DF.Literal[
 			"", "Member of a consolidated payment group", "Representative of a single taxable person"
 		]
@@ -2044,56 +2044,11 @@ class FranceTaxDeclarationPreparation(Document):
 	@staticmethod
 	def get_columns():
 		return [
-			{
-				"id": "account",
-				"name": _("Account"),
-				"editable": 0,
-				"resizable": 0,
-				"sortable": 0,
-				"focusable": 0,
-				"dropdown": 0,
-				"width": 500,
-			},
-			{
-				"id": "tax_rate",
-				"name": _("Tax Rate"),
-				"editable": 0,
-				"resizable": 0,
-				"sortable": 0,
-				"focusable": 0,
-				"dropdown": 0,
-				"width": 150,
-			},
-			{
-				"id": "taxable_amount",
-				"name": _("Taxable Amount"),
-				"editable": 0,
-				"resizable": 0,
-				"sortable": 0,
-				"focusable": 0,
-				"dropdown": 0,
-				"width": 200,
-			},
-			{
-				"id": "tax_amount",
-				"name": _("Tax Amount"),
-				"editable": 0,
-				"resizable": 0,
-				"sortable": 0,
-				"focusable": 0,
-				"dropdown": 0,
-				"width": 200,
-			},
-			{
-				"id": "adjustment_amount",
-				"name": _("Adjustments Amount"),
-				"editable": 0,
-				"resizable": 0,
-				"sortable": 0,
-				"focusable": 0,
-				"dropdown": 0,
-				"width": 200,
-			},
+			{"id": "account", "name": _("Account")},
+			{"id": "tax_rate", "name": _("Tax Rate")},
+			{"id": "taxable_amount", "name": _("Taxable Amount")},
+			{"id": "tax_amount", "name": _("Tax Amount")},
+			{"id": "adjustment_amount", "name": _("Adjustments Amount")},
 		]
 
 
