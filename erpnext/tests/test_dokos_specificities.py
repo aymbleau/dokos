@@ -125,6 +125,10 @@ Payment schedule / invoice due date (PR #56978 accounts-controller service extra
   "due date >= posting date" check must not be gated behind
   ignore_default_payment_terms_template)                                                -> HERE
   (TestDokosPaymentScheduleServiceExtraction)
+- get_payment_term_details floors the due date on the bill date or posting date, the
+  delivery-date terms included (PR #69998)               -> HERE (TestDokosPaymentTermDueDateFloor)
+- a disabled billing contact is not the default contact (test dropped by the same port)
+  -> accounts/test_party.py test_disabled_contact_should_not_be_the_default_contact
 
 Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 - fork item tax template side and category tests remain defined -> HERE (TestDokosTaxModel)
@@ -1627,6 +1631,7 @@ from erpnext.tests.dokos_specificities.client_scripts import (
 )
 from erpnext.tests.dokos_specificities.controllers import (
 	TestDokosPaymentScheduleServiceExtraction,
+	TestDokosPaymentTermDueDateFloor,
 	TestDokosPaymentTermsCountedFromDeliveryDate,
 	TestDokosPortalPartyDoctypesListOwnParty,
 	TestDokosPortalRoleMessageTranslation,
@@ -1994,6 +1999,7 @@ __all__ = [
 	"TestDokosPaymentRequestShoppingCartSubmit",
 	"TestDokosPaymentRequestValidate",
 	"TestDokosPaymentScheduleServiceExtraction",
+	"TestDokosPaymentTermDueDateFloor",
 	"TestDokosPaymentsHub",
 	"TestDokosPeriodListDefaultFiscalYear",
 	"TestDokosPresentationCurrencyMissingRate",
