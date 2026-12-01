@@ -1,8 +1,11 @@
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import frappe
 from bs4 import BeautifulSoup
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+from frappe.utils import get_html_for_route
+from frappe.website.page_renderers.template_page import TemplatePage
 
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_invoice
@@ -192,6 +195,58 @@ class TestOrder(ERPNextTestSuite):
 			get_context(context)
 
 		self.assertEqual(context.doc.grand_total, so.grand_total)
+
+	def test_refused_and_missing_documents_render_the_same_page(self):
+		portal_user = make_portal_user("_test_portal_payer@example.com", "_Test Customer")
+		other_customers_order = make_sales_order(customer="_Test Customer 1").name
+		restore_local_request(self)  # @dokos
+
+		for user, doctype, name in (
+			("Guest", "Sales Order", other_customers_order),
+			("Guest", "User", "Administrator"),
+			(portal_user, "Sales Order", other_customers_order),
+			(portal_user, "Customer", "_Test Customer"),
+		):
+			with self.subTest(user=user, doctype=doctype), as_user(user):
+				self.assertEqual(
+					render_order_page(doctype, name), render_order_page(doctype, "_test-missing-document")
+				)
+
+
+def render_order_page(doctype, name):
+	with patch.dict(frappe.form_dict, {"doctype": doctype, "name": name}), use_erpnext_order_page():
+		html = get_html_for_route("/order")
+
+	# only the page body; the first render in a process can add footer scripts
+	return str(BeautifulSoup(html, "html.parser").find("main"))
+
+
+@contextmanager
+def use_erpnext_order_page():  # @dokos
+	"""webshop ships its own order page; hide it from the page lookup only."""
+	set_template_path = TemplatePage.set_template_path
+	page_apps = [app for app in frappe.get_installed_apps() if app != "webshop"]
+
+	def set_erpnext_template_path(page):
+		with patch.object(frappe, "get_installed_apps", return_value=page_apps):
+			set_template_path(page)
+
+	with patch.object(TemplatePage, "set_template_path", set_erpnext_template_path):
+		yield
+
+
+def restore_local_request(test_case):  # @dokos
+	"""Put frappe.local.request back as it was: setting it to None breaks later print tests."""
+	had_request = hasattr(frappe.local, "request")
+	previous = getattr(frappe.local, "request", None)
+
+	def restore():
+		if had_request:
+			frappe.local.request = previous
+		elif hasattr(frappe.local, "request"):
+			del frappe.local.request
+
+	test_case.addCleanup(restore)
 
 
 def get_order_page_content(doc):  # @dokos

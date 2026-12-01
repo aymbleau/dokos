@@ -2,7 +2,6 @@
 # License: GNU General Public License v3. See license.txt
 
 import frappe
-from frappe import _
 from frappe.sessions import get_csrf_token
 
 from erpnext.accounts.doctype.payment_request.payment_request import (
@@ -11,6 +10,16 @@ from erpnext.accounts.doctype.payment_request.payment_request import (
 )
 from erpnext.controllers.website_list_for_contact import has_website_permission, is_desk_user_access
 
+PORTAL_ORDER_DOCTYPES = (
+	"Quotation",
+	"Sales Order",
+	"Delivery Note",
+	"Sales Invoice",
+	"Supplier Quotation",
+	"Purchase Order",
+	"Purchase Invoice",
+)
+
 # @dokos: the numbers get_amount reads
 PAYMENT_FIELDS = ("grand_total", "rounded_total", "advance_paid", "outstanding_amount", "conversion_rate")
 
@@ -18,7 +27,7 @@ PAYMENT_FIELDS = ("grand_total", "rounded_total", "advance_paid", "outstanding_a
 def get_context(context):
 	context.no_cache = 1
 	context.show_sidebar = True
-	context.doc = frappe.get_doc(frappe.form_dict.doctype, frappe.form_dict.name)
+	context.doc = get_permitted_doc(frappe.form_dict.doctype, frappe.form_dict.name)
 	if hasattr(context.doc, "set_indicator"):
 		context.doc.set_indicator()
 
@@ -39,8 +48,6 @@ def get_context(context):
 		context.print_format = "Standard"
 
 	if not frappe.has_website_permission(context.doc):
-		if not context.doc.has_permission("read"):
-			frappe.throw(_("Not Permitted"), frappe.PermissionError)
 		context.doc.apply_fieldlevel_read_permissions()
 	# @dokos: has_website_permission is also true for Desk users who can read the document
 	elif is_desk_user_access(context.doc, frappe.session.user):
@@ -68,6 +75,18 @@ def get_context(context):
 
 	if context.show_pay_button or context.show_make_pi_button:
 		context.csrf_token = get_csrf_token()
+
+
+def get_permitted_doc(doctype, name):
+	if doctype not in PORTAL_ORDER_DOCTYPES:
+		raise frappe.PermissionError
+
+	doc = frappe.get_doc(doctype, name)
+	if not (doc.has_permission("read") or frappe.has_website_permission(doc)):
+		# bare error, so the page matches the framework's 403 for a missing record
+		raise frappe.PermissionError
+
+	return doc
 
 
 def get_attachments(dt, dn):
