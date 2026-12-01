@@ -191,14 +191,14 @@ class TestOrder(ERPNextTestSuite):
 
 	def test_terms_are_sanitized_on_the_order_page(self):
 		so = make_sales_order()
-		self.addCleanup(setattr, frappe.local, "request", None)
+		restore_local_request(self)  # @dokos
 
 		# Without a forced sanitize, a JSON string and an unfinished tag skip sanitizing.
 		for terms in (
 			'"<img src=x onerror=alert(1)>Pay in 30 days"',
 			"Pay in 30 days <img src=x onerror=alert(1)//",
 		):
-			with self.subTest(terms=terms):
+			with self.subTest(terms=terms), render_erpnext_order_page():  # @dokos
 				frappe.db.set_value("Sales Order", so.name, "terms", terms)
 				html = get_html_for_route(f"/orders/{so.name}")
 				rendered = BeautifulSoup(html, "html.parser").find(class_="terms-and-condition")
