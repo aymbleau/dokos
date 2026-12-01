@@ -7,6 +7,7 @@ The event carries the company and the kind only, never a document or an amount: 
 its lists through its own endpoints, which check the user's permissions."""
 
 import frappe
+from frappe.desk.sidebar_counts import publish_change
 
 EVENT = "payments_hub_update"
 FAILED, RETURNED, TO_APPROVE, IBAN = "failed", "returned", "to_approve", "iban"
@@ -16,6 +17,7 @@ def notify(company: str | None, kind: str) -> None:
 	if not company:
 		return
 	frappe.publish_realtime(EVENT, {"company": company, "kind": kind}, after_commit=True)
+	publish_change("Page", "payments-hub")  # the count beside the sidebar link
 
 
 def on_payment_request_failed(payment_request) -> None:

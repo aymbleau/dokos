@@ -21,6 +21,13 @@ def get_allowed_companies() -> list[str]:
 	return frappe.get_list("Company", pluck="name", order_by="name asc")
 
 
+def get_default_company(companies: list[str] | None = None) -> str | None:
+	"""The company the hub opens on: the user's default one when they can read it, else the first."""
+	companies = get_allowed_companies() if companies is None else companies
+	default = frappe.defaults.get_user_default("Company")
+	return default if default in companies else (companies[0] if companies else None)
+
+
 def validate_company(company: str | None) -> str:
 	check_hub_access()
 	if not company:
