@@ -19,7 +19,7 @@
   {
    "columns": 1,
    "default": "3310CA3",
-   "description": "3310CA3: the CA3. 3517S: the CA12. 3310A: the annex of the taxes assimilées, whose total is line 29 of the CA3.",
+   "description": "3310CA3: a line of the return. 3310A: a tax of the annex (taxes assimilées); their total is line 29 of the return.",
    "fieldname": "form",
    "fieldtype": "Select",
    "in_list_view": 1,

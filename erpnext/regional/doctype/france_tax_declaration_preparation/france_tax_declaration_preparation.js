@@ -48,11 +48,6 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 		}
 		// a year takes no thousands separator
 		frm.set_df_property("millesime", "formatter", (value) => cstr(value || ""));
-		frm.set_df_property(
-			"deductible_total",
-			"description",
-			frm.doc.declaration_type === "CA12" ? __("Without the instalments, deducted on line 30.") : ""
-		);
 		frm.trigger("render_controls");
 		frm.trigger("render_late_entries");
 		frm.trigger("highlight_inconsistencies");

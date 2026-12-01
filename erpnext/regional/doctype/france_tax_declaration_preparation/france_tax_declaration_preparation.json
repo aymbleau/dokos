@@ -150,11 +150,12 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "CA3: monthly or quarterly return. CA12: annual return of the simplified regime. Left empty, it follows the VAT regime of the company.",
+   "default": "CA3",
+   "description": "CA3 (reel normal), CA12 (reel simplifie), an instalment of the regime simplifie, or the opening return of the VAT declared outside Dokos.",
    "fieldname": "declaration_type",
    "fieldtype": "Select",
    "label": "Declaration Type",
-   "options": "\nCA3\nCA12\nInstalment\nOpening"
+   "options": "CA3\nCA12\nInstalment\nOpening"
   },
   {
    "fieldname": "due_date",

@@ -188,7 +188,7 @@ class FranceTaxDeclarationPreparation(Document):
 		credit_carried_out: DF.Currency
 		credit_transferred: DF.Currency
 		date: DF.Date | None
-		declaration_type: DF.Literal["", "CA3", "CA12", "Instalment", "Opening"]
+		declaration_type: DF.Literal["CA3", "CA12", "Instalment", "Opening"]
 		deductible_details: DF.TextEditor | None
 		deductible_tax_adjustments: DF.Table[FranceTaxDeclarationPreparationDetails]
 		deductible_tax_amount: DF.Currency
