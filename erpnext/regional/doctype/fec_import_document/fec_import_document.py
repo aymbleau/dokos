@@ -51,8 +51,8 @@ class FECImportDocument(Document):
 				self.get_party(row)
 				self.parse_dates(row)
 
-	def before_insert(self):
-		self.set_import_type()
+			# @dokos: the type reads the accounts and parties that the loop above fills in
+			self.set_import_type()
 
 	def set_import_type(self):
 		if self.is_payment_entry():
