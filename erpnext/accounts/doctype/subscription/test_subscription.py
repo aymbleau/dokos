@@ -2463,6 +2463,31 @@ def run_totals_update(name: str) -> None:
 		update_grand_total()
 
 
+# @dokos: a class of its own because its test commits, which would persist what the setUp of
+# TestSubscription leaves in the transaction
+class TestSubscriptionScheduledJob(ERPNextTestSuite):
+	def test_a_subscription_that_commits_does_not_stop_the_others(self):
+		"""An off-session charge commits mid-way through its subscription (the payment gateway saves
+		its payment session); the hourly run must still go on to the next subscriptions."""
+		from erpnext.accounts.doctype.subscription import subscription as subscription_module
+
+		processed = []
+
+		def process_subscription(name):
+			frappe.db.commit()  # nosemgrep -- what the gateway does while charging off-session
+			processed.append(name)
+
+		with (
+			patch.object(subscription_module, "process_subscription", process_subscription),
+			only_subscriptions("charged off-session", "next one"),
+			patch.object(frappe, "log_error") as log_error,
+		):
+			subscription_module.process_all()
+
+		self.assertEqual(processed, ["charged off-session", "next one"])
+		log_error.assert_not_called()
+
+
 # @dokos: dokos/dokos#766 -- the scheduled jobs loop over every subscription of the site
 def only_subscriptions(*names):
 	"""Make the scheduled jobs see only the given subscriptions, in that order."""
