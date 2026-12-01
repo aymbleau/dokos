@@ -19,6 +19,7 @@ from frappe.utils import cint, flt, fmt_money, formatdate
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france.vat_annex import get_annex_lines
 from erpnext.regional.france.vat_controls import LEVEL_BLOCKING, STATUS_FAILED
+from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, FORM_CA12
 from erpnext.regional.france.vat_group import GROUP_BOXES
 from erpnext.regional.france.vat_late_entries import SIDE_COLLECTED
 from erpnext.regional.france.vat_lines import (
@@ -40,26 +41,37 @@ FRAME_TITLES = {
 	"result": "VAT due or VAT credit",
 	"excise": "Energy excise",
 }
+FORM_NAMES = {FORM_CA3: "3310-CA3", FORM_CA12: "3517-S (CA12)"}
+#: the frames of the CA3
 FRAME_LETTERS = {"A_taxed": "A", "A_untaxed": "A", "B_due": "B", "B_deductible": "B"}
 
 
 def get_worksheet(doc) -> frappe._dict:
 	"""Everything the worksheet prints, from the stored return ``doc``."""
-	is_ca3 = (doc.declaration_type or DECLARATION_TYPE_CA3) == DECLARATION_TYPE_CA3
-	form = doc.get_form() if is_ca3 else None
+	form = get_printed_form(doc)
 	return frappe._dict(
 		header=get_header(doc, form),
 		frames=get_frames(doc, form) if form else [],
 		other_lines=[] if form else get_plain_lines(doc),
 		unmapped=get_unmapped(doc),
 		prefilled=get_prefilled(doc, form) if form else [],
-		annex=get_annex_lines(doc) if form else [],
+		annex=get_annex_lines(doc) if form and form.code == FORM_CA3 else [],
 		summary=get_summary(doc),
 		controls=get_controls(doc),
 		late_entries=get_late_entries(doc),
 		correspondence=(doc.correspondence or "").strip(),
 		refund=get_refund(doc),
 	)
+
+
+def get_printed_form(doc):
+	"""The form whose frames the worksheet follows, or ``None``: an instalment has no form, and the
+	lines of a CA12 computed before its catalogue do not carry the numbers of the form."""
+	if (doc.declaration_type or DECLARATION_TYPE_CA3) == DECLARATION_TYPE_CA3:
+		return doc.get_form()
+	if doc.is_ca12 and all(line.form == FORM_CA12 for line in doc.lines):
+		return doc.get_form()
+	return None
 
 
 def get_refund(doc) -> list[tuple[str, str]]:
@@ -111,7 +123,9 @@ def get_header(doc, form) -> list[tuple[str, str]]:
 		(_("Return"), doc.name),
 		(
 			_("Form"),
-			f"3310-CA3 {form.millesime} (CERFA {form.data.get('cerfa')})" if form else doc.declaration_type,
+			f"{FORM_NAMES[form.code]} {form.millesime} (CERFA {form.data.get('cerfa')})"
+			if form
+			else doc.declaration_type,
 		),
 		(_("Status"), _(doc.status or "Draft")),
 		(_("VAT Regime"), " – ".join(_(value) for value in (doc.regime, doc.exigibility) if value)),
@@ -150,7 +164,7 @@ def get_frames(doc, form) -> list[frappe._dict]:
 			frame,
 			frappe._dict(
 				key=frame,
-				letter=FRAME_LETTERS.get(frame, ""),
+				letter=FRAME_LETTERS.get(frame, "") if form.code == FORM_CA3 else "",
 				title=_(FRAME_TITLES[frame]),
 				has_base=frame != "result",
 				rows=[],
@@ -174,7 +188,7 @@ def get_frames(doc, form) -> list[frappe._dict]:
 
 
 def get_plain_lines(doc) -> list[frappe._dict]:
-	"""The lines of a CA12 or an instalment, as stored."""
+	"""The lines of a return without a form, as stored."""
 	return [
 		frappe._dict(
 			code=line.line_code, label=line.label, base=flt(line.base_amount), tax=flt(line.tax_amount)
