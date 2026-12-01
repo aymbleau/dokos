@@ -6819,7 +6819,7 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 
 	- queries.item_query / get_project_name: Locate() ranking wrapped in Lower() (case-fold)
 	- pick_list.get_pending_work_orders: WO-name Locate() ranking wrapped in Lower()
-	- pick_list.get_pick_list_query: joined Sales Order customer added to GROUP BY
+	- pick_list.get_pick_list_query: selected customer expression added to GROUP BY
 	- pos_invoice.validate_return_items_qty: returned-serial lookup case-folds both operands
 	- lead_conversion_time.get_first_contact_date: empty first-contact result returns None
 	"""
@@ -6859,12 +6859,13 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 		from erpnext.stock.doctype.pick_list import pick_list
 
 		src = self._src(pick_list.get_pick_list_query)
-		# the joined Sales Order column must be in the GROUP BY, not selected bare under
-		# GROUP BY pick_list.name (Postgres rejects that).
+		# the customer expression (Sales Order's, else Pick List's own since PR#70190) must be in
+		# the GROUP BY, not selected bare under GROUP BY pick_list.name (Postgres rejects that).
+		self.assertIn("customer = Coalesce(SALES_ORDER.customer, PICK_LIST.customer)", src)
 		self.assertIn(
-			"groupby(PICK_LIST.name, SALES_ORDER.customer)",
+			"groupby(PICK_LIST.name, customer)",
 			src,
-			"@dokos Postgres parity: get_pick_list_query must group by the joined SALES_ORDER.customer",
+			"@dokos Postgres parity: get_pick_list_query must group by the selected customer expression",
 		)
 
 	def test_pos_returned_serial_lookup_is_case_folded(self):
