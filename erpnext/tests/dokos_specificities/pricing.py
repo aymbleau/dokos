@@ -475,3 +475,26 @@ class TestDokosItemPricesStockItemsFilter(ERPNextTestSuite):
 		stock_only = get_item_details({"items": "All Items", "stock_items": 1})
 		self.assertIn(stock_item, stock_only)
 		self.assertNotIn(service_item, stock_only)
+
+
+class TestDokosItemSelectionWithoutPricingRules(ERPNextTestSuite):
+	"""Picking an item works on rows that have no ``pricing_rules`` field.
+
+	Upstream #69266 reads ``item_obj.pricing_rules`` directly, which raises an AttributeError
+	in the Request for Quotation form (MR !16472).
+	"""
+
+	def test_item_selection_on_a_request_for_quotation(self):
+		rfq = frappe.new_doc("Request for Quotation")
+		rfq.company = "_Test Company"
+		row = rfq.append("items", {"item_code": "_Test Item", "qty": 1})
+
+		rfq.process_item_selection(row.idx, reset_item_details=True)
+
+		self.assertEqual(row.item_name, "_Test Item")
+
+	def test_reset_on_a_material_request_row(self):
+		material_request = frappe.new_doc("Material Request")
+		row = material_request.append("items", {"item_code": "_Test Item", "qty": 1})
+
+		self.assertIsNone(material_request.reset_pricing_rule_values(row))

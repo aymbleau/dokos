@@ -844,6 +844,10 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				// @dokos: the grid is not rendered when the items table is hidden
 				erpnext.utils.remove_child_row(this.frm, item);
 			} else {
+				if (item.pricing_rules) {
+					item.margin_type = "";
+					item.margin_rate_or_amount = 0;
+				}
 				item.pricing_rules = "";
 				return this.frm.call({
 					method: "erpnext.stock.get_item_details.get_item_details",
