@@ -239,3 +239,70 @@ class TestDokosForcedRowInTransactionForm(ERPNextTestSuite):
 			self.source,
 			r"_resetting_coupon = true\)[^\n]*\n\s*\(\) => this\.frm\.trigger\(\"ignore_pricing_rule\"\)",
 		)
+
+
+_SAFE_CALL = re.compile(
+	r'method:\s*"(erpnext\.[\w.]+)",[^\n]*\n(?:\t+child:[^\n]*\n)?\s*type:\s*"(GET|QUERY)"'
+)
+_SAFE_XCALL = re.compile(r'"(erpnext\.[\w.]+)",\s*\{[^{}]*\},?[^\n"]*\n\s*"(GET|QUERY)"')
+
+
+class TestDokosSafeHttpMethodCalls(ERPNextTestSuite):
+	"""@dokos: upstream PR #70289 (MR !16481) sends the read calls as GET or QUERY. It also did so
+	for POST-only endpoints, and used GET for payloads a URL cannot carry.
+	"""
+
+	# whole documents, rows or lists: gunicorn refuses a request line longer than 4094 bytes
+	BODY_ONLY = (
+		"erpnext.stock.get_item_details.get_item_tax_info",
+		"erpnext.stock.get_item_details.get_item_tax_map",
+		"erpnext.stock.get_item_details.calculate_service_end_date",
+		"erpnext.stock.get_item_details.get_batch_based_item_price",
+		"erpnext.accounts.doctype.pricing_rule.pricing_rule.remove_pricing_rules",
+		"erpnext.accounts.doctype.pricing_rule.pricing_rule.remove_pricing_rule_for_item",
+		"erpnext.controllers.stock_controller.check_item_quality_inspection",
+		"erpnext.controllers.accounts_controller.get_payment_terms",
+		"erpnext.controllers.accounts_controller.get_payment_term_details",
+		"erpnext.stock.doctype.putaway_rule.putaway_rule.apply_putaway_rule",
+		"erpnext.stock.doctype.serial_and_batch_bundle.api.get_serial_batch_numbers",
+		"erpnext.selling.page.point_of_sale.point_of_sale.get_serials_by_batch",
+		"erpnext.crm.doctype.opportunity.opportunity.get_item_details",
+	)
+
+	def safe_calls(self):
+		root = _app_root()
+		scripts = [*root.glob("*/doctype/*/*.js"), *root.glob("*/page/*/*.js")]
+		scripts += [path for path in root.glob("public/js/**/*.js") if "node_modules" not in path.parts]
+		for path in scripts:
+			source = path.read_text()
+			for pattern in (_SAFE_CALL, _SAFE_XCALL):
+				for endpoint, http_method in pattern.findall(source):
+					yield path.name, endpoint, http_method
+
+	def test_endpoints_accept_the_method_they_are_called_with(self):
+		allowed = frappe.allowed_http_methods_for_whitelisted_func
+		refused = []
+		checked = 0
+		for script, endpoint, http_method in self.safe_calls():
+			try:
+				function = frappe.get_attr(endpoint)
+			except (AttributeError, ImportError, frappe.AppNotInstalledError, frappe.ValidationError):
+				continue
+			checked += 1
+			if http_method not in allowed.get(function, ()):
+				refused.append(f"{script}: {http_method} {endpoint}")
+		self.assertGreater(checked, 150)
+		self.assertEqual(refused, [])
+
+	def test_large_or_typed_payloads_are_not_sent_in_the_url(self):
+		calls = list(self.safe_calls())
+		called = {endpoint for _script, endpoint, _http_method in calls}
+		self.assertEqual([endpoint for endpoint in self.BODY_ONLY if endpoint not in called], [])
+		in_url = [call for call in calls if call[1] in self.BODY_ONLY and call[2] == "GET"]
+		self.assertEqual(in_url, [])
+
+	def test_uom_change_updates_the_row_not_the_document(self):
+		"""Without ``child``, frm.call writes the returned conversion_factor on the parent form."""
+		source = (_app_root() / "public/js/controllers/transaction.js").read_text()
+		call = source.split('"erpnext.stock.get_item_details.get_conversion_factor"')[1][:120]
+		self.assertIn("child: item", call)

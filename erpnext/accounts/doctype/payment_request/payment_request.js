@@ -38,6 +38,7 @@ frappe.ui.form.on("Payment Request", {
 		if (frm.doc.reference_doctype) {
 			frappe.call({
 				method: "erpnext.accounts.doctype.payment_request.payment_request.get_print_format_list",
+				type: "GET",
 				args: { ref_doctype: frm.doc.reference_doctype },
 				callback: function (r) {
 					set_field_options("print_format", r.message["print_format"]);
@@ -51,18 +52,9 @@ frappe.ui.form.on("Payment Request", {
 			frm.add_web_link(`/payments?link=${frm.doc.payment_key}`, __("See payment link"));
 		}
 
-frappe.ui.form.on("Payment Request", "onload", function (frm, dt, dn) {
-	if (frm.doc.reference_doctype) {
-		frappe.call({
-			method: "erpnext.accounts.doctype.payment_request.payment_request.get_print_format_list",
-			type: "GET",
-			args: { ref_doctype: frm.doc.reference_doctype },
-			callback: function (r) {
-				set_field_options("print_format", r.message["print_format"]);
-			},
-		});
-	}
-});
+		if (frm.doc.status == "Failed" && frm.doc.failed_reason) {
+			frm.set_intro(__("Failure: {0}", [frm.doc.failed_reason]), "red");
+		}
 
 		if (
 			frm.doc.payment_request_type == "Outward" &&
@@ -73,6 +65,7 @@ frappe.ui.form.on("Payment Request", "onload", function (frm, dt, dn) {
 				function () {
 					frappe.call({
 						method: "erpnext.accounts.doctype.payment_request.payment_request.make_payment_entry",
+						type: "GET",
 						args: { docname: frm.doc.name },
 						freeze: true,
 						callback: function (r) {
@@ -127,6 +120,7 @@ frappe.ui.form.on("Payment Request", "onload", function (frm, dt, dn) {
 					function () {
 						frappe.call({
 							method: "erpnext.accounts.doctype.payment_request.payment_request.make_payment_entry",
+							type: "GET",
 							args: { docname: frm.doc.name },
 							freeze: true,
 							callback: function (r) {
@@ -202,18 +196,18 @@ frappe.ui.form.on("Payment Request", "onload", function (frm, dt, dn) {
 		frm.add_custom_button(
 			__("Process payment immediately"),
 			function () {
-				frappe.call({
-					method: "erpnext.accounts.doctype.payment_request.payment_request.make_payment_entry",
-					type: "GET",
-					args: { docname: frm.doc.name },
-					freeze: true,
-					callback: function (r) {
-						if (!r.exc) {
-							var doc = frappe.model.sync(r.message);
-							frappe.set_route("Form", r.message.doctype, r.message.name);
-						}
-					},
-				});
+				frappe
+					.call({
+						method: "process_payment_immediately",
+						doc: frm.doc,
+					})
+					.then((r) => {
+						frm.reload_doc();
+						frappe.show_alert({
+							message: __("Payment successfully initialized"),
+							indicator: "green",
+						});
+					});
 			},
 			__("Actions")
 		);
@@ -239,33 +233,34 @@ frappe.ui.form.on("Payment Request", "onload", function (frm, dt, dn) {
 				.then((r) => {
 					let signature = frappe.boot.user.email_signature || "";
 
-frappe.ui.form.on("Payment Request", "is_a_subscription", function (frm) {
-	frm.toggle_reqd("payment_gateway_account", frm.doc.is_a_subscription);
-	frm.toggle_reqd("subscription_plans", frm.doc.is_a_subscription);
+					if (!frappe.utils.is_html(signature)) {
+						signature = signature.replace(/\n/g, "<br>");
+					}
 
-	if (frm.doc.is_a_subscription && frm.doc.reference_doctype && frm.doc.reference_name) {
-		frappe.call({
-			method: "erpnext.accounts.doctype.payment_request.payment_request.get_subscription_details",
-			type: "GET",
-			args: { reference_doctype: frm.doc.reference_doctype, reference_name: frm.doc.reference_name },
-			freeze: true,
-			callback: function (data) {
-				if (!data.exc) {
-					frm.clear_table("subscription_plans");
-					$.each(data.message || [], function (i, v) {
-						var d = frappe.model.add_child(
-							frm.doc,
-							"Subscription Plan Detail",
-							"subscription_plans"
-						);
-						d.qty = v.qty;
-						d.plan = v.plan;
-					});
-					frm.refresh_field("subscription_plans");
-				}
-			},
-		});
-	}
+					if (r.message && signature && r.message.includes(signature)) {
+						signature = "";
+					}
+
+					const content = (r.message || "") + (signature ? "<br>" + signature : "");
+
+					frm.set_value("subject", r.subject);
+					frm.set_value("message", content);
+				});
+		}
+	},
+	get_reference_amount(frm) {
+		if (frm.doc.reference_doctype && frm.doc.reference_name) {
+			frappe
+				.xcall("erpnext.accounts.doctype.payment_request.payment_request.get_reference_amount", {
+					doctype: frm.doc.reference_doctype,
+					docname: frm.doc.reference_name,
+				})
+				.then((r) => {
+					r && frm.set_value("grand_total", r);
+					frm.refresh_fields("grand_total");
+				});
+		}
+	},
 });
 
 frappe.ui.form.on("Payment Request", "calculate_total_amount_by_selected_rows", function (frm) {

@@ -1920,6 +1920,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (item.item_code && item.uom) {
 			return this.frm.call({
 				method: "erpnext.stock.get_item_details.get_conversion_factor",
+				child: item,
 				type: "GET",
 				args: {
 					item_code: item.item_code,
@@ -2076,7 +2077,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (child.service_start_date) {
 			frappe.call({
 				method: "erpnext.stock.get_item_details.calculate_service_end_date",
-				type: "GET",
+				type: "QUERY", // @dokos: QUERY, the payload can exceed the URL length limit of a GET
 				args: { ctx: child },
 				callback: function (r) {
 					frappe.model.set_value(cdt, cdn, "service_end_date", r.message.service_end_date);
@@ -2361,7 +2362,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 			frappe.call({
 				method: "erpnext.stock.get_item_details.get_batch_based_item_price",
-				type: "GET",
+				type: "QUERY", // @dokos: QUERY, the payload can exceed the URL length limit of a GET
 				args: {
 					ctx: params,
 					item_code: row.item_code,
@@ -2439,7 +2440,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			});
 			return this.frm.call({
 				method: "erpnext.accounts.doctype.pricing_rule.pricing_rule.remove_pricing_rules",
-				type: "GET",
+				type: "QUERY", // @dokos: QUERY, the payload can exceed the URL length limit of a GET
 				args: { item_list: item_list },
 				callback: function (r) {
 					if (!r.exc && r.message) {
@@ -2464,7 +2465,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			let me = this;
 			return this.frm.call({
 				method: "erpnext.accounts.doctype.pricing_rule.pricing_rule.remove_pricing_rule_for_item",
-				type: "GET",
+				type: "QUERY", // @dokos: QUERY keeps an empty rate null, which a GET sends as "" and the typed endpoint refuses
 				args: {
 					pricing_rules: item.pricing_rules,
 					item_details: {
@@ -3027,7 +3028,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (item_codes.length) {
 			return this.frm.call({
 				method: "erpnext.stock.get_item_details.get_item_tax_info",
-				type: "GET",
+				type: "QUERY", // @dokos: QUERY, the payload can exceed the URL length limit of a GET
 				args: {
 					doc: me.frm.doc,
 					tax_category: cstr(me.frm.doc.tax_category),
@@ -3098,7 +3099,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (item.item_tax_template) {
 			return this.frm.call({
 				method: "erpnext.stock.get_item_details.get_item_tax_map",
-				type: "GET",
+				type: "QUERY", // @dokos: QUERY, the payload can exceed the URL length limit of a GET
 				args: {
 					doc: me.frm.doc,
 					tax_template: item.item_tax_template,
@@ -3410,7 +3411,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 		frappe.call({
 			method: "erpnext.controllers.stock_controller.check_item_quality_inspection",
-			type: "GET",
+			type: "QUERY", // @dokos: QUERY, the payload can exceed the URL length limit of a GET
 			args: {
 				doctype: this.frm.doc.doctype,
 				docstatus: this.frm.doc.docstatus,
@@ -3564,7 +3565,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			var posting_date = doc.posting_date || doc.transaction_date;
 			frappe.call({
 				method: "erpnext.controllers.accounts_controller.get_payment_terms",
-				type: "GET",
+				type: "QUERY", // @dokos: QUERY keeps the delivery amounts and empty totals typed, which a GET sends as strings
 				args: {
 					terms_template: doc.payment_terms_template,
 					posting_date: posting_date,
@@ -3610,7 +3611,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if (row.payment_term) {
 			frappe.call({
 				method: "erpnext.controllers.accounts_controller.get_payment_term_details",
-				type: "GET",
+				type: "QUERY", // @dokos: QUERY keeps empty totals null, which a GET sends as "" and the typed endpoint refuses
 				args: {
 					term: row.payment_term,
 					bill_date: this.frm.doc.bill_date,
@@ -3828,7 +3829,7 @@ erpnext.apply_putaway_rule = (frm, purpose = null) => {
 
 	frappe.call({
 		method: "erpnext.stock.doctype.putaway_rule.putaway_rule.apply_putaway_rule",
-		type: "GET",
+		type: "QUERY", // @dokos: QUERY, the payload can exceed the URL length limit of a GET
 		args: {
 			doctype: frm.doctype,
 			items: frm.doc.items,

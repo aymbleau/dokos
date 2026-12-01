@@ -212,7 +212,7 @@ $.extend(erpnext.utils, {
 				const numbers = await frappe.xcall(
 					"erpnext.stock.doctype.serial_and_batch_bundle.api.get_serial_batch_numbers",
 					{ item_code, doctype, names },
-					"GET"
+					"QUERY" // @dokos: the list of names can exceed the URL length limit of a GET
 				);
 				for (const [name, number] of Object.entries(numbers)) {
 					frappe.utils.add_link_title(doctype, name, number);

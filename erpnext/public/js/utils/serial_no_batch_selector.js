@@ -78,7 +78,7 @@ erpnext.SerialBatchPackageSelector = class SerialNoBatchBundleUpdate {
 			const numbers = await frappe.xcall(
 				"erpnext.stock.doctype.serial_and_batch_bundle.api.get_serial_batch_numbers",
 				{ item_code: this.item.item_code, doctype: "Batch", names: [batch_no] },
-				"GET"
+				"QUERY" // @dokos: the list of names can exceed the URL length limit of a GET
 			);
 			batch_number = numbers[batch_no];
 			if (!batch_number) {

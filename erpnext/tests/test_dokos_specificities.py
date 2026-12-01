@@ -929,6 +929,10 @@ Purchase Invoice hold (PR #57825)
   PR #60580 port, MR !13913)    -> inline // @dokos in selling/page/point_of_sale/pos_item_cart.js
 - SalesInvoice.update_unreconciled_amount (POS), called from on_submit; deleted by the PR #59581
   port (MR !13977, -Xtheirs)                                -> HERE (TestDokosSalesInvoiceUnreconciledAmount)
+- GET/QUERY read calls (PR #70289, MR !16481): POST-only endpoints stay POST, documents, lists and
+  nullable numbers go in a QUERY body, the UOM call keeps `child: item`
+                                                             -> HERE (TestDokosSafeHttpMethodCalls)
+  + inline // @dokos at each call
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
   (re-clobbered by PR #59935 "stop exposing make_all_scorecards": its not-whitelisted test
@@ -1638,6 +1642,7 @@ from erpnext.tests.dokos_specificities.client_scripts import (
 	TestDokosPartyFormPanels,
 	TestDokosPartySpecificItemAccess,
 	TestDokosReportDimensionFilters,
+	TestDokosSafeHttpMethodCalls,
 )
 from erpnext.tests.dokos_specificities.controllers import (
 	TestDokosPaymentScheduleServiceExtraction,
@@ -1982,6 +1987,7 @@ __all__ = [
 	"TestDokosPOSEmptyUOMItemPrice",
 	"TestDokosPOSInvoicePaymentRequestAndBundleVersion",
 	"TestDokosPOSSettingsInvoiceTypeProhibited",
+	"TestDokosSafeHttpMethodCalls",
 	"TestDokosSalesInvoiceUnreconciledAmount",
 	"TestDokosPackageJsonIntegrity",
 	"TestDokosPartyFormPanels",

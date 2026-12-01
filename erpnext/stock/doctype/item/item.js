@@ -1190,8 +1190,7 @@ $.extend(erpnext.item, {
 			// call the server to make the variant
 			data.template = frm.doc.name;
 			frappe.call({
-				method: "erpnext.controllers.item_variant.get_variant",
-				type: "QUERY",
+				method: "erpnext.controllers.item_variant.get_variant", // @dokos: POST only, a QUERY is refused
 				args: data,
 				callback: function (r) {
 					var doclist = frappe.model.sync(r.message);
@@ -1528,8 +1527,7 @@ $.extend(erpnext.item, {
 
 		d.set_primary_action(__("Create"), function (args) {
 			frappe.call({
-				method: "erpnext.controllers.item_variant.get_variant",
-				type: "QUERY",
+				method: "erpnext.controllers.item_variant.get_variant", // @dokos: POST only, a QUERY is refused
 				btn: d.get_primary_btn(),
 				args: {
 					template: frm.doc.name,
