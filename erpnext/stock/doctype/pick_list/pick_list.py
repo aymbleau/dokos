@@ -43,6 +43,7 @@ from erpnext.stock.serial_batch_bundle import (
 	get_batches_from_bundle,
 	get_serial_nos_from_bundle,
 )
+from erpnext.utilities.query import get_user_permission_conditions_qb
 from erpnext.utilities.transaction_base import TransactionBase
 
 
@@ -2201,6 +2202,8 @@ def get_pending_work_orders(
 ):
 	# same guard as the sibling get_pick_list_query; a Work Order guard would lose Stock and Manufacturing Manager
 	frappe.has_permission("Pick List", throw=True)
+	check_pick_list_company(filters.get("company"))
+
 	wo = frappe.qb.DocType("Work Order")
 	return (
 		frappe.qb.from_(wo)
@@ -2501,6 +2504,10 @@ def get_pick_list_query(doctype: Any, txt: str, searchfield: Any, start: int, pa
 		# the GROUP BY is valid on Postgres and identical on MariaDB.
 		.groupby(PICK_LIST.name, customer)
 	)
+
+	for permission_doctype, table in (("Pick List", PICK_LIST), ("Sales Order", SALES_ORDER)):
+		for condition in get_user_permission_conditions_qb(permission_doctype, table):
+			query = query.where(condition)
 
 	if filters.get("sales_order"):
 		query = query.where(PICK_LIST_ITEM.sales_order == filters.get("sales_order"))
